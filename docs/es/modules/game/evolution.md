@@ -53,9 +53,9 @@ evolution->rebirth(inputs, random);                                     // al mo
   equipadas (posiciones en la lista de la forma), si la barra de virus vuelve a 0, la copia que hay que guardar al
   entrar en la forma virus y si queda la marca de objeto.
 - **Stats**: la evolución no topa nada. `statChange` es lo que cambia cada stat (negativo si una escala lo baja) y la
-  sesión lo suma con `Partner::addStatGains`, que deja cada ganancia en 999 como mucho y cada stat en su tope
+  sesión lo suma con `PartnerGrowth::addStatGains`, que deja cada ganancia en 999 como mucho y cada stat en su tope
   (`care.limits`). Al salir de la forma virus, en cambio, `restoredStats` trae los stats reconstruidos desde la
-  copia, sin topar; la sesión los pone con `Partner::setStats` y después los deja en el tope de cada stat
+  copia, sin topar; la sesión los pone con `PartnerGrowth::setStats` y después los deja en el tope de cada stat
   (`care.limits`: 9999 HP y MP, 999 el resto), como `EVL_clampBaseStats`, pero sin el tope de 999 por ganancia
   (decidido por el responsable de diseño, 2026-10-20); `statChange` queda a 0.
 - **Copia de la forma virus**: al entrar en la forma virus, `EvolutionResult::virusBackup` trae la forma y los stats
@@ -80,8 +80,8 @@ evolution->rebirth(inputs, random);                                     // al mo
 ## Reglas y estrategias
 
 La sección `evolution` del ruleset
-([`rules/original/evolution.yaml`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/packs/game/rules/original/evolution.yaml),
-[esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_evolution.schema.json)) tiene los números con su cita del decomp: horas de
+([`rules/original/evolution.yaml`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/packs/game/rules/original/evolution.yaml),
+[esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_evolution.schema.json)) tiene los números con su cita del decomp: horas de
 cada nivel, destinos de los bebés, puntuación, fallback, especiales (como reglas de datos: destino, tirada, formas de
 origen y requisitos), virus, objetos fijos, ganancias de stats, técnicas, bebés del renacer y las rarezas en
 `quirks:`. `selection` y `scoring` nombran las estrategias (`original` de cada una, en `strategies.hpp`). `selection`
@@ -140,7 +140,7 @@ especie](../../architecture/rulesets.md#parches-por-especie)), con números de d
 - **Ranuras.** Cada destino nuevo toma la primera ranura libre de `to` **después** del último destino del origen, así
   que en un empate gana el destino del original (el plan decía la ranura 0 para `species_ak`; se cambió para no tocar la
   prioridad de los destinos de siempre).
-- **Copas.** La puerta `cup` es el número de la copa en `data/tournaments`. `EvolutionAdapter::cupReader` la lee de
+- **Copas.** La puerta `cup` es el número de la copa en `data/tournaments`. `EvolutionSources::inputsOf` la lee de
   `TournamentAdapter::cupWon` (el disparador 15 + copa que pone la copa ganada y que se guarda con la partida); sin
   torneos (`setCupSource` sin llamar, como en los tests del adaptador solo) `cupWon` va vacío y la puerta está
   abierta. Los premios van en `extra_prizes` del mismo fichero, que los torneos suman a los de `tournament.yaml`:
@@ -152,7 +152,7 @@ especie](../../architecture/rulesets.md#parches-por-especie)), con números de d
   de `species_r` (`BattleAdapter` lo pone en `effects.original_types`). Su modelo es de enemigo y no tiene los clips de
   cuidado ni de gimnasio: `clips` dice cuál juega en lugar de cada uno (anda mal → anda, contento → victoria,
   comer → técnica 0, dormir y estados → quieto de mal humor, cansado → cansancio del combate, gimnasios → guardia y
-  bloqueo; el remate, clip 51, juega la técnica 0). `FieldScene::loadActor` los añade al cargar al compañero con
+  bloqueo; el remate, clip 51, juega la técnica 0). `PartnerFollowLook::loadActor` los añade al cargar al compañero con
   `assets::addClipStandIns`, que copia el clip que existe con el id que falta y nunca pisa uno propio; así la carga
   del compañero sigue negándose a un modelo al que le falte un clip (`MissingClips::Refuse`).
 - **Criadas.** Las especies desde 0x3f no caben en los disparadores de criado del original (200 + especie hasta
@@ -164,13 +164,13 @@ especie](../../architecture/rulesets.md#parches-por-especie)), con números de d
 
 Tests: `packages/game/evolution/tests/hidden_tests.cpp` (puerta de disparadores y hora, puerta de copa, paso Mega),
 `clip stand-ins fill only the clips a model lacks, with copies of ones it has` (`packages/engine/assets/tests/model_data_tests.cpp`),
-`the user's disc, extracted: the hidden content's paths and gates` y `the user's disc, extracted: the Mega step's
+los casos `the user's disc, extracted: the hidden content's ...` y `the user's disc, extracted: the Mega step's
 paths` (`extracted_tests.cpp`, con `DWE_CONTENT`: los
 destinos tras los del original y cada camino elegido por la revisión),
 `the game pack's optional rulesets follow their schemas and read` (`packages/engine/ruleset/tests/species_extra_tests.cpp`)
 y `extra_prizes: the hidden content's species patches give each new form's item`
 (`packages/game/tournament/tests/cup_extras_tests.cpp`), `a species past the raised triggers is kept apart, and a new game clears it`
-(`packages/session/tests/evolution_adapter_tests.cpp`). Rutas: `route-hidden-content.yaml`,
+(`packages/session/tests/EvolutionSaveStoryTests.cpp`). Rutas: `route-hidden-content.yaml`,
 `route-hidden-content-off.yaml` y `route-mega-step.yaml` ([prueba vertical](../../guides/vertical-slice.md)).
 
 ### Paso Ultra → Mega
@@ -194,9 +194,9 @@ prosperidad) un Mega sigue contando como nivel 5.
   clips que `species_q` y en el campo se dibuja a 0,6 (`field_scale`: radio 400 frente a 220 de `species_u`).
 - **Sin la opción** nada cambia: un ultra no vuelve a revisar y `species_t` no se alcanza.
 
-Tests: `a partner's move variant replaces the table's move for it alone` (`packages/game/battle/tests/core/battle_tests.cpp`),
+Tests: `a partner's move variant replaces the table's move for it alone` (`packages/game/battle/tests/core/BattleSetupTests.cpp`),
 `a ruleset's species patches give the partner its own type and move values`
-(`packages/session/tests/battle_adapter_tests.cpp`) y los de «Contenido oculto».
+(`packages/session/tests/BattleAdapterRulesTests.cpp`) y los de «Contenido oculto».
 
 Las etapas canónicas (Supremo/Mega para `species_v`, `species_bd`, `species_o` y `species_t`) son solo de la
 UI: las reglas siguen viendo nivel 5 ([game.md](../apps/game.md#etapas-canónicas)).
@@ -243,7 +243,7 @@ las 49 especies con modelo que el original no deja criar salen evolucionando en 
 `oculto_mega` y es el original. Diseño, árbol y tabla: [extra-evolutions.md](extra-evolutions.md).
 
 La selección va por niveles (`originalFirst` en `strategies.cpp`): primero solo los destinos del original; los de
-`all_species` (`EvolutionTables::yields`) solo cuando ninguno del original pasa. Los de la línea de `koro` salen por
+`all_species` (`EvolutionExtra::yields`) solo cuando ninguno del original pasa. Los de la línea de `koro` salen por
 especiales de despertar tras los del original. Una forma de reserva que no aprende técnica al evolucionar lucha con
 la primera de su lista (`fightWithFirstMove`, la misma que usa la evolución de trucos).
 
@@ -264,17 +264,17 @@ la primera de su lista (`fightWithFirstMove`, la misma que usa la evolución de 
 | Fallback de novato a las 96 h | `evolution.c`: `getRookieEvolutionTarget` | `fallback` | `a rookie with no candidate…`, slow `the known paths` | Igual |
 | Especiales al despertar | `evolution.c`: `handleSpecialEvolutions` (modo 2) | `Evolution::wakeUp`, `specials.wake_up` | `waking up: …`, `a special needs its roll…`, `one roll for every rule…` | Igual |
 | Especiales al elogiar o regañar; aviso de regaño | `evolution.c`: `handleSpecialEvolutions` (modo 3); `partner_impl.c`: `handlePraiseScold` | `Evolution::praiseOrScold`, `specials.praise_scold` | `praise or scold: …` | Igual |
-| Especial de las 360 h que pisa la normal | `partner_impl.c`: `tickConditions` | `praise_scold_on_timer`, `Evolution::timerSpecialTarget` | `a champion at the timer hours…`, `at the timer hours a failed special keeps the normal target` | Corregido: una especial fallida ya no anula la evolución normal |
+| Especial de las 360 h que pisa la normal | `partner_impl.c`: `tickConditions` | `praise_scold_on_timer`, `timerSpecialTarget` | `a champion at the timer hours…`, `at the timer hours a failed special keeps the normal target` | Corregido: una especial fallida ya no anula la evolución normal |
 | Barra de virus y copia al entrar | `partner_impl.c`: `tickConditions` | `care.toilet.virus_bar_limit` y `virus_form` (dueña: `care`), `Evolution::fillVirusBar` con `EvolutionInputs::virusForm` (el aviso del partner), `EvolutionResult::virusBackup` (la guarda el partner, con la forma) | `the partner's full virus bar…` | Igual |
 | Vuelta de la forma virus y stats reconstruidos | `partner.c`: `callDigimonRoutine` (2); `evl.c`: `EVL_scaleBaseStats` | `Evolution::returnFromVirus`, `EvolutionInputs::virusBackup`, `EvolutionResult::restoredStats` | `back from the virus form…`, `the stats rebuilt from the virus backup are left to the session to clamp` | Igual: se restauran con `setStats` y la sesión los deja en el tope de cada stat, como `EVL_clampBaseStats`; sin el tope de 999 por ganancia (decidido por el responsable de diseño, 2026-10-20) |
 | Evolución por script | `partner.c`: `callDigimonRoutine` (10) | `Evolution::evolveByScript` | `effects_tests.cpp` | Igual |
 | Objetos de evolución fijos y de tabla | `item.c`: `handleEvoItems` | `Evolution::useItem`, `items`, `EvolutionTables::itemTarget` (`data/item_effects`, `item_targets`) | `a fixed evolution item…`, `an item of the item table…`, `the evolution items' targets come from the item effects…`, slow `every item of EVOLUTION_ITEM_TARGET evolves a form…` | Igual |
 | Marca de objeto contagiosa | `item.c`: `handleEvoItems`; `evl.c`: `EVL_applyEvolution` | `EvolutionEffects::apply` (`EvolutionReason::Item`) | `after an item evolution, the next evolution gives its stats again` | Corregido: el original deja la marca y suprime todas las ganancias posteriores; dwe solo suprime la evolución por objeto |
 | Ganancias de stats y escala | `evl.c`: `EVL_applyEvolution`, `EVL_scaleBaseStats` | `stat_gains` (`EvolutionEffects`), `EvolutionResult::statChange` | `each stat that reaches the reference…`, `the listed forms…` | Igual |
-| Topes de los stats | `evl.c`: `EVL_clampBaseStats` | `Partner::addStatGains` (`care.limits`), no la evolución | `packages/game/partner`: `stat_gain_tests.cpp` | Desviación aprobada: además, cada ganancia queda en 999 como mucho (`stat_gain_max`, 2026-10-20) |
+| Topes de los stats | `evl.c`: `EVL_clampBaseStats` | `PartnerGrowth::addStatGains` (`care.limits`), no la evolución | `packages/game/partner`: `stat_gain_tests.cpp` | Desviación aprobada: además, cada ganancia queda en 999 como mucho (`stat_gain_max`, 2026-10-20) |
 | Peso, cuidado, batallas, contador, vida, nivel del tamer | `evl.c`: `EVL_applyEvolution` | `stat_gains` | `effects_tests.cpp` | Igual |
-| Técnica aprendida y ranuras | `evl.c`: `EVL_applyEvolution`; `utils2.c`: `learnMove` | `moves`; la sesión las da a `BattleAdapter::evolveMoves` | `the form learns the weakest move…`, slow `every target of every chart…`, `an evolution teaches the new form's move…` | Igual |
-| Renacer | `evolution.c`: `reincarnatePartner`; `dooa.c` | `Evolution::rebirth`, `rebirth` | `rebirth turns the partner…` | Igual (la herencia de stats y las vidas son del partner) |
+| Técnica aprendida y ranuras | `evl.c`: `EVL_applyEvolution`; `utils2.c`: `learnMove` | `moves`; la sesión las da a `BattleMoveBook::evolveMoves` | `the form learns the weakest move…`, slow `every target of every chart…`, `an evolution teaches the new form's move…` | Igual |
+| Renacer | `evolution.c`: `reincarnatePartner`; `dooa.c` | `rebirth(Evolution)`, `EvolutionEffects::rebirth` | `rebirth turns the partner…` | Igual (la herencia de stats y las vidas son del partner) |
 | Rechazo de objetos | `partner_impl.c`: `partnerWillRefuseItem` | — | — | Fuera de alcance (sistema de objetos) |
 
 Los tests lentos (`the user's disc, extracted: …`) cargan la evolución con las tablas extraídas (`DWE_CONTENT`),

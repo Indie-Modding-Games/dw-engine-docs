@@ -140,15 +140,15 @@ no chocar con los del juego.
 ## Ranuras, autoguardado y copias
 
 Cuántas ranuras hay lo dice `save/settings` del paquete `game`
-([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/save_settings.schema.json)), y cuándo guarda el juego solo, la sección `save` del
-ruleset ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_save.schema.json), [rulesets](rulesets.md)). Las ranuras son una
+([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/save_settings.schema.json)), y cuándo guarda el juego solo, la sección `save` del
+ruleset ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_save.schema.json), [rulesets](rulesets.md)). Las ranuras son una
 preferencia del juego y no cambian las reglas; el autoguardado sí es una regla, así que cada ruleset lo decide.
 
 ```yaml
-# content/packs/game/save/settings.yaml
+# packages/content/packs/game/save/settings.yaml
 manual_slots: 15
 
-# content/packs/game/rules/original/save.yaml (resumido)
+# packages/content/packs/game/rules/original/save.yaml (resumido)
 autosave:
   on_map_change: true
   on_battle_end: true
@@ -159,7 +159,7 @@ autosave:
 - **Ranuras manuales**: `slot_01.yaml` a `slot_NN.yaml`. El original guardaba un fichero por ranura, hasta 15 por
   tarjeta de memoria (`main_menu.c: SAVEGAME_SLOT_INFO`).
 - **Autoguardado**: no tiene ranuras propias (desde 2026-11-04). Escribe **la ranura de la partida**
-  (`GameSession::homeSlot`): la que se cargó o a la que el jugador guardó por última vez, así que guardar y
+  (`SessionSaves::homeSlot`): la que se cargó o a la que el jugador guardó por última vez, así que guardar y
   autoguardar son la misma partida y «Continuar» carga siempre lo último. Escribe como cualquier guardado (atómico, con
   la partida anterior en `.bak`, así que un autoguardado malo se recupera). Reglas, en orden:
   - La ranura de la partida, si todavía es suya: vacía (el fichero ya no está, se escribe de nuevo) o con una partida
@@ -178,7 +178,7 @@ autosave:
   autoguardados antiguos. `autosave_slots` en `save/settings` se lee y se ignora, para que un paquete viejo cargue.
 - **Opción del jugador**: «Autoguardado» (Sí/No, `autosave` en los ajustes del usuario, encendida por defecto), en
   Opciones del menú de partida (Tab) y del título, en las dos pieles. Apagada, la sesión no autoguarda nunca
-  (`GameSession::setAutosaveEnabled`, que descarta una petición pendiente) y no sale aviso; los guardados del jugador
+  (`SessionAutosave::setAutosaveEnabled`, que descarta una petición pendiente) y no sale aviso; los guardados del jugador
   no cambian. Cuándo se autoguarda sigue siendo cosa del ruleset.
 - Guardar sobre una ranura dañada que ya tiene copia no la cambia por la dañada.
 
@@ -230,7 +230,7 @@ if (auto reasons = autosaves.takeRequest()) {
 ```
 
 Los textos que ve el jugador (el aviso de «guardado», el nombre de cada motivo) son claves de localización de
-`dwe/game/save/text_keys.hpp` (`save.autosaved`, `save.autosave_failed`, `save.autosave_reason.<nombre>`); los textos
+`SaveTextKeys.hpp` (`save.autosaved`, `save.autosave_failed`, `save.autosave_reason.<nombre>`); los textos
 los añaden la interfaz y la localización.
 
 - **Escritura atómica**: se escribe `<fichero>.tmp`, se copia el fichero anterior a `<fichero>.bak` y se renombra el

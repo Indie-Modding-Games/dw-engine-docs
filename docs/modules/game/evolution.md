@@ -51,9 +51,9 @@ evolution->rebirth(inputs, random);                                     // on dy
   form's list), whether the virus bar goes back to 0, the copy to save on entering the virus form and whether the item
   mark stays.
 - **Stats**: evolution caps nothing. `statChange` is what each stat changes by (negative if a scale lowers it) and the
-  session adds it with `Partner::addStatGains`, which keeps each gain at 999 at most and each stat at its cap
+  session adds it with `PartnerGrowth::addStatGains`, which keeps each gain at 999 at most and each stat at its cap
   (`care.limits`). On leaving the virus form, in contrast, `restoredStats` brings the stats rebuilt from the copy,
-  uncapped; the session sets them with `Partner::setStats` and then leaves them at each stat's cap (`care.limits`: 9999
+  uncapped; the session sets them with `PartnerGrowth::setStats` and then leaves them at each stat's cap (`care.limits`: 9999
   HP and MP, 999 the rest), like `EVL_clampBaseStats`, but without the cap of 999 per gain (decided by the design lead,
   2026-10-20); `statChange` stays at 0.
 - **Virus form copy**: on entering the virus form, `EvolutionResult::virusBackup` brings the previous form and stats.
@@ -78,8 +78,8 @@ evolution->rebirth(inputs, random);                                     // on dy
 ## Rules and strategies
 
 The `evolution` section of the ruleset
-([`rules/original/evolution.yaml`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/packs/game/rules/original/evolution.yaml),
-[schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_evolution.schema.json)) has the numbers with their decomp citation: hours of
+([`rules/original/evolution.yaml`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/packs/game/rules/original/evolution.yaml),
+[schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_evolution.schema.json)) has the numbers with their decomp citation: hours of
 each level, the babies' targets, scoring, fallback, specials (as data rules: target, roll, source forms and
 requirements), virus, fixed items, stat gains, techniques, the rebirth babies and the oddities in `quirks:`.
 `selection` and `scoring` name the strategies (the `original` of each one, in `strategies.hpp`). `selection` also takes
@@ -136,7 +136,7 @@ patches](../../architecture/rulesets.md#per-species-patches)), with design numbe
 - **Slots.** Each new target takes the first free slot of `to` **after** the origin's last target, so in a tie the
   original's target wins (the plan said slot 0 for `species_ak`; it was changed so as not to touch the priority of the
   usual targets).
-- **Cups.** The `cup` gate is the cup number in `data/tournaments`. `EvolutionAdapter::cupReader` reads it from
+- **Cups.** The `cup` gate is the cup number in `data/tournaments`. `EvolutionSources::inputsOf` reads it from
   `TournamentAdapter::cupWon` (the trigger 15 + cup that the won cup sets and that is saved with the game); without
   tournaments (`setCupSource` not called, as in the adapter's tests alone) `cupWon` is empty and the gate is open. The
   prizes go in `extra_prizes` of the same file, which the tournaments add to those of `tournament.yaml`: Noble Mane (126)
@@ -148,7 +148,7 @@ patches](../../architecture/rulesets.md#per-species-patches)), with design numbe
   puts it in `effects.original_types`). Its model is an enemy's and has no care or gym clips: `clips` says which one
   plays in place of each (walks badly → walks, happy → victory, eating → technique 0, sleeping and statuses → idle in a
   bad mood, tired → battle tiredness, gyms → guard and block; the finisher, clip 51, plays technique 0).
-  `FieldScene::loadActor` adds them when loading the partner with `assets::addClipStandIns`, which copies the clip that
+  `PartnerFollowLook::loadActor` adds them when loading the partner with `assets::addClipStandIns`, which copies the clip that
   exists under the missing id and never overwrites one of its own; this way loading the partner still refuses a model
   that lacks a clip (`MissingClips::Refuse`).
 - **Raised.** Species from 0x3f on do not fit in the original's raised triggers (200 + species up to 0x3e):
@@ -159,13 +159,13 @@ patches](../../architecture/rulesets.md#per-species-patches)), with design numbe
 
 Tests: `packages/game/evolution/tests/hidden_tests.cpp` (trigger and hour gate, cup gate, Mega step),
 `clip stand-ins fill only the clips a model lacks, with copies of ones it has` (`packages/engine/assets/tests/model_data_tests.cpp`),
-`the user's disc, extracted: the hidden content's paths and gates` and `the user's disc, extracted: the Mega step's
+the `the user's disc, extracted: the hidden content's ...` cases and `the user's disc, extracted: the Mega step's
 paths` (`extracted_tests.cpp`, with `DWE_CONTENT`: the
 targets after the original's and each path picked by the check),
 `the game pack's optional rulesets follow their schemas and read` (`packages/engine/ruleset/tests/species_extra_tests.cpp`)
 and `extra_prizes: the hidden content's species patches give each new form's item`
 (`packages/game/tournament/tests/cup_extras_tests.cpp`), `a species past the raised triggers is kept apart, and a new game clears it`
-(`packages/session/tests/evolution_adapter_tests.cpp`). Routes: `route-hidden-content.yaml`,
+(`packages/session/tests/EvolutionSaveStoryTests.cpp`). Routes: `route-hidden-content.yaml`,
 `route-hidden-content-off.yaml` and `route-mega-step.yaml` ([vertical slice](../../guides/vertical-slice.md)).
 
 ### Ultimate → Mega step
@@ -189,9 +189,9 @@ counts as level 5.
   the field it is drawn at 0.6 (`field_scale`: radius 400 against `species_u`'s 220).
 - **Without the option** nothing changes: an ultimate does not check again and `species_t` is not reached.
 
-Tests: `a partner's move variant replaces the table's move for it alone` (`packages/game/battle/tests/core/battle_tests.cpp`),
+Tests: `a partner's move variant replaces the table's move for it alone` (`packages/game/battle/tests/core/BattleSetupTests.cpp`),
 `a ruleset's species patches give the partner its own type and move values`
-(`packages/session/tests/battle_adapter_tests.cpp`) and those of "Hidden content".
+(`packages/session/tests/BattleAdapterRulesTests.cpp`) and those of "Hidden content".
 
 The canonical stages (Mega for `species_v`, `species_bd`, `species_o` and `species_t`) are UI only: the rules still see
 level 5 ([game.md](../apps/game.md#canonical-stages)).
@@ -239,7 +239,7 @@ species with a model that the original does not let you raise come up by evolvin
 and is the original. Design, tree and table: [extra-evolutions.md](extra-evolutions.md).
 
 The selection goes by levels (`originalFirst` in `strategies.cpp`): first only the original's targets; those of
-`all_species` (`EvolutionTables::yields`) only when none of the original's pass. Those of the `koro` line come up through
+`all_species` (`EvolutionExtra::yields`) only when none of the original's pass. Those of the `koro` line come up through
 wake-up specials after the original's. A reserve form that does not learn a technique on evolving fights with the first
 one in its list (`fightWithFirstMove`, the same one the tricks evolution uses).
 
@@ -260,17 +260,17 @@ one in its list (`fightWithFirstMove`, the same one the tricks evolution uses).
 | Rookie fallback at 96 h | `evolution.c`: `getRookieEvolutionTarget` | `fallback` | `a rookie with no candidate…`, slow `the known paths` | Same |
 | Specials on waking up | `evolution.c`: `handleSpecialEvolutions` (mode 2) | `Evolution::wakeUp`, `specials.wake_up` | `waking up: …`, `a special needs its roll…`, `one roll for every rule…` | Same |
 | Specials on praising or scolding; scold warning | `evolution.c`: `handleSpecialEvolutions` (mode 3); `partner_impl.c`: `handlePraiseScold` | `Evolution::praiseOrScold`, `specials.praise_scold` | `praise or scold: …` | Same |
-| The 360 h special that overrides the normal one | `partner_impl.c`: `tickConditions` | `praise_scold_on_timer`, `Evolution::timerSpecialTarget` | `a champion at the timer hours…`, `at the timer hours a failed special keeps the normal target` | Fixed: a failed special no longer cancels the normal evolution |
+| The 360 h special that overrides the normal one | `partner_impl.c`: `tickConditions` | `praise_scold_on_timer`, `timerSpecialTarget` | `a champion at the timer hours…`, `at the timer hours a failed special keeps the normal target` | Fixed: a failed special no longer cancels the normal evolution |
 | Virus bar and the copy on entering | `partner_impl.c`: `tickConditions` | `care.toilet.virus_bar_limit` and `virus_form` (owner: `care`), `Evolution::fillVirusBar` with `EvolutionInputs::virusForm` (the partner's warning), `EvolutionResult::virusBackup` (the partner saves it, with the form) | `the partner's full virus bar…` | Same |
 | Return from the virus form and rebuilt stats | `partner.c`: `callDigimonRoutine` (2); `evl.c`: `EVL_scaleBaseStats` | `Evolution::returnFromVirus`, `EvolutionInputs::virusBackup`, `EvolutionResult::restoredStats` | `back from the virus form…`, `the stats rebuilt from the virus backup are left to the session to clamp` | Same: they are restored with `setStats` and the session leaves them at each stat's cap, like `EVL_clampBaseStats`; without the cap of 999 per gain (decided by the design lead, 2026-10-20) |
 | Evolution by script | `partner.c`: `callDigimonRoutine` (10) | `Evolution::evolveByScript` | `effects_tests.cpp` | Same |
 | Fixed and table evolution items | `item.c`: `handleEvoItems` | `Evolution::useItem`, `items`, `EvolutionTables::itemTarget` (`data/item_effects`, `item_targets`) | `a fixed evolution item…`, `an item of the item table…`, `the evolution items' targets come from the item effects…`, slow `every item of EVOLUTION_ITEM_TARGET evolves a form…` | Same |
 | Contagious item mark | `item.c`: `handleEvoItems`; `evl.c`: `EVL_applyEvolution` | `EvolutionEffects::apply` (`EvolutionReason::Item`) | `after an item evolution, the next evolution gives its stats again` | Fixed: the original keeps the mark and suppresses every later gain; dwe suppresses only the item evolution |
 | Stat gains and scale | `evl.c`: `EVL_applyEvolution`, `EVL_scaleBaseStats` | `stat_gains` (`EvolutionEffects`), `EvolutionResult::statChange` | `each stat that reaches the reference…`, `the listed forms…` | Same |
-| Stat caps | `evl.c`: `EVL_clampBaseStats` | `Partner::addStatGains` (`care.limits`), not the evolution | `packages/game/partner`: `stat_gain_tests.cpp` | Approved deviation: in addition, each gain stays at 999 at most (`stat_gain_max`, 2026-10-20) |
+| Stat caps | `evl.c`: `EVL_clampBaseStats` | `PartnerGrowth::addStatGains` (`care.limits`), not the evolution | `packages/game/partner`: `stat_gain_tests.cpp` | Approved deviation: in addition, each gain stays at 999 at most (`stat_gain_max`, 2026-10-20) |
 | Weight, care, battles, counter, life, tamer level | `evl.c`: `EVL_applyEvolution` | `stat_gains` | `effects_tests.cpp` | Same |
-| Learned technique and slots | `evl.c`: `EVL_applyEvolution`; `utils2.c`: `learnMove` | `moves`; the session gives them to `BattleAdapter::evolveMoves` | `the form learns the weakest move…`, slow `every target of every chart…`, `an evolution teaches the new form's move…` | Same |
-| Rebirth | `evolution.c`: `reincarnatePartner`; `dooa.c` | `Evolution::rebirth`, `rebirth` | `rebirth turns the partner…` | Same (the stat inheritance and the lives belong to the partner) |
+| Learned technique and slots | `evl.c`: `EVL_applyEvolution`; `utils2.c`: `learnMove` | `moves`; the session gives them to `BattleMoveBook::evolveMoves` | `the form learns the weakest move…`, slow `every target of every chart…`, `an evolution teaches the new form's move…` | Same |
+| Rebirth | `evolution.c`: `reincarnatePartner`; `dooa.c` | `rebirth(Evolution)`, `EvolutionEffects::rebirth` | `rebirth turns the partner…` | Same (the stat inheritance and the lives belong to the partner) |
 | Item refusal | `partner_impl.c`: `partnerWillRefuseItem` | — | — | Out of scope (item system) |
 
 The slow tests (`the user's disc, extracted: …`) load the evolution with the extracted tables (`DWE_CONTENT`), run all the

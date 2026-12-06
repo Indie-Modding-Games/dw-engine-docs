@@ -2,10 +2,10 @@
 
 The touch screen as an input device, without SDL and without drawing: the touch controls (a virtual gamepad), finger
 scrolling with a fling, the bug report's Select + Start gesture and the DS format's layout of a foldable. It is a
-`systems` package (`packages/engine/input_touch`, `<dwe/input/touch/...>`, namespace `dwe::input::touch`) on top of
+`systems` package (`packages/engine/input_touch`, headers such as `<TouchPad.hpp>`, namespace `dwe::input::touch`) on top of
 `core`, `platform` and `input`. The game turns SDL's finger events into `FingerEvent`s
 (`apps/game/src/touch/finger_events.cpp`), draws the controls (`apps/game/src/touch/touch_controls_drawer.cpp`) and
-gives them the phone's haptic tick (`apps/game/src/android/haptics.cpp`). The rules the layout keeps are in
+gives them the phone's haptic tick (`apps/game/src/platform/android/Haptics.cpp`). The rules the layout keeps are in
 [Controls](../../architecture/controls.md#touch-controls-android).
 
 ## Folders
@@ -46,18 +46,22 @@ button so its pointer events are not passed on.
   fan closed: the bubble takes the hub's place under the thumb and the hub the bubble's) or `Menu` (over a menu, a
   fight, fishing or a title every button moves to the window's bottom row, clear of the menu's lists and help bar).
   The fan's commands (`PraiseCommand`, `ScoldCommand`, `SleepCommand`, `BagCommand`, `PartnerCommand`) are named
-  once in `fan_commands.hpp`; `takeCommands()` gives the ones asked for since the last call.
+  once in `fan_commands.hpp`; `takeCommands()` gives the ones asked for since the last call. They are the fan's own
+  names, not UI commands: the game maps each one to its contract command (`apps/game/src/touch/fan_command_routes.hpp`:
+  `praise`, `scold`, `sleep`, and `open_partner_menu` on the items or status page) and sends it through the command
+  router while a game plays.
 - **Layout.** `touch_layout.cpp` is a data table: one row per fixed control (kind, button, tint, size and an anchor:
   the hub, the bottom row or the top's middle, plus an offset in units), then the generated menu-action row and the
   fan's arc. One unit is a button's side; `touch_constants.hpp` holds every size, distance, tint and timing.
-  `layout(width, height)` places the buttons for a window in pixels; `setArea` limits them to a part of the window
-  (the DS format's lower half; empty means the whole window, `inPanel()` says which), and `setSize` and `setOpacity`
-  are the player's settings. All three apply from the next `layout()`.
-- **Reach.** `reach()` is how far a finger reaches past a button's edge, in pixels: the buttons are used by feel, and
+  `layout(width, height)` places the buttons for a window in pixels; `frame().setArea` limits them to a part of the window
+  (the DS format's lower half; empty means the whole window, `inPanel()` says which), and `frame().setSizing` holds
+  the player's size and opacity. Both apply from the next `layout()`; `frame()` (`TouchLayout`) also gives the
+  controls and their places.
+- **Reach.** `frame().reach()` is how far a finger reaches past a button's edge, in pixels: the buttons are used by feel, and
   two buttons whose edges are closer than twice this would share fingers.
-- **Menus.** `setMenuOpen(true)` stops a touch from starting the stick, so the whole screen is the menu's to touch.
-  `setMenuActions(buttons)` shows one button per pad action the open menu asks for, up to `MaxMenuActions`; set it
-  every frame from the open menu. `menuActionButtons(map, actions)` turns the menu's declared actions
+- **Menus.** The game sets what it shows with `setScene(TouchScene)` every frame: the action, the care, the fight,
+  `menuOpen` (true stops a touch from starting the stick, so the whole screen is the menu's to touch) and
+  `menuActions` (one button per pad action the open menu asks for, up to `MaxMenuActions`). `menuActionButtons(map, actions)` turns the menu's declared actions
   (`Ui::promptActions`) into those buttons: the ones a thumb cannot already do (Accept and Back are the hub and Back,
   the d-pad is the menu's touch, Select and Start are the pills), shoulders first, then the face buttons, each once.
 - **The stick.** `VirtualStick` grabs the finger that lands in the stick's zone (the left half, or the band under a
@@ -73,7 +77,7 @@ button so its pointer events are not passed on.
 
 `FlingScroller` is one finger-scroll physics shared by the UI's lists (RmlUi) and the first start's screen (Dear
 ImGui). It moves a `ScrollTarget` (`offset()`, `maxOffset()`, `scrollTo()`), which each side adapts: `RmlTouchScroll`
-in `packages/engine/ui/src/touch_scroll/` and `scrollByDragging` in `apps/game/src/touch/imgui_touch_scroll.cpp`.
+in `packages/engine/ui/src/touch_scroll/` and `ImGuiTouchScroll::dragWindow` in `apps/game/src/touch/ImGuiTouchScroll.cpp`.
 
 - `press` remembers where the finger landed; `move` returns `DragStep::Started` on the move that passes the threshold
   (along the scroll axis, and at least as far along as across), `Continued` after it and `None` before it.
@@ -123,7 +127,7 @@ the touch buttons. `dsTarget(width, height, angle)` is 1 in that pose and 0 othe
 With a menu open in the panel, its bottom `MenuBandFraction` stays free of it: the stick and the contextual buttons
 live there, so the partner keeps walking on the game's half while the menu is read.
 
-The hinge's angle, the battery and the shake count come from Android (`apps/game/src/android/device_sensors.cpp`,
+The hinge's angle, the battery and the shake count come from Android (`apps/game/src/platform/android/DeviceSensors.cpp`,
 see [Android](../../architecture/android.md)).
 
 ## Tests

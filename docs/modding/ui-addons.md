@@ -61,6 +61,9 @@ up in the log; if it was the chosen interface, the game's own comes back and the
   missing), the game's own comes back and a notice at the top of the screen says why for a few seconds, in the player's
   language (not installed, cannot be read, has an error). The error's own words, for the addon's author, go to the
   log.
+- If the chosen interface loads but its scripts keep failing while the game runs (three errors), the game's own comes
+  back the same way, with a notice that it kept failing. The choice stays saved: the interface is tried again
+  on the next start ([Optional content](../architecture/optional-content.md)).
 - **Safe mode:** hold **Shift** while the game starts, or start it with `--safe-ui`. Only the game's own interface is
   used and the user's interfaces folder is not read. It is useful for getting back to a working game and choosing
   another interface.
@@ -68,7 +71,7 @@ up in the log; if it was the chosen interface, the game's own comes back and the
 ## Make an interface
 
 An interface is a folder with an `addon.yaml` and the documents of the screens it changes. The smallest example is in
-`examples/ui-addons/minimal/`: it changes only the pause box.
+`packages/content/examples/ui-addons/minimal/`: it changes only the pause box.
 
 ```text
 minimal/
@@ -91,7 +94,7 @@ screens:                 # the document that shows each screen you change
   pause_box: pause_box/document
 ```
 
-A plugin changes `type` and, instead of `screens`, gives the list of its documents (`examples/ui-addons/clock/`):
+A plugin changes `type` and, instead of `screens`, gives the list of its documents (`packages/content/examples/ui-addons/clock/`):
 
 ```yaml
 id: clock
@@ -108,19 +111,19 @@ documents:              # the documents it shows on top of the interface
   version before 1.0". A range can also be given: `">=0.12 <0.14"`. If the game has a version outside the range, the
   interface is not used and the notice says so.
 - `screens` names, for each screen you change, its document without the `.rml` extension, relative to the folder. The
-  screens you do not name keep the game's document. The list of screens is in `content/packs/game/ui/addon.yaml` and
+  screens you do not name keep the game's document. The list of screens is in `packages/content/packs/game/ui/addon.yaml` and
   in the [interface API](ui-api.md).
 - `documents` (plugins only) names its documents the same way. They are always shown, on top of the interface and
   without taking focus from the menu; the document itself decides when to hide its own part (the clock hides when the
   game's time is stopped). Its `.rcss` places it: `position: absolute` wherever you want, with `pointer-events: none`
   so the mouse still reaches the game. The minimap hides while something sits on top of it, so leave free the corners
   that each skin's HUD uses (the example clock goes at the top center).
-- The file's schema is in `content/schemas/ui_addon.schema.json`.
+- The file's schema is in `packages/content/schemas/ui_addon.schema.json`.
 
 ### The documents
 
 Each document is an [RmlUi](https://mikke89.github.io/RmlUiDoc/) `.rml` with its `.rcss` style and its Lua code, like
-the game's (`content/packs/game/ui/`). They can link the game's common styles (`ui/common/base.rcss`) with a relative
+the game's (`packages/content/packs/game/ui/`). They can link the game's common styles (`ui/common/base.rcss`) with a relative
 path.
 
 The screen's Lua code reads the game with the [interface API](ui-api.md): `ui.setting(...)`, the functions `partner`,
@@ -128,7 +131,7 @@ The screen's Lua code reads the game with the [interface API](ui-api.md): `ui.se
 events and the `on_show`, `on_tick`, `on_action`... handlers. To ask the game for something use the actions of those
 namespaces (`bag.use(3)`, `battle.command(2)`, `dialog.answer(0)`) or `ui.send(name, value)`.
 
-For your editor to complete the names, point the Lua server (LuaLS) at `content/schemas/ui_api/ui_api.d.lua`.
+For your editor to complete the names, point the Lua server (LuaLS) at `packages/content/schemas/ui_api/ui_api.d.lua`.
 
 ### What an interface can do
 
@@ -176,7 +179,7 @@ everything they read and send in the [interface API](ui-api.md):
 | `dialog` | The save dialog: a yes or no question, or a notice, over the saved games |
 | `naming_box` | The box that asks for a name, the player's or the partner's |
 
-The rest of the screens in `content/packs/game/ui/addon.yaml` can also be named in `screens`, but what they read is not
+The rest of the screens in `packages/content/packs/game/ui/addon.yaml` can also be named in `screens`, but what they read is not
 in the contract yet and may change between game versions.
 
 ### Battle
@@ -200,7 +203,7 @@ The interface only shows them and asks with the actions:
   finished it **must** call `battle.close()`, or the battle does not close.
 - The events also arrive with the screen hidden: draw only if `ui.is_visible(document_name)`.
 
-A plugin can show something extra during the battle without changing its screen. `examples/ui-addons/battle_hp/` puts
+A plugin can show something extra during the battle without changing its screen. `packages/content/examples/ui-addons/battle_hp/` puts
 at the bottom center, where no skin puts anything from the battle, the HP of all the fighters while the fight lasts,
 and moves aside while the bag is open: it reads `battle.state()` and `battle.fighters()` and redraws with
 `battle.started`, `battle.ended`, `battle.phase` and `battle.changed`. It sends nothing to the game.
@@ -242,7 +245,7 @@ boxes does not have to send anything. If it wants to run them (with the mouse, w
 actions: `story.advance()`, `story.choose(option)` and `story.cancel()` while the box waits; `dialog.answer(option)`
 and `dialog.cancel()`; `naming.write(letters)`, `naming.erase()` and `naming.accept()`.
 
-A plugin can show something extra next to the story without changing its boxes. `examples/ui-addons/story_log/` keeps
+A plugin can show something extra next to the story without changing its boxes. `packages/content/examples/ui-addons/story_log/` keeps
 the last pages that have been said, with who said them, and shows them on the right, between the minimap and the
 partner's bars, where it covers nothing from any skin, while the text box is open: it reads `story.textbox()` and
 redraws with `story.text` and `story.changed`. It sends nothing to the game.

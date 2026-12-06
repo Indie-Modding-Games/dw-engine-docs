@@ -12,11 +12,11 @@ game.
 | Part | Where | What it does |
 |---|---|---|
 | Facts | `packages/engine/rhi/src/system_facts.cpp` | Reads the computer: every Vulkan device of a fresh instance (properties, driver id, features, largest device-local heap), the system's display adapters with or without a Vulkan driver, implicit layers, remote session, virtual machine, laptop |
-| Reasons | `packages/engine/rhi/src/gpu_diagnosis.cpp` | Pure function `diagnose(facts)`: reason codes, most actionable first, with their values. Unit tests per case in `rhi/tests/gpu_diagnosis_test.cpp` |
+| Reasons | `packages/engine/rhi/src/RhiGpuDiagnosis.cpp` | Pure function `diagnose(facts)`: reason codes, most actionable first, with their values. Unit tests per case in `rhi/tests/gpu_diagnosis_test.cpp` |
 | JSON | `diagnosisJson` | `dwe-game --check-system` prints it as `diagnosis=<json>`; a failed start writes `dwe-diagnosis 1 <json>` to the game's log |
 | Advice | `apps/launcher/src-tauri/src/diagnosis.rs` | Turns each code into step keys and buttons (driver pages, Windows graphics settings), builds the report "Copy details" copies; cargo tests |
 | Text | `apps/launcher/ui/js/app.js` (`adviceBlock`), `ui/js/i18n/*.js` (`why.*`) | What happened, why, the numbered steps, the buttons, what the game does meanwhile, the other reasons, the collapsed details, in 9 languages |
-| In game | `content/packs/game/ui/software_notice`, `localization/*/software_notice.yaml` | The notice names the reason the launcher passed in `DWE_GRAPHICS_REASON` (`code\|key=value\|…`), or, in compatible mode without the launcher, the game's own first reason |
+| In game | `packages/content/packs/game/ui/software_notice`, `localization/*/software_notice.yaml` | The notice names the reason the launcher passed in `DWE_GRAPHICS_REASON` (`code\|key=value\|…`), or, in compatible mode without the launcher, the game's own first reason |
 
 When the launcher narrows the drivers to its software one (`VK_DRIVER_FILES`), the game cannot see the real card any
 more: the reason then comes from the launcher's own check, made before narrowing.

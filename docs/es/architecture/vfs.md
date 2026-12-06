@@ -41,12 +41,12 @@ dependencies:
 | `api` | En `mods` y `user` | Versión de la API de Lua que piden sus scripts: `1.x` (cualquier 1.y) o `1.4` (la 1.4 o posterior) ([script](../modules/engine/script.md)). Obligatoria en las capas `mods` y `user`: un mod con ficheros de Lua sin ella se deja fuera, y uno solo de datos se monta con un aviso (los escritos antes de exigirla); los paquetes del motor pueden omitirla |
 
 Una clave desconocida es un error, para que una errata no pase desapercibida. El formato también está como JSON
-Schema en [`content/schemas/pack.schema.json`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/pack.schema.json), para editores y herramientas.
+Schema en [`packages/content/schemas/pack.schema.json`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/pack.schema.json), para editores y herramientas.
 
 ### Esquemas de los documentos
 
-`schemas` dice qué JSON Schema de `content/schemas/` sigue cada documento YAML. Cada clave es el nombre de un esquema
-(`map` es `content/schemas/map.schema.json`) y su valor, la lista de **patrones de ID** de los documentos que lo
+`schemas` dice qué JSON Schema de `packages/content/schemas/` sigue cada documento YAML. Cada clave es el nombre de un esquema
+(`map` es `packages/content/schemas/map.schema.json`) y su valor, la lista de **patrones de ID** de los documentos que lo
 siguen. En un patrón, `*` es cualquier texto dentro de un segmento y `**`, cualquier texto aunque cruce `/`:
 
 ```yaml
@@ -102,16 +102,16 @@ copiar el mapa ([parches](../formats/maps.md#parches)).
 ## Tablas por entradas
 
 Las tablas de contenido no se sustituyen enteras: se **componen entrada a entrada**, para que un mod añada un Digimon
-o un mapa sin copiar la tabla (`readComposedTable`, `packages/engine/assets/include/dwe/assets/table_composition.hpp`). Hay seis
+o un mapa sin copiar la tabla (`readComposedTable`, `packages/engine/assets/src/TableComposition.hpp`). Hay seis
 clases de tabla: Digimon, raise, mapas, objetos, técnicas y evolución (`composedTableKinds`,
-`packages/engine/assets/include/dwe/assets/table_kinds.hpp`). De cada clase se componen su tabla de siempre (`data/digimon`,
+`packages/engine/assets/src/AssetsTableKinds.hpp`). De cada clase se componen su tabla de siempre (`data/digimon`,
 `data/raise`, `data/maps`, `data/items`, `data/moves` y `data/evolution`) y cualquier otra que un ruleset nombre con
 el rol de la clase en sus `tables` (`raise: data/hard_raise`). El juego y `dwx validate` componen las mismas
 (`composedTablesOf`). El resto de assets sigue la regla de la pila: gana el de más arriba.
 
 ### IDs de contenido
 
-Cada entrada se nombra por su id de contenido (`ContentId`, `packages/engine/assets/include/dwe/assets/content_id.hpp`):
+Cada entrada se nombra por su id de contenido (`ContentId`, `packages/engine/assets/src/ContentId.hpp`):
 
 - **Originales:** su nombre estable de siempre, sin espacio de nombres (`species_a`, `twna01`). Es el que ya escribe
   `dwx extract` y leen las herramientas, así que no cambia.
@@ -154,7 +154,7 @@ su fichero sigue estando.
 ### Un Digimon nuevo trae su contrato
 
 Un Digimon que añade un paquete (un id con espacio de nombres) tiene que traer el contrato de su modelo,
-`digimon/<paquete>/<nombre>/contract.yaml` ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/model_contract.schema.json)): es contra lo
+`digimon/<paquete>/<nombre>/contract.yaml` ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/model_contract.schema.json)): es contra lo
 que se comprueba su modelo, porque no hay un original con el que compararlo. Sin él, el juego no carga la tabla
 (`loadDigimonTable`) y `dwx validate` da un problema (`requireNewSpeciesContracts`).
 
@@ -175,9 +175,9 @@ con un aviso en el registro que nombra su id y la cantidad ([inventario](../modu
 
 Lo que se ve de una entrada nueva sale de la tabla de textos del paquete, `text/<idioma>/<id del paquete>.yaml`, con
 la clave `<bloque>.<nombre>`: `digimon_names.pebblemon`, `map_names.meadow` (`addedEntryTextKey`,
-`packages/engine/localization/include/dwe/localization/catalog.hpp`). Los originales siguen con sus claves numeradas.
+`packages/engine/localization/src/LocalizationCatalog.hpp`). Los originales siguen con sus claves numeradas.
 
-Un ejemplo completo está en [`tests/mods/example_mod`](../modules/tests/mods.md).
+Un ejemplo completo está en [`packages/testing/mods/example_mod`](../modules/tests/mods.md).
 
 ## Dependencias
 

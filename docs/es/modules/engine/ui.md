@@ -30,20 +30,20 @@ capa `user`; [imágenes personalizadas](../../guides/custom-images.md)), dibuja 
 original, así que rectángulos, sprites y maquetación no cambian y solo gana detalle. Una que no mide la original por
 un entero, igual en los dos ejes, se descarta con un aviso en el log; `imageSize` da también el tamaño dibujado. Los
 tests: `tests/image_replacement_tests.cpp`. Detalles en
-[docs/architecture/ui.md](../../architecture/ui.md); cómo editar menús en
-[docs/guides/edit-menus.md](../../guides/edit-menus.md).
+[apps/docs/architecture/ui.md](../../architecture/ui.md); cómo editar menús en
+[apps/docs/guides/edit-menus.md](../../guides/edit-menus.md).
 
 El HUD enseña el minimapa como un disco alrededor del jugador, con el norte arriba: el decorador `minimap-disc`
 (`src/minimap_disc.*`, registrado como `original-box`) pinta el disco con la imagen de `buildMinimap` y su aro, liso
 con brillo (`plain`, aspecto moderno) o con las franjas del borde de las ventanas del original (`original`); el
-cálculo de la ventana y de los marcadores (`minimapDiscView`, `locateOnDisc`) está en `dwe/ui/minimap.hpp`
+cálculo de la ventana y de los marcadores (`minimapDiscView`, `locateOnDisc`) está en `UiMinimap.hpp`
 ([ui.md](../../architecture/ui.md#minimapa)). La N del norte va sobre el aro en una insignia opaca en los dos aspectos
 (negra con borde cian claro en el original), así que se lee y no cruza el aro (`hud_fit_tests.cpp`).
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
-| Minimapa redondo | No existe | Disco del mapa centrado en el jugador, norte (−Z) arriba, radio de vista de 800 a 1800 unidades según el mapa; compañero en el borde (90 % del radio) si queda fuera; aro `plain` o `original` | `minimap_tests.cpp` («the round minimap's view…», «…window is centred on the player, north-up», «a marker lands on the disc…»), `minimap_disc_tests.cpp`, `ui_tests.cpp` («…round the player, north-up») | Mejora (opción) |
-| Salidas del minimapa | Sin minimapa; una celda cambia de mapa si es de warp 110-119 (`tamer.c: checkMapInteraction` toma `MAP_WARPS`) o de paso 51-79 cuya sección de script acaba en `warp_to` (`callScriptSection` y luego `map.c: scriptTickChangeMap`), como el borde sur de gias00 (sección 51: a miha04a o miha04b) | Salidas en naranja: las celdas de warp con destino más las de paso que `Field::stepExits` decide que llevan a otro mapa ahora (`minimapGridOf(map, stepExits)`), redibujado cuando un trigger las cambia; 132 mapas tienen celdas así (10144 celdas) que el minimapa pintaba como suelo. Las celdas de confirmar (puertas en las que se pulsa) siguen como suelo | `minimap_tests.cpp` («a map's collision becomes a minimap grid»), `field_tests.cpp` («…refreshing decides the map's step cells again») | Mejora (opción) |
+| Minimapa redondo | No existe | Disco del mapa centrado en el jugador, norte (−Z) arriba, radio de vista de 800 a 1800 unidades según el mapa; compañero en el borde (90 % del radio) si queda fuera; aro `plain` o `original` | `minimap_tests.cpp` («the round minimap's view…», «…window is centred on the player, north-up», «a marker lands on the disc…»), `minimap_disc_tests.cpp`, `HudMinimapTests.cpp` («…round the player, north-up») | Mejora (opción) |
+| Salidas del minimapa | Sin minimapa; una celda cambia de mapa si es de warp 110-119 (`tamer.c: checkMapInteraction` toma `MAP_WARPS`) o de paso 51-79 cuya sección de script acaba en `warp_to` (`callScriptSection` y luego `map.c: scriptTickChangeMap`), como el borde sur de gias00 (sección 51: a miha04a o miha04b) | Salidas en naranja: las celdas de warp con destino más las de paso que `Field::stepExits` decide que llevan a otro mapa ahora (`minimapGridOf(map, stepExits)`), redibujado cuando un trigger las cambia; 132 mapas tienen celdas así (10144 celdas) que el minimapa pintaba como suelo. Las celdas de confirmar (puertas en las que se pulsa) siguen como suelo | `minimap_tests.cpp` («a map's collision becomes a minimap grid»), `ScriptWarpStoryTests.cpp` («…refreshing decides the map's step cells again») | Mejora (opción) |
 
 `world_map.hpp` pinta el [mapa de la isla](../apps/game.md#mapa-de-la-isla) con valores sueltos (zonas, caminos y su
 aspecto), sin saber nada de mapas ni del juego: `paintWorldMap` dibuja el mar, la tierra de cada zona (apagada si no
@@ -61,7 +61,7 @@ como un valor que un hijo puede volver a poner (las entradas no disponibles del 
 página del jugador), y esos hijos se veían solos los cinco frames del contorno, como el «Dormir» fantasma al cerrar el
 menú. No se oculta con `visibility`: un elemento oculto no toma el foco, y una caja lo toma antes de abrirse.
 
-`Ui::overflowingTexts()` (`text_fit.cpp`) da los textos que no caben en los documentos que se ven: cada texto que el
+`Ui::overflowingTexts()` (`text_fit/TextOverflows.cpp`) da los textos que no caben en los documentos que se ven: cada texto que el
 jugador ve se compara con la caja dibujada que lo rodea (fondo opaco, decorador, borde, o el marco de piezas de un
 cuadro), con lo que lo recorta y con la ventana, y luego con los bordes de las cajas y los textos de al lado. Lo que
 tapa una caja opaca posterior no cuenta. El margen es un píxel del original (3dp). Lo usan el paso de autotest
@@ -84,5 +84,5 @@ confirmar, Ctrl para cancelar) en una tecla dibujada; con un mando, el botón fr
 con las letras de su familia, las cuatro formas del mando del original o, para un mando desconocido, solo su posición.
 Cambian en vivo al tocar otro dispositivo. Los 33 textos del original que nombran un botón con un carácter (○ □ △ ×,
 que la fuente moderna no tiene y salían como cuadros) pasan por el mismo sistema en la caja de la historia, y los
-textos propios escriben `{prompt:<acción>}`. Detalles en [docs/architecture/ui.md](../../architecture/ui.md),
+textos propios escriben `{prompt:<acción>}`. Detalles en [apps/docs/architecture/ui.md](../../architecture/ui.md),
 «Glifos de botones».

@@ -26,7 +26,7 @@ build/<preset>/apps/dwx/dwx extract --cache <folder> <image>
 With the image outside the repository, from the container:
 
 ```sh
-DWE_DISC="/path/to/disc.bin" scripts/dev.sh test -R dwx   # includes the test with the real disc
+DWE_DISC="/path/to/disc.bin" packages/tooling/dev.sh test -R dwx   # includes the test with the real disc
 ```
 
 ## What it does
@@ -46,11 +46,11 @@ DWE_DISC="/path/to/disc.bin" scripts/dev.sh test -R dwx   # includes the test wi
    if an asset does not open, it lists it and ends with an error. Schemas, references and contracts are not looked at
    here; that is what `dwx validate` is for.
 6. It prints the summary: total, extracted, partial and pending files, bytes covered and number of outputs.
-7. It runs the **bundled recipes** (`content/enhance/*.recipe.yaml`, built into `dwx` when it is compiled): today only
+7. It runs the **bundled recipes** (`packages/content/enhance/*.recipe.yaml`, built into `dwx` when it is compiled): today only
    `ui_original`, which enlarges ×4 with `index_scale` in `edge` mode the UI images drawn by the original look
    (icons, frames, clock, bars). The two title-screen images are not included: the look smooths them with the
    models' texture upscaler (`upscale: smooth` in `skin.yaml`; since version 14). It writes the `ui_original` package, of layer `remaster`, **next
-   to** the base package (`--out content/base` gives `content/ui_original`) and prints where:
+   to** the base package (`--out content/base` gives `packages/content/ui_original`) and prints where:
    `Upscaled pack: <folder> (5 images grown 4x, 0 not in the base pack)`. The images keep their asset id, so
    they cover those of the base, and their `_meta.yaml` gains `scale: 4`; the look measures its sprites in original pixels and
    sees them sharper, at the same size on screen. An image that the disc does not carry is skipped. It is a deterministic,
@@ -247,7 +247,7 @@ content/base/
 
 ### Schemas
 
-Each YAML document the extractor writes has its JSON Schema in `content/schemas/`, and the base's `pack.yaml`
+Each YAML document the extractor writes has its JSON Schema in `packages/content/schemas/`, and the base's `pack.yaml`
 says which one each follows ([`schemas` rules](../architecture/vfs.md#document-schemas)):
 
 | Schema | Documents |
@@ -416,7 +416,7 @@ maps.
 The movies are most of the time: when extracting, each of the 13,089 frames only goes through the VLC stage
 (`decodeBitstream`, to check its bitstream); the IDCT runs only once, when writing the Y4M, and 1.1 GB is written.
 The movies' bitstreams and their WAVs (about 200 MB) stay in memory until the package is written.
-`packages/formats/src/video/mdec.cpp` is compiled optimized in debug too, like `sha1.cpp`; without that it was almost 9 min.
+The MDEC decoder (`packages/formats/src/video/VideoMdec.cpp`, `VideoMdecBitstream.cpp`, `MdecVlc.cpp`) is compiled optimized in debug too, like `sha1.cpp`; without that it was almost 9 min.
 
 With `dwx` built in release (`linux-clang-release`), the whole extraction takes about 15 s. Measurements from the close of
 phase 1 (2026-10-20, host shared with other builds): 2 min 40 s to 3 min in `ci`, 15 s in release.

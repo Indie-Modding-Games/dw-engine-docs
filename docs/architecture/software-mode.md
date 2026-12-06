@@ -62,7 +62,7 @@ They are in Options > Graphics in every mode, after vertical sync, and saved in 
 | Option | Values | What it does |
 |---|---|---|
 | Automatic quality (`auto_quality`) | on, off | The tuner above |
-| Render scale (`render_scale`) | 100, 75, 50 | The scene pass draws at that fraction of the window (`FrameDesc::sceneScale`, `sceneTargetExtent`) and the post pass stretches it, nearest texel; the UI stays at the window's size. A frame without a post pass gets the renderer's own (a `SceneGrade` with neutral values). Mouse walking scales the pointer to the scene (`FieldScene::pickGround`) |
+| Render scale (`render_scale`) | 100, 75, 50 | The scene pass draws at that fraction of the window (`FrameDesc::sceneScale`, `sceneTargetExtent`) and the post pass stretches it, nearest texel; the UI stays at the window's size. A frame without a post pass gets the renderer's own (a `SceneGrade` with neutral values). Mouse walking scales the pointer to the scene (`FieldCamera::pickGround`) |
 | Frame limit (`frame_limit`) | off, 60, 30 | The game loop sleeps to keep frames at most that many a second (`FrameLimiter`); a late frame does not make the next ones hurry |
 
 `--graphics scale=100|75|50,fps=off|30|60,auto=on|off` sets them for one run.
@@ -81,7 +81,7 @@ Vulkan 1.2 path (`software_notice.kind`).
 ## Weak graphics cards and presets
 
 A graphics card that runs the game but may struggle, an integrated one or one on the compatible Vulkan 1.2 path
-(`game.cpp`, `weakGpu`), starts the options the player has not chosen from the **Balanced** preset and turns
+(`platform/AutoQuality.cpp`, `weakGpu`), starts the options the player has not chosen from the **Balanced** preset and turns
 automatic quality on unless the player turned it off. `SlowFrameWatch` (`software_mode.hpp`) then looks at 5 s
 windows while a field is on screen: when most frames take longer than 25 ms (under 40 fps) it steps one preset
 lighter, waits 3 s and never steps back up. A discrete card on the Vulkan 1.3 or 1.4 path starts exactly as before,

@@ -100,11 +100,11 @@ returns to the title screen (`script_interp.c: 516-520`, `main.c: main: 3522-352
 | `SaveSummary` (header) | `packages/game/save` | What the list shows: tamer, partner species and nickname, map. See [3.3](#33-the-slots) |
 | `SaveSlots` | `packages/game/save` (exists) | List, load, load from the copy, save. No behavior changes |
 | `AppFlow` | `apps/game` (`app_flow.hpp`, a template over the game so it can be tested without a window) | The app's state machine: `Title` → `Playing` → `Title`. It creates and destroys the game in play; the previous one goes away before the new one is created |
-| `PlaySession` | `apps/game` (`play_session.{hpp,cpp}`) | Everything that lives as long as a game lasts: `GameSession`, `FieldScene`, the battle, the partner menu, the HUD and the tuning panel. It is built whole from a slot or from a new game and destroyed whole. The script VM belongs to the app: its game commands are queued in `SessionCommands` and, with no game, discarded with a warning |
+| `PlaySession` | `apps/game` (`play_session.{hpp,cpp}`) | Everything that lives as long as a game lasts: `GameSession`, `FieldFeature`, the battle, the partner menu, the HUD and the tuning panel. It is built whole from a slot or from a new game and destroyed whole. The script VM belongs to the app: its game commands are queued in `SessionCommands` and, with no game, discarded with a warning |
 | `SaveFlow` | `apps/game` (`save_flow.{hpp,cpp}`) | The **game's slot** (the one chosen when starting or continuing, or none) and the player's saves: sleep, machine, end of the game. It publishes the result for the interface |
-| Documents | `content/packs/game/ui/` | `main_menu` (the title screen), `save_slots` (slot list), `dialog` (yes/no and notices, shared), `sleep_menu`, `pause_menu` (with "Sleep" and "Return to title") |
-| Texts | `content/packs/game/localization/{en,es}/` | `save.yaml` (extended), `main_menu.yaml`, `pause_menu.yaml` |
-| Routes | `tests/autotest/`, `apps/game/src/autotest.cpp` | The save routes ([section 6](#6-routes-and-tests)) |
+| Documents | `packages/content/packs/game/ui/` | `main_menu` (the title screen), `save_slots` (slot list), `dialog` (yes/no and notices, shared), `sleep_menu`, `pause_menu` (with "Sleep" and "Return to title") |
+| Texts | `packages/content/packs/game/localization/{en,es}/` | `save.yaml` (extended), `main_menu.yaml`, `pause_menu.yaml` |
+| Routes | `packages/testing/autotest/`, `apps/game/src/autotest/` | The save routes ([section 6](#6-routes-and-tests)) |
 
 `packages/game/save` still does not know the systems ([rule 4](dependency-rules.md)): the summary is filled in by the app when saving.
 The interface talks to the app the way it already does, with `ui.send` and published settings (`ui.md`, "Commands and settings").
@@ -118,7 +118,7 @@ startup ──► Title ──(New game / Continue)──► Playing ──(Back
 ```
 
 - **Title**: no game. The title screen is drawn over black, like the original (`ui.md`, table of the original look). There
-  is no `GameSession` or `FieldScene`.
+  is no `GameSession` or `FieldFeature`.
 - **Playing**: one `PlaySession`. Entering `Playing` is always building a new `PlaySession`; leaving is
   destroying it. That way **reloading in the middle of a game** is leaving to `Title` and entering again: there is no need for a "warp to
   any place" or to undo state by hand, and whatever the previous game left (queued scripts, battle,
@@ -129,8 +129,8 @@ startup ──► Title ──(New game / Continue)──► Playing ──(Back
 - `--new-game`, `--load`, `--start` and routes without `main_menu: true` go straight into `Playing`, with no title screen.
   When entering from the title screen, the loading time does not count as play time (there is no burst of ticks).
 
-**Returning to the field** when loading: `FieldScene::create` with the saved map and position, as startup already does
-with `--load` (`apps/game/src/game.cpp: runGame`). The partner appears where it was. The original's repositioning when the
+**Returning to the field** when loading: `FieldFeature::create` with the saved map and position, as startup already does
+with `--load` (`apps/game/src/remote/ControlLoads.cpp`, `flow/GameStarts.cpp`). The partner appears where it was. The original's repositioning when the
 partner collides with an NPC (`main.c: initializeLoadedMap: 3821-3857`) is not done.
 
 ### 3.3 The slots
@@ -144,7 +144,7 @@ partner collides with an NPC (`main.c: initializeLoadedMap: 3821-3857`) is not d
   folder (`PlayStart::withoutSaving`): that game writes nothing, neither saves nor autosaves, as its
   question warns.
 - **Autosave and slot**: the autosave **writes the game's slot**, the same one as the player's saves
-  (`GameSession::writeRequestedAutosave`), with its atomic write and the previous game in `.bak`. Saving and
+  (`SessionAutosave::writeRequested`), with its atomic write and the previous game in `.bak`. Saving and
   autosaving are a single game: there are no two files to choose from. Without a slot (a new game outside the title screen) it goes
   to the first empty one; it never writes over another game; with no empty ones it is skipped and the notice says so (rules in
   [save.md](save.md#slots-autosave-and-backups)). The "Autosave" option (Yes/No, in the title screen's and the game's
@@ -233,15 +233,15 @@ list. The original erases the card file without a copy (`main_menu.c: tickMainMe
 
 ### 3.6 Sleep
 
-`pause_menu` gains **"Sleep"**, active only if `Partner::canSleep()` (the original grays it out the same way) and the menu
+`pause_menu` gains **"Sleep"**, active only if `PartnerRest::canSleep()` (the original grays it out the same way) and the menu
 could be opened over the field: no combat or fade (`tamer.c: 517-528`). On choosing it, like `partner.c: partnerTickSleep`:
 
 1. The menu closes, the partner comes up to the player and both play their sleep animations (`sleep.scene`,
    [game module](../modules/apps/game.md#sleeping)); then the screen fades to black: `sleep.fade.out_frames` (40)
    original frames, with the stepped curve
    of `fade.c` (the step is `160 / (frames + 1)`, the same calculation that gives the 7 of the map change). On the
-   last frame, `GameSession::fallAsleep` (the clock jumps to the morning; it already existed). `SleepScreen`
-   (`apps/game/src/sleep_screen.cpp`) carries it; the clock waits, the field goes on without the player and the pause menu does not open
+   last frame, `SessionActivities::fallAsleep` (the clock jumps to the morning; it already existed). `SleepScreen`
+   (`apps/game/src/sleep/sleep/`, with `SleepRun` and `SleepField`) carries it; the clock waits, the field goes on without the player and the pause menu does not open
    on top.
 2. If the game has a slot, `sleep_menu`: "Go to sleep" / "Save and go to sleep". Cancel does nothing, like the original.
    Without a slot nothing comes up.
@@ -249,7 +249,7 @@ could be opened over the field: no combat or fade (`tamer.c: 517-528`). On choos
    (`SaveSlots::list`): if it no longer holds this game, it asks or warns instead of writing over it ([4](#4-errors)). If it
    fails, a notice with the error and back to step 2. The questions start on "No".
 4. Fade in of `sleep.fade.in_frames` (40) frames. On frame `sleep.fade.control_frame` (35) the player
-   regains control, the clock goes on and `GameSession::wakeUp` runs the special wake-up evolutions
+   regains control, the clock goes on and `SessionActivities::wakeUp` runs the special wake-up evolutions
    (`SessionSystem::afterWakeUp`): the save of step 3 saves the partner from before evolving, like the original.
    The last frames of the fade are drawn with the player already moving and the pause menu does not open until it ends
    (`FADE_PROTECTION`).
@@ -259,7 +259,7 @@ message, like the original; the autosave notice, if it comes up, is separate.
 
 ### 3.7 Save machine and end of the game
 
-`SaveMachine` (`apps/game/src/save_machine.cpp`) opens the machine when the elder's house script calls
+`SaveMachine` (`apps/game/src/save/machine/SaveMachine.cpp`) opens the machine when the elder's house script calls
 routine 48 (`StorySceneGlue`; the script continues when it closes) or with the debug aid `save_machine("")`. Its menus
 are those of `main_menu.c: openSaveMachine` and `tickMainMenu` 0x3C to 0x46, in `SaveMachineFlow`
 (`save_machine_flow.{hpp,cpp}`, without interface):
@@ -286,7 +286,7 @@ machine is open. The boxes are the original's, where the original draws them (`u
 looks). The registered ones fight in versus mode (`BattleRegistry`). The end-of-game
 save (routine 54, `gameClearSave`) is done: it marks the game as finished (`cleared: true` in the `field` section,
 the `MAIN_STATE` 2), saves it with the city from `getFileCityTopMap` as the return map and the player's position, and when
-it is loaded the ED2 movie plays before the field (`packages/session/include/dwe/session/game_clear.hpp`, `SaveMachine::openClearSave`); the
+it is loaded the ED2 movie plays before the field (`packages/session/src/SessionGameClear.hpp`, `SaveMachine::openClearSave`); the
 machine and the sleep menu go back to `MAIN_STATE` 1.
 
 ### 3.8 Save, return to the title screen and quit the game
@@ -300,7 +300,7 @@ the game ([1.6](#16-returning-to-the-title-screen)). It does not change rules an
 [in-game options](../modules/apps/game.md#in-game-options)) (in
 the modern one they are also on the main page; in the original, where the icon grid stays faithful, it is the
 visible place). With `quick_save` → `PlaySession::quickSave` writes the game
-to the adventure's manual slot (`GameSession::homeSlot`: the one that loaded it or the one it last saved to) or, in a
+to the adventure's manual slot (`SessionSaves::homeSlot`: the one that loaded it or the one it last saved to) or, in a
 new game that has not saved yet, to the first free manual slot; with no free slots, a `dialog` warns about it
 (`save.slots.full`) and a write failure does too (`save.failed`). It works at any moment when the menu can be
 opened (never during a sleep, a combat or a care scene, like `to_title`), shows the save notice
@@ -403,12 +403,12 @@ second count as the same, so saving one over the other does not ask.
 
 ## 6. Routes and tests
 
-**Routes** (`tests/autotest/`):
+**Routes** (`packages/testing/autotest/`):
 
 - `route-save-load` starts a new game in `slot_01` from the title screen, walks to the elder's house, moves the clock on
   and saves with the debug command; the gate then runs `route-save-load-check`, which loads that slot from the same saves
   folder and checks the map, the position, the partner, the clock and the bag (`follow_up_routes` in
-  `scripts/gate/route_jobs.sh`). Both run in `en` and `es`.
+  `packages/tooling/gate/route_jobs.sh`). Both run in `en` and `es`.
 - `route-sleep-save` ([3.6](#36-sleep)): a new game, the clock run on until the partner is sleepy, "Sleep" and "Save and go to sleep".
 - `route-save-actions` ([3.8](#38-save-return-to-the-title-screen-and-quit-the-game)): quick save, back to title and quit.
 

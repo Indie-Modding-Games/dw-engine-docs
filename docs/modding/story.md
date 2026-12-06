@@ -39,8 +39,8 @@ Lua comments.
 The entities that are not NPCs are `story` constants: `story.PLAYER` (the player's character, `tamer` in the listing)
 and `story.PARTNER` (the partner).
 
-The table lives in a single place, `packages/formats/src/script/story_api_names.cpp`, and the words that no generated
-name may contain, in `ForbiddenNameWords` (`packages/formats/include/dwe/formats/script/story_api_names.hpp`). A test
+The table lives in a single place, `packages/formats/src/script/ScriptStoryApiNames.cpp`, and the words that no generated
+name may contain, in `ForbiddenNameWords` (`packages/formats/src/ScriptStoryApiNames.hpp`). A test
 goes through all the commands and their operands, and the converter and disc tests look at each generated module.
 
 ## Text keys
@@ -174,7 +174,7 @@ camera, the texts, the sound, the waits and the rest of the state.
 
 The story works with numbers (triggers 0–799, variables 0–255). `story/names.yaml` of the `game` pack gives a label to
 those the engine uses for something (medals, items on the player's page, music…), so that the tools show them by name
-([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/story_names.schema.json)):
+([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/story_names.schema.json)):
 
 ```yaml
 triggers:

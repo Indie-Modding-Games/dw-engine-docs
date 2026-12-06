@@ -29,7 +29,7 @@ Las reglas que no cambian ([dependencias](dependency-rules.md), [tubería de ass
 
 ```
 formats/
-├─ include/dwe/formats/
+├─ src/            headers públicos en la raíz, con el nombre de su carpeta (DiscImage.hpp, ImageTim.hpp, ModelTmd.hpp)
 │  ├─ disc/        imagen (BIN/CUE, ISO), ISO9660, tabla de ficheros, lectura por sectores
 │  ├─ image/       TIM, packs de TIM
 │  ├─ model/       TMD, MMD, animaciones, esqueletos
@@ -39,8 +39,8 @@ formats/
 │  ├─ effect/      EFE
 │  ├─ audio/       VHB (VH+VB), bancos empaquetados, SEQ
 │  ├─ video/       STR (MDEC + XA)
-│  └─ exe/         PS-X EXE, tablas del ejecutable, overlays
-├─ src/
+│  ├─ exe/         PS-X EXE, tablas del ejecutable, overlays
+│  └─ yaml/, bytes/ lectores y escritores compartidos
 └─ tests/
 ```
 
@@ -244,7 +244,7 @@ Salida: un PNG del fondo por paleta, YAML con cámara, luces, warps, NPC y colis
 |---|---|---|
 | `dwx verify <fichero>` | Imagen o ejecutable → informe | SHA-1 y versión conocida |
 | `dwx extract <imagen> [--out content/base] [--force]` | Disco → fuente | Versión y tablas por el ejecutable; un extractor por tipo de fichero (imágenes, tablas, mapas, colisión de arenas, audio, efectos); informe de cobertura con duplicados; el motor monta el resultado ([detalle](../formats/extract.md)) |
-| `dwx validate <paquete>` | Fuente | Esquemas de `content/schemas/`, referencias rotas, contrato de cada Digimon (esqueleto y animaciones) y que el motor abre cada asset, como mod; `--engine` para los del juego ([detalle](assets-pipeline.md#dwx-validate)) |
+| `dwx validate <paquete>` | Fuente | Esquemas de `packages/content/schemas/`, referencias rotas, contrato de cada Digimon (esqueleto y animaciones) y que el motor abre cada asset, como mod; `--engine` para los del juego ([detalle](assets-pipeline.md#dwx-validate)) |
 | `dwx cook <paquete> -o <carpeta>` | Fuente → cocinado | Manifiesto e ids del paquete; cada PNG decodifica, cada GLB tiene una cabecera válida; el paquete cocinado da los mismos ids ([detalle](assets-pipeline.md#cocinar)) |
 | `dwx pack <paquete> -o <fichero.pak>` | Fuente o cocinado → `.pak` con su manifiesto | Manifiesto e ids del paquete; el archivo se vuelve a leer entero y cada entrada coincide con su SHA-1 ([formato](../formats/pak.md)) |
 

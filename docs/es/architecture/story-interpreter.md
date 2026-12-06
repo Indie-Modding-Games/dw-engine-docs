@@ -150,7 +150,7 @@ forma de sustituir **una sola sección** sin copiar el script entero ([Q2](#q2-u
     dice (`story patches: script 49 section 0x0051 runs B; A loses`). El `original` es siempre la sección del módulo,
     no la del parche que perdió: los parches no se encadenan.
   - **Errores:** un parche que no carga, sin `script` válido o con una sección fuera de 0–65535 se deja fuera con un
-    error en el log; el juego sigue con la sección del módulo. `StoryLuaHost::patchOf` dice qué parche corre una
+    error en el log; el juego sigue con la sección del módulo. `StoryModules::patchOf` dice qué parche corre una
     sección (para el control remoto y el log de depuración `[mod:story]`).
   - Un parche no lleva la cabecera de `dwx` (`-- dwx lua N`): lo escribe una persona, no el emisor.
 
@@ -270,7 +270,7 @@ pendientes de todas las secciones en espera pasan de **256**; el disco no pasa d
   [localizadores](#localizadores-del-bucle-y-del-cambio-de-mapa)).
 - Mientras la sección «congela» (`scriptPauseGame`, primera orden que la llama), el reloj del juego para, el jugador
   y el compañero no responden y la cámara se suelta. Es el mismo contrato que ya tiene `Field` para los cambios de
-  mapa (`Field::gameTimeRan`).
+  mapa (`FieldTiming::gameTimeRan`).
 
 ### Localizadores del bucle y del cambio de mapa
 
@@ -325,7 +325,7 @@ Comprobado en el decomp (solo lectura) para este diseño:
   de depuración (`battle_trigger`) monta un combate con NPC del mapa; el puerto `StoryBattlePort` lo
   generaliza y devuelve el resultado. Las consecuencias (derrota → `0x4DE`, huida → warp) son del runner.
   Sin rival predefinido, el rival es el NPC cuya sección abrió el último toque o charla (`TALKED_TO_ENTITY`,
-  `StoryAdapter::talkedTo`). Tras un combate del que se puede huir (disparador 1 sin poner) el rival sale del mapa
+  `StoryNpcContacts::talkedTo`). Tras un combate del que se puede huir (disparador 1 sin poner) el rival sale del mapa
   hasta que este se vuelve a cargar (`battle_main.c`: los NPC en pantalla quedan con `isOnMap` 0); tras uno fijo se
   queda, como el `species_a` de mayo00.
 
@@ -608,7 +608,7 @@ toca a los mods es de la fase 5.
 ### Paridad contra el original (trazas)
 
 La paridad contra el original se comprueba con trazas: `dwe-game --trace <fichero>` escribe las posiciones, los combates y
-los botones de cada tick, la traza del original sale en el mismo formato y `scripts/oracle_compare.py` dice dónde divergen
+los botones de cada tick, la traza del original sale en el mismo formato y `packages/tooling/oracle_compare.py` dice dónde divergen
 por primera vez ([traza de estado](../guides/state-trace.md)).
 
 ## 7. Riesgos

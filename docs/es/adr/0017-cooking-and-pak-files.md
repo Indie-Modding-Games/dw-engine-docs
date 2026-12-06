@@ -21,7 +21,7 @@ dependencias que hacen falta para ellos.
   - **PNG → KTX2 con Basis Universal UASTC y supercompresión zstd** ([KTX2](../formats/ktx2.md)), con la cadena de
     mipmaps completa, en sRGB para el color y lineal para los datos. UASTC nivel 2, sin RDO, un hilo por textura,
     zstd nivel 18 y metadatos fijos, escrito con libktx. El motor lo **transcodifica al cargarlo a BC7**, o a RGBA8
-    si la GPU no muestrea BC7 (`assets::decodeKtx2`, `rhi::Device::supportsBc7`). Lo deciden los metadatos, no el
+    si la GPU no muestrea BC7 (`assets::decodeKtx2`, `rhi::supportsBc7`). Lo deciden los metadatos, no el
     nombre: el espacio de color sale de la clave `color_space` del YAML lateral (`<id>_meta.yaml`; sRGB si no la
     tiene), y los PNG cuya paleta se elige al jugar se copian tal cual (abajo).
   - **GLB → GLB**: se comprueba la cabecera y se copia.
@@ -35,7 +35,7 @@ dependencias que hacen falta para ellos.
     (abajo), quedan en unos 27 MB.
 - **Imágenes que el juego lee de su PNG, tal cual.** Las que un lector del motor decodifica él mismo, y no como
   textura, se copian como PNG: lo dice, por tipo de asset y no por el YAML lateral, la lista `assets::PngOnlyImages`
-  (`packages/engine/assets/include/dwe/assets/png_only_images.hpp`). Hoy son los fondos de mapa (`map/<id>/background_*`) y las
+  (`packages/engine/assets/src/AssetsPngOnlyImages.hpp`). Hoy son los fondos de mapa (`map/<id>/background_*`) y las
   páginas de textura (`map/<id>/texture8/NNN`, `texture4/NNN`), de los que `loadMapImages` lee los índices y la paleta
   (la hora del día elige la paleta del fondo, y los sprites con `clut` −1 se dibujan con ella), y el atlas de la
   fuente de mapa de bits (`font/<nombre>`), del que `ui::BitmapFont` lee el alfa exacto de cada píxel. `dwx validate`
@@ -72,11 +72,11 @@ dependencias que hacen falta para ellos.
   ficheros dan los mismos bytes.
 - **El motor monta `.pak`:** `PakFileSystem` es un `FileSystem` más, y cada paquete se monta con el suyo
   (`PackLocation`), así que una capa puede ser una carpeta o un `.pak`.
-- **Los paquetes del equipo viajan en `.pak`:** los scripts de empaquetado (`scripts/package/cook_team_packs.sh`)
+- **Los paquetes del equipo viajan en `.pak`:** los scripts de empaquetado (`packages/tooling/package/cook_team_packs.sh`)
   cocinan y empaquetan cada carpeta de `packs/` con el `dwx` del propio paquete (`game.pak`, `es-translation.pak`) y
   borran la carpeta. Una compilación de paquete (`DWE_PACKAGE`) solo monta los paquetes del equipo como `.pak` y avisa
   si encuentra una carpeta; la pantalla de primer arranque lee su fuente y sus textos del `.pak`
-  (`content::readTeamPackFile`). En desarrollo se siguen montando las carpetas de `content/packs`. `dwx cook` y
+  (`content::readTeamPackFile`). En desarrollo se siguen montando las carpetas de `packages/content/packs`. `dwx cook` y
   `dwx pack` aceptan `--progress` para que quien los ejecuta pueda mostrar el avance.
 - **El paquete `base` del jugador se instala como `base.pak`** (añadido el 2026-11-09, #268). `dwx cook-pak <carpeta>
   -o <fichero.pak> --progress` cocina, empaqueta y comprueba de una vez: cocina al lado del archivo

@@ -192,7 +192,7 @@ listing (which does not change: it is still the format that `dw1fe` edits):
 | File | What it is |
 |---|---|
 | `story/<n>.lua` | The module: returns `{ script = <n>, sections = { [0x0051] = <function>, ... } }` |
-| `story/<n>_lines.yaml` | For each line that runs a command, its offset in the listing ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/story_lines.schema.json)) |
+| `story/<n>_lines.yaml` | For each line that runs a command, its offset in the listing ([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/story_lines.schema.json)) |
 | `text/en/story_<n>.yaml` | The texts of `show_textbox` and `set_selection`, with the key `story_<n>.text.<offset>` |
 
 `<n>` is the script id with three digits, the same number the maps' NPCs use (`script_id`): `000` is
@@ -235,7 +235,8 @@ The shape of the module:
 `dwx convert-script <listing> -o <folder>` converts a loose listing (the YAML a mod edits) with the same
 code, and `dwx validate` compiles all the packages' Lua. The tests run each section in Lua, with a fake `story`
 API, against a reference interpreter of the listing, and compare the calls and how it ends
-(`packages/formats/tests/lua_emitter_tests.cpp`, and over the disc `lua_emitter_disc_tests.cpp`). The same tests check
+(`packages/formats/tests/lua_emitter_tests.cpp` and `LuaEmitterParityTests.cpp`, and over the disc
+`lua_emitter_disc_tests.cpp`). The same tests check
 that no generated name has a forbidden word (`ForbiddenNameWords`).
 
 The test with random listings has two sizes. The per-commit one (`FastParity`: 120 listings, 4 worlds, about
@@ -251,8 +252,8 @@ No C code sets the stats the partner starts with: script 193 of `DG.SCN` sets th
 introduction. It stores the partner's type in a variable (`store_digimon_type`), asks with an `if` whether it is a specific type
 and, in each branch, a series of `set_stat` sets the eight values (attack, defense, speed, brains, max HP and
 MP, current HP and MP); the first branch ends with a `jump_to` that skips the other. `findNewGameStats`
-(`formats/script/new_game_stats.hpp`) finds that block in the listing and `dwx` writes it to `data/new_game_stats`
-([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/new_game_stats.schema.json)): `script`, `at` (the offset of the `if`), `partners` (the
+(`formats/src/NewGameStats.hpp`) finds that block in the listing and `dwx` writes it to `data/new_game_stats`
+([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/new_game_stats.schema.json)): `script`, `at` (the offset of the `if`), `partners` (the
 Digimon it asks about, by its id, and its stats) and `others` (those of any other partner). If the script does not have the
 block, it is noted and the document is not written. The session reads it when starting a game (`packages/session`).
 

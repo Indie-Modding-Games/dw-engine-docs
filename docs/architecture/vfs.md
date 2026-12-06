@@ -41,13 +41,13 @@ dependencies:
 | `api` | In `mods` and `user` | The Lua API version that its scripts ask for: `1.x` (any 1.y) or `1.4` (1.4 or later) ([script](../modules/engine/script.md)). Mandatory in the `mods` and `user` layers: a mod with Lua files without it is left out, and a data-only one is mounted with a warning (those written before it was required); the engine's own packages may omit it |
 
 An unknown key is an error, so that a typo does not go unnoticed. The format is also available as a JSON Schema in
-[`content/schemas/pack.schema.json`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/pack.schema.json),
+[`packages/content/schemas/pack.schema.json`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/pack.schema.json),
 for editors and tools.
 
 ### Document schemas
 
-`schemas` says which JSON Schema from `content/schemas/` each YAML document follows. Each key is the name of a schema
-(`map` is `content/schemas/map.schema.json`) and its value is the list of **ID patterns** of the documents that
+`schemas` says which JSON Schema from `packages/content/schemas/` each YAML document follows. Each key is the name of a schema
+(`map` is `packages/content/schemas/map.schema.json`) and its value is the list of **ID patterns** of the documents that
 follow it. In a pattern, `*` is any text within a segment and `**` is any text even if it crosses `/`:
 
 ```yaml
@@ -103,8 +103,8 @@ without copying the map ([patches](../formats/maps.md#patches)).
 
 Content tables are not replaced whole: they are **composed entry by entry**, so that a mod adds a Digimon or a map
 without copying the table (`readComposedTable`,
-`packages/engine/assets/include/dwe/assets/table_composition.hpp`). There are six table kinds: Digimon, raise, maps,
-items, techniques and evolution (`composedTableKinds`, `packages/engine/assets/include/dwe/assets/table_kinds.hpp`).
+`packages/engine/assets/src/TableComposition.hpp`). There are six table kinds: Digimon, raise, maps,
+items, techniques and evolution (`composedTableKinds`, `packages/engine/assets/src/AssetsTableKinds.hpp`).
 For each kind, its usual table (`data/digimon`, `data/raise`, `data/maps`, `data/items`, `data/moves` and
 `data/evolution`) is composed, along with any other that a ruleset names with the kind's role in its `tables`
 (`raise: data/hard_raise`). The game and `dwx validate` compose the same ones (`composedTablesOf`). The rest of the
@@ -112,7 +112,7 @@ assets follow the stack rule: the highest one wins.
 
 ### Content IDs
 
-Each entry is named by its content id (`ContentId`, `packages/engine/assets/include/dwe/assets/content_id.hpp`):
+Each entry is named by its content id (`ContentId`, `packages/engine/assets/src/ContentId.hpp`):
 
 - **Originals:** their usual stable name, without a namespace (`species_a`, `twna01`). It is the one that
   `dwx extract` already writes and the tools read, so it does not change.
@@ -157,7 +157,7 @@ still there.
 
 A Digimon that a package adds (an id with a namespace) has to bring its model's contract,
 `digimon/<package>/<name>/contract.yaml`
-([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/model_contract.schema.json)): it
+([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/model_contract.schema.json)): it
 is what its model is checked against, because there is no original to compare it with. Without it, the game does not
 load the table (`loadDigimonTable`) and `dwx validate` gives a problem (`requireNewSpeciesContracts`).
 
@@ -177,9 +177,9 @@ dropped, with a warning in the log that names its id and the amount ([inventory]
 
 What is seen of a new entry comes from the package's text table, `text/<language>/<package id>.yaml`, with the key
 `<block>.<name>`: `digimon_names.pebblemon`, `map_names.meadow` (`addedEntryTextKey`,
-`packages/engine/localization/include/dwe/localization/catalog.hpp`). The originals keep their numbered keys.
+`packages/engine/localization/src/LocalizationCatalog.hpp`). The originals keep their numbered keys.
 
-A full example is in [`tests/mods/example_mod`](../modules/tests/mods.md).
+A full example is in [`packages/testing/mods/example_mod`](../modules/tests/mods.md).
 
 ## Dependencies
 

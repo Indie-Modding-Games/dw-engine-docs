@@ -12,11 +12,11 @@ compatible. No se consulta nada en internet: las tablas de abajo van dentro del 
 | Parte | Dónde | Qué hace |
 |---|---|---|
 | Hechos | `packages/engine/rhi/src/system_facts.cpp` | Lee el equipo: cada dispositivo Vulkan de una instancia nueva (propiedades, id del controlador, funciones, mayor memoria local), los adaptadores de pantalla del sistema con o sin controlador Vulkan, capas implícitas, escritorio remoto, máquina virtual, portátil |
-| Razones | `packages/engine/rhi/src/gpu_diagnosis.cpp` | Función pura `diagnose(facts)`: códigos de razón, la más accionable primero, con sus valores. Pruebas por caso en `rhi/tests/gpu_diagnosis_test.cpp` |
+| Razones | `packages/engine/rhi/src/RhiGpuDiagnosis.cpp` | Función pura `diagnose(facts)`: códigos de razón, la más accionable primero, con sus valores. Pruebas por caso en `rhi/tests/gpu_diagnosis_test.cpp` |
 | JSON | `diagnosisJson` | `dwe-game --check-system` lo imprime como `diagnosis=<json>`; un arranque fallido escribe `dwe-diagnosis 1 <json>` en el log del juego |
 | Consejo | `apps/launcher/src-tauri/src/diagnosis.rs` | Convierte cada código en pasos y botones (páginas de controladores, configuración de gráficos de Windows) y arma el informe de «Copiar detalles»; pruebas cargo |
 | Texto | `apps/launcher/ui/js/app.js` (`adviceBlock`), `ui/js/i18n/*.js` (`why.*`) | Qué pasó, por qué, los pasos, los botones, qué hace el juego mientras tanto, las otras razones y los detalles plegados, en 9 idiomas |
-| En el juego | `content/packs/game/ui/software_notice`, `localization/*/software_notice.yaml` | El aviso nombra la razón que el launcher pasa en `DWE_GRAPHICS_REASON` (`código\|clave=valor\|…`) o, en modo compatible sin launcher, la primera razón del propio juego |
+| En el juego | `packages/content/packs/game/ui/software_notice`, `localization/*/software_notice.yaml` | El aviso nombra la razón que el launcher pasa en `DWE_GRAPHICS_REASON` (`código\|clave=valor\|…`) o, en modo compatible sin launcher, la primera razón del propio juego |
 
 Cuando el launcher limita los controladores al suyo de software (`VK_DRIVER_FILES`), el juego ya no ve la tarjeta
 real: la razón sale entonces de la comprobación del launcher, hecha antes de limitar.

@@ -21,7 +21,7 @@ needed for them.
   - **PNG → KTX2 with Basis Universal UASTC and zstd supercompression** ([KTX2](../formats/ktx2.md)), with the full
     mipmap chain, in sRGB for color and linear for data. UASTC level 2, no RDO, one thread per texture, zstd level 18
     and fixed metadata, written with libktx. The engine **transcodes it to BC7 when loading**, or to RGBA8 if the GPU
-    does not sample BC7 (`assets::decodeKtx2`, `rhi::Device::supportsBc7`). The metadata decides, not the name: the
+    does not sample BC7 (`assets::decodeKtx2`, `rhi::supportsBc7`). The metadata decides, not the name: the
     color space comes from the `color_space` key of the sidecar YAML (`<id>_meta.yaml`; sRGB if it does not have it),
     and the PNGs whose palette is chosen at play time are copied as is (below).
   - **GLB → GLB**: the header is checked and it is copied.
@@ -35,7 +35,7 @@ needed for them.
     about 27 MB.
 - **Images that the game reads from their PNG, as is.** Those that an engine reader decodes itself, and not as a
   texture, are copied as PNG: the list `assets::PngOnlyImages` says so, by asset type and not by the sidecar YAML
-  (`packages/engine/assets/include/dwe/assets/png_only_images.hpp`). Today they are the map backgrounds
+  (`packages/engine/assets/src/AssetsPngOnlyImages.hpp`). Today they are the map backgrounds
   (`map/<id>/background_*`) and the texture pages (`map/<id>/texture8/NNN`, `texture4/NNN`), from which
   `loadMapImages` reads the indexes and the palette (the time of day chooses the background's palette, and sprites
   with `clut` −1 are drawn with it), and the bitmap font atlas (`font/<name>`), from which `ui::BitmapFont` reads the
@@ -71,11 +71,11 @@ needed for them.
   deterministic: the same files give the same bytes.
 - **The engine mounts `.pak`:** `PakFileSystem` is one more `FileSystem`, and each pack is mounted with its own
   (`PackLocation`), so a layer can be a folder or a `.pak`.
-- **The team's packs travel as `.pak`:** the packaging scripts (`scripts/package/cook_team_packs.sh`) cook and pack
+- **The team's packs travel as `.pak`:** the packaging scripts (`packages/tooling/package/cook_team_packs.sh`) cook and pack
   each folder in `packs/` with the package's own `dwx` (`game.pak`, `es-translation.pak`) and delete the folder. A
   package build (`DWE_PACKAGE`) only mounts the team's packs as `.pak` and warns if it finds a folder; the first-run
   screen reads its font and its texts from the `.pak` (`content::readTeamPackFile`). In development the
-  `content/packs` folders are still mounted. `dwx cook` and `dwx pack` accept `--progress` so that whoever runs them
+  `packages/content/packs` folders are still mounted. `dwx cook` and `dwx pack` accept `--progress` so that whoever runs them
   can show progress.
 - **The player's `base` pack is installed as `base.pak`** (added on 2026-11-09, #268). `dwx cook-pak <folder>
   -o <file.pak> --progress` cooks, packs and checks in one go: it cooks next to the file (`<file.pak>.cook`), writes

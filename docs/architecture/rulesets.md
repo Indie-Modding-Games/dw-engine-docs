@@ -10,9 +10,9 @@ format, where the code that reads it is and how each system uses it.
 | What | Where |
 |---|---|
 | Code | [`packages/engine/ruleset`](../modules/engine/ruleset.md) (`dwe::ruleset`), services layer |
-| `original` ruleset | [`content/packs/game/rules/original/`](https://github.com/Indie-Modding-Games/dw-engine/tree/main/content/packs/game/rules/original) |
-| Schemas | `content/schemas/ruleset.schema.json` (manifest) and `ruleset_<section>.schema.json` (one per section) |
-| Schema rules | `schemas:` of [`content/packs/game/pack.yaml`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/packs/game/pack.yaml) |
+| `original` ruleset | [`packages/content/packs/game/rules/original/`](https://github.com/Indie-Modding-Games/dw-engine/tree/main/packages/content/packs/game/rules/original) |
+| Schemas | `packages/content/schemas/ruleset.schema.json` (manifest) and `ruleset_<section>.schema.json` (one per section) |
+| Schema rules | `schemas:` of [`packages/content/packs/game/pack.yaml`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/packs/game/pack.yaml) |
 
 **Why a services module and not `packages/game/ruleset`.** All the game's systems (partner, battle, inventory, saving)
 read their section of the ruleset, and rule 4 of the [dependency rules](dependency-rules.md) forbids the modules in
@@ -90,7 +90,7 @@ sections: [care]             # its care.yaml replaces original's; the clock and 
 repository. A ruleset that adds partners (the [hidden content](../modules/game/evolution.md#hidden-content)) says
 only what it adds in the `species_extra` section (schema `ruleset_species_extra`), by species id, and
 `dwe::ruleset::loadPatched{Digimon,Raise,Evolution}Table`
-(`packages/engine/ruleset/include/dwe/ruleset/species_extra.hpp`) applies it on top of the tables the ruleset names:
+(`packages/engine/ruleset/src/SpeciesExtra.hpp`) applies it on top of the tables the ruleset names:
 
 | Field | What it does |
 |---|---|
@@ -277,7 +277,7 @@ advance with real time:
 - **Pause and jumps.** `setRunning(false)` is the original's `stopGameTime`. `jumpTo(hour, minute)` is the jump when
   sleeping (`advanceToTime`): it only counts the change of day, not the skipped hours.
 - **One per game.** The clock belongs to the game session (`packages/session`), which advances it only on the ticks in
-  which the field runs game time (`Field::gameTimeRan`) and saves it with its fractions
+  which the field runs game time (`FieldTiming::gameTimeRan`) and saves it with its fractions
   (`restore(frames, pending)`), so a loaded game continues the same as the saved one.
 
 ## Hot reload and tuning
@@ -308,7 +308,7 @@ changes on the command line (`--set care.hunger.window_minutes=45`) to compare v
 
 - **When loading** (`loadRuleset`): the manifest, that each table, section and script exists, `extends`, the `clock`
   section and the systems' checks. The errors say the file, the line and the column.
-- **`dwx validate --engine --with <content>/base content/packs/game`**: the manifest and each section against its
+- **`dwx validate --engine --with <content>/base packages/content/packs/game`**: the manifest and each section against its
   schema, and the manifest's references (tables, sections, scripts and `extends`) with `assetReference`, so a table
   missing from the base package is a problem.
 - **Disc test** (`packages/engine/ruleset`, with `DWE_CONTENT`): each `original` table is in the extracted base

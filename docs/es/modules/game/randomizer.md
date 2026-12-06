@@ -14,12 +14,12 @@ ofrece.
 
 | Opción | Qué cambia | Dónde |
 | --- | --- | --- |
-| Evoluciones | Cada evolución natural da una forma al azar de la etapa del objetivo | `Evolution::mapNaturalTargets`, `EvolutionAdapter::mapEvolutions` |
+| Evoluciones | Cada evolución natural da una forma al azar de la etapa del objetivo | `Evolution::mapNaturalTargets`, `EvolutionCatalog::mapEvolutions` |
 | Aprender técnicas | Original, 25, 50, 75 o 100 % para cada técnica que el compañero vio y puede aprender | `BattleSetup::learnChance`, `learnedMoves` en `aftermath.cpp` |
 | Compañero inicial | El primer compañero es un Novato al azar | `GameSession::startNewGame` |
-| Enemigos salvajes | Cada enemigo salvaje de la lista es una especie al azar de su etapa | `randomizeMapEnemies`, `FieldScene::attachMapNpcs` |
+| Enemigos salvajes | Cada enemigo salvaje de la lista es una especie al azar de su etapa | `randomizeMapEnemies`, `SpeciesModels::attachMapNpcs` |
 | Objetos del mapa | Los objetos del suelo y de los cofres | `FieldItemsAdapter::spawnItem`, `spawnChest` |
-| Botín | Cada especie suelta un objeto al azar en vez del de su tabla | `BattleAdapter::randomizeDrops` |
+| Botín | Cada especie suelta un objeto al azar en vez del de su tabla | `randomizeDrops` en `BattleAdapter.cpp` |
 
 Los preajustes son **Apagado** (todo apagado) y **Caos** (todas las opciones encendidas y probabilidad de aprender
 del 100%: toda técnica vista en combate se aprende). Sobre un preajuste, la línea de descripción de la pantalla dice
@@ -108,7 +108,7 @@ lo muestra junto al modo. Un guardado de formato 4 se carga con uno vacío.
 
 ## La pantalla de configuración
 
-`ui/new_game_randomizer`, después del modo y sus reglas (`TitleScreen::finishNewGame`, `NewGameRandomizer`): los dos
+`ui/new_game_randomizer`, después del modo y sus reglas (`TitleNewGame::finish`, `NewGameRandomizer`): los dos
 preajustes, cada opción, la probabilidad de aprender (pasa por sus valores), la semilla (al azar por defecto;
 selecciónala y escribe, Enter la guarda, Esc borra), **Pegar** (la semilla o el código del portapapeles), **Nueva
 semilla**, el código de partida y Empezar. El juego publica `new_game_randomizer.*` y el documento envía

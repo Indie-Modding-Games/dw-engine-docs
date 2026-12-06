@@ -14,12 +14,12 @@ offer it.
 
 | Option | What changes | Where |
 | --- | --- | --- |
-| Evolutions | Each natural evolution gives a random form of the target's stage | `Evolution::mapNaturalTargets`, `EvolutionAdapter::mapEvolutions` |
+| Evolutions | Each natural evolution gives a random form of the target's stage | `Evolution::mapNaturalTargets`, `EvolutionCatalog::mapEvolutions` |
 | Technique learning | Original, 25, 50, 75 or 100 % for every technique the partner saw and can learn | `BattleSetup::learnChance`, `learnedMoves` in `aftermath.cpp` |
 | Starter | The first partner is a random Rookie | `GameSession::startNewGame` |
-| Wild enemies | Each listed wild enemy is a random species of its stage | `randomizeMapEnemies`, `FieldScene::attachMapNpcs` |
+| Wild enemies | Each listed wild enemy is a random species of its stage | `randomizeMapEnemies`, `SpeciesModels::attachMapNpcs` |
 | Field items | Items lying on the ground or in chests | `FieldItemsAdapter::spawnItem`, `spawnChest` |
-| Drops | Each species drops one random item instead of its table's | `BattleAdapter::randomizeDrops` |
+| Drops | Each species drops one random item instead of its table's | `randomizeDrops` in `BattleAdapter.cpp` |
 
 The presets are **Off** (everything off) and **Chaos** (every option on and a 100% learning chance: every technique
 seen in battle is learned). On a preset the screen's description line says what the run has now: Chaos lists
@@ -104,7 +104,7 @@ The settings are fixed when the run starts and saved in the `randomizer` section
 
 ## The setup screen
 
-`ui/new_game_randomizer`, after the mode and its rules (`TitleScreen::finishNewGame`, `NewGameRandomizer`): the two
+`ui/new_game_randomizer`, after the mode and its rules (`TitleNewGame::finish`, `NewGameRandomizer`): the two
 presets, each option, the learning chance (steps through its values), the seed (random by default; select it and
 type, Enter keeps it, Esc erases), **Paste** (the clipboard's seed or run code), **New seed**, the run code and
 Start. The game publishes `new_game_randomizer.*` and the document sends `new_game_randomizer` with an action

@@ -41,7 +41,7 @@ flowchart LR
 - They are rows of the "Graphics" tab of the options ([game](../modules/apps/game.md#hd-scenery)), in game and from the
   title, and apply at once. They are saved in the user's settings.
 - `--graphics scenery=smooth|upscaled,aa=on|off,textures=nearest|smooth|upscaled` changes the last three for one run
-  (`graphics_options.hpp`); the console and the routes have `hd_scenery("on"|"off")`, `scenery_quality("smooth")`,
+  (`core/display/GraphicsOptions.hpp`); the console and the routes have `hd_scenery("on"|"off")`, `scenery_quality("smooth")`,
   `antialiasing("off")`, `texture_filter("nearest")`, `render_scale("75")` and
   `graphics_preset("performance"|"balanced"|"quality")`.
 - `texture_filter` reaches every model: the field and battle, and the 3D figures of the menus. With `upscaled`, a
@@ -78,7 +78,7 @@ What the original data is like, and where the engine and `dwx` take it into acco
   touching the mesh.
 - **UI image limits.** Images of the UI are at most 4096 per side (`MaxUiImageSide`), 64 MiB of file
   (`MaxUiImageFileBytes`) and about 85.3 MiB decoded with all their levels (`MaxUiImageBytes`), in
-  `packages/engine/ui/include/dwe/ui/image_reference.hpp`. The UI paints indexed images with `?palette=N` from
+  `packages/engine/ui/src/ImageReference.hpp`. The UI paints indexed images with `?palette=N` from
   `<id>_meta.yaml`, and asking a KTX2 for a palette is an error (`PaletteNeedsPng`; [UI](ui.md#images)); that is why the
   `ui_original` pack keeps indexed PNGs.
 
@@ -105,7 +105,7 @@ an index pre-scaling adds nothing the filter does not already do and would cost 
 **The filter (`sampleSmooth`).** For each pixel of the window:
 
 1. It reads 12 texels around the point (the 4 × 4 without the corners) in colors: the background arrives as an RGBA texture with
-   the palette that is shown now (`MapRenderer::resolveBackgroundColors`, which rebuilds it on the CPU only when the palette
+   the palette that is shown now (`MapResolvedColors::resolve`, which rebuilds it on the CPU only when the palette
    changes: when changing variant and at each of the five steps of the blend), so each texel is one read.
    Sprites that follow the time of day (`clut` −1) are resolved the same way; the other sprites are already colors.
 2. With the luma gradients of the four central texels (central differences) it forms a structure tensor,
@@ -134,7 +134,7 @@ same blend step as the background (`timeOfDayFadeShown`); before they used linea
 colors were a little ahead of the background's.
 
 **Aligned depth layers: cutouts.** Almost all the layers' sprites are crops of the background that are
-drawn in front of the characters. `MapCutouts` (`<dwe/render/map_cutouts.hpp>`, CPU only) checks, per sprite and
+drawn in front of the characters. `MapCutouts` (`<MapCutouts.hpp>`, CPU only) checks, per sprite and
 position (and remembers it), whether it is a cutout: it follows the background's palettes (`clut` −1), is at an integer pixel and each
 texel that some variant draws has the same background index underneath. A cutout is drawn in
 `SamplingCutout` mode: its nearest texel says whether it is drawn and its class, and the **color comes from the filtered background underneath**,
@@ -153,13 +153,13 @@ walk") walks through a room against a wall, over a trigger and to a jump with th
 tick gives the same: positions, turn, partner, triggers, map change, where the camera puts the player and what
 a click there picks.
 
-**The background pass.** With the option on, `MapRenderer::hdSceneryScene` gives a prior pass
+**The background pass.** With the option on, `MapHdScenery::scene` gives a prior pass
 (`FrameDesc::textureScenes`) that stores the filtered background in a texture the size of the window, unshaded and with
 each pixel's class in the alpha. The background (`SamplingScreen`) and the cutouts (`SamplingCutoutScreen`) read it with a
 single read per pixel, so a cutout no longer repeats the filter. The texture is not entirely filtered every frame: it stores the
 background enlarged to the window's scale with its pixel `u` at `u` modulo the window size, so when
 the camera scrolls what was already filtered stays where it was and the frame only filters the strip that the scroll
-uncovers (`<dwe/render/hd_scenery_wrap.hpp>`; the pass draws on top of what was there, `TextureScene::keep`). It is filtered
+uncovers (`<RenderHdSceneryWrap.hpp>`; the pass draws on top of what was there, `TextureScene::keep`). It is filtered
 entirely when the colors change (variant, blend steps, signs), the window size or the map, and again
 in the next frame if the new colors did not fit in that frame's upload memory. The scroll is
 rounded to window pixels: what is seen ends up at most half a window pixel from where the frame lands.
@@ -199,7 +199,7 @@ scenery" on and off, and enlarged crops.
 | Interface | The original skin's HUD, the minimap polygon and the map name font are enlarged pixel art | Outside this improvement (UI) |
 
 **The enlarged background** (`scenery_quality: upscaled`, the default). When a map loads, a thread doubles the background in each
-palette variant with a scaler written for dwe (`<dwe/render/scenery_upscale.hpp>`; from published work it takes only
+palette variant with a scaler written for dwe (`<RenderSceneryUpscale.hpp>`; from published work it takes only
 the idea of directional cubic interpolation, no code), and the HD background pass resamples the doubled result to the
 window:
 
@@ -252,7 +252,7 @@ samples per pixel.
 ## The cache
 
 The upscaler's results are kept so each background and each model texture is made once (`render::UpscaleCache`,
-`<dwe/render/upscale_cache.hpp>`).
+`<UpscaleCache.hpp>`).
 
 - **Where.** `<user data>/cache/upscale`, in the user's data folder, next to the settings. A run that does not keep settings
   (autotests) keeps nothing: the cache has no folder and every call upscales again.
@@ -299,7 +299,7 @@ share; what they write is never shared ([Legal](#legal)).
 
 ### The bundled recipe
 
-`content/enhance/ui_original.recipe.yaml` is built into `dwx` (`bundled_recipes.hpp.in`). `dwx extract` runs it after
+`packages/content/enhance/ui_original.recipe.yaml` is built into `dwx` (`bundled_recipes.hpp.in`). `dwx extract` runs it after
 it writes the base pack, and writes the `ui_original` pack next to the base one. It grows ×4 in `edge` mode the images
 the original-look interface skin draws its icons from; an image the disc does not carry is skipped. The skin measures
 its sprites in the original's pixels and sees them sharper at the same size on screen ([extract](../formats/extract.md),
@@ -329,7 +329,7 @@ How `dwx upscale` writes:
 - It reads the packs in the folder it is given, not counting the output one, so repeating it always starts from the
   base.
 - The images keep their asset ids, so the pack covers the base; the `_meta.yaml` gains `scale: k` (the PNG is `k`
-  times width × height; `width`, `height` and the rects stay the original's; `content/schemas/image.schema.json`).
+  times width × height; `width`, `height` and the rects stay the original's; `packages/content/schemas/image.schema.json`).
 - It writes to `<output>.partial` and renames it. It only replaces a folder that is already a `remaster` pack with the
   recipe's id; any other is rejected without touching it. With no image to grow it writes nothing.
 - An image the packs do not provide is an error in `dwx upscale` and is skipped in `dwx extract`.

@@ -18,6 +18,7 @@ dwe-sim --scenario ruleset-diff --param against=original --set care.hunger.windo
 |---|---|---|
 | `--scenario <name>` | The scenario that is played (`--list` lists them) | Required |
 | `--content <folder>`, `--mods <folder>` | The packs, mounted the same way as in the game (`packages/content`) | `content` |
+| `--species <folder>` | The installed species folders, as the game's `--species` ([species](../modding/species.md)) | None |
 | `--dev-assets` | Also mounts the development assets from the `dev-assets.yaml` in the current folder or in the user's data folder, the same as the game's, with the disc image through `dwx` ([development assets](../architecture/development-assets.md)) | Off |
 | `--ruleset <id>` | The ruleset it is played with | `original` |
 | `--runs <n>` | How many games | 100 |
@@ -84,14 +85,15 @@ nothing to change it.
 
 ## Adding a scenario
 
-A scenario is **one file** in `apps/sim/scenarios/`: CMake picks them all up, and `dwe-sim` can use all the modules in
-`packages/game/`, so nothing else needs to be touched.
+A scenario is **one file** in `apps/sim/scenarios/` with a function that returns its `ScenarioInfo`: declare it in
+`SimScenario.hpp` and add it to the list in `scenarios/BuiltInScenarios.cpp`. CMake picks up every file, and `dwe-sim`
+can use all the modules in `packages/game/`.
 
 ```cpp
-// apps/sim/scenarios/evolution_scenario.cpp
-#include <dwe/game/evolution/...>
-#include <dwe/ruleset/random.hpp>
-#include <dwe/sim/scenario.hpp>
+// apps/sim/scenarios/raisings_scenario.cpp
+#include <Evolution.hpp>
+#include <RulesetRandom.hpp>
+#include <SimScenario.hpp>
 
 namespace dwe::sim {
 namespace {
@@ -112,13 +114,16 @@ public:
     [[nodiscard]] std::vector<ReportTable> tables() const override { return {}; }
 };
 
-const ScenarioRegistration registration{{
-    .name = "raisings",
-    .description = "Raises a partner from its egg and counts what it becomes.",
-    .create = [] { return std::make_unique<RaisingScenario>(); },
-}};
-
 } // namespace
+
+ScenarioInfo raisingsScenario() {
+  return {
+      .name = "raisings",
+      .description = "Raises a partner from its egg and counts what it becomes.",
+      .create = [] { return std::make_unique<RaisingScenario>(); },
+  };
+}
+
 } // namespace dwe::sim
 ```
 

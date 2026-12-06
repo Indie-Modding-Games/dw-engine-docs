@@ -75,7 +75,7 @@ distance, runs if it falls behind and, if it loses sight of the player, follows 
   - 110–119: warp through exit `value - 110` of the map: goes to map `targetMap` and appears at exit `targetExit`;
   - 120: a script (section 0x4E2) if the partner has bit 8 of its condition (the bathroom, **assumption**).
   - In the engine these ranges (and bit 0x80 of the cells that block the way) are data:
-    `content/packs/game/field/triggers.yaml` (`TriggerBands`, `packages/game/field`). The `game` pack's file carries
+    `packages/content/packs/game/field/triggers.yaml` (`TriggerBands`, `packages/game/field`). The `game` pack's file carries
     the original's and a test checks that every value 0–127 means the same; `dwx`, the minimap and the world map still
     read the original's (`core/collision_triggers.hpp`).
   - With `TAMER_STATE` other than 0 the function returns before looking at any cell (`tamer.c:685`; only
@@ -196,15 +196,15 @@ distance, runs if it falls behind and, if it loses sight of the player, follows 
 
 | Original | Engine | Why |
 |---|---|---|
-| 20 fps, animation root speed | Fixed tick (60 Hz); player and companion take a whole step for each 1/20 s frame (`Field::takeFrames`), at the average speed from `field/rules.yaml`, and are drawn sliding through the frame (`Field::drawnPose`) | Same positions as the original on every frame and smooth drawing; animations are scaled with `AnimationIntent::speedScale`. The speed is the average: the original's root momentum changes somewhat from one frame to another |
+| 20 fps, animation root speed | Fixed tick (60 Hz); player and companion take a whole step for each 1/20 s frame (`Field::takeFrames`), at the average speed from `field/rules.yaml`, and are drawn sliding through the frame (`FieldTiming::drawnPose`) | Same positions as the original on every frame and smooth drawing; animations are scaled with `AnimationIntent::speedScale`. The speed is the average: the original's root momentum changes somewhat from one frame to another |
 | Camera heading rounded to 45°, eight directions | Same (`Field::cameraForward`), but it rounds to the nearest also with negative headings; with a gamepad, analog direction over that heading | The asymmetry is an effect of integer division; analog gamepad |
 | Instant turn, animation at normal speed against the wall | Same (`turn_speed: 0`) | |
 | Whole-step collision test and cancellation with `collisionGrace` | Same: whole-step probe at the advanced position (`stepCollides`) and `collisionGrace`. The click to go still uses `moveOnGrid`'s X then Z step | |
-| Deviation of up to 0x50 toward a free direction on colliding | Same (`collisionGrace` in `field.cpp`), for the player (grid, NPC and companion) and for the companion against an NPC | |
+| Deviation of up to 0x50 toward a free direction on colliding | Same (`collisionGrace` in `motion/GroundMath.cpp`), for the player (grid, NPC and companion) and for the companion against an NPC | |
 | The first frame of a new animation does not advance | Same: starting, stopping or changing pace spends a frame without advancing | Pressing while stopped starts the frame on that tick, without waiting for the 20 fps clock (less latency) |
 | Cells truncating toward zero | `floor` | Same result except at exact edges; without depending on the sign |
 | Trigger every frame on the cell | The sections of the step-on cells (51–79) are requested every frame, like the original; the table's warps (110–119) and the rest, on entering the cell (not while standing on it) | It avoids repeated warps even if some data changes |
-| Map change: 20 + 20 frames, the player walks without collision, the clock and camera stopped | Same (`transition` in `field/rules.yaml`, `Field::fadeLevel`; the camera keeps its focus while the player leaves, in `FieldScene::update`) | |
+| Map change: 20 + 20 frames, the player walks without collision, the clock and camera stopped | Same (`transition` in `field/rules.yaml`, `Field::fadeLevel`; the camera keeps its focus while the player leaves, in `FieldFeature::update`) | |
 | Fade subtracting gray (tone in steps of 7, white texel × tone / 128) and map name from frame 10 to 20 | Same (`transition` in `field/rules.yaml`, `Field::fadeLevel` and `Field::mapNameShown`): `render::ScreenFade` subtracts the gray over the scene, by original frames, and the HUD puts the name in front (`map_title_key`, in the player's language) | The HUD is RmlUi: it is drawn after the fade so the name stays in front |
 | Map name with the game's bitmap font, in light gray (color 1 of its CLUT) | The font is a player setting (`text_font`): the original's bitmap one, read from `font/main.png` and `font/main_meta.yaml` of the base pack, or Noto Sans, the default; in both cases, in the original's gray (class `.original-look`, see [UI](../architecture/ui.md#original-look)). What the original's font does not have (ñ, á, ¿, ¡...) is drawn by Noto Sans on the same baseline | Design owner's decision, 2026-10-20 |
 | No fixed HUD in the field: what is on screen (characters, status bars from `partner_impl.c: renderStatusBars`, windows) goes behind the fade rectangle (layer 1, `fade.c: renderFade`) and is darkened by subtracting the same gray from it; only the name goes in front (layer 0) | The engine's HUD (minimap, menu button) fades out with alpha at the fade's pace (`screen_fade`) instead of having the gray subtracted from it | Approved deviation: design owner's decision, 2026-10-20 |
@@ -219,7 +219,7 @@ distance, runs if it falls behind and, if it loses sight of the player, follows 
 | Bathroom (cell 120): with the partner needing to go and without a script, section 0x4e2 of the map takes the partner to the bathroom | Same (`app::FieldToilet`): the player waits, the camera goes to the bathroom, the partner runs to the map's two bathroom points, does `handleToilet` and goes back to the first | Without `toilet_walk` in the ruleset or without bathroom points on the map, it does it where it is |
 | Sleeping, praising and scolding: the partner approaches until it is less than 2.5 R away, the two look at each other, a sound plays and the animations continue | Same, with the player's and partner's animations (`app::PartnerWalkUp`, `app::PraiseScoldCall`, `app::SleepScreen`); praising and scolding are in the pause menu | |
 | Camera: follows only with the d-pad; 320 × 240 window | Always follows the player (also with a click); the window is the screen's, from 320 × 240 upward | Click to go; any resolution and aspect ratio |
-| Clock: one minute every 20 frames, from 8:00 | Same (`clock` section of the ruleset, `ruleset::GameClock`; the game advances it only on the ticks where `Field::gameTimeRan`); `--time` sets it to the `clock` start time or to the dusk or night one from `time_of_day` | |
+| Clock: one minute every 20 frames, from 8:00 | Same (`clock` section of the ruleset, `ruleset::GameClock`; the game advances it only on the ticks where `FieldTiming::gameTimeRan`); `--time` sets it to the `clock` start time or to the dusk or night one from `time_of_day` | |
 | Clock speed from the options | Not a player option: `--clock-speed <x>` and the `clock_speed` development command set it | |
 | Time fade in steps of 25 frames, lights at the end, stopped outside the field; the field's pause menu does not stop it (`tickDaytimeTransition` only waits for `GAME_STATE`, which the menu does not change) | Same (`render::timeOfDayFadeShown`; hours and lights in `time_of_day` of `field/rules.yaml`): with the menu open the clock stops, but a fade already started continues | |
 | No click | Click to go: A* path through points every half cell (centers, edges and corners), in 8 directions, only through steps that the player walks with the original's collision even if it goes 20 units off, and without stepping on warps that are not the destination | PC game ([ADR 0013](../adr/0013-native-pc-game.md)); the follower never stays on an edge. When starting on a warp's cells (on arriving at a map on one), the path can leave through them: the warp of the cell the player is on does not fire until it steps on it again (`Field::keepsOff`), with or without free exploration (accepted by the coordinator, 2026-10-22) |
@@ -230,8 +230,8 @@ distance, runs if it falls behind and, if it loses sight of the player, follows 
 - `data/maps`: loading names. File City is name 43 and the old man's house is 48 **(verified)**.
 - `field/script_warps` and `data/new_game_story` of the base pack, which `dwx` extracts (schemas `script_warps` and
   `new_game_story`).
-- `content/packs/game/field/rules.yaml`, `warps.yaml` (only `start`) and `triggers.yaml` (the ranges of collision
-  values; schemas `field_rules`, `field_warps` and `field_triggers` in `content/schemas/`).
+- `packages/content/packs/game/field/rules.yaml`, `warps.yaml` (only `start`) and `triggers.yaml` (the ranges of collision
+  values; schemas `field_rules`, `field_warps` and `field_triggers` in `packages/content/schemas/`).
 
 ## The phase 2 walkthrough
 

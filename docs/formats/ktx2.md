@@ -13,7 +13,7 @@ A PNG is converted unless the game reads it from its PNG or chooses its palette 
 texture would lose the indices or the exact pixels and the engine's reader could no longer use it.
 
 First, by asset type: the IDs in the `assets::PngOnlyImages` list
-(`packages/engine/assets/include/dwe/assets/png_only_images.hpp`) are always copied as PNG. The rule is a single
+(`packages/engine/assets/src/AssetsPngOnlyImages.hpp`) are always copied as PNG. The rule is a single
 function, `assets::pngReadingOf(id, meta)`, shared by `dwx cook`, `dwx validate` and `dwe-game --check-content`: a
 new type is one more entry in the table, and what an image's `_meta` declares can only exempt an image that the table
 names (today nothing exempts it), never add one. They are the map backgrounds (`map/<id>/background_*`, with no
@@ -83,7 +83,7 @@ they are, so the file itself bounds them. A texture that promises to inflate to 
 reserving anything. Only then does it load and inflate the texels (`ktxTexture2_LoadImageData`) and transcode all the
 levels at once:
 
-- to **BC7** (`KTX_TTF_BC7_RGBA`), 16 bytes per 4×4 block, if `rhi::Device::supportsBc7()` says the GPU samples it
+- to **BC7** (`KTX_TTF_BC7_RGBA`), 16 bytes per 4×4 block, if `rhi::supportsBc7(device)` says the GPU samples it
   in UNORM and in sRGB (all desktop ones);
 - otherwise, to **RGBA8** (`KTX_TTF_RGBA32`), 4 bytes per texel.
 

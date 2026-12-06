@@ -23,7 +23,7 @@ shipped.
 ## 1. How the original sets difficulty
 
 The original has no difficulty setting and no scaling. Every number below comes from the decomp (function names) or
-from dwe's rulesets (`content/packs/game/rules/original/battle.yaml`), which port it.
+from dwe's rulesets (`packages/content/packs/game/rules/original/battle.yaml`), which port it.
 
 ### 1.1 Enemies and encounters
 
@@ -32,7 +32,7 @@ from dwe's rulesets (`content/packs/game/rules/original/battle.yaml`), which por
   `START_BATTLE` → `startBattle` → `handleBattleStart` → `BTL_battleMain`.
 - **Enemy stats come from the placement, not the species.** HP, MP, Off, Def, Speed, Brains, moves, move weights
   (`movesPrio`) and the bits reward are per placement; only the drop item and its chance come from the species table.
-  dwe reads them the same way (`enemyFromMap` in `packages/game/battle/src/core/combatant.cpp`).
+  dwe reads them the same way (`enemyFromMap` in `packages/game/battle/src/core/BattleCombatant.cpp`).
 - **The curve is regional, not adaptive.** Nothing scales with the partner's level or progress. Median enemy Off by
   region: Native Forest 150, Gear Savanna 340, Factorial Town 530, Mt. Infinity 680, Back Dimension 700 (HP 3400–6100).
 - **Group size by join roll.** The touched enemy always fights; every other enemy on screen joins with a chance from a
@@ -287,8 +287,8 @@ Tournaments and versus never scale.
 ## 9. Implementation
 
 **What landed (2026-11-20).** The option is `coop_difficulty` (Game tab: off, standard by default, hard; saved as
-`UserSettings::coopDifficulty`); only the host's counts. The tables live in the battle rules
-(`content/packs/game/rules/original/battle.yaml`, section `coop_scaling`: `normal` and `fixed` with `hp_percent`,
+`OnlineSettings::coopDifficulty`); only the host's counts. The tables live in the battle rules
+(`packages/content/packs/game/rules/original/battle.yaml`, section `coop_scaling`: `normal` and `fixed` with `hp_percent`,
 `mp_percent`, `offense_percent` and `finisher_fill_percent` per partner count, plus `helper_hp_percent` and
 `hard_hp_bonus_percent`), not in a new `coop.yaml`, so a mod tunes them with the rest of the battle. The pure function
 is `game::battle::coopScalingFactors`; the host's `CoopBattles` puts the level and the helpers (players on the map whose
@@ -301,7 +301,7 @@ to), the per-fight `overrides` and the reward options of §5.3. The room lobby s
 
 ### 9.1 Setting
 
-- `UserSettings::coopDifficulty` in `apps/game/src/user_settings.hpp` (the proposal called it `coopScaling`) with the
+- `OnlineSettings::coopDifficulty` in `apps/game/src/core/settings/UserSettings.hpp` (the proposal called it `coopScaling`) with the
   values `off`, `standard` (the default) and `hard` (HP +25 points on top of each table). Shown in the Game options
   and in the room lobby. Only the host's value counts; guests see it, and a guest whose own option differs sees both.
 - It is applied the same way as the existing difficulty (`RuleOptions` in `apps/game/src/rule_options.hpp`, changes
@@ -313,8 +313,9 @@ to), the per-fight `overrides` and the reward options of §5.3. The room lobby s
 
 ### 9.2 Data
 
-A new ruleset section `content/packs/game/rules/original/coop.yaml` with schema
-`content/schemas/ruleset_coop.schema.json`:
+The proposal was a new ruleset section `coop.yaml` with this shape. What landed is the `coop_scaling` section of
+`packages/content/packs/game/rules/original/battle.yaml` (schema `packages/content/schemas/ruleset_battle.schema.json`),
+with `normal` and `fixed` tables, `helper_hp_percent` and `hard_hp_bonus_percent`:
 
 ```yaml
 scaling:
@@ -346,13 +347,13 @@ A mod tunes it like any other section; `overrides` lets a pack treat a specific 
 | What | Where | Change |
 |---|---|---|
 | Factors | `packages/game/battle` | Pure function `coopScaling(const CoopRules&, CoopLevel, int fighters, int helpers, bool fixed)` → `ScalingFactors`; `readCoopRules` |
-| Enemy stats | `BattleAdapter::start` (`packages/session/src/battle_adapter.cpp`) | After the enemies are built and before `Battle::start`: scale `hp`, `mp` and `off` of `request.enemies`. One place covers map, story and scripted fights. Tournaments are skipped |
+| Enemy stats | `BattleAdapter::start` (`packages/session/src/BattleAdapter.cpp`) | After the enemies are built and before `Battle::start`: scale `hp`, `mp` and `off` of `request.enemies`. One place covers map, story and scripted fights. Tournaments are skipped |
 | Unscaled copy | `Combatant` (`combatant.hpp`) | `rewardStats`: the enemy's original stats, read by `statGains` in `settleBattle` (`aftermath.cpp`) |
 | Join roll | The join roll of `mapBattleRequest` (`apps/game/src/battle_trigger.cpp`, `joining` rules) | Add `join_roll[N]`; never more than `limits.max_enemies` |
 | Enemy finisher | `FinisherRules`, enemy fill in the battle tick | `enemy_fill_percent`, 100 by default |
 | Mid-battle change | `Battle` | `Battle::rescaleEnemies(ScalingFactors)`, keeping each enemy's HP and MP fraction |
 | Rewards | `settleBattle`, `BattleAdapter::giveRewards` / `finish` | Per-partner results (see [co-op combat](coop-combat.md) §6); bits once |
-| Replication | `BattleFrame` (`packages/game/coop/protocol.hpp`) | Already carries each fighter's HP and MP; add max HP so the guests' bars are right |
+| Replication | `BattleFrame` (`packages/protocol/netplay.yaml`) | Already carries each fighter's HP and MP; add max HP so the guests' bars are right |
 
 Everything runs on the host: guests never compute factors, so there is nothing to desync.
 
@@ -429,8 +430,9 @@ the game today. Rule zero still applies: with one player on the map, every value
 ### 12.1 Counting `P`
 
 `P` = players with a field entity on the host's current map: the host plus every guest in `coopPlayerHere` whose player
-was added with `Field::addPlayerNearHost` (`apps/game/src/coop_world.cpp`, `packages/game/field/src/field.cpp`).
-Connected players on another map do not count: `coopPlayerHere` already checks the map id and a pending map change.
+was added with `GuestPlayers::addNearHost` (`apps/game/src/coop/world/CoopWorld.cpp`,
+`packages/game/field/src/motion/GuestPlayers.cpp`). Connected players on another map do not count: `coopPlayerHere`
+already checks the map id and a pending map change.
 `P` counts tamers, not Digimon partners.
 
 Unlike §4, `P` does not ask whether a partner fights: a player who only throws items or watches counts fully. That is
@@ -453,7 +455,7 @@ Percent of the original value. `P = 1` is solo: 100 everywhere, with no code pat
 | Hostile contact reach | 100 | 120 | 140 | 160 |
 
 Offense, Defense, Speed and Brains stay as in the placement. The +20 % is applied to the **damage result**, not to the
-Offense stat: `OriginalDamage::damage` (`packages/game/battle/src/original_damage.cpp`) multiplies by the factor for
+Offense stat: `OriginalDamage::damage` (`packages/game/battle/src/mechanics/strategies/original_damage.cpp`) multiplies by the factor for
 enemy attackers after affinity, the ±500 difference cap and variance, and before the 1–9999 clamp. Scaling Offense
 instead would not give +20 % damage: with Off 340, Def 300, move power 100 and affinity 1, the original hit is 3.6,
 Off ×1.2 gives 4.05 (+12.6 %) and Off ×1.4 gives 4.51 (+25.2 %); at the Off cap (999) it gives nothing. Finishers are
@@ -465,11 +467,11 @@ contact reach only decides who starts the fight. Tournaments, the arena and vers
 ### 12.3 A wider reach is not a join bonus
 
 `Field::touchNpcs` builds the player's box from `rules_.player.radius` (100 in
-`content/packs/game/field/rules.yaml`) one frame ahead, and `FieldNpcs::touchFromPlayer`
-(`packages/game/field/src/npcs.cpp`) reports **the first** colliding autotalk NPC. Widening that box means the host, or
+`packages/content/packs/game/field/rules.yaml`) one frame ahead, and `FieldNpcs::touchFromPlayer`
+(`packages/game/field/src/FieldNpcs.cpp`) reports **the first** colliding autotalk NPC. Widening that box means the host, or
 a guest standing near an enemy on the host's map, starts the battle sooner and can reach an NPC that was previously out
 of range; it does not increase the number of enemies in the battle. Group size comes from `rollJoiningEnemies`
-(`packages/game/battle/src/joining.cpp`), which reads `joining.chances` (3×3, plus `untypedChance`) and stops at
+(`packages/game/battle/src/core/BattleJoining.cpp`), which reads `joining.chances` (3×3, plus `untypedChance`) and stops at
 `limits.max_enemies` (3).
 
 To actually make multi-enemy battles common, add the join roll bonus of §12.2 inside `rollJoiningEnemies`, after the
@@ -479,8 +481,8 @@ size.
 
 ### 12.4 Where it hooks in
 
-- **Data:** a third level of `coop_scaling` in `content/packs/game/rules/original/battle.yaml` (for example
-  `linear_20`) with `hp_percent`, `damage_percent` and `join_roll` per player count; `content/packs/game/field/rules.yaml`
+- **Data:** a third level of `coop_scaling` in `packages/content/packs/game/rules/original/battle.yaml` (for example
+  `linear_20`) with `hp_percent`, `damage_percent` and `join_roll` per player count; `packages/content/packs/game/field/rules.yaml`
   gains a `coop_contact_reach_percent` for hostile NPCs only. The current level and solo behaviour are untouched.
 - **Battle:** `game::battle::coopScalingFactors` takes `P` in this mode and returns the damage multiplier alongside the
   HP multiplier; `Battle::start` scales HP as today and the damage multiplier goes to the damage strategy. Stat gains

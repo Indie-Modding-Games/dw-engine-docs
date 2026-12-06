@@ -143,7 +143,7 @@ lecturas vacías, así que la película que se ve puede acabar antes que el fich
 
 ## Restauración
 
-Una mejora del motor (`packages/formats/src/video/restore.cpp`): `dwx` limpia cada frame decodificado con precisión
+Una mejora del motor (`packages/formats/src/video/VideoRestore.cpp`): `dwx` limpia cada frame decodificado con precisión
 antes de escribirlo. Las películas están muy cuantizadas (escala 2 a 12 según el frame) y se ven los bordes de los
 bloques de 8 × 8 en degradados y cielos, y halos alrededor de los bordes fuertes. La escala del MDEC tiene el sentido
 del cuantizador de MPEG (un paso de AC de `escala · peso / 8`), así que sirven los filtros posteriores de MPEG-4
@@ -168,7 +168,7 @@ reales a 30 fps (pocos repetidos) y un filtro entre frames emborronaría el movi
 |---|---|
 | `movie/<nombre>/video.y4m` | YUV4MPEG2 `C420p10` (10 bits, cada muestra en 2 bytes little-endian), `XCOLORRANGE=FULL`, `Ip`, `A1:1`, a la frecuencia real (`F30:1`): cada frame son los planos Y, Cb y Cr de la decodificación precisa, ya restaurados |
 | `movie/<nombre>/audio.wav` | PCM de 16 bits little-endian, los canales y la frecuencia del XA |
-| `movie/<nombre>/movie.yaml` | `source`, `video` (tamaño, frames, primer frame, fps, versión del bitstream, `chroma: 420p10`, `range: full`), `audio` (frecuencia, canales, muestras, bits del XA) o `null`, `sectors` (total, vídeo, audio, relleno) y `playback` (índice, ruta, `start_frame` y `frame_count` de `MOV_MOVIES`) o `null` si no se conoce la versión. Esquema: `content/schemas/movie.schema.json` |
+| `movie/<nombre>/movie.yaml` | `source`, `video` (tamaño, frames, primer frame, fps, versión del bitstream, `chroma: 420p10`, `range: full`), `audio` (frecuencia, canales, muestras, bits del XA) o `null`, `sectors` (total, vídeo, audio, relleno) y `playback` (índice, ruta, `start_frame` y `frame_count` de `MOV_MOVIES`) o `null` si no se conoce la versión. Esquema: `packages/content/schemas/movie.schema.json` |
 
 - **Croma.** El MDEC usa la misma muestra de croma para los 4 píxeles de su cuadro de 2 × 2 (vecino más cercano), así
   que la muestra está en el centro del cuadro, como en `C420jpeg`. Los planos son de rango completo: el luma de 0 a
@@ -201,7 +201,7 @@ bytes. Lee Y4M de 8 bits (`C420jpeg`) y de 10 (`C420p10`); otra profundidad se r
 `assets::readIvfHeader` comprueba la cabecera (`dwx validate`, `dwe-game --check-content`) y `video::Av1Reader` la
 decodifica frame a frame. Los motivos y las medidas están en [películas](../architecture/movies.md#formato-cocinado-y-trabajo-posterior).
 
-`packages/formats/src/video/mdec.cpp` y `restore.cpp` se compilan optimizados también en los builds de debug (como
+`packages/formats/src/video/VideoMdec.cpp`, `VideoMdecBitstream.cpp`, `MdecVlc.cpp` y `VideoRestore.cpp` se compilan optimizados también en los builds de debug (como
 `sha1.cpp`): sin eso, la extracción en `ci` (debug con sanitizers) llevaba casi 9 minutos con la decodificación del
 hardware. Al extraer, cada frame solo pasa por la etapa VLC (`decodeBitstream`, que comprueba su bitstream y su
 tamaño); la decodificación precisa y la restauración corren una sola vez, al escribir el Y4M. Con ellas, la

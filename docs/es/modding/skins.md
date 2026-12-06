@@ -35,11 +35,11 @@ del skin** (`parseSkin` les pone `ui/skins/<id>/` delante); también vale la rut
 aspectos escritos antes de esta forma siguen funcionando. Las imágenes de las `sprite_sheets` **no** se relativizan:
 nombran assets de las capas base.
 
-Para no partir de cero, `python scripts/new_skin.py fork <id> --from <skin>` copia un aspecto existente a una carpeta
+Para no partir de cero, `python packages/tooling/new_skin.py fork <id> --from <skin>` copia un aspecto existente a una carpeta
 nueva, reescribe sus rutas y deja **una hoja `style.rcss` vacía por cada pantalla** que el origen no estilice;
 `--flatten` disuelve la cadena `extends:` en un skin autocontenido.
 
-El paquete de los tests [`tests/mods/ui_skin/test_contrast`](../modules/tests/mods.md) es un ejemplo completo.
+El paquete de los tests [`packages/testing/mods/ui_skin/test_contrast`](../modules/tests/mods.md) es un ejemplo completo.
 
 ## Maquetación
 
@@ -93,7 +93,7 @@ máquina de guardar también sobre su pregunta). Y algunas solo las usa por ahor
   van sobre la caja del nombre, lejos de Jijimon), y las etiquetas de nombre del cooperativo de jugadores que están
   juntos se apilan: la del jugador más cercano se queda en su sitio y cada otra sube sobre las que taparía, a 4dp.
   `dwe_ui_tests` carga cada pantalla en cada aspecto e idioma y falla
-  con un texto fuera de su caja (`label_fit_tests.cpp`), y comprueba las pantallas más cargadas con sus textos más
+  con un texto fuera de su caja (`*LabelFitTests.cpp`), y comprueba las pantallas más cargadas con sus textos más
   largos: las filas de la tienda, el minimapa, la caja del nombre, las etiquetas de nombre del cooperativo, el aviso y
   los valores de la sala online, el pie de las opciones, las teclas en el
   centro de la barra enmarcada de la búsqueda.

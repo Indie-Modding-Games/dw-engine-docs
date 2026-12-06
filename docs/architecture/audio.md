@@ -45,24 +45,26 @@ Structure of the module:
 
 | File | Responsibility |
 |---|---|
-| `include/dwe/audio/audio.hpp` | `Audio`: the game thread's facade (request and stop voices, volumes, `update`) |
-| `include/dwe/audio/clip.hpp` | `Clip`: 16-bit PCM, frequency, channels and loop; `checkClip` |
-| `include/dwe/audio/voice.hpp` | `VoiceId` (slot + generation) and `PlayRequest` (clip, bus, gain, pan, pitch) |
-| `include/dwe/audio/mixing.hpp` | `Bus`, `VolumeControl`, the mix format and the guards (`MaxVoices`, `CommandQueueCapacity`) |
-| `include/dwe/audio/output.hpp` | `MixSource`, the `Output` interface, `NullOutput` and `openDeviceOutput` (SDL) |
+| `src/Audio.hpp` | `Audio`: the game thread's facade (request and stop voices, volumes, `update`) |
+| `src/AudioClip.hpp` | `Clip`: 16-bit PCM, frequency, channels and loop; `checkClip` |
+| `src/AudioVoice.hpp` | `VoiceId` (slot + generation) and `PlayRequest` (clip, bus, gain, pan, pitch) |
+| `src/AudioMixing.hpp` | `Bus`, `VolumeControl`, the mix format and the guards (`MaxVoices`, `CommandQueueCapacity`) |
+| `src/AudioOutput.hpp` | `MixSource`, the `Output` interface, `NullOutput` and `openDeviceOutput` (SDL) |
 | `src/mixer.{hpp,cpp}` | The audio thread's side: applies the commands, volume ramps, mixing and clipping |
 | `src/voice_player.{hpp,cpp}` | A voice: position, resampling, loop, pan and stop fade |
+| `src/voices/` | `VoiceBook` (the game thread's slots and the clips it keeps alive) and `ClipCursor` (a voice's position in its clip) |
+| `src/orders/` | The game thread's order bookkeeping: `OrderSender`, `MixControls`, `MusicHold` and `AudioShared`, what both threads share |
 | `src/spsc_queue.hpp`, `src/orders.hpp` | The lock-free SPSC queue and the commands and notices that go through it |
 | `src/sdl_output.cpp`, `src/null_output.cpp` | The two outputs |
 | `src/messages.hpp` | The module's log and error messages |
 
-Effects: `include/dwe/audio/effect_bank.hpp` (`EffectBank`: an effects bank with its samples; each effect, one
+Effects: `src/EffectBank.hpp` (`EffectBank`: an effects bank with its samples; each effect, one
 voice per tone) and `src/envelope.{hpp,cpp}` (the chip's ADSR envelope). In `assets`, `decodeWav` (`sound.hpp`) and
 `readSoundBank` (`sound_bank.hpp`).
 
-Music: `include/dwe/audio/sound_font.hpp` (`SoundFont`: an SF2 loaded into the synthesizer, which the game thread
+Music: `src/SoundFont.hpp` (`SoundFont`: an SF2 loaded into the synthesizer, which the game thread
 keeps alive), `src/music_player.{hpp,cpp}` (the sequencer and the synthesizer on the audio thread) and `src/tsf.cpp`
-(the only unit that compiles TinySoundFont, which comes in as a port of its own in `tooling/vcpkg-ports/tinysoundfont`).
+(the only unit that compiles TinySoundFont, which comes in as a port of its own in `vendors/vcpkg-ports/tinysoundfont`).
 
 `apps/game/src/game_audio.cpp` opens the device or, if there is none, the null output with a warning, and the loop calls
 `Audio::update` with the time of the ticks that advanced. The session receives the `audio::Audio` for its
@@ -117,7 +119,7 @@ when it needs them, every few milliseconds).
   next start. To check it without a broken PipeWire, a socket that accepts and does not answer is enough:
   `PIPEWIRE_REMOTE=<socket> dwe-game ...` still reaches the field.
 - **Linux backends.** The static SDL3 from vcpkg ships by default with no Linux audio backend, and the game
-  found no device on the desktop. The overlay port `tooling/vcpkg-ports/sdl3` adds the feature
+  found no device on the desktop. The overlay port `vendors/vcpkg-ports/sdl3` adds the feature
   `system-audio`, which `vcpkg.json` enables on Linux: it compiles the ALSA, PulseAudio and PipeWire backends against the
   system headers (`libasound2-dev`, `libpulse-dev`, `libpipewire-0.3-dev`, already in `.devcontainer/Dockerfile` and in
   the development images) and loads their libraries at startup (`SDL_*_SHARED`). A machine with PipeWire or PulseAudio
@@ -134,7 +136,7 @@ when it needs them, every few milliseconds).
 - **Buses:** `Music` and `Effects`, plus the master. A voice's gain is
   `voice gain × its bus volume × master volume`. The volumes that `audio` receives are linear, from 0 to 1
   (clamped to that range). The curve that goes from the options slider to that gain is Q5's (`volumeGain` of
-  `apps/game/src/volume_setting.hpp`: the step from 0 to 10, squared).
+  `apps/game/src/core/settings/VolumeSetting.hpp`: the step from 0 to 10, squared).
 - **Pan:** from −1 (left) to 1 (right), per voice. A mono clip uses constant power (Q4: −3 dB per side
   at the center, like TinySoundFont); a stereo one, balance (both sides at full in the center).
 - **Resampling:** each voice advances with a step `clip frequency / 48,000 × pitch`, with linear interpolation. The
@@ -233,7 +235,7 @@ question Q3.
   game's code. A looping voice that the sustain lowers to 0 ends on its own. There is no release phase: stopping a
   voice is still the 5 ms fade, like the original's quick drop (§7.2).
 - `PlayRequest` gains an optional field `envelope` (the two registers); without it the voice sounds without an envelope.
-- **`EffectBank`** (`include/dwe/audio/effect_bank.hpp`): a `SoundBank` plus its samples (`EffectSample`: the
+- **`EffectBank`** (`src/EffectBank.hpp`): a `SoundBank` plus its samples (`EffectSample`: the
   clip and the frequency it was encoded at, loaded on the game thread). `play(Audio&, sound) →
   Result<vector<VoiceId>>` launches one voice per tone with gain = (tone vol./127)·(program vol./127)·(bank
   vol./127), pan = ((tone pan − 64) + (program pan − 64))/64 clamped to ±1, the tone's envelope and
@@ -293,11 +295,11 @@ and modes 2–10 are in §6.6; the jukebox goes with the music shop.
 
 | Original function | Where it lives now |
 |---|---|
-| `scriptInstruction5Ato5F` (`script_interp.c:1569`, 0x5D and 0x5E) | `packages/session/src/story_music_api.cpp`: `story.set_bgm(source)`, `story.stop_bgm(operand)` |
+| `scriptInstruction5Ato5F` (`script_interp.c:1569`, 0x5D and 0x5E) | `packages/session/src/SessionStoryMusicApi.cpp`: `story.set_bgm(source)`, `story.stop_bgm(operand)` |
 | `playBGM` (`script_interp.c:2587`), `resetBGM` (`:2377`), `handleMusicOverride` (`:1584`, modes 0 and 1) | `SessionMusic` (`packages/session`), behind the `MusicPort` port of `packages/game/story` |
-| `playMusic` (`sound.c:753`), `stopBGM` (`:779`), `loadMusicFont` (`:738`), `seqOpen` (`:477`) | `SessionMusic::playMusic`, `stopBgm` and `load` |
+| `playMusic` (`sound.c:753`), `stopBGM` (`:779`), `loadMusicFont` (`:738`), `seqOpen` (`:477`) | `MusicPlayer::play`, `stop` and `load` |
 | `seqPlay` (`sound.c:488`) and the sound library's sequencer | `audio::Audio::playMusic` → `MusicPlayer` (audio thread) with TinySoundFont |
-| The SMF and `font_meta.yaml` | `assets::readSong`, `assets::readMusicFont` (`packages/engine/assets/src/music.cpp`) |
+| The SMF and `font_meta.yaml` | `assets::readSong`, `assets::readMusicFont` (`packages/engine/assets/src/AssetsMusic.cpp`) |
 
 - **Like the original:** `set_bgm` restarts the song even if it is the same one (`playBGM` calls `stopBGM` before
   `playMusic`); `0xFF` stops the music; a track that the source does not have plays track 0; the source stays loaded between
@@ -313,26 +315,26 @@ and modes 2–10 are in §6.6; the jukebox goes with the music shop.
 - **Threads:** the SoundFont is loaded on the game thread (`audio::SoundFont`, with the voices and the 16 channels already
   reserved, so that the audio thread does not allocate memory); the music command carries the pointer, and `Audio` keeps the
   source and the song until the mixer accepts a later music command (`musicTaken`).
-- `TinySoundFont` comes in as an overlay port (`tooling/vcpkg-ports/tinysoundfont`, commit `853a0a17`, MIT) with
+- `TinySoundFont` comes in as an overlay port (`vendors/vcpkg-ports/tinysoundfont`, commit `853a0a17`, MIT) with
   `VCPKG_OVERLAY_PORTS` in the presets. `SoundFont::load` gives it the bytes with its own `tsf_stream` and `tsf_load`, not
   with `tsf_load_memory`: the latter converts functions of one type to the stream's, and UBSan's `function` check
   flags it on every read (`ci` preset).
 - **Who connects it:** `StoryAdapter` publishes `publishStoryMusic` into the story VM (instead of the silent
-  markers from before) and, on every tick, passes the commands to `GameSession::music()` and `sound()`; a silent session
+  markers from before) and, on every tick, passes the commands to `SessionAudio::music()` and `sound()`; a silent session
   (null port) makes no sound.
 
 ### 6.6 Modes, day and night, battle in detail
 
 | Original function | Where it lives now |
 |---|---|
-| `handleMusicOverride` (`script_interp.c:1584`, modes 2–10) | `SessionMusic::overridden` with `field_overrides` from `data/music.yaml` |
+| `handleMusicOverride` (`script_interp.c:1584`, modes 2–10) | `MusicChoice::fieldSong` with `field_overrides` from `data/music.yaml` |
 | `updateBGM` (`script_interp.c:2607`), called at the end of `tickGameClock` (`clock.c:171`) | `SessionMusic::updateBgm`, on every `GameSession` tick while the game time runs |
-| `START_BATTLE` (`script_interp.c:1913`) and `loadBattleData` (`btl.c:346`) | `SessionMusic::startBattle`, from `BattleScreen::start` (`apps/game`) |
-| `stopBGM` of `BTL_handleVictorySequence` and `BTL_deinitializeCombat` (`battle_main.c:887`, `:814`) | `SessionMusic::endBattle`, when the battle ends |
-| `playBGM(ACTIVE_BGM_FONT)` after winning (`tamer.c:862`) | `SessionMusic::leaveBattle`, when the end box closes |
+| `START_BATTLE` (`script_interp.c:1913`) and `loadBattleData` (`btl.c:346`) | `BattleMusic::start`, from `BattleScreen::start` (`apps/game`) |
+| `stopBGM` of `BTL_handleVictorySequence` and `BTL_deinitializeCombat` (`battle_main.c:887`, `:814`) | `BattleMusic::end`, when the battle ends |
+| `playBGM(ACTIVE_BGM_FONT)` after winning (`tamer.c:862`) | `BattleMusic::leave`, when the end box closes |
 
 - **Where the numbers come from (Q7):** `dwx` reads them from the code of the user's executable
-  (`packages/formats/src/exe/music_code.cpp`). The mode pairs come from running the `switch` of `handleMusicOverride`
+  (`packages/formats/src/exe/MusicCode.cpp`). The mode pairs come from running the `switch` of `handleMusicOverride`
   with `evaluateConstantSwitch`, which now knows how to read what a function stores through the pointers passed to it
   (`ValueLocation::pointedBy`, the `sb` instruction) and to start after a call with the value in another register. Those of
   battle are immediates of specific instructions of `loadBattleData` (`readCodeConstant`). The addresses are
@@ -384,7 +386,7 @@ ticks per second. What is a game rule stays the same in the `original` ruleset; 
 | A sequence is never paused or resumed | (there is no `SsSeqPause`) | Same: the field music is not resumed after a battle |
 | Loops: the sequence's NRPN markers (in the MIDI, `loopStart`/`loopEnd`); the tournament tracks of source 0x1D (except 1) and of 0x1E–0x20 (except 2) sound once; the rest, endlessly | `sound.c: seqPlay`; the sound library for the markers | Same: `plays` from `font_meta.yaml` and the markers |
 | Sequence volume fixed at 0x50/0x7F (≈ 63 %); the master, at maximum | `sound.c: seqPlay`, `initializeMusic` | Same, as gain of the music bus **before** the player's volume: with the sliders at maximum it sounds like the original |
-| The jukebox plays (source, track) on confirm, without changing the active music, and on leaving, the map's music returns from the beginning | `script_menu.c: tickJukeboxMenu`, `openJukebox` | Same: `session::Jukebox` with `SessionMusic::playSong` and `replayActive`; the source and track of each song, in `bgm_tracks` of `data/music.yaml` |
+| The jukebox plays (source, track) on confirm, without changing the active music, and on leaving, the map's music returns from the beginning | `script_menu.c: tickJukeboxMenu`, `openJukebox` | Same: `session::Jukebox` with `SessionJukeboxMusic::playSong` and `replayActive`; the source and track of each song, in `bgm_tracks` of `data/music.yaml` |
 | The title screen (the "Press Start" screen and the main menu) has no music: the game ends with `cleanupGame` and `finalizeMusic`, which stop its song before the ending movie and before returning to the title screen | `main.c: main`, `runLandingScreen`, `runMainMenu` | Same: the game's song stops when the game is torn down (`SessionMusic` stops it when destroyed), so "Return to title", the ending and a failed load leave the title screen silent; loading a game from the title screen sets the song of its map from the beginning. Test: `the game's song stops when the game ends, so the title screen is silent` |
 
 ### 7.2 Effects
@@ -436,7 +438,7 @@ does not end.
   enough for someone to prefer it without.
 - **Tests:** `reverb_tests.cpp` (silence, first echo at 884 ticks of the preset on both sides, the tail that
   dies out to silence, clearing, only the voices with a send leave a tail, on at start),
-  `effect_bank_tests.cpp` and `sound_bank_tests.cpp` (the `mode` bit), `volume_setting_tests.cpp` (the options
+  `effect_bank_tests.cpp` and `sound_bank_tests.cpp` (the `mode` bit), `VolumeSettingTests.cpp` (the options
   row applies and saves).
 - **Measured against the original:** there is no way to record DuckStation's audio from the MCP, and the chip's registers
   (1F801DC0h…) cannot be read with it (only main RAM); the original's configuration comes from
@@ -471,7 +473,7 @@ Internal (no contract): all of `packages/engine/audio` (its classes, the queue, 
 
 Decided on 2026-10-22, the recommended option each time unless noted; the discarded options are in the git history.
 
-- **Q1, SF2 synthesizer:** TinySoundFont (MIT) as a vcpkg overlay port in the repository (`tooling/vcpkg-ports/tinysoundfont`),
+- **Q1, SF2 synthesizer:** TinySoundFont (MIT) as a vcpkg overlay port in the repository (`vendors/vcpkg-ports/tinysoundfont`),
   pinned to a commit with its SHA‑512 and its license installed. FluidSynth (LGPL‑2.1) is out because of the license.
 - **Q2, effects:** each tone is a voice with its WAV/Opus sample, volume, pan, pitch and `adsr` envelope, not a note of
   `bank.sf2` through the synthesizer.

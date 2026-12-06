@@ -108,7 +108,7 @@ requests from `--control-paused` with the same `--seed` leaves the same state.
 
 ## Live map editing
 
-The map editor writes to the packs (the user's mod layer, or `content/packs/game` for the team) and asks for
+The map editor writes to the packs (the user's mod layer, or `packages/content/packs/game` for the team) and asks for
 `reload_map` to see the change in the running game:
 
 1. `rescan`: the list of files of the mounted packs is rebuilt, so a new file (a `map/<id>/data` that before only the
@@ -224,18 +224,21 @@ differences.
 
 ## Code
 
-- `apps/game/src/remote_control.*`: the requests and the dispatcher, without a socket or a game; its tests are in
-  `apps/game/tests/remote_control_tests.cpp`.
+- `apps/game/src/dev/control/`: the dispatcher without a socket or a game. `RemoteControl` keeps the pace (pause,
+  advance) and answers what needs no game; `ControlRequest` reads a request line through a table of readers, one per
+  command (`ControlRequestFields` checks the fields); `ControlHostCommands` turns the game's answers into reply
+  fields; `ControlKeys` holds and presses the keys; `ControlOutbox` keeps the replies that wait for ticks or a
+  screenshot. Its tests are in `apps/game/tests/dev/control/` (`FakeControlGame` is the game they drive).
 - `apps/game/src/control_json.*`: the JSON that reads the requests and picks parts of the state.
 - `apps/game/src/control_socket.*`: the Unix or TCP socket with its clients, never blocking the game; its tests are in
   `apps/game/tests/control_socket_tests.cpp`.
 - `apps/game/src/control_log.*`: the warnings and errors `log_tail` gives.
 - `apps/game/src/story_state_json.*`: the JSON of `story_state`.
 - `apps/game/src/map_debug_overlay.*`: the shapes of the map debug layer, which `debug::DebugUi::setShapes` draws
-  (`packages/engine/debug/include/dwe/debug/overlay_shapes.hpp`).
-- `PlaySession::reloadMap`, `FieldScene::reloadMap`, `game::field::Field::reloadData`,
+  (`packages/engine/debug/src/OverlayShapes.hpp`).
+- `PlaySession::reloadMap`, `MapEntry::reloadMap`, `game::field::Field::reloadData`,
   `session::StoryLuaHost::reloadScripts` and `assets::VirtualFileSystem::rescan`: the reload.
-- `PlaySession::previewMap`, `FieldScene::previewMap`, `game::field::Field::setCollision`,
+- `PlaySession::previewMap`, `MapPreviewer::previewMap`, `game::field::Field::setCollision`,
   `assets::mapPatchSections` and `assets::loadMapDocument` with extra patches: the preview.
 - `PlaySession::live`: the live state.
-- `apps/game/src/game.cpp`: joins the channel to the game loop.
+- `apps/game/src/remote/ControlLink.cpp`: joins the channel to the game loop.

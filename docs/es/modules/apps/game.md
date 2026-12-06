@@ -1,7 +1,7 @@
 # game
 
 `dwe-game`, el juego: abre la ventana, monta los paquetes, empieza la partida (`packages/session`), dibuja el campo
-(`FieldScene`) y las pantallas (`ui/*` del paquete `game`, con los modelos de vista de `packages/screens`) y corre los
+(`FieldFeature`) y las pantallas (`ui/*` del paquete `game`, con los modelos de vista de `packages/screens`) y corre los
 autotests. Las opciones, los controles y cómo se recorren las rutas están en la
 [guía de la prueba vertical](../../guides/vertical-slice.md); la UI y sus comandos, en
 [ui.md](../../architecture/ui.md).
@@ -18,48 +18,48 @@ fallo. Con `--load` la opción no cambia nada: la partida cargada sigue con el e
 El modo de la partida es su [variante](../../architecture/game-variants.md). `PlaySession` construye con él un
 `ModeOptions` (`src/mode_options.{hpp,cpp}`): `playSettings()` es la configuración del jugador con las opciones fijas
 del modo encima, que leen las opciones de juego, los objetos raros y la exploración libre; publica `options.variant` y
-`options.locked.<opción>` mientras vive la partida, y `runGame` descarta los comandos que cambiarían una opción fija
-(`PlaySession::refusesFixedOption`). El archivo de configuración del jugador nunca se escribe por ello.
+`options.locked.<opción>` mientras vive la partida, y `CommandDispatch` descarta, antes del router de opciones, las que
+cambiarían una opción fija (`PlaySession::refusesFixedOption`). El archivo de configuración del jugador nunca se escribe por ello.
 
 ## El compañero en el campo
 
 El campo dibuja al compañero con el modelo de su especie: `digimon/<especie>/model` del paquete base, con las
 animaciones de `models/partner` del paquete `game`, que tienen los mismos ids en todos los compañeros
 ([modelos](../../architecture/models.md)). Al empezar, una partida cargada lo dibuja con la especie guardada; después,
-el juego toma cada fotograma los eventos del compañero (`GameSession::takePartnerEvents`). La
+el juego toma cada fotograma los eventos del compañero (`SessionCare::takePartnerEvents`). La
 [escena de evolución](#la-escena-de-evolución) y la de [muerte y renacer](#muerte-y-renacer) se quedan los suyos y
 `showPartnerEvents` (`partner_events.cpp`) mira el resto: `Evolved` (una evolución, la forma virus o su vuelta) y
-`Reborn` cargan el modelo de la especie nueva (`FieldScene::showPartnerSpecies`) y `GotSick` sale en el
+`Reborn` cargan el modelo de la especie nueva (`SpeciesModels::showPartnerSpecies`) y `GotSick` sale en el
 [aviso de premio](#aviso-de-premio) (`AwardScreen::noteSickness`). Los demás no se ven en pantalla y solo se escriben
 en el log de depuración. Si el modelo de una especie no se puede cargar, el compañero sigue con el que tenía y el log
 lo avisa.
 
 `evolve("<especie>")`, en la consola y en los pasos `script` de las rutas, hace evolucionar al compañero como un guion
-de mapa (`EvolutionAdapter::evolveByScript`, el mismo camino que usan los guiones); es una ayuda de depuración. La ruta
-`tests/autotest/route-evolve.yaml` lo usa para comprobar que el modelo cambia (`wait: {partner_model: ...}`).
+de mapa (`EvolutionActions::evolveByScript`, el mismo camino que usan los guiones); es una ayuda de depuración. La ruta
+`packages/testing/autotest/route-evolve.yaml` lo usa para comprobar que el modelo cambia (`wait: {partner_model: ...}`).
 
 El radio de colisión sí es el de la especie (el de la tabla de especies): `showPartnerSpecies` lo pasa al campo
-(`Field::setPartnerRadius`). Hueco: las velocidades de andar y correr del compañero siguen siendo las de `field/rules`
+(`ActorSpacing::setPartnerRadius`). Hueco: las velocidades de andar y correr del compañero siguen siendo las de `field/rules`
 (medidas en el compañero inicial), no las de la raíz de las animaciones de la especie nueva.
 
 ## Dar un objeto en el campo
 
 Usar un objeto de la bolsa en el campo no lo aplica al momento: juega la escena del original (`game_menu.c:
-startFeedingItem`, `partner.c: partnerTickFeedItem`, en `feed_scene.cpp`). El menú se cierra y el jugador queda quieto
-mientras el tiempo corre (`Field::holdForCare`). El compañero anda hasta la distancia a la que toma objetos: se acerca si
-está lejos y se aleja si está cerca (`Field::walkPartnerToRange`, `checkEatDistance`). Esa distancia va por especie en
+startFeedingItem`, `partner.c: partnerTickFeedItem`, en `care/feeding/FeedScene.cpp`). El menú se cierra y el jugador queda quieto
+mientras el tiempo corre (`FieldHolds::holdForCare`). El compañero anda hasta la distancia a la que toma objetos: se acerca si
+está lejos y se aleja si está cerca (`CareWalks::walkToRange`, `checkEatDistance`). Esa distancia va por especie en
 `field_items.feed.take_distance` (`ITEM_TAKE_DISTANCE`). El jugador le tiende el objeto y suena el sonido. Pasado el
 cuadro 7, el compañero lo come y el objeto se aplica al acabar, o lo rechaza y el objeto queda en la bolsa. Un
 Portable Potty no se come: el compañero reproduce la animación del baño (`toilet_walk.partner_clip`, 10) y el objeto
 sale de la mano enseguida, donde el original ponía la de comer ([fallos del original](../../architecture/game-variants.md#fallos-del-original)). Mientras
 dura, la muerte y la evolución esperan, porque el jugador no está libre. Al abrir la escena se cierra el menú
 (`startFeedingItem` pone `IS_IN_MENU = 0`). Las escenas de cuidado esperan a que un clip acabe su primera vuelta, también
-si tiene bucle (`FieldScene::partnerClipFinished`, `playerClipPlayedThrough`); con un clip en bucle, el rechazo no
+si tiene bucle (`PartnerSceneClip::partnerClipFinished`, `playerClipPlayedThrough`); con un clip en bucle, el rechazo no
 terminaba nunca. Sin el bloque `feed` del ruleset, la bolsa usa
 el objeto al momento, como antes. `use_item` de la consola también lo usa al momento. Desde que el jugador lo tiende
 hasta el cuadro 11 de la animación de comer (o hasta el final del rechazo), el icono del objeto sale de cara a la cámara
 en el nodo 9 del modelo del jugador, sin sombra (`renderFeedingItem`, `addObject(0xfa7)`/`removeObject`;
-`FieldScene::setHeldItem`, `feed_item.hpp`; captura `w11-missing/shots/feed-item-after.png`).
+`ItemSprites::setHeldItem`, `feed_item.hpp`; captura `w11-missing/shots/feed-item-after.png`).
 
 Diferencias con el original:
 
@@ -70,12 +70,12 @@ Diferencias con el original:
 
 Al pisar un objeto del suelo, el jugador se agacha a por él mientras sale el aviso (`tamer.c: tamerTickPickupItem`,
 estado 0: `startAnimation(ENTITY_TABLE[0], 0xc)`). La animación es `field_items.pickup_player_clip` (12 en el ruleset
-`original`) y la pone `FieldItemsScreen::tick` con `FieldScene::playPlayerSceneClip`. Se juega una vez y se queda en su
+`original`) y la pone `FieldItemsScreen::tick` con `PlayerSceneClip::playPlayerSceneClip`. Se juega una vez y se queda en su
 último cuadro hasta responder. Al responder, el objeto entra en la bolsa (o se queda, con la bolsa llena, tras el
 segundo aviso, sin cambiar de animación) y el jugador vuelve a andar en el tick siguiente (estado 4: `tamerSetState(0)`,
 cuya animación empieza en el fotograma siguiente). Sin la clave, el jugador se queda de pie.
 
-El aviso solo retiene al jugador (estados 7 y 14 del jugador; `Field::holdForItem`): el resto del campo sigue. El reloj
+El aviso solo retiene al jugador (estados 7 y 14 del jugador; `FieldHolds::holdForItem`): el resto del campo sigue. El reloj
 del juego corre y el reloj y las barras siguen en pantalla (`tickGameClock`); los NPC siguen andando, pero no hablan ni
 se tocan con el jugador (sus scripts esperan al estado 0); los cuidados del compañero (necesidades, cacas, sueño) y las
 celdas del mapa (el retrete) esperan, como en el original (`tickConditions` y `checkMapInteraction` miran
@@ -109,10 +109,10 @@ por segundo): la caja aparece 3 ticks después de pisar el objeto, su contorno c
 los ticks 16 y 17 se pierde, en los 19 y 20 se acepta. Igual. El cofre no se pudo medir en el original (no hay forma de
 llegar a uno desde las partidas guardadas de referencia); sus números salen del código. Pruebas:
 `packages/session/tests/rules_tests.cpp` ("the original's player crouches with clip 12..."),
-`packages/game/field/tests/field_tests.cpp` ("an item on the ground's notice holds the player while the partner
+`packages/game/field/tests/PartnerCareTests.cpp` ("an item on the ground's notice holds the player while the partner
 follows...", "a chest's notice stands the partner and turns the player to the chest"),
-`apps/game/tests/item_notice_counter_tests.cpp` y las rutas `tests/autotest/route-field-pickup-pose.yaml` y
-`tests/autotest/route-field-chest.yaml`.
+`apps/game/tests/item_notice_counter_tests.cpp` y las rutas `packages/testing/autotest/route-field-pickup-pose.yaml` y
+`packages/testing/autotest/route-field-chest.yaml`.
 
 Diferencias con el original:
 
@@ -123,16 +123,17 @@ Diferencias con el original:
 
 ## Dormir
 
-«Dormir» del menú del campo juega la escena del original (`partner.c: partnerTickSleep`, en `sleep_screen.cpp` y
-`sleep_steps.cpp`); el guardado y los fundidos están en [guardar y cargar](../../architecture/save-and-load.md#36-dormir).
+«Dormir» del menú del campo juega la escena del original (`partner.c: partnerTickSleep`, en `sleep/sleep/`:
+`SleepScreen` enruta los comandos, `SleepRun` lleva las fases, los fundidos y el guardado, `SleepField` la parte del
+campo; y `sleep_steps.cpp`); el guardado y los fundidos están en [guardar y cargar](../../architecture/save-and-load.md#36-dormir).
 
-Igual: el reloj se para y el jugador queda quieto (`Field::holdForCare`, estado 6 del jugador). Si el compañero no está
+Igual: el reloj se para y el jugador queda quieto (`FieldHolds::holdForCare`, estado 6 del jugador). Si el compañero no está
 ya junto al jugador (más cerca de 2,5 radios, `getPartnerTamerCloseness` 2), anda recto hacia él
-(`Field::walkPartnerToRange`) y los dos se miran. Entonces suena `playSound(0, 15)`, el jugador hace la animación 8
+(`CareWalks::walkToRange`) y los dos se miran. Entonces suena `playSound(0, 15)`, el jugador hace la animación 8
 (le da una palmada) y el compañero la 0; al acabar la del jugador (31 fotogramas, 89 vblanks medidos) el compañero
 bosteza con la 11 (51 fotogramas, 150 vblanks) y se acuesta con la 9; el fundido a negro empieza 5 fotogramas antes
 del final de la 9 (57 vblanks después de empezarla). La 9 lleva al compañero hacia el jugador por su movimiento raíz
-(`applyRootMomentum`: 70 unidades medidas en el original y en dwe; `FieldScene::playPartnerClip(clip, true)`, que
+(`applyRootMomentum`: 70 unidades medidas en el original y en dwe; `PartnerSceneClip::playPartnerClip(clip, true)`, que
 lo mueve por `Field::moveByClip` como las animaciones de los guiones). El campo
 sigue (los NPC se mueven) mientras ellos juegan sus animaciones y durante los dos fundidos; solo espera con el menú de
 dormir. El fundido de entrada enseña al compañero de pie (animación 0) y al jugador en la última pose de la 8, hasta
@@ -145,7 +146,7 @@ Igual: sin HUD durante la escena. El original para el tiempo de juego en el prim
 tiempo está parado (50 píxeles por fotograma, de -135 a -220). Medido en twna01 de noche (07_field_night): el menú ya
 había sacado el reloj (-220); al elegir «Dormir» el menú pone el tiempo en marcha un fotograma (-170) y la escena lo
 para enseguida; el reloj vuelve a entrar con el fundido en 35. En dwe el campo sujeta al jugador con el tiempo parado
-(`Field::holdForCare(true, CareClock::Stops)`), así que `gameTimeRan` es falso y el HUD (reloj, «Tab Menú» y barras)
+(`FieldHolds::holdForCare(true, CareClock::Stops)`), así que `gameTimeRan` es falso y el HUD (reloj, «Tab Menú» y barras)
 se va desde que se elige «Dormir» hasta que el jugador recupera el control; el fotograma suelto del original no se
 copia.
 
@@ -160,7 +161,7 @@ sigue andando contra la pared y aquí se para donde está y sigue la escena.
 ## El baño
 
 Si el jugador pisa la casilla del baño y el compañero tiene ganas, el compañero va al baño del mapa (`FieldToilet`, en
-`field_toilet.cpp`). Es la sección 0x4e2 del original: `call_partner_routine(0)` y `partner.c: tickPartnerToilet`. El
+`care/field/FieldToilet.cpp`). Es la sección 0x4e2 del original: `call_partner_routine(0)` y `partner.c: tickPartnerToilet`. El
 jugador queda quieto mientras corre el tiempo. La cámara va al baño en 20 cuadros. El compañero corre a los dos puntos
 del baño (`TOILET_DATA`, que el paquete base trae en `maps.yaml`, `toilets`) y hace allí la animación del baño. Al
 acabarla, el compañero hace sus necesidades (`handleToilet`), la cámara vuelve y el compañero vuelve andando al primer
@@ -169,7 +170,7 @@ va donde está, como antes.
 
 Igual: los puntos de `TOILET_DATA` van en los ejes del original, con la z al revés que el mundo
 (`MapToilet::firstPoint`/`secondPoint`, `core::fromOriginalAxes`), y el compañero corre a ellos sin chocar con el
-mapa (`Field::walkPartnerTo`: en el estado 6 el clip lo lleva sin `partnerTickCollision`), así que entra en la caseta.
+mapa (`CareWalks::walkTo`: en el estado 6 el clip lo lleva sin `partnerTickCollision`), así que entra en la caseta.
 Antes la z no se giraba: en twna02 el compañero corría hacia (−2122, −1930) en vez de (−2122, 1930), se atascaba a unas
 3800 unidades y la cámara se iba a un sitio vacío del mapa, así que la animación del baño no se veía. Medido en el
 original (2026-10-31, `01_field_outside_jijimon_house`, twna01, el mismo baño 8, condición 8 y el jugador en la
@@ -189,7 +190,7 @@ La colisión del original tiene celdas mal en 73 mapas ([fallos del original](..
   - {map: <id del mapa>, cell: [columna, fila], original: <valor en el disco>, fixed: <valor>, reason: "..."}
 ```
 
-`FieldScene` carga la lista en `game::field::Field::setCollisionFixes`; `Field::enterMapAt` y `Field::setCollision`
+`FieldFeature` carga la lista en `game::field::Field::setCollisionFixes`; `Field::enterMapAt` y `Field::setCollision`
 la aplican sobre la colisión del mapa (`applyCollisionFixes`). Una celda cambia solo mientras tiene `original`, así
 un mod o un disco con otros datos conserva su valor, y el campo registra cada entrada saltada. `columna` va a lo largo
 de x y `fila` a lo largo de la z del original, las mismas celdas que `originalCellAt`; 0 es libre, 128 es sólida y los
@@ -204,10 +205,10 @@ ajuste `extra_toilets` (fila «Baños extra», «Extra toilets» en inglés, pes
 usuario) llega a `game::field::Field::setExtraToiletsOn`. Las casetas salen de `field/extra_toilets.yaml` del paquete
 del juego (esquema `field_extra_toilets.schema.json`). Cada entrada da todo lo necesario:
 
-- **La caseta dibujada.** `FieldScene::showExtraToilets` la pone con `setProps`, el mismo camino que los objetos de la
+- **La caseta dibujada.** `FieldProps::showExtraToilets` la pone con `setProps`, el mismo camino que los objetos de la
   historia: un modelo 3D en la escena del mapa, con profundidad frente a los personajes y a las capas del fondo, y la
   luz del mapa. El modelo es `props/toilet_booth`, nuestro: una caseta de madera de pocos polígonos, abierta por
-  delante, con el asiento a la vista, tejado inclinado hacia atrás y una placa con un dibujo de un váter (sin texto). Lo genera `scripts/art/make_toilet_booth.py` (solo biblioteca
+  delante, con el asiento a la vista, tejado inclinado hacia atrás y una placa con un dibujo de un váter (sin texto). Lo genera `packages/tooling/art/make_toilet_booth.py` (solo biblioteca
   estándar, siempre igual); está en el espacio del mundo, +Y arriba, sobre 200 × 200 y con el frente hacia +Z.
 - **Las casillas.** Al entrar en el mapa (y al encender la opción), las casillas libres bajo la caseta se vuelven
   sólidas y las de la franja de delante (dos casillas de fondo, tan ancha como la caseta) toman el valor del baño
@@ -215,13 +216,13 @@ del juego (esquema `field_extra_toilets.schema.json`). Cada entrada da todo lo n
   estar libres y la caseta deja de dibujarse.
 - **La rutina del baño.** `FieldToilet` ve la casilla; si es de una caseta (`Field::extraToiletAt`), el compañero
   corre al punto justo delante del frente (`ExtraToiletFront`, 200) y entra hasta el centro, en vez de ir a los puntos
-  del mapa. Esa carrera no choca con el mapa (`Field::walkPartnerTo`), así que entra aunque la caseta sea sólida.
+  del mapa. Esa carrera no choca con el mapa (`CareWalks::walkTo`), así que entra aunque la caseta sea sólida.
 
 La lista trae una caseta: trai00 (el gimnasio verde), en la hierba junto a la valla, a la izquierda del cartel, en
 (−800, −3400) y abierta hacia la cámara y el camino (3584). Comprobado en vivo: se ve desde la cámara del mapa, el
 jugador choca con ella y el compañero que necesita ir corre delante, entra y queda tapado por la caseta.
 
-**Añadir una caseta.** Basta una línea más en `toilets` de `content/packs/game/field/extra_toilets.yaml` (o en el mismo
+**Añadir una caseta.** Basta una línea más en `toilets` de `packages/content/packs/game/field/extra_toilets.yaml` (o en el mismo
 archivo de un mod):
 
 ```yaml
@@ -236,7 +237,7 @@ archivo de un mod):
 - Para buscar el sitio, el MCP `dwe` (`start` con `scene`, luego `place` y `screenshot`) o la consola sirven: el sitio
   debe estar libre en la rejilla y tener libre la franja de delante.
 
-Pruebas: «an extra toilet's booth is solid and its front takes the toilet trigger only while on» (`field_tests.cpp`);
+Pruebas: «an extra toilet's booth is solid and its front takes the toilet trigger only while on» (`NpcTalkTests.cpp`);
 «extra toilets read their booth's map, place, facing and model, and refuse a bad one», «an extra toilet's booth stands
 on 2 x 2 cells and its trigger strip is in front» y «the game pack's field data is valid», que además carga cada
 modelo (`rules_tests.cpp`).
@@ -315,7 +316,7 @@ hace nada y la sección 0x3C se juega como la del original (Whamon en (1465, 290
 ## Técnicas potenciadas
 
 El ajuste `boosted_techniques` (fila «Técnicas potenciadas», «Boosted techniques» en inglés, pestaña Juego, activo por
-defecto, guardado en los ajustes del usuario) llega a `session::BattleAdapter::setBoostedMoves` en `applyPlayOptions`
+defecto, guardado en los ajustes del usuario) llega a `session::BattleFighters::setBoostedMoves` en `applyPlayOptions`
 de `PlaySession`, así que vale desde el siguiente combate. Activo, el compañero pelea con la técnica potenciada de su
 especie cuando ya la conoce ([combate](../game/battle.md#tecnicas-potenciadas)). El Clásico Mejorado lo fija en
 apagado. La pantalla de versus pasa el valor del anfitrión a la serie (`VersusScreen::setBoostedMoves`,
@@ -325,7 +326,7 @@ apagado. La pantalla de versus pasa el valor del anfitrión a la serie (`VersusS
 
 El ajuste `battle_start_stance` (fila «Postura inicial», «Starting stance» en inglés, pestaña Juego, valores
 `aggressive`, el de por defecto, `hold`, `distance` y `guard`, guardado en los ajustes del usuario) llega a
-`session::BattleAdapter::setStartStance` en `PlaySession::applyPlayOptions`, y la petición de combate lo lleva a
+`session::BattleFighters::setStartStance` en `PlaySession::applyPlayOptions`, y la petición de combate lo lleva a
 `game::battle::BattleSetup::startStance`: un combate Folder empieza con el compañero en esa postura
 ([Folder](../../architecture/folder-battle.md#la-tira)). Classic no tiene posturas y lo ignora. `BattleScreen` deja
 pasar una postura Folder durante la entrada, que no acepta ninguna otra orden. En el cooperativo el compañero de cada
@@ -338,7 +339,7 @@ Una mejora opcional, estándar por defecto, solo para el cooperativo
 ([dificultad cooperativa](../../architecture/coop-difficulty.md)): el original no tiene juego en línea, así que
 desactivada deja sus números. El ajuste `coop_difficulty` (fila «Dificultad cooperativa», «Co-op difficulty» en inglés,
 pestaña Juego, valores `off`, `standard` y `hard`, guardado en los ajustes del usuario) lo lee
-`PlaySession::applyPlayOptions` en `PlaySession::coopLevel()`. En el anfitrión, `CoopBattles` se lo pasa a
+`PlaySession::applyPlayOptions` en `PlaySession::coopLevel()`. En el anfitrión, `HostBattles` se lo pasa a
 `BattleScreen::setCoopScaling` con el número de ayudantes (jugadores del mapa cuyo compañero no pelea), y la petición de
 combate lo lleva a `game::battle::BattleSetup::coopScaling`. Un combate con un solo compañero y sin ayudantes es el del
 original sea cual sea el ajuste. Solo cuenta el valor del anfitrión: su juego corre todos los combates cooperativos.
@@ -346,10 +347,10 @@ original sea cual sea el ajuste. Solo cuenta el valor del anfitrión: su juego c
 ## Felicitar y regañar
 
 «Felicitar» y «Regañar» del menú del campo (Tab) juegan la escena del original (`partner.c: partnerTickPraiseScold`,
-`tamer.c: tamerTickPraiseScold`, en `praise_scold_call.cpp`). El menú se cierra, el jugador queda quieto mientras
+`tamer.c: tamerTickPraiseScold`, en `partner/field/PraiseScoldCall.cpp`). El menú se cierra, el jugador queda quieto mientras
 corre el tiempo y el compañero se acerca hasta quedar a su lado; los dos se miran. Como al dormir, el campo sujeta al
-jugador (`Field::holdForCare`) y, si el compañero no está ya a su lado, lo lleva andando en línea recta hasta menos de
-2,5 radios (`walkPartnerToRange`; `partner.c: partnerTickPraiseScold` estados 0 y 1, `getPartnerTamerCloseness` igual
+jugador (`FieldHolds::holdForCare`) y, si el compañero no está ya a su lado, lo lleva andando en línea recta hasta menos de
+2,5 radios (`walkToRange`; `partner.c: partnerTickPraiseScold` estados 0 y 1, `getPartnerTamerCloseness` igual
 a 2). Antes el compañero solo seguía al jugador, y el seguimiento se para entre 2,5 y 3,5 radios: un compañero quieto
 a esa distancia no llegaba nunca y la escena no acababa. Al felicitar suena `playSound(0,
 14)`, el jugador hace la animación 38 (la 39 si el compañero es campeón o más, salvo `species_ba`, `species_au` y
@@ -357,7 +358,7 @@ a esa distancia no llegaba nunca y la escena no acababa. Al felicitar suena `pla
 el compañero la 12, o la 25 si el regaño llega justo después de un rechazo o de una caca en el suelo
 (`ITEM_SCOLD_FLAG`). Al acabar la animación del jugador cuenta el elogio o el regaño (`handlePraiseScold`: disciplina y
 felicidad), el jugador vuelve a estar de pie y la escena termina cuando la animación del compañero acaba su primera
-vuelta. Los sonidos de esas animaciones suenan como los de cualquier clip del campo (`FieldScene::playClipSounds`). Las
+vuelta. Los sonidos de esas animaciones suenan como los de cualquier clip del campo (`FieldCamera::playClipSounds`). Las
 animaciones están en `field_items.praise_scold`; sin ese bloque, el elogio o el regaño cuenta en cuanto el compañero
 llega, sin animaciones, como antes.
 
@@ -380,9 +381,9 @@ original (+3 en las dos medidas); dwe usa 0 (`care.yaml`, `boosted_scold_happine
 
 ## Las cacas en el suelo
 
-`FieldPoop` (`field_poop.cpp`) coloca en el mapa los montones que el compañero deja (`partner_impl.c: createPoopPile`):
+`FieldPoop` (`care/field/FieldPoop.cpp`) coloca en el mapa los montones que el compañero deja (`partner_impl.c: createPoopPile`):
 con el campo libre, cada montón pendiente de la sesión (`PoopAdapter`) va a la casilla delante del compañero según hacia
-dónde mira, o a una vecina al azar si ya hay uno. Cada fotograma pasa a `FieldScene::setProps` los montones del mapa: el
+dónde mira, o a una vecina al azar si ya hay uno. Cada fotograma pasa a `FieldProps::setProps` los montones del mapa: el
 modelo de `poop_piles.look.model` en el centro de su casilla, a la altura del compañero y a la escala de su tamaño entre
 `model_size` (`renderPoop`). Sin la sección `poop_piles` los montones se guardan pero no se ven.
 
@@ -396,14 +397,14 @@ gigante de `gomi02` (`ETCNA/TRY.TMD`) no es semitransparente y no cambia.
 `FieldStoryProps` (`field_story_props.cpp`) dibuja lo que la historia pone en el campo además del mapa y sus personajes
 (`session/story_props.hpp`): la vagoneta del Drill Tunnel delante del compañero, a su radio más 100 y girada como él
 (`map_object.c: renderDirtCartModel`), el montón de tierra de tunn05 a la escala de su tamaño y la roca de tunn06, todos
-con `FieldScene::setProps` (un juego de sitios por modelo); los quita al entrar en otro mapa (`unloadMapParts`).
+con `FieldProps::setProps` (un juego de sitios por modelo); los quita al entrar en otro mapa (`unloadMapParts`).
 Lleva el fundido a blanco de las rutinas 45 y 46 (`game::field::WhiteFade`) a 20 fotogramas por segundo y lo pasa a
 `render::ScreenFade::setWhiteness`; el tono sale del de `Field` y vuelve a él, porque el original comparte `FADE_PROGRESS`
 entre los fundidos, y un cambio de mapa quita el blanco (`fadeToBlack` borra el objeto 4005).
 La carga del jefe final de la rutina 40 la pasa a `BossArrivalScene` (`boss_arrival_scene.cpp`), que lleva
-`game::field::BossArrival` a 20 fotogramas por segundo: quita al jefe de lo dibujado (`FieldScene::setHiddenNpcs`, el
+`game::field::BossArrival` a 20 fotogramas por segundo: quita al jefe de lo dibujado (`MapNpcActors::setHiddenNpcs`, el
 `isOnMap = 0` de `EAB_startBuildup`), dibuja los anillos de `ETCHI/BOSS_EFE.TMD` girados media vuelta donde está, a la
-escala de cada fotograma y teñidos a 0x3c/0x80 (`EAB_setModelColor`, con el tinte de `FieldScene::PropPlace`), y pone
+escala de cada fotograma y teñidos a 0x3c/0x80 (`EAB_setModelColor`, con el tinte de `PropPlace`), y pone
 el zumbido retenido de la ranura 8 (`playSound2(8, 0)`); al entrar en otro mapa lo quita todo.
 La rutina de compañero 8 (el estado 18 del jugador en el original) la juega la misma `BossArrivalScene` desde `StorySceneGlue`:
 la llegada pone un `FieldStage` con la pantalla restada a negro (`EAB_renderFlash`, un cuadro sustractivo delante de
@@ -414,11 +415,11 @@ y los sonidos 1, 2 y 3 de la ranura 8. Al acabar devuelve el escenario y la hist
 (`StoryScenes::partnerSceneFinished`). Prueba con la ruta `local/routes-e2/boss-arrival/route-mgen99.yaml` (partida
 nueva en mgen99 con todas las etapas): carga, llegada y combate contra el jefe.
 Mueve el temblor de la rutina 34 (`screen_shake.hpp`: `ScreenShake`) a 20 fotogramas por segundo, lo pasa a la cámara
-(`MapRenderer::setShake`) y dibuja su cuadrado rojo sustractivo sobre la escena con `FieldScene::setStoryScreenPrims`
+(`MapView::setShake`) y dibuja su cuadrado rojo sustractivo sobre la escena con `StoryOverlay::setStoryScreenPrims`
 (delante del mapa y de los personajes, detrás de la interfaz), y lleva un
-sprite del mapa al nodo de un personaje (`spawnSpriteAtEntity`, con `FieldScene::entityNodePoint` y
+sprite del mapa al nodo de un personaje (`spawnSpriteAtEntity`, con `ActorPoses::entityNodePoint` y
 `MapLayers::spriteSize`). La burbuja de humor de la rutina 28 (`mood_bubble.hpp`: `MoodBubble`) crece y sube a 20
-fotogramas por segundo y se dibuja con `FieldScene::setStorySprites`: un cuadro aditivo de la imagen
+fotogramas por segundo y se dibuja con `StoryOverlay::setStorySprites`: un cuadro aditivo de la imagen
 `map/<mapa>/texture4/000` en el punto de condición de la especie (`conditionFx` y `entityNodePoint`); con
 un contenido extraído sin `condition_fx` no sale. Como en el original (`translateConditionFXToEntity` lee
 `CONDITION_FX_OFFSETS[getOriginalType(tipo)]`), una variante toma el punto de su tipo original
@@ -428,11 +429,11 @@ sin desplazamiento, la raíz del modelo) y la burbuja quedaba dentro del cuerpo.
 confusión de los enemigos en combate y la mariposa del compañero.
 
 Una caca en el campo tiene su escena (`partner.c: tickWildPoop`, estado 7), con `poop_piles.wild`: el jugador se para y
-mira al compañero, que corre hacia él hasta su distancia de correr (`Field::runPartnerUp`), se agacha (`squat_clip`),
+mira al compañero, que corre hacia él hasta su distancia de correr (`CareWalks::runUp`), se agacha (`squat_clip`),
 deja el montón delante de él y hace `after_clip`; luego el jugador queda libre. La escena empieza cuando el compañero
-tiene una caca esperando (`Partner::wildPoopDue`); el montón y sus efectos (error de cuidado, ánimo, peso) llegan al
-dejarlo (`GameSession::leaveWildPile`, `handleWildPoop`), y la posible bajada del nivel de domador al acabar
-(`GameSession::finishWildPoop`, subestado 3), como en el original. Sin `poop_piles.wild` todo llega a la vez. La caca de
+tiene una caca esperando (`PartnerToilet::wildPoopDue`); el montón y sus efectos (error de cuidado, ánimo, peso) llegan al
+dejarlo (`SessionCare::leaveWildPile`, `handleWildPoop`), y la posible bajada del nivel de domador al acabar
+(`SessionCare::finishWildPoop`, subestado 3), como en el original. Sin `poop_piles.wild` todo llega a la vez. La caca de
 una noche de sueño sale sin escena (`handleSleeping`). Con `poop_piles.eat`, un compañero que come cacas (`care.toilet.poop_eaters`) busca con el
 campo libre un montón del mapa con el jugador a menos de `small_reach` de su centro en x y en z (`large_reach` desde
 el tamaño `large_from`; `tickPoopDetection`), va andando a él, hace `eat_clip` y se lo come (`handleEatingPoop`). Las
@@ -440,10 +441,10 @@ dos escenas dejan correr el tiempo y cierran el menú de pausa.
 
 ## La escena de evolución
 
-`EvolutionScene` (`evolution_scene.cpp`) juega `evl.c: EVL_tickEvoSequence` cuadro a cuadro: el mapa, el jugador y los
+`EvolutionScene` (`evolution/scene/EvolutionScene.cpp`) juega `evl.c: EVL_tickEvoSequence` cuadro a cuadro: el mapa, el jugador y los
 demás se funden a negro en 0x20 cuadros (`EVL_fadeClutBank0/1`, `FieldStage::sceneryDarkness`, que oscurece el fondo,
 las capas y los modelos), la cámara gira alrededor del compañero y en el cuadro 0x6A empieza el estallido. Los efectos
-van en `EvolutionEffects` (`evolution_effects.cpp`, sin estado del motor, con pruebas) y se dibujan como primitivas del
+van en `EvolutionEffects` (`evolution/scene/EvolutionEffects.cpp`, sin estado del motor, con pruebas) y se dibujan como primitivas del
 original sobre la escena (`ScenePrimDrawer`, `scene_prims.cpp`):
 
 - Cuadrados verdes en el suelo a los pies del compañero, nueve de cada 18 cuadros (`EVL_D_80063F28`, `EVL_spawnParticle`,
@@ -466,7 +467,7 @@ Medido en el original (forzado con la hora en `twna01`) y comparado por fotogram
   `EVL_setOtherEntitiesVisible(0)` saca del mapa al jugador y a las dos NPC (la copia `EVL_D_80068938` guarda 1 en
   las entidades 0, 6 y 8) y deja al compañero; en el estado 3 `EVL_setOtherEntitiesVisible(1)` los repone. dwe pone
   `FieldStage::sceneryHidden` en el mismo cuadro (`showsPlayer`, `showsNpcs`) y lo quita con `stage_ = {}`
-  (`EvolutionScene::restore`). La etapa solo enmascara el dibujo, así que quien estaba oculto antes de la escena
+  (`restoreScenery`). La etapa solo enmascara el dibujo, así que quien estaba oculto antes de la escena
   sigue oculto después, como con la copia del original.
 - Igual (2026-11-08, informe de un probador: «el sonido de la evolución no se va hasta cerrar el juego»): en el
   estallido (0x6A) suenan los efectos 1 y 0 de la ranura 8 (banco 18), cuyas muestras se repiten en bucle hasta que algo
@@ -492,7 +493,7 @@ Medido en el original (forzado con la hora en `twna01`) y comparado por fotogram
   entidad sin cambiar), y el HUD pone la clase `evolving` en el globo en vez de las necesidades. El aspecto original lo
   dibuja con sus sprites (`ow-evolving`, paleta 2 de `FEEL_EF`); el moderno no enseña el globo, como con las
   necesidades. Pruebas: `evolving_bubble_tests.cpp`, `field_hud_view_tests.cpp` («the evolving bubble's frame goes to
-  the field HUD…»), `ui_tests` («the evolving bubble shows over the partner…») y `evolution_adapter_tests.cpp` («every
+  the field HUD…»), `ui_tests` («the evolving bubble shows over the partner…») y `EvolutionWaysTests.cpp` («every
   way to evolve reports one evolution…»); capturas en vivo con `evolve` desde la consola y desde el menú de desarrollo.
 - Igual (2026-11-09): antes de la escena el compañero va andando hasta el jugador (`partner.c: partnerTickEvolving`,
   subestado 0: para la hora, cierra los menús, retiene al jugador, que se gira hacia el compañero, y pone el clip 2,
@@ -506,7 +507,7 @@ Medido en el original (forzado con la hora en `twna01`) y comparado por fotogram
   el primer cuadro. dwe empezaba la escena donde estuviera el compañero. Ahora `EvolutionScene` tiene la fase
   `Approaching`: en su primer tick (cuando otra escena de cuidado ya soltó el campo) retiene el campo con la hora
   parada (`holdForCare(true, CareClock::Stops)`), gira al jugador y manda andar al compañero sin chocar
-  (`Field::walkPartnerUp`, la marcha de `runPartnerUp` con el clip de andar y sin colisión); al llegar se miran y
+  (`CareWalks::walkUp`, la marcha de `runUp` con el clip de andar y sin colisión); al llegar se miran y
   empieza `Glowing`, así que el globo sale a los mismos 56 cuadros de la llegada (`partnerBubblePlaced`: la retención
   no le quita el sitio, como sí en las escenas de cuidado). Al acabar suelta el campo. En dwe, mismo estado y mismas
   posiciones: llega a z −872 en unos 100 ticks, sin moverse el jugador ni abrir el menú con Tab. Diferencia: con un
@@ -529,7 +530,7 @@ Medido en el original (forzado con la hora en `twna01`) y comparado por fotogram
   Así, el grito del estallido es el de la forma vieja y el de después del cambio el de la nueva. dwe evoluciona al
   compañero en la sesión antes de la escena y los slots 3 y 4 lo seguían enseguida: el grito del estallido (sonido
   0x32) sonaba desde el vlall de Greymon (`sound/vlall/002` en vez de `001`). Ahora la escena deja los bancos de la
-  forma vieja en los slots 3 y 4 desde su inicio (`GameSession::keepPartnerSounds`, `SessionSound::keepPartnerBank`),
+  forma vieja en los slots 3 y 4 desde su inicio (`SessionAudio::keepPartnerSounds`, `SessionSound::keepPartnerBank`),
   devuelve el slot 4 al compañero en `getEvoSequenceState` (el inicio de `Glowing`) y el slot 3 cuando dibuja la
   nueva forma (`drawNewForm`, 0x11C), y suelta ambos al terminar o al saltarla. Todas las formas de evolucionar
   (natural, Numemon y Sukamon, objeto, virus, la vuelta por guion, la consola) pasan por el estado 13 y esta escena;
@@ -541,9 +542,9 @@ Medido en el original (forzado con la hora en `twna01`) y comparado por fotogram
   se quedaba negra): el original dibuja sus fundidos en cada cuadro (`fade.c: renderFadeIn`), sea lo que sea lo que
   lleva la lógica. La escena paraba el campo, así que el fundido de salida de un cambio de mapa por guion y el de
   entrada del mapa nuevo se congelaban hasta que acababa. Ahora un cambio de mapa pendiente sigue bajo la escena
-  (`EvolutionScene::runFieldFade`), una escena que el guion sostiene empieza cuando el cambio ha llegado, y el fundido
-  de entrada sigue bajo la escena y bajo los cuidados (`Field::tickCare`). Pruebas: `field_tests.cpp` («a map change's
-  fade in runs on while a care scene holds the player»); `tests/autotest/route-evolve-warp.yaml`.
+  (`runFieldFade`), una escena que el guion sostiene empieza cuando el cambio ha llegado, y el fundido
+  de entrada sigue bajo la escena y bajo los cuidados (`Field::tickCare`). Pruebas: `MapEntryTests.cpp` («a map change's
+  fade in runs on while a care scene holds the player»); `packages/testing/autotest/route-evolve-warp.yaml`.
 
 Suposiciones:
 
@@ -556,8 +557,8 @@ Suposiciones:
 ## Efectos del campo
 
 `FieldEffects` (`field_effects.cpp`, sin estado del motor, con pruebas) corre los efectos propios del campo un cuadro del
-original a la vez (los ticks lógicos del campo, `transition.frameSeconds`) y `FieldScene` los dibuja con las mismas
-primitivas que la evolución (`field_scene_fx.cpp`). Las texturas son las de `ETCDAT/ETCTIM.BIN` con su bit STP
+original a la vez (los ticks lógicos del campo, `transition.frameSeconds`) y `FieldFeature` los dibuja con las mismas
+primitivas que la evolución (`field/effects/FieldFx.cpp`). Las texturas son las de `ETCDAT/ETCTIM.BIN` con su bit STP
 (`stpSceneImage`): solo los téxeles con STP se suman (`ScenePrim::stpMask`); el resto sale opaco. Todo se borra al
 cambiar de mapa.
 
@@ -569,7 +570,7 @@ cambiar de mapa.
 - Partículas de curación (`particle.c`): 44 cuadros; una espiral que baja desde encima de la cabeza (una partícula por
   cuadro durante 20) y, con los objetos grandes, un anillo de 4 por cuadro. Qué objetos las lanzan y cuáles llevan
   anillo está en `inventory.yaml` (`effects.healing_particles`); la medicina solo cuando cura la enfermedad.
-  `InventoryAdapter::takeHealingParticles` las pasa a `PlaySession`.
+  `PartnerItemUse::takeHealingParticles` las pasa a `PlaySession`.
 - Mariposa (`butterfly.c`): mientras la única condición del compañero es estar distraído y está en su estado normal;
   vuela en círculo alrededor del punto de `CONDITION_FX_OFFSETS` de su especie (tabla de especies: `condition_fx`, un nodo
   del modelo y un desplazamiento) y bate las alas cada 2 cuadros.
@@ -578,7 +579,7 @@ cambiar de mapa.
   al pasar de x 160, los pone en la entrada 10 de la tabla de orden (`MapDepthLayers::setOrderValue`) y los esconde a
   los 60 cuadros.
 - Niebla de Misty Trees y de dos pantallas de la cloaca (`overworld.c: renderMist`, que llama `renderMapOverlays` en
-  las pantallas 115-119, 121, 0xa3 y 0xdc): `MistLayers` (`field_mist.cpp`) y `FieldScene::addMist`. Dos capas de la
+  las pantallas 115-119, 121, 0xa3 y 0xdc): `MistLayers` (`field_mist.cpp`) y `FieldMistLayer::addMist`. Dos capas de la
   misma imagen, los 256 x 200 téxeles de la página de 4 bits en x 0x2c0 de la VRAM (la segunda imagen de 4 bits del
   mapa, o la única en la cloaca), estiradas sobre la pantalla de 320 x 240 y repetidas: la de atrás (paleta 0, tono
   0x96, B + F/4) se mueve con la cámara y deriva 1 px a la izquierda cada dos cuadros; la de delante, en espejo
@@ -593,13 +594,13 @@ cambiar de mapa.
 | Niebla | Original (medido 2026-11-03, mist01 y mist05) | dwe | Estado |
 |---|---|---|---|
 | Deriva parado | `MIST_X_OFFSETS[0]` -51 y `MAIN_D_80134228[0]` +51 en 100 cuadros de `PLAYTIME_FRAMES`; sigue con el menú abierto | -1 / +1 cada cuadro par (10 px/s) | Igual |
-| Cámara | cámara +160 x, -47 y en 21 cuadros: capa de atrás -171 (-160 y la deriva), delante -177 con la deriva (12/10 truncado), filas +47 | misma cuenta (`field_mist_tests.cpp`) | Igual |
+| Cámara | cámara +160 x, -47 y en 21 cuadros: capa de atrás -171 (-160 y la deriva), delante -177 con la deriva (12/10 truncado), filas +47 | misma cuenta (`FieldMistTests.cpp`) | Igual |
 | Paletas | `MIST_CLUT_Y` 0x50 / 0x10 al llegar; 0xc0 / 0x80 unos cuadros después de poner el disparador 0x94 | 5 / 1 y 12 / 8 | Igual |
 | Orden | cubre al jugador y al compañero; el reloj, las barras y el menú quedan encima | igual (contact sheet en `local/tmp/w19-fog/`) | Igual |
 | Al entrar en un mapa | la cámara anterior (`CAMERA_X_PREVIOUS`) da un salto de fase; se envuelve un paso por cuadro | igual, con la cámara de dwe | Suposición (no medido) |
 
 - Reinicio de la animación de objetos del mapa (rutina 21, `overworld.c: resetMapObjectAnimation`):
-  `restartObjectAnimations` (`story_scene_glue.cpp`) pone a cero el reloj y el cuadro de los objetos 2D del mapa desde
+  `restartObjectAnimations` (`story/scenes/StorySceneGlue.cpp`) pone a cero el reloj y el cuadro de los objetos 2D del mapa desde
   la variable 247, tantos como dice la 248 (`MapDepthLayers::restartAnimation`). Las chispas de la descarga de
   `species_ak` (`gias02`, objeto 41) salen así desde su primer cuadro.
 - Cifras sobre el compañero en el campo (`entity_text.c: addEntityText`, `setCombatTextPosition`,
@@ -631,7 +632,7 @@ en el campo (`item.c`, `addEntityText`) aún no salen.
 Medido en el original (2026-10-31): las nubes y chispas del gimnasio (`TRN_tickDefenseTraining`, estado
 `trn_def_normal_bonus`) las crea una rutina de la lista de objetos y `tickObjects` las avanza el mismo cuadro, así que
 se dibujan por primera vez en el estado 1 (la chispa enseña su destello en el segundo cuadro dibujado y dura uno menos);
-la nube de una caca (`createPoopPile`) se dibuja primero en el estado 0. `FieldEffects::Birth` lo distingue. Igual: la
+la nube de una caca (`createPoopPile`) se dibuja primero en el estado 0. `FieldEffectBirth` lo distingue. Igual: la
 partícula 0 del anillo de curación divide 512 entre 0 (`512 / (i * 13 / 4)`); el código del original no comprueba el
 divisor (`div` sin `break`) y la división del procesador da -1 con un dividendo positivo, que es lo que se toma. Igual: las
 50 direcciones de las partículas (`initializeParticleFX`) son las que el original tira al arrancar, medidas en
@@ -646,7 +647,7 @@ Suposiciones:
 
 Objetos del suelo y cofres al cambiar de mapa (#176): `map.c: changeMap` borra los objetos sueltos y los cofres
 (`clearDroppedItems`, `unloadMap`) al cargar el mapa nuevo, antes de su guion de cabecera, que pone los del mapa nuevo.
-`PlaySession` llama a `FieldItems::enterMap` con el mapa nuevo justo tras `FieldScene::finishTick`, en el mismo punto.
+`PlaySession` llama a `FieldItems::enterMap` con el mapa nuevo justo tras `FieldFeature::finishTick`, en el mismo punto.
 Antes solo lo hacía `FieldItemsScreen::tick`, que no corre hasta que acaba el fundido de entrada: durante ese fundido
 `FieldItemsScreen::show` seguía dibujando los objetos y cofres del mapa anterior en sus coordenadas, encima del mapa
 nuevo. Prueba: `field_items_tests` "map.c changeMap: another map clears the last one's ground and chests, its own
@@ -664,7 +665,7 @@ flecha y «Let's go back» `DROPPED_ITEMS` queda vacío y la cabecera pone 3 (0,
 236 puesto, ninguno. dwe ya los ponía al entrar andando y al cargar una partida, pero
 `FieldItems::enterMap` solo borraba al cambiar a otro mapa: tras cada vuelta los objetos de la tirada anterior se
 quedaban y la nueva se sumaba (dos en la misma casilla, hasta llenar los 11 huecos y perder las tiradas siguientes).
-Ahora `PlaySession` llama a `FieldItems::loadMap` con el número de carga de `FieldScene` (`mapSerial`), que borra en
+Ahora `PlaySession` llama a `FieldItems::loadMap` con el número de carga de `FieldFeature` (`mapSerial`), que borra en
 cada carga, la del mismo mapa incluida; `enterMap` sigue sin borrar para quien solo nombra el mapa. Prueba:
 `field_items_tests` "map.c changeMap: a load of the same map clears the last load's ground and chests". Otros mapas con
 `spawn_item` en su cabecera comprobados en dwe: mayo01, trop01, miha03 y dgha01 tiran y ponen sus objetos y cofres.
@@ -735,7 +736,7 @@ de medida y las trazas quedan fuera del repositorio (`local/tmp/w38-ui/`).
 ## Primer fotograma de una partida cargada
 
 Cargar una partida paraba los primeros fotogramas (#325): el retrato del estado y los personajes que el mapa trae
-en el primer tick (`FieldScene::followNpcs`) doblaban sus texturas en el momento, mientras el fondo se doblaba en su
+en el primer tick (`ActorAnimation::followNpcs`) doblaban sus texturas en el momento, mientras el fondo se doblaba en su
 hilo. Ahora los dos usan `ModelRenderer::setUpscaleInBackground`: texturas suavizadas al momento y las dobladas en
 cuanto están, como el fondo. Medido con una ruta que carga la partida del primer tramo de la cadena (`--load`,
 puente) y abre la ficha, en la RTX 2060:
@@ -788,7 +789,7 @@ de huevo y confirmar elige uno; no se puede salir sin elegir. Lo que no está: l
   todas las vidas, la sección 0x49 no abre caja: dice que por el peligro el huevo no heredó todas las habilidades (esa
   línea solo sale en este caso), baja el nivel del jugador si puede, corre la rutina 47 (olvidar técnicas) y renace; y
   `DOOA_getSequenceState` sortea el huevo (`lives == 0`: `eggSlot = rand() % 4`). dwe hace lo mismo
-  (`Partner::rebirth`: el huevo de la caja solo cuenta con vidas; sin ellas decide `life.rebirth.baby_choice`, al azar).
+  (`PartnerLineage::rebirth`: el huevo de la caja solo cuenta con vidas; sin ellas decide `life.rebirth.baby_choice`, al azar).
   No es un fallo. Mejora (opción, apagada por defecto): «Elegir el huevo al perder las vidas»
   (`choose_egg_after_lives_lost`, [Opciones de reglas](#opciones-de-reglas)) apaga
   `life.rebirth.random_egg_without_lives`; entonces la rutina 4 de la sección 0x49 abre antes la caja de los huevos
@@ -820,7 +821,7 @@ de huevo y confirmar elige uno; no se puede salir sin elegir. Lo que no está: l
 - Diferencia de 4 píxeles: en la captura del original el borde superior de la caja sale en la línea 46, no en la 50
   del rectángulo; dwe la pone en la 50.
 
-Los efectos de las dos escenas van en `DeathEffects` (`death_effects.cpp`, sin estado del motor, con pruebas) y se
+Los efectos de las dos escenas van en `DeathEffects` (`death/death/DeathEffects.cpp`, sin estado del motor, con pruebas) y se
 dibujan como primitivas sobre la escena (`ScenePrimDrawer`), con las piezas de la evolución (`addFlashPrims`,
 `addWiredFaces`, `SortedPrim`):
 
@@ -864,7 +865,7 @@ dibujan como primitivas sobre la escena (`ScenePrimDrawer`), con las piezas de l
   cuadro 152 del renacer `DOOA_setOtherEntitiesVisible(1)`, la entidad 2 y `DOOA_showPlayerAndPartner` devuelven al
   jugador y a las entidades 2 a 4, y el compañero vuelve a ocultarse bajo el huevo. dwe pone `sceneryHidden` en el
   mismo paso y, en `swap_frame`, `stage_ = {}` con `partnerHidden` (`FieldStage::showsPlayer`, `showsNpcs`,
-  `showsPartner`; pruebas de `field_stage_tests.cpp`).
+  `showsPartner`; pruebas de `FieldStageTests.cpp`).
 
 Suposiciones:
 
@@ -875,13 +876,13 @@ Suposiciones:
 
 ## La máquina de guardado
 
-`SaveMachine` (`save_machine.cpp`) abre la máquina de la casa del anciano cuando el guion llama a la rutina 48
+`SaveMachine` (`save/machine/SaveMachine.cpp`) abre la máquina de la casa del anciano cuando el guion llama a la rutina 48
 (`StorySceneGlue::takeSaveMachine`; el guion sigue al cerrarse) o con `save_machine("")`. `SaveMachineFlow`
-(`save_machine_flow.cpp`) lleva los menús de `main_menu.c: tickMainMenu` 0x3C a 0x46 sin interfaz: registrar al
+(`save/machine/SaveMachineFlow.cpp`) lleva los menús de `main_menu.c: tickMainMenu` 0x3C a 0x46 sin interfaz: registrar al
 compañero en una de las 39 ranuras (`session::BattleRegistry`), «¿Quieres guardar?», el aviso sin ranura (se cierra
 solo a los 0x79 cuadros del original) y el de por debajo de Novato. Guarda con `GameSaves`, como al dormir, y deshace el
 registro si el guardado no se escribe. Si se abre mientras una escena de cuidados retiene al jugador
-(`GameSession::savesWait`), la apertura espera y la máquina sale al acabar la escena (regla de seguridad de dwe,
+(`SessionSaves::savesWait`), la apertura espera y la máquina sale al acabar la escena (regla de seguridad de dwe,
 [session](session.md#paridad-con-el-original)). El documento `ui/save_machine` dibuja las cajas del original donde el original
 las dibuja; el cursor se para en los extremos y solo suena al moverse. Detalle en
 [save-and-load.md, 3.7](../../architecture/save-and-load.md#37-máquina-de-guardado-y-fin-del-juego).
@@ -909,7 +910,7 @@ que la ruta diga `new_game_scene: true`.
 
 Cada línea de la entrevista es `showNewGameDialogue` (la frase en la caja y, al cerrarla, el estado siguiente) y
 cada pregunta `showNewGameSelection` (dos opciones con el cursor en la primera; el estado siguiente más la fila
-elegida): `NewGameInterview::say` y `ask`.
+elegida): `InterviewBox::say` y `ask`.
 
 Tras el «sí» al nombre del jugador se pasa directo a «What's your Digimon's name?» (`newGameStateMachine`: estado
 0x18, línea 0x1D); «Good Name.» (línea 0x1F) solo sale tras el nombre del compañero (estado 0x1C).
@@ -935,7 +936,7 @@ la letra (un espacio no puede ser la primera); con el nombre lleno reescribe la 
 cancelar borra la última, y con el nombre lleno borra dos, como la versión americana; menú lleva a Aceptar, `alt`
 (el círculo del original, que aquí es el botón norte del mando) a Atrás, y `extra` (su cuadrado, el oeste del mando)
 borra todo el nombre. En el teclado `alt` y `extra` son letras del racimo `WASD` (`E` y `Q`) que al nombrar
-**escriben** en lugar de disparar la acción (`takeTyping` corre antes que `pressButtons`, `naming_box.cpp:137`), así
+**escriben** en lugar de disparar la acción (`takeTyping` corre antes que `pressButtons`, `flow/options/NamingBox.cpp: NamingBox::press`), así
 que esos dos atajos solo valen en el mando; en teclado se llega a «Atrás» con las flechas del grid. A la vez se
 puede teclear: las letras de la rejilla y el espacio se escriben (otra tecla suena rechazada) e Intro acepta el
 nombre si se ha tecleado algo desde el último movimiento del cursor. Por eso, con teclado, los avisos de la caja
@@ -963,11 +964,11 @@ elección pasa la página, como confirmar. En las elecciones del anciano, un cli
 pasa por encima lleva el cursor a ella sin sonido; un clic fuera de las opciones no elige nada. En la caja de nombres,
 un clic en una letra la escribe, en Atrás o en OK los pulsa, y en «Name» o en una fila vacía solo lleva el cursor; el
 puntero que se mueve por la rejilla lleva el cursor con él. Lo mismo vale para los diálogos de la historia
-(`docs/modules/game/story.md`, «El puntero en los diálogos»). Un clic que se queda la UI (un cuadro de texto, una
+(`apps/docs/modules/game/story.md`, «El puntero en los diálogos»). Un clic que se queda la UI (un cuadro de texto, una
 elección, la caja de nombres) nunca es una orden de andar: `PlaySession::walksByPointer` solo deja que el clic lleve al
 jugador cuando el campo lo mueve, está libre, no cambia de mapa y no corre ningún script ni cuadro de texto, y al
 quitarle el control (un diálogo, un menú, el gimnasio, el combate, una escena, un cambio de mapa) se suelta el destino
-que llevaba (`Field::dropMoveTarget`): antes, un clic para pasar una página de `species_j` dejaba un destino que el jugador
+que llevaba (`HostPlayer::dropMoveTarget`): antes, un clic para pasar una página de `species_j` dejaba un destino que el jugador
 seguía al cerrar el diálogo, y lo mismo al acabar un entrenamiento. Al revés, un clic en el suelo lejos del jugador
 (a más de dos casillas, `MouseSteering::pressesInPlace`) solo lo lleva allí y no cuenta como confirmar en el campo:
 si no, al salir de una casilla de confirmar (la máquina de guardado junto a la puerta del anciano) cada clic volvía a
@@ -1009,14 +1010,14 @@ escenas ni menús, como en el original.
 
 ## Aviso de premio
 
-`AwardScreen` (`award_screen.cpp`) es `tamer.c: checkPendingAwards` y `tamerTickAwardSomething`: mientras el jugador
+`AwardScreen` (`tournament/medals/AwardScreen.cpp`) es `tamer.c: checkPendingAwards` y `tamerTickAwardSomething`: mientras el jugador
 anda libre (sin script, menú, cambio de mapa ni curso del gimnasio) comprueba las medallas (`MedalsAdapter::check`) y,
 si hay una medalla o un nivel de domador pendiente, abre el cuadro de diálogo de la historia (`ui/award_notice`) con
 las tres líneas de la medalla en el color 7 («Congratulations!», `main.tamer_messages.0005` a `0007`) o la del nivel
 (subida en el color 7, bajada en el 3), suena `award_sound` (0, 7) y el campo y el reloj esperan hasta confirmar
 (Intro / Espacio; cruz en el mando), que borra los dos avisos. Medido en el original: el cuadro sale con 999999 bits en
 twna01, el HUD se oculta mientras está y vuelve al cerrarlo (igual en dwe). Las medallas son los disparadores 0x16c +
-medalla que la página del jugador ya lee (`StoryAdapter::hasMedal`).
+medalla que la página del jugador ya lee (`StoryPlayerRecord::hasMedal`).
 
 Igual en el aspecto original: el cuadro del aviso y el del aviso de objetos (`ui/field_item_notice`). Los dos son la
 caja de la historia (borde cian del original) en x 30 a 292, y 162 a 221 (`tamer.c`, los estados del jugador del
@@ -1027,7 +1028,7 @@ y el botón de confirmar de `script_textbox.c: renderUIBox`: 16 x 12 en (239, 43
 dibujos de SYSTEM_W (u 0x4C + dibujo x 16, v 0xB7, paleta 12) que cambian cada 4 cuadros del campo
 (`TEXTBOX_OPEN_TIMER / 4 % 3`; medido en DuckStation: el contador sube 10 en 30 vblanks, 20 por segundo, y la cruz
 del botón cambia de altura cada 12 vblanks): una vuelta cada 0,6 s. El botón es el glifo del dispositivo en uso
-(`set_prompt("confirm", true)`, [docs/architecture/ui.md](../../architecture/ui.md), «Glifos de botones»): con un
+(`set_prompt("confirm", true)`, [apps/docs/architecture/ui.md](../../architecture/ui.md), «Glifos de botones»): con un
 mando de la familia de formas, el propio botón del original (la cruz de SYSTEM_W); con el teclado, la tecla de
 confirmar (Espacio) dibujada al mismo estilo, 17 x 12, que crece a la izquierda desde el borde derecho del botón; con
 otro mando, su botón con su letra o su posición; las tres con la misma animación. El de la caja de la historia mientras
@@ -1042,12 +1043,12 @@ los sucesos del compañero (`noteSickness`); si en el mismo cuadro hay una medal
 original, donde el texto de la medalla pisa al de la enfermedad. Medido en el original (DuckStation, la bandera 0x40
 puesta a mano con 11 horas de herida): «AAis Sick!» en la primera línea del cuadro; en dwe «CODEX is Sick!». Diferencia
 a propósito: el original pega el nombre a la frase sin espacio; dwe pone uno. Los sucesos del compañero (enfermar,
-morir, evolucionar) esperan en la sesión hasta que el juego los recoge (`GameSession::takePartnerEvents`): antes se
+morir, evolucionar) esperan en la sesión hasta que el juego los recoge (`SessionCare::takePartnerEvents`): antes se
 borraban al empezar cada tick y se perdían en los cuadros que corren más de un tick.
 
 ## Exploración libre
 
-`free_exploration.cpp` lleva la [exploración libre](../../architecture/script-warps.md#exploración-libre):
+`dev/tools/FreeExploration.cpp` lleva la [exploración libre](../../architecture/script-warps.md#exploración-libre):
 la enciende el ajuste `free_exploration` (menú de desarrollo, Ctrl+Shift+F9, guardado en los ajustes del usuario) o `--explore` (solo en
 esa ejecución). Cuando el campo para en una casilla con varios sitios (o en una de pisar cerrada por la historia),
 abre `ui/destination_choice` con los sitios (`exploration_place_name.N`, `exploration_place_map.N`,
@@ -1090,16 +1091,16 @@ ya terminó, en las escenas de cuidado) puede llegar un tick antes o después se
 ## Movimiento suave
 
 Mejora opcional, encendida por defecto: el ajuste `smooth_motion` (fila «Movimiento suave» de las opciones del menú
-de pausa, guardado en los ajustes del usuario) llega a `Field::setSmoothMotion` desde `PlaySession`. Encendido, los
-personajes y la cámara se dibujan deslizándose entre los fotogramas de 1/20 s del original (`Field::drawnPose`, ver
-`docs/modules/game/field.md`, «Interpolación»); apagado, cada uno se dibuja donde lo deja su tick, a saltos de
+de pausa, guardado en los ajustes del usuario) llega a `FieldTiming::smoothMotion` desde `PlaySession`. Encendido, los
+personajes y la cámara se dibujan deslizándose entre los fotogramas de 1/20 s del original (`FieldTiming::drawnPose`, ver
+`apps/docs/modules/game/field.md`, «Interpolación»); apagado, cada uno se dibuja donde lo deja su tick, a saltos de
 fotograma como el original. La lógica es la misma en los dos casos.
 
 En combate el original mueve a los luchadores y redibuja los efectos de las técnicas una vez por fotograma (20 por
 segundo, uno de cada tres ticks del juego): dibujados donde los deja cada fotograma, avanzan a saltos aunque el campo
 se deslice. Con el movimiento suave encendido, `battle_glide.hpp` los desliza igual que al campo, un fotograma por
 detrás: `PoseGlide` lleva a cada luchador (posición y giro por el camino corto) desde donde se dibujaba hasta el sitio
-del fotograma nuevo en 1/20 s (`FieldScene::holdFighter`, que avanza con `settleActors` en cada tick), y un salto de más
+del fotograma nuevo en 1/20 s (`FieldFighters::holdFighter`, que avanza con `settleActors` en cada tick), y un salto de más
 de 500 unidades en un fotograma se dibuja de golpe; `blendEffects` desliza los efectos entre los dos últimos
 fotogramas (el punto de cada sprite, la traslación de cada objeto de modelo, los extremos de cada partícula),
 emparejando cada dibujo con el del mismo orden entre los de su técnica y su clase; si una técnica cambió cuántos
@@ -1107,7 +1108,7 @@ dibuja de una clase, ese fotograma se dibuja tal cual. Las sombras, las auras, l
 estado que cuelgan de un luchador (`statusAnchor`, `nodePoint`) siguen su sitio deslizado; la lógica del combate
 (`BattleEffectBodies`, las probetas de vuelo) lee el del fotograma.
 
-Las animaciones de los luchadores avanzan por ticks enteros (60 por segundo, `FieldScene::runFighters`): a 120 imágenes
+Las animaciones de los luchadores avanzan por ticks enteros (60 por segundo, `FieldFighters::runFighters`): a 120 imágenes
 por segundo o más el cuerpo salta de pose en pose. Con el movimiento suave, `ClipTween` dibuja el clip en el tiempo
 que hay entre los dos últimos ticks según el alfa del bucle, un tick por detrás como el campo: solo se mezcla el tiempo
 dentro del clip que suena ahora, así que un clip nuevo, o el mismo empezado otra vez, se dibuja desde su principio sin
@@ -1116,7 +1117,7 @@ del tick, que es lo que lee la lógica (`fighterPose`, `fighterPlayedThrough`). 
 partículas de cada chispa: separación y color; las nubes de polvo: altura, tamaño y tono) y los efectos de estado (las
 burbujas del veneno, los objetos que giran con la confusión, la señal del aturdimiento al encogerse y los anillos que
 caen de ella, el disco y las estelas de las mejoras, los brillos de los objetos) cambian una vez por fotograma de
-combate; `FieldScene::setStatusVisuals` guarda los del fotograma anterior y se dibujan entre los dos, un fotograma por
+combate; `BattleVisuals::setStatusVisuals` guarda los del fotograma anterior y se dibujan entre los dos, un fotograma por
 detrás. Cada cosa se empareja con la misma del fotograma anterior (misma ranura, mismo dueño, un fotograma más joven);
 lo que acaba de aparecer, termina o salta se dibuja tal cual, sin estelas. Los dibujos que cambian de imagen (el
 destello de la chispa, el cuadro de la burbuja, las cifras de la cuenta atrás) cambian en su fotograma. Quedan como el
@@ -1125,19 +1126,19 @@ arena del versus se dibujan igual, con el ajuste del jugador (`VersusScreen::set
 como antes, igual que el original.
 
 Para capturas entre dos ticks, el canal de control acepta `pause {"alpha": 0.5}`: con la lógica parada, cada imagen se
-dibuja esa fracción de tick después del último (ver `docs/guides/remote-control.md`).
+dibuja esa fracción de tick después del último (ver `apps/docs/guides/remote-control.md`).
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
-| Luchadores entre fotogramas | Se dibujan en el sitio de cada fotograma (20 por segundo) | `PoseGlide` desliza la posición y el giro durante el fotograma, un fotograma por detrás; saltos de más de 500 unidades de golpe | `battle_glide_tests.cpp` («a fighter glides over the battle's frame…», «a fighter's turn glides the short way…»); capturas | Mejora opcional (`smooth_motion`, encendida por defecto) |
-| Efectos de las técnicas entre fotogramas | Se redibujan en cada fotograma | `blendEffects`: sprites, objetos de modelo y partículas emparejados por técnica, clase y orden | `battle_glide_tests.cpp` («the effects glide between two frames…», «an effect model glides its translation…») | Mejora opcional (`smooth_motion`) |
-| Animaciones de los luchadores entre ticks | El cuerpo cambia de pose en cada fotograma | `ClipTween`: el clip en el tiempo entre los dos últimos ticks, un tick por detrás; un clip nuevo o reiniciado desde su principio; un clip de escena puesto encima sin `follow` (la pose de victoria) se dibuja con el reproductor (`ClipTween::follows`) | `battle_glide_tests.cpp` («a held fighter's clip is drawn between its last two ticks…», «a fighter's new clip…», «a clip played over a held fighter…»); capturas | Mejora opcional (`smooth_motion`) |
-| Chispas de los golpes y efectos de estado entre fotogramas | Se redibujan en cada fotograma | Los del fotograma anterior emparejados por ranura y dueño (`sparkBehind`, `cloudBehind`, `betweenFrames`) | `battle_glide_tests.cpp` («the status visuals' counts…», «a hit spark and a cloud…») | Mejora opcional (`smooth_motion`) |
-| La lógica del combate con y sin movimiento suave | | Misma secuencia de ticks: el hash por tick del combate y de lo que lee del dibujo es igual encendido y apagado | `battle_glide_tests.cpp` («smooth motion changes only the drawing…») | Igual |
-| Objeto lanzado en combate | Dibujado en el sitio de cada fotograma de su vuelo | `FieldScene::setFlyingItem` lo desliza con su propio `PoseGlide`, un fotograma por detrás como los luchadores | `battle_glide_tests.cpp` («smooth motion: a thrown item glides along its flight…») | Mejora opcional (`smooth_motion`) |
+| Luchadores entre fotogramas | Se dibujan en el sitio de cada fotograma (20 por segundo) | `PoseGlide` desliza la posición y el giro durante el fotograma, un fotograma por detrás; saltos de más de 500 unidades de golpe | `BattleGlideTests.cpp` («a fighter glides over the battle's frame…», «a fighter's turn glides the short way…»); capturas | Mejora opcional (`smooth_motion`, encendida por defecto) |
+| Efectos de las técnicas entre fotogramas | Se redibujan en cada fotograma | `blendEffects`: sprites, objetos de modelo y partículas emparejados por técnica, clase y orden | `BattleGlideTests.cpp` («the effects glide between two frames…», «an effect model glides its translation…») | Mejora opcional (`smooth_motion`) |
+| Animaciones de los luchadores entre ticks | El cuerpo cambia de pose en cada fotograma | `ClipTween`: el clip en el tiempo entre los dos últimos ticks, un tick por detrás; un clip nuevo o reiniciado desde su principio; un clip de escena puesto encima sin `follow` (la pose de victoria) se dibuja con el reproductor (`ClipTween::follows`) | `BattleGlideTests.cpp` («a held fighter's clip is drawn between its last two ticks…», «a fighter's new clip…», «a clip played over a held fighter…»); capturas | Mejora opcional (`smooth_motion`) |
+| Chispas de los golpes y efectos de estado entre fotogramas | Se redibujan en cada fotograma | Los del fotograma anterior emparejados por ranura y dueño (`sparkBehind`, `cloudBehind`, `betweenFrames`) | `BattleGlideTests.cpp` («the status visuals' counts…», «a hit spark and a cloud…») | Mejora opcional (`smooth_motion`) |
+| La lógica del combate con y sin movimiento suave | | Misma secuencia de ticks: el hash por tick del combate y de lo que lee del dibujo es igual encendido y apagado | `BattleGlideTests.cpp` («smooth motion changes only the drawing…») | Igual |
+| Objeto lanzado en combate | Dibujado en el sitio de cada fotograma de su vuelo | `ItemSprites::setFlyingItem` lo desliza con su propio `PoseGlide`, un fotograma por detrás como los luchadores | `BattleGlideTests.cpp` («smooth motion: a thrown item glides along its flight…») | Mejora opcional (`smooth_motion`) |
 | Números de daño (combate y campo) | Suben y bajan una vez por fotograma | Dibujados entre las alturas de los dos últimos fotogramas (`settingsOf(numbers, progress, …)`, `FieldNumbers::tick(seconds, smooth)`); `BattleScreen` los vuelve a publicar en cada tick entre fotogramas del combate | `damage_numbers_tests.cpp` («smooth motion: a number is drawn between…»), `field_numbers_tests.cpp` («smooth motion: a field number…») | Mejora opcional (`smooth_motion`) |
-| Partículas del campo: nubes de polvo, chispas, curación | Redibujadas en cada fotograma | `FieldEffects::progress` da la parte del fotograma dibujada; una nube o chispa más vieja que su primer fotograma se dibuja un fotograma por detrás, una partícula de curación se funde desde el tono del contador anterior | `field_effects_tests.cpp` («smooth motion: the field's effects…», «…a healing particle fades…») | Mejora opcional (`smooth_motion`) |
-| Mariposa sobre un compañero confundido | Salta entre los puntos del círculo | Dibujada entre sus dos últimos puntos, sobre el sitio deslizado del compañero; se queda quieta con el campo en pausa | `field_effects_tests.cpp` («smooth motion: the butterfly circles…») | Mejora opcional (`smooth_motion`) |
+| Partículas del campo: nubes de polvo, chispas, curación | Redibujadas en cada fotograma | `FieldEffects::progress` da la parte del fotograma dibujada; una nube o chispa más vieja que su primer fotograma se dibuja un fotograma por detrás, una partícula de curación se funde desde el tono del contador anterior | `FieldEffectsTests.cpp` («smooth motion: the field's effects…», «…a healing particle fades…») | Mejora opcional (`smooth_motion`) |
+| Mariposa sobre un compañero confundido | Salta entre los puntos del círculo | Dibujada entre sus dos últimos puntos, sobre el sitio deslizado del compañero; se queda quieta con el campo en pausa | `FieldEffectsTests.cpp` («smooth motion: the butterfly circles…») | Mejora opcional (`smooth_motion`) |
 
 Horizon 0.0.11 (el mod dw1horizon) enumera lo que dibuja entre fotogramas a 60 imágenes por segundo. Frente a dwe:
 
@@ -1160,7 +1161,7 @@ the drawing…»), y las publicaciones extra entre fotogramas del combate no cam
 ## Estilo chibi
 
 Mejora opcional y prototipo (el original no la tiene): dibuja un modelo con la cabeza grande, el torso corto y los
-miembros cortos (`chibi_style.hpp`, `animation::buildChibiRig`, ver `docs/modules/engine/animation.md`, «Estilo
+miembros cortos (`chibi_style.hpp`, `animation::buildChibiRig`, ver `apps/docs/modules/engine/animation.md`, «Estilo
 chibi»), para que los modelos que no son del juego original (los de un mod o un `.glb` importado) se parezcan a los
 suyos. Los modelos del original ya son chibi: sus proporciones son la referencia (`models/chibi_profile.yaml`) y
 un modelo externo que ya cae dentro de ellas se queda como está. El ajuste `chibi_style` tiene dos valores:
@@ -1175,7 +1176,7 @@ opciones (desde el título o desde el menú de pausa: Tab, «Opciones»; mando: 
 guarda en los ajustes del usuario; `--chibi` en la línea de órdenes pasa también los originales por el detector (para
 depurar; todos salen «chibi ya»). El origen sale del paquete que gana al resolver el modelo en el sistema de archivos
 virtual (`isOriginalModel`): un modelo es del original si ese paquete es del motor y está en la capa base o remaster;
-uno de la capa de mods o de usuario es externo. `FieldScene::setChibiMode` lo aplica al jugador, al compañero, a los
+uno de la capa de mods o de usuario es externo. `ActorPoses::setChibiMode` lo aplica al jugador, al compañero, a los
 PNJ del campo y a los luchadores del combate, que son los mismos actores del campo.
 
 Cada modelo externo deja en el registro (nivel info; los originales en debug) la decisión: forma, si ya es chibi o se
@@ -1201,13 +1202,13 @@ junto a «Guardando» («Saving» en inglés, clave `save.saving`) en la esquina
 (fila «Aviso de guardado» de las opciones del menú de pausa, guardado en los ajustes del usuario) llega a
 `SaveIndicator::setEnabled` desde `PlaySession`; apagado, no se ve nada.
 
-- **Cuándo.** `GameSession::savesWritten` cuenta cada guardado que la sesión escribe: el autoguardado, la máquina de
+- **Cuándo.** `SessionSaves::savesWritten` cuenta cada guardado que la sesión escribe: el autoguardado, la máquina de
   guardado, `save("slot_NN")`, el del menú de dormir y el de la ranura de una partida nueva. `SaveIndicator` lo mira al
   final de `PlaySession::update`, cuando ya se escribió todo lo del frame, y con un guardado nuevo arranca
   `SaveNotice`: entero 1,5 s desde la escritura y después se desvanece en 0,5 s; otro guardado en ese tiempo lo empieza
   de nuevo. Un guardado que espera a que acabe una escena de cuidados (`savesWait`) no lo enseña hasta que se escribe.
   El aviso nunca retrasa la escritura: solo mira el contador. Un autoguardado que se salta porque la partida no tiene
-  ranura y todas tienen otra partida (`GameSession::autosavesSkipped`, ver [Autoguardado](#autoguardado)) enseña el
+  ranura y todas tienen otra partida (`SessionAutosave::autosavesSkipped`, ver [Autoguardado](#autoguardado)) enseña el
   mismo aviso con otro texto y sin la figura: «Sin autoguardado: todas las ranuras tienen otra aventura. Guarda desde
   el menú.» (`save.autosave_no_slot`, ajuste `save_indicator.text`).
 - **Dónde.** El documento `ui/save_indicator` está mostrado toda la partida, transparente entre guardados (así está
@@ -1255,7 +1256,7 @@ nueva sin ranura → primera vacía; nunca sobre otra partida; sin vacías se sa
 
 La fila envía la orden `autosave` (verdadero o falso); `changeAutosave` (`save_indicator.hpp`) publica el ajuste
 `autosave` y lo guarda en los ajustes del usuario (`autosave: false`), y `PlaySession` lo pasa a
-`GameSession::setAutosaveEnabled`. Apagado, la partida no autoguarda nunca (descarta una petición pendiente) y no sale
+`SessionAutosave::setAutosaveEnabled`. Apagado, la partida no autoguarda nunca (descarta una petición pendiente) y no sale
 aviso; los guardados del jugador (dormir, máquina de guardado, `save("slot_NN")`) no cambian.
 
 En las listas del título (las dos pieles) solo están las ranuras manuales; «Continuar» empieza con el cursor en la
@@ -1264,7 +1265,8 @@ más reciente»). Los `autosave_NN.yaml` de versiones anteriores siguen en la li
 «Autoguardado antiguo N» («CONTINUAR ANTIGUO N» en el aspecto original, con «Autoguardado antiguo N» en el cuadro de
 abajo): se cargan y se borran, nunca se escriben, y al cargarlos la partida sigue en la ranura manual que nombran.
 Tests: `the autosave option is published ...` (`save_indicator_tests.cpp`), `the pause menu's autosave row ...`
-(`graphics_options_tests.cpp`), `the main menu's autosave row ...` (`packages/engine/ui/tests/ui_tests.cpp`), `continue starts
+(`core/display/GraphicsOptionsTests.cpp`), `over the title the options page keeps its tabs and rows ...`
+(`packages/engine/ui/tests/OptionsNavigationTests.cpp`), `continue starts
 on the newest save ...` (`save_flow_tests.cpp`) y los de la sesión ([session](session.md)).
 
 ## Hora en dígitos
@@ -1291,9 +1293,9 @@ clase `digital` en `#field-clock`.
 La ruta `route-digital-time.yaml` hace capturas por la mañana a 1280x720, 1920x1080 y 1024x768, por la noche, con el
 menú de pausa y con la opción apagada; cada captura con la caja pasa `expect_clear: hud#field-time` (no pisa nada del
 HUD ni de otro documento, ver [UI](../engine/ui.md)) y `text_fit`. Tests: `the field clock tells the game time in
-digits as HH:MM while the option is on` (`packages/engine/ui/tests/ui_tests.cpp`), `one part of a document is checked against
+digits as HH:MM while the option is on` (`packages/engine/ui/tests/FieldHudTests.cpp`), `one part of a document is checked against
 the rest of it but the panel round it` (`packages/engine/ui/tests/text_fit_tests.cpp`) y los ajustes del usuario
-(`apps/game/tests/user_settings_tests.cpp`).
+(`apps/game/tests/core/settings/UserSettingsTests.cpp`).
 
 ## Caminar con teclado o ratón
 
@@ -1304,7 +1306,7 @@ ningún sitio ni lo arrastra al mantenerlo, así que un clic perdido nunca echa 
 en el suelo lo lleva allí y mantenerlo lo arrastra, y las direcciones del teclado y del mando no lo mueven. Los menús y
 los diálogos aceptan teclas y clics con las dos (un clic sigue siendo confirmar, y cerca del jugador habla o usa lo que
 tiene delante). Está en las opciones del menú de pausa (fila `walk-control`). Cambiarla suelta el destino que llevara
-el jugador (`WalkControlChanger`, `Field::dropMoveTarget`), así que no sigue andando hacia un clic de antes. Un
+el jugador (`WalkControlChanger`, `HostPlayer::dropMoveTarget`), así que no sigue andando hacia un clic de antes. Un
 autotest no lee `settings.yaml`: usa `mouse` en las rutas de ratón y `keys` en las demás, o lo que diga
 `walk_control` en la ruta. Tests: `apps/game/tests/walk_control_tests.cpp` (los dos modos y el cambio, que suelta el
 destino); ruta `route-walk-control.yaml`.
@@ -1333,7 +1335,7 @@ and shows a moment after it leaves` y `the HUD draws no minimap under a window, 
 
 Mejora opcional, encendida por defecto: el ajuste `bulk_trades` (fila «Cambios en lote» de las opciones del menú de
 pausa, guardado en los ajustes del usuario) llega desde `PlaySession::setBulkTrades` a `TradeScreen::setBulk` y a
-`CardShop::setBulkPacks`. Encendido, el trueque de objetos y los sobres de la tienda de cartas preguntan cuántos de una
+`CardPacks::setBulkPacks`. Encendido, el trueque de objetos y los sobres de la tienda de cartas preguntan cuántos de una
 vez; apagado, van de uno en uno como el original. Las reglas y la prueba de igualdad están en
 [screens.md](screens.md#cambios-en-lote).
 
@@ -1366,7 +1368,7 @@ Todo sale de `Evolution::outlook` y `Evolution::report` ([evolution.md](../game/
 deciden la evolución: `ChartRequirements` (`chart_requirements.cpp`), mientras el menú de pausa se ve, publica una vez
 los requisitos de cada forma (`evoreq.req.<especie>`, «clave:rango|…») y las horas por nivel (`evoreq.hours`), y en
 cada fotograma en que algo cambia los valores del partner (`evoreq.partner`, `evoreq.partner.<especie>`) y sube
-`evoreq.version`; la lógica del menú (`pause_menu/logic.lua`) dibuja el panel y el cursor. El ajuste
+`evoreq.version`; la lógica del menú (`pause_menu/`) dibuja el panel y el cursor. El ajuste
 `evolution_requirements` (fila «Requisitos de evolución» de las opciones del menú de pausa, guardado en los ajustes del
 usuario) apagado deja el gráfico original. El gráfico solo existe en el aspecto original; la fila de la opción está en
 los dos.
@@ -1378,17 +1380,17 @@ número), le da bayas grandes para mover el peso (con una `species_bb` queda con
 opción. Tests: `apps/game/tests/chart_requirements_tests.cpp` (rangos, filas y formas no descubiertas), `packages/game/evolution/tests/report_tests.cpp`
 (los puntos del informe son los de la puntuación en cada mezcla de grupos; la forma que da `outlook` es la que elige
 `checkNatural`) y `the chart's outlook names the form the next check evolves the partner into`
-(`packages/session/tests/evolution_adapter_tests.cpp`).
+(`packages/session/tests/EvolutionSaveStoryTests.cpp`).
 
 ## Carteles traducidos
 
 Mejora opcional, encendida por defecto (la versión americana dejó muchos carteles de los mapas en japonés): los
 carteles pintados en los fondos se escriben otra vez en el idioma del jugador (módulo [signs](../engine/signs.md)). El
 ajuste `translated_signs` (fila «Carteles traducidos», «Translated signs» en inglés, de las opciones del menú de pausa,
-guardado en los ajustes del usuario) llega a `FieldScene::setTranslatedSigns` desde `PlaySession`; apagado, el mapa
+guardado en los ajustes del usuario) llega a `FieldSigns::setTranslatedSigns` desde `PlaySession`; apagado, el mapa
 muestra las texturas originales.
 
-- **Al entrar en un mapa.** `FieldScene::enterMap` guarda las imágenes del mapa tal como se leyeron y pinta los
+- **Al entrar en un mapa.** `FieldMistLayer::enterMap` guarda las imágenes del mapa tal como se leyeron y pinta los
   carteles del idioma antes de `MapRenderer::setMap`.
 - **Al cambiar el idioma o la opción.** `finishTick` compara la clave de lo pintado (idioma, revisión del catálogo y
   opción) y, si cambió, sube otra vez el fondo y las texturas de los sprites (`MapRenderer::updateImages`) sin
@@ -1408,14 +1410,14 @@ piel y de dónde sale cada valor: [screens.md](screens.md#extras-de-la-ficha).
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
-| Ficha del compañero con más datos | La vista de estado (`game_menu.c`) dibuja nombre, edad, peso, vidas, HP, MP, stats, especialidades, tipo, patrón de actividad, felicidad, disciplina y virus (sin número); el cansancio, los errores, los combates, el horario de sueño, la vida restante y el contador de evolución existen en `PartnerPara` pero no salen | Con la opción: cansancio y número de las barras de cuidado, errores y combates, horas despierto de hoy, vida restante y contador de evolución con las horas de la comprobación de su nivel, en las dos pieles y los dos idiomas; todo leído del estado del compañero y de las reglas de evolución. Apagada, la ficha del original | `partner_status_view_tests.cpp` («…tiredness and the care mistakes…», «…battles, the lifetime, the evolution counter and the waking hours»); `session_tests.cpp` («the partner view carries the lifetime, the counters and the sleep schedule it lives by»); `report_tests.cpp` («a form's check hours are its level's…»); `user_settings_tests`; ruta `route-status-extras.yaml`; capturas antes/después en las dos pieles | Mejora (opción) |
+| Ficha del compañero con más datos | La vista de estado (`game_menu.c`) dibuja nombre, edad, peso, vidas, HP, MP, stats, especialidades, tipo, patrón de actividad, felicidad, disciplina y virus (sin número); el cansancio, los errores, los combates, el horario de sueño, la vida restante y el contador de evolución existen en `PartnerPara` pero no salen | Con la opción: cansancio y número de las barras de cuidado, errores y combates, horas despierto de hoy, vida restante y contador de evolución con las horas de la comprobación de su nivel, en las dos pieles y los dos idiomas; todo leído del estado del compañero y de las reglas de evolución. Apagada, la ficha del original | `partner_status_view_tests.cpp` («…tiredness and the care mistakes…», «…battles, the lifetime, the evolution counter and the waking hours»); `SessionPlayTests.cpp` («the partner view carries the lifetime, the counters and the sleep schedule it lives by»); `report_tests.cpp` («a form's check hours are its level's…»); `UserSettingsTests`; ruta `route-status-extras.yaml`; capturas antes/después en las dos pieles | Mejora (opción) |
 
 ## Nombres largos
 
 Mejora opcional, encendida por defecto (no cambia ninguna regla): el ajuste `long_names` (fila «Nombres largos»,
 «Long names» en inglés, de las opciones del menú de pausa, guardado en los ajustes del usuario) llega como ajuste de la
 UI desde `PlaySession` (`LongNamesSetting`). Encendido, la caja de nombres (la de la entrevista y la de la rutina 32)
-admite hasta 12 letras (`LongNameLength`, `naming_box.hpp`); apagado, las 6 del original (`naming.length` de
+admite hasta 12 letras (`LongNameLength`, `flow/options/NamingTypes.hpp`); apagado, las 6 del original (`naming.length` de
 `rules/original/new_game_scene.yaml`, `initializeNamingBuffer`). Doce es lo que cabe en la caja del nombre del
 original (149 píxeles, una letra cada 12), así que la caja de nombres no cambia de tamaño en ninguna piel. El cambio
 vale desde la siguiente caja que se abra; un nombre ya dado se queda como está.
@@ -1460,7 +1462,7 @@ de sus letras con tilde después de la latina (`after_rows: true`): «ÄÖÜ» (
 La caja publica `naming_box.pages`, `naming_box.page` y `naming_box.page_name`, y `naming.state()` los devuelve como
 `page` (index, count, name_key). Los nombres de las páginas (`naming.page.*`) son sus primeras letras, iguales en todos
 los idiomas. Probado: `apps/game/tests/naming_box_tests.cpp`, `hangul_input_tests.cpp` y la ida y vuelta de la partida
-en `packages/session/tests/session_tests.cpp`.
+en `packages/session/tests/SessionSaveTests.cpp`.
 
 ## Espacio tras los nombres
 
@@ -1470,7 +1472,7 @@ que llega como ajuste de la UI desde `PlaySession` (`NameSpacingSetting`, `story
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
-| Nombre insertado pegado a la palabra siguiente | `script_textbox.c: showTextbox` copia el nombre tal cual (códigos 5, 6, 7, 8, 9, 0x11 y 0x12; `getSpeakerName`, `DIGIMON_NAME`, `MOVE_NAMES`, `ITEM_NAME`, `BGM_TRACK_NAMES`, `TOURNAMENT_NAMES`) y `drawString2` no añade nada; diez textos del original no llevan espacio tras el nombre (MAPHEAD 0x5cbe, el nombre de una técnica y la palabra siguiente; 0x5b94, 0x4ac4 tras `{partner}`; cinco de las cartas y dos del guion 132 tras el nombre de una especie). Medido: los bytes del guion en la RAM (`MAPHEAD_SCRIPT_PTR` + 0x5cbe) son `08 F3` y luego la primera letra de la palabra, sin espacio; con `SCRIPT_POINTER` llevado a ese texto en un cuadro abierto (estado `save_machine_intro`) el juego dibuja el nombre y la palabra juntos | Cada nombre que rellena una etiqueta (`StoryTextbox::pageText`, `TournamentScheduleScreen`) acaba en la marca `NameEnd`; `appendPageRows` la quita y, con la opción, pone un espacio si lo siguiente (tras las etiquetas de color) es una letra o una cifra; ante un signo, un espacio, un salto de línea o el final de la página no pone nada. Sin la opción, el texto pegado como en el original | «a name the text runs into the next word gets a space with name spacing» (`story_text_rows_tests.cpp`) | Mejora (opción) |
+| Nombre insertado pegado a la palabra siguiente | `script_textbox.c: showTextbox` copia el nombre tal cual (códigos 5, 6, 7, 8, 9, 0x11 y 0x12; `getSpeakerName`, `DIGIMON_NAME`, `MOVE_NAMES`, `ITEM_NAME`, `BGM_TRACK_NAMES`, `TOURNAMENT_NAMES`) y `drawString2` no añade nada; diez textos del original no llevan espacio tras el nombre (MAPHEAD 0x5cbe, el nombre de una técnica y la palabra siguiente; 0x5b94, 0x4ac4 tras `{partner}`; cinco de las cartas y dos del guion 132 tras el nombre de una especie). Medido: los bytes del guion en la RAM (`MAPHEAD_SCRIPT_PTR` + 0x5cbe) son `08 F3` y luego la primera letra de la palabra, sin espacio; con `SCRIPT_POINTER` llevado a ese texto en un cuadro abierto (estado `save_machine_intro`) el juego dibuja el nombre y la palabra juntos | Cada nombre que rellena una etiqueta (`StoryPageText::pageText`, `TournamentScheduleScreen`) acaba en la marca `NameEnd`; `appendPageRows` la quita y, con la opción, pone un espacio si lo siguiente (tras las etiquetas de color) es una letra o una cifra; ante un signo, un espacio, un salto de línea o el final de la página no pone nada. Sin la opción, el texto pegado como en el original | «a name the text runs into the next word gets a space with name spacing» (`story_text_rows_tests.cpp`) | Mejora (opción) |
 
 ## Descripción en las tiendas
 
@@ -1489,9 +1491,9 @@ distingue: el botón de menú sigue volviendo atrás como antes.
 
 Mejora opcional, apagada por defecto: el ajuste `shop_extras` (fila «Extras de la tienda», «Shop extras» en inglés,
 de la pestaña Interfaz de las opciones, guardado en los ajustes del usuario). Lo leen los documentos como ajuste de la
-UI; `Game` lo cambia en el título y en la partida (`changeUiToggle`, `title_options.cpp`). Encendido, la tienda
+UI; `Game` lo cambia en el título y en la partida (`UiToggleOptions`, `flow/title/TitleOptions.hpp`). Encendido, la tienda
 enseña bajo la lista la descripción de la fila con foco, cuántos tiene ya el jugador de cada objeto en venta
-(`ShopCounter::owned`, la suma de las casillas de la bolsa), y en la caja de cantidad cuántos tiene y el dinero que
+(`ShopTrade::owned`, la suma de las casillas de la bolsa), y en la caja de cantidad cuántos tiene y el dinero que
 le quedará tras la compra o la venta (`shop.amount.owned`, `shop.amount.money_after`). El dinero ya estaba siempre a la
 vista. Apagado, la tienda del original. Cubre las tiendas de objetos y el reciclaje; las tiendas de cartas y de
 méritos no. Lo comprueban la ruta `route-shop-description.yaml` (compra uno y la fila pasa a `x1`) y
@@ -1506,7 +1508,7 @@ opcional `favorite_food` (fila «Mostrar la comida favorita», «Show favourite 
 
 - En la ficha del compañero (las dos pieles), una fila «Comida favorita» con el nombre de la tabla de
   objetos (`partner.favorite_food`). Las especies recién nacidas tienen como favorita el objeto 0, que no es una
-  comida: la fila dice «Ninguna». `InventoryAdapter::favoriteFood` solo da la favorita si es una comida
+  comida: la fila dice «Ninguna». `ItemCatalog::favoriteFood` solo da la favorita si es una comida
   (`item_use.meals`). En la piel original va en el final libre de la fila del rótulo «Perfil» (las filas del perfil
   ya están llenas); en la moderna, bajo el peso, con las filas del perfil a 24dp para que las condiciones sigan
   acabando antes de las tarjetas.
@@ -1522,7 +1524,7 @@ Apagada, la ficha y las listas se ven como en el original.
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
 | Comer la favorita: energía ×14/10, felicidad +2 | `item.c: handleFood` | `applyFood` | `hunger_tests` | Igual |
-| Con hambre, comer bastante o la favorita hace celebrar al compañero (clip 0xb) | `partner_impl.c: partnerHandleFoodFeed` (`startAnimation` 0xb) | `answerHunger` emite `EventKind::Cheered`; `FeedScene::cheer` toca el clip `partner_cheer` de `field_items.yaml` una vez (`FieldScene::playPartnerClipOnce`); en combate no | `hunger_tests`: «a hungry partner cheers when it eats enough or its favourite food» | Igual |
+| Con hambre, comer bastante o la favorita hace celebrar al compañero (clip 0xb) | `partner_impl.c: partnerHandleFoodFeed` (`startAnimation` 0xb) | `answerHunger` emite `EventKind::Cheered`; `FeedScene::cheer` toca el clip `partner_cheer` de `field_items.yaml` una vez (`PartnerSceneClip::playPartnerClipOnce`); en combate no | `hunger_tests`: «a hungry partner cheers when it eats enough or its favourite food» | Igual |
 | Sin hambre, rechaza la favorita un 20 % de las veces; la marca dura un solo ofrecimiento | `partner_impl.c: partnerWillRefuseItem` (borra `refusedFavFood` al empezar) | `OriginalItemRefusal::refuses` | `hunger_tests`: «a partner that is not hungry refuses its favourite food 20 % of the times» | Igual |
 | Un objeto con chequeo de disciplina que pasa la tirada sigue al chequeo de la favorita | `partner_impl.c: partnerWillRefuseItem` | `OriginalItemRefusal::refuses` | `hunger_tests`: «an item past the discipline roll is still refused as an unwanted favourite» | Igual |
 | Fila de la comida favorita en la ficha | No existe | `screens::setFavoriteFood`, `#status-food-line` | `partner_status_view_tests`, `ui_tests`: «the status page names the partner's favourite food…»; ruta `route-favorite-food.yaml` (en las dos pieles: la fila, el texto cabe, sigue la evolución y se oculta con la opción apagada) | Mejora (opción) |
@@ -1559,7 +1561,7 @@ consola: dar objetos (de 1, 10 o 99), fijar el dinero, la velocidad del reloj, l
 (felicidad, disciplina, cansancio, errores, dormir, baño), hacer evolucionar, aprender todas las técnicas, viajar a un
 mapa ya visitado y guardar (con el `quick_save` del menú de pausa). Las listas (objetos, especies, mapas) salen de las tablas del jugador con sus claves de nombre
 (`dev_menu.<lista>.count`, `.N.id`, `.N.name`, `.N.form`, `.N.number`). La de evolucionar es la de todas las especies con modelo
-(`EvolutionAdapter::cheatTargets`, `EvolutionTables::cheatTargets`), en el orden de la tabla: las formas de compañero,
+(`EvolutionCatalog::cheatTargets`, `StatReferences::cheatTargets`), en el orden de la tabla: las formas de compañero,
 las especiales (virus, de objeto o evento, las Mega que añada un conjunto de reglas) y también los enemigos, los jefes y
 los personajes, aunque ninguna evolución del juego los alcance. Con los datos del original son 178 (todas salvo las dos
 sin modelo). Muchas comparten nombre: la forma de compañero muestra el nombre solo, y cada otra copia dice qué es, "(NPC)" la copia de un personaje del mapa, cuyo modelo camina, o "(escena)" la copia de una escena de la historia, cuyo contrato no tiene `anim_02` (`devMenuSpecies`); las copias de un mismo tipo van numeradas, como las dos copias de mapa de MetalGreymon ("NPC 1", "NPC 2"). Una especie sin modelo queda fuera aunque tenga fila de evolución propia, y `evolve` la rechaza:
@@ -1571,11 +1573,11 @@ evoluciones de la partida no cambian. Lo que le falta a una especie sin fila se 
 (`assets::standInRow`): la primera especie con fila del mismo nombre (la copia de enemigo de una forma de compañero),
 luego del mismo nivel y tipo, luego del mismo nivel y si no la de un Novato. Así salen:
 
-- Las estadísticas de referencia de la evolución (`EvolutionTables::cheatReference`): las del sustituto, cargando la
+- Las estadísticas de referencia de la evolución (`StatReferences::cheatReference`): las del sustituto, cargando la
   especie pedida.
 - Los ataques: los de su fila de la tabla de especies. Las copias de enemigo no tienen ninguno en la tabla (pelean con
   los de su mapa): esas aprenden, equipan y pelean con la lista del sustituto (`assets::listsMoves`,
-  `BattleAdapter::partnerRow`), sin cambiar la tabla que leen los enemigos. Una forma cuya primera especialidad no
+  `BattleSpeciesRows::rowOf`), sin cambiar la tabla que leen los enemigos. Una forma cuya primera especialidad no
   enseña ninguno de sus ataques (la evolución no le daría ninguna técnica) aprende y equipa el primero de su lista
   (`Evolution::evolveByCheat`).
 - Los cuidados (`game/partner`, `SpeciesTable::addBorrowed`: hambre, sueño, baño, peso, comida favorita) y la colocación
@@ -1594,7 +1596,7 @@ luego del mismo nivel y tipo, luego del mismo nivel y si no la de un Novato. As�
 - `partner_set("lives <n>")` y `partner_set("lifetime <horas>")`, para llegar a las escenas de muerte: la última
   vida perdida en una batalla y la muerte de vejez.
 - `learn_all("")` (la entrada Técnicas del menú, que luego dice que está hecho): el compañero aprende todas las técnicas
-  que puede aprender su especie actual (`BattleAdapter::learnAllMoves`, `session::learnableMoves`): los ataques de la
+  que puede aprender su especie actual (`BattleMoveBook::learnAllMoves`, `session::learnableMoves`): los ataques de la
   lista de su especie que el catálogo marca como aprendibles (por debajo de 0x3A, como los enseñan `battleMoveLearning`
   y `TRN_tryLearnMove`), así que nunca su final ni una técnica que anima otra especie. Cada una se aprende como la
   enseña `learnMove` (`dynamite_kick` trae su pareja), en la misma lista de aprendidas, así que salen en la lista de
@@ -1602,14 +1604,14 @@ luego del mismo nivel y tipo, luego del mismo nivel y si no la de un Novato. As�
   nada nuevo; no hay forma de deshacerlo. Con los datos del original Agumon acaba con 7 aprendidas y Gabumon con 8.
 
 Pruebas: `dev_tools_tests.cpp` (qué líneas acepta el menú y cómo publica sus listas), `tables_tests.cpp` y
-`evolution_adapter_tests.cpp` (la lista de evolucionar tiene todas las especies con modelo y cada una evoluciona),
+`EvolutionWaysTests.cpp` (la lista de evolucionar tiene todas las especies con modelo y cada una evoluciona),
 `game_table_tests.cpp` (el orden de los sustitutos), `species_tests.cpp` (los cuidados prestados),
-`partner_clip_fallbacks_tests.cpp` (los clips sustitutos), `battle_adapter_tests.cpp` (los ataques prestados;
-`learn_all`: el conjunto aprendible, una vez, equipado y guardado, y los dos compañeros iniciales con el contenido
-extraído), `dev_menu_tests.cpp` (la entrada Técnicas en todos los aspectos e idiomas), `partner_set_command_tests.cpp`
+`PartnerClipFallbacksTests.cpp` (los clips sustitutos), `BattleAdapterPartnerTests.cpp` (los ataques prestados),
+`BattleAdapterSaveTests.cpp` (`learn_all`: el conjunto aprendible, una vez, equipado y guardado),
+`BattleAdapterDiscTests.cpp` (los dos compañeros iniciales con el contenido extraído), `dev_menu_tests.cpp` (la entrada Técnicas en todos los aspectos e idiomas), `partner_set_command_tests.cpp`
 y la ruta `route-dev-menu.yaml` (F2 y F9 solas no abren nada, la combinación sí; dinero, un objeto, las herramientas
 apagadas desde la página de ajustes, y la combinación sigue abriendo el menú). `dev_tools_tests.cpp` comprueba además
-que solo las tres teclas juntas lo abren, y `user_settings_tests.cpp` la migración de una sola vez.
+que solo las tres teclas juntas lo abren, y `UserSettingsTests.cpp` la migración de una sola vez.
 
 ## Barras de reclutamiento
 
@@ -1629,8 +1631,8 @@ de la UI desde `PlaySession` (`RecruitBarSetting`, `recruit_bar.hpp`).
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
-| Barra del trabajo en la tienda | No existe: el final (sección 0x52) paga por la variable 243, el byte alto de la cuenta que deja la rutina 56: hasta 6, 500 bits; de 7 a 11, 1500; desde 12, se une (2000 bits y el disparador 247) | `ShopJobBar` (`shop_job_bar.hpp`) lee la regla `story_scenes.shop_job` (mapa, variable 123 de clientes, 20 clientes, `better_pay_from: 7`, `joins_from: 12`) y la cuenta (`StoryAdapter::shopTally`); la barra va de 0 a 3072 (12 × 256, `ShopJobRules::tallyFrom`) con la marca en 1792 (7 × 256). Sale desde el primer cliente (la variable 123 sube en el mapa de la tienda) hasta que el jugador sale del mapa (el salto del final); una cuenta de un trabajo anterior no la enseña hasta el primer cliente del siguiente. Publica `shop_job.*` y sube `shop_job.revision`; el HUD (`ui/hud/view.lua`, `#shop-job`) dibuja el relleno, la marca y los textos (los clientes, que no pasan de 20 aunque algún cliente cuente dos al irse, y la próxima marca a la derecha), con las clases `better` y `joins` al pasar cada marca, en las dos pieles | `shop_job_bar_tests.cpp` («the shop job's bar shows from the first customer…», «a count left over…», «…hidden with the option off…»); `the game pack's shop job joins from a tally of 3072…` (`story_props_tests.cpp`); captura a media partida en las dos pieles | Mejora (opción) |
-| Trabajo en la tienda mejorado: mostrador, reglas y barra | El original elige el precio en menús («Subir» tira el recargo al azar) y la barra no existe | `ShopHaggleScreen` (`shop_haggle_screen.hpp`) toma la pantalla `ShopHaggle` de la rutina 259: publica `shop_haggle.*` (`shopHaggleSettings`: cliente, objeto, las 9 filas con lo que suman, la probabilidad y la cara probable, las ofertas y la cuenta), enseña `ui/shop_haggle` y con `shop_haggle_offer`, `shop_haggle_talk` o `shop_haggle_dismiss` juega el turno (`ShopJobAdapter::play`), quita la pantalla y la historia sigue. `ShopJobRulesPanel` (`shop_job_rules_panel.hpp`) enseña `ui/shop_job_rules` con `shop_job_rules` (el **?** de la barra o el botón de menú del mostrador) y solo en el primer cliente de cada trabajo; `shop_job_rules_close` lo cierra. Con el modo mejorado la barra va de 0 a la puntuación perfecta de la fila (`shop_job.top`) con la marca del premio y su icono (`shop_job.bonus`), y `shop_job.tier` da la clase del relleno (`tier-lowest`…`tier-bonus`); en el original va de 0 a la meta. Opción `shop_job_mode` (pestaña Juego) | `shop_job_bar_tests.cpp` («the improved job's bar runs to the line's perfect score…», «the original job's bar keeps its goal…»), `shop_haggle_screen_tests.cpp`, `ui_tests.cpp` («the improved shop job's bar runs to the perfect score with the bonus mark») | Mejora (opción) |
+| Barra del trabajo en la tienda | No existe: el final (sección 0x52) paga por la variable 243, el byte alto de la cuenta que deja la rutina 56: hasta 6, 500 bits; de 7 a 11, 1500; desde 12, se une (2000 bits y el disparador 247) | `ShopJobBar` (`packages/features/shop_job/src/ShopJobBar.hpp`) lee la regla `story_scenes.shop_job` (mapa, variable 123 de clientes, 20 clientes, `better_pay_from: 7`, `joins_from: 12`) y la cuenta (`StoryAdapter::shopTally`); la barra va de 0 a 3072 (12 × 256, `ShopJobRules::tallyFrom`) con la marca en 1792 (7 × 256). Sale desde el primer cliente (la variable 123 sube en el mapa de la tienda) hasta que el jugador sale del mapa (el salto del final); una cuenta de un trabajo anterior no la enseña hasta el primer cliente del siguiente. Publica `shop_job.*` y sube `shop_job.revision`; el HUD (`ui/hud/view.lua`, `#shop-job`) dibuja el relleno, la marca y los textos (los clientes, que no pasan de 20 aunque algún cliente cuente dos al irse, y la próxima marca a la derecha), con las clases `better` y `joins` al pasar cada marca, en las dos pieles | `ShopJobBarTests.cpp` («the shop job's bar shows from the first customer…», «a count left over…», «…hidden with the option off…»); `the game pack's shop job joins from a tally of 3072…` (`StoryRoutinePropsTests.cpp`); captura a media partida en las dos pieles | Mejora (opción) |
+| Trabajo en la tienda mejorado: mostrador, reglas y barra | El original elige el precio en menús («Subir» tira el recargo al azar) y la barra no existe | `ShopHaggleScreen` (`shop/shops/ShopHaggleScreen.hpp`) toma la pantalla `ShopHaggle` de la rutina 259: publica `shop_haggle.*` (`shopHaggleSettings`: cliente, objeto, las 9 filas con lo que suman, la probabilidad y la cara probable, las ofertas y la cuenta), enseña `ui/shop_haggle` y con `shop_haggle_offer`, `shop_haggle_talk` o `shop_haggle_dismiss` juega el turno (`ShopJobCounter::play`), quita la pantalla y la historia sigue. `ShopJobRulesPanel` (`packages/features/shop_job/src/ShopJobRulesPanel.hpp`) enseña `ui/shop_job_rules` con `shop_job_rules` (el **?** de la barra o el botón de menú del mostrador) y solo en el primer cliente de cada trabajo; `shop_job_rules_close` lo cierra. Con el modo mejorado la barra va de 0 a la puntuación perfecta de la fila (`shop_job.top`) con la marca del premio y su icono (`shop_job.bonus`), y `shop_job.tier` da la clase del relleno (`tier-lowest`…`tier-bonus`); en el original va de 0 a la meta. Opción `shop_job_mode` (pestaña Juego) | `ShopJobBarTests.cpp` («the improved job's bar runs to the line's perfect score…», «the original job's bar keeps its goal…»), `ShopHaggleScreenTests.cpp`, `FieldHudTests.cpp` («the improved shop job's bar runs to the perfect score with the bonus mark») | Mejora (opción) |
 | Barra de la partida de las piedras | No existe: el guion 206 (sección 0x0a, al volver a frzl15) lee el resultado que deja `KAR_finishMatch` en la variable 121: 0 pierde o empata (sin unión), 1 gana, 2 gana con 10 puntos o más (además la medalla, disparador 372); con 1 o 2 `species_l` se une a la ciudad (disparador 257, prosperidad +1). Solo el primer rival se une | `curlingRecruitOf` (`curling_recruit_bar.hpp`) lee la partida (`Match::teams`: puntos y tiradas hechas); la puntuación perfecta sigue al alcance mientras las piedras del jugador que siguen en juego (en el soporte, en la mano o en el hielo) puedan sumar los 10 en el anillo que más vale (2), es decir, mientras ninguna haya salido. `CurlingScreen::showRecruitBar` publica `curling_recruit.*` y sube `curling_recruit.revision`; el documento `curling_hud` (`#recruit`) la dibuja en y 222 a 240 del original, en las dos pieles (la original con su caja). Sale solo en la partida del primer rival y se quita al acabar | `curling_recruit_bar_tests.cpp` («…shows only during a match, and not with the option off», «…follows the score and the throws left», «the perfect score shows while…»); capturas a media partida en las dos pieles | Mejora (opción) |
 
 ## Burbuja con varias necesidades
@@ -1643,7 +1645,7 @@ hace daño primero (`hud.need.<i>.urgency`, de `game::partner::needDeadlinesOf`;
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
-| Burbuja con dos o más necesidades | `partner_impl.c: handleConditionBubble`: una cada vez, por prioridad (sueño, cansancio, hambre, baño, herida, enfermedad); a los 50 frames cambia a la más alta de las demás, así que se turnan las dos más urgentes y una tercera no sale | Hasta cinco en una fila de un globo ensanchado con las piezas del original (50, 68, 86 o 104 píxeles), ordenadas por el tiempo que falta para que cada una haga un daño duradero (baño, hambre, sueño, herida, enfermedad; el cansancio, sin plazo, detrás; empates por la prioridad del original), la más urgente a la izquierda, y metido en la ventana cerca de un borde; con una sola, la del original; apagada, la del original entera | `need_deadlines_tests.cpp`; `field_hud_view_tests.cpp`; `ui_tests`: «the need bubble shows several needs side by side ...»; `hud_fit_tests`; `user_settings_tests`; `in_game_options_tests`; capturas con 1, 3 y 5 necesidades al 100 % y al 130 % | Mejora (opción) |
+| Burbuja con dos o más necesidades | `partner_impl.c: handleConditionBubble`: una cada vez, por prioridad (sueño, cansancio, hambre, baño, herida, enfermedad); a los 50 frames cambia a la más alta de las demás, así que se turnan las dos más urgentes y una tercera no sale | Hasta cinco en una fila de un globo ensanchado con las piezas del original (50, 68, 86 o 104 píxeles), ordenadas por el tiempo que falta para que cada una haga un daño duradero (baño, hambre, sueño, herida, enfermedad; el cansancio, sin plazo, detrás; empates por la prioridad del original), la más urgente a la izquierda, y metido en la ventana cerca de un borde; con una sola, la del original; apagada, la del original entera | `need_deadlines_tests.cpp`; `field_hud_view_tests.cpp`; `ui_tests`: «the need bubble shows several needs side by side ...»; `hud_fit_tests`; `UserSettingsTests`; `OptionsTabsTests`; capturas con 1, 3 y 5 necesidades al 100 % y al 130 % | Mejora (opción) |
 | Frames de la burbuja: crece en 10, cada necesidad anima por el contador de la burbuja (las tres «Z» del sueño, la gota que cae del cansancio, los cuadros de la comida, el baño, la herida y la enfermedad), estalla en el 51 y no se ve hasta el 60 | `bubble.c: tickConditionBubble`, `renderConditionBubble` (`CONDITION_ICON_SLEEPY`, `CONDITION_TIRED_FRAME_U`/`_MY`, `CONDITION_HUNGRY_FRAMES`); `partner_impl.c: handleConditionBubble` (`CONDITION_BUBBLE_TIMER`). Medido en DuckStation: 180 vblanks por burbuja, 150 al cambiar de necesidad; «Z» en los frames 12, 17, 23 y 28 | `ui/hud/presenter.lua` cuenta los frames y `view.lua` publica `frame-<n>`; el aspecto original lo dibuja (`style.rcss`, `skin.yaml`). Antes solo salía el primer cuadro de cada necesidad y la «Z» baja | `ui_tests`: «the need bubble plays the original's frames ...» | Igual (sin el vaivén de 12 unidades) |
 
 ## Medidores de necesidades
@@ -1667,7 +1669,7 @@ Cada barra se llena a medida que se acerca su necesidad, así que una barra llen
 
 | Qué | Original | dwe | Test | Estado |
 |---|---|---|---|---|
-| Medidores de necesidades en el campo | No existe: una necesidad solo se ve como la burbuja sobre el compañero cuando ya toca (`partner_impl.c: handleConditionBubble`) | Barras de hambre, baño y cansancio con iconos pixel propios (comida, baño, gotas), doradas mientras la necesidad crece y rojas cuando ya toca; en el aspecto pixel, a la izquierda de las barras de felicidad y disciplina, entrando y saliendo con ellas. Los otros aspectos no las dibujan | `need_gauges_tests.cpp`; `field_hud_view_tests.cpp`; `hud_fit_tests.cpp`; `title_options_tests.cpp`; `in_game_options_tests.cpp` | Mejora (opción) |
+| Medidores de necesidades en el campo | No existe: una necesidad solo se ve como la burbuja sobre el compañero cuando ya toca (`partner_impl.c: handleConditionBubble`) | Barras de hambre, baño y cansancio con iconos pixel propios (comida, baño, gotas), doradas mientras la necesidad crece y rojas cuando ya toca; en el aspecto pixel, a la izquierda de las barras de felicidad y disciplina, entrando y saliendo con ellas. Los otros aspectos no las dibujan | `need_gauges_tests.cpp`; `field_hud_view_tests.cpp`; `hud_fit_tests.cpp`; `title_options_tests.cpp`; `OptionsToggleRowsTests.cpp` | Mejora (opción) |
 
 ## Minimapa redondo
 
@@ -1685,7 +1687,7 @@ del menú, y se esconde bajo cualquier ventana (más arriba, «Minimapa bajo las
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
-| Minimapa redondo en el HUD | No existe | Disco del mapa alrededor del jugador, con el norte (−Z) arriba, el nombre del mapa encima y el día y la hora debajo; el jugador en el centro con su orientación, el compañero donde está (en el borde si queda fuera); con los dos aspectos y la misma disposición: el moderno con aro brillante y pastillas; el original con el nombre y la hora en sus ventanas (borde cian con esquinas, fondo negro y su letra), el aro de cuatro franjas de sus bordes y la N y el jugador en su amarillo; un nombre largo se parte en líneas centradas. Se ve con `on` y fuera de combates, escenas y minijuegos | `minimap_setting_tests.cpp` («the minimap shows only while the field runs…», «the options page's minimap row hides the HUD's minimap at once and saves the choice», modos y guardado); `in_game_options_tests.cpp` («the options page shows and hides the minimap with either look»); `ui_tests.cpp` («the HUD shows the minimap unless it is off…», «…round the player, north-up»); `minimap_tests.cpp` y `minimap_disc_tests.cpp` (cálculo del disco y del aro); ruta `route-minimap-clear.yaml` | Mejora (opción) |
+| Minimapa redondo en el HUD | No existe | Disco del mapa alrededor del jugador, con el norte (−Z) arriba, el nombre del mapa encima y el día y la hora debajo; el jugador en el centro con su orientación, el compañero donde está (en el borde si queda fuera); con los dos aspectos y la misma disposición: el moderno con aro brillante y pastillas; el original con el nombre y la hora en sus ventanas (borde cian con esquinas, fondo negro y su letra), el aro de cuatro franjas de sus bordes y la N y el jugador en su amarillo; un nombre largo se parte en líneas centradas. Se ve con `on` y fuera de combates, escenas y minijuegos | `minimap_setting_tests.cpp` («the minimap shows only while the field runs…», «the options page's minimap row hides the HUD's minimap at once and saves the choice», modos y guardado); `OptionsToggleRowsTests.cpp` («the options page shows and hides the minimap with either look»); `HudMinimapTests.cpp` («the HUD shows the minimap unless it is off…», «…round the player, north-up»); `minimap_tests.cpp` y `minimap_disc_tests.cpp` (cálculo del disco y del aro); ruta `route-minimap-clear.yaml` | Mejora (opción) |
 
 ## Enemigos en el minimapa
 
@@ -1697,7 +1699,7 @@ usuario (clave `minimap_enemies`). Apagado, el minimapa queda como antes: solo e
 Qué es un enemigo: el original no marca a ningún personaje del mapa como salvaje. Un personaje pelea porque su
 sección del guion del mapa (la que tiene su id de guion y corre al tocarlo o hablarle) llega a la orden de empezar un
 combate, que pelea con quien se habló. `fightingSections` (`apps/game/src/minimap_enemies.hpp`) recorre el listado
-del guion activo (`script/dg/<n>`, el que da `StoryRunner::mapScript()`) desde el principio de cada sección siguiendo
+del guion activo (`script/dg/<n>`, el que da `StoryRunner::map().script()`) desde el principio de cada sección siguiendo
 saltos, condiciones, elecciones, `switch` y llamadas, y la sección pelea si llega a `start_battle`. El modo de
 seguimiento no sirve: muchos salvajes solo se giran hacia el jugador y algunos que persiguen solo hablan (en todos los
 mapas: modo 2, 102 que pelean y 73 que no; modo 12, 352 y 89). `MinimapEnemyFinder` lee el listado una vez por guion.
@@ -1713,7 +1715,7 @@ no. Un enemigo fuera de la vista del disco no se pinta (no se clava en el borde 
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
-| Enemigos en el minimapa | No existe | Un punto rojo anaranjado con borde oscuro por cada personaje del mapa que puede pelear, donde está, bajo la flecha del jugador; con los dos aspectos. Medido en dwe: en el segundo mapa de la niebla salen los tres salvajes y se mueven con ellos, uno sale de la vista; en el túnel (dos que persiguen pero solo hablan) y en el pueblo, ninguno. Apagado, ninguno | `minimap_enemies_tests.cpp` (secciones que pelean, amigos fuera, posiciones vivas, apagado, lector del listado); `ui_tests.cpp` («the minimap marks the enemies in view round the player, under the player's arrow»); `minimap_tests.cpp` (el punto); `in_game_options_tests.cpp` («the options page turns the enemies on the minimap on and off…»); `user_settings_tests`; ruta `route-minimap-enemies.yaml` | Mejora (opción) |
+| Enemigos en el minimapa | No existe | Un punto rojo anaranjado con borde oscuro por cada personaje del mapa que puede pelear, donde está, bajo la flecha del jugador; con los dos aspectos. Medido en dwe: en el segundo mapa de la niebla salen los tres salvajes y se mueven con ellos, uno sale de la vista; en el túnel (dos que persiguen pero solo hablan) y en el pueblo, ninguno. Apagado, ninguno | `minimap_enemies_tests.cpp` (secciones que pelean, amigos fuera, posiciones vivas, apagado, lector del listado); `HudMinimapTests.cpp` («the minimap marks the enemies in view round the player, under the player's arrow»); `minimap_tests.cpp` (el punto); `OptionsToggleRowsTests.cpp` («the options page turns the enemies on the minimap on and off…»); `UserSettingsTests`; ruta `route-minimap-enemies.yaml` | Mejora (opción) |
 
 ## Aviso de peligro
 
@@ -1724,7 +1726,7 @@ pequeño diablo morado sobre cada monstruo salvaje del campo que aplastaría al 
 La regla (`crushes`, `apps/game/src/danger_alert.hpp`): los PV del salvaje × (ataque + defensa) son al menos 2,5 veces
 los del compañero. Cada lado cuenta lo que usaría su batalla: el salvaje, su registro del mapa (`map/<id>/data.yaml`:
 `hp`, `current_hp` cuando el registro guarda algo, `off`, `def`), como lo lee `game::battle::enemyFromMap`; el
-compañero, sus PV actuales y su ataque y defensa, como los manda a la batalla `session::BattleAdapter::visitorOf`. Las
+compañero, sus PV actuales y su ataque y defensa, como los manda a la batalla `session::BattleFighters::visitorOf`. Las
 marcas se calculan en cada frame, así que siguen los stats y los PV del compañero cuando cambian.
 
 Qué es un monstruo salvaje: uno cuya sección del script del mapa puede llegar a `start_battle` sin las marcas de pelea
@@ -1737,7 +1739,7 @@ historia no llevan marca. `PlaySession::publishDangerMarks` pone cada marca un p
 
 | Qué | Original | dwe | Test | Estado |
 |---|---|---|---|---|
-| Marca de peligro sobre salvajes fuertes | No existe | Un pequeño diablo morado, dibujo pixel propio, que flota suavemente sobre cada monstruo salvaje en pantalla que aplastaría al compañero; desaparece en batallas, menús y escenas | `danger_alert_tests.cpp` (exactamente 2,5 veces, compañero sin PV ni stats, PV de batalla, solo salvajes en pantalla, peleas de la historia fuera); `hud_fit_tests.cpp`; `title_options_tests.cpp`; `in_game_options_tests.cpp` | Mejora (opción) |
+| Marca de peligro sobre salvajes fuertes | No existe | Un pequeño diablo morado, dibujo pixel propio, que flota suavemente sobre cada monstruo salvaje en pantalla que aplastaría al compañero; desaparece en batallas, menús y escenas | `danger_alert_tests.cpp` (exactamente 2,5 veces, compañero sin PV ni stats, PV de batalla, solo salvajes en pantalla, peleas de la historia fuera); `hud_fit_tests.cpp`; `title_options_tests.cpp`; `OptionsToggleRowsTests.cpp` | Mejora (opción) |
 
 ## Objetos en el minimapa
 
@@ -1759,7 +1761,7 @@ fuera de la vista del disco no se pinta. Cómo se dibuja: [ui.md](../../architec
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
-| Objetos en el minimapa | No existe | Un rombo verde claro con borde oscuro por cada objeto tirado en el suelo, donde está, bajo los puntos de los enemigos y la flecha del jugador; con los dos aspectos. Se va al recogerlo. Apagado, ninguno | `minimap_items_tests.cpp` (los dibujados, huecos vacíos fuera, apagado); `ui_tests.cpp` («the minimap marks the items on the ground in view, under the enemies' dots»); `minimap_tests.cpp` (el rombo); `in_game_options_tests.cpp` («the options page turns the items on the minimap on and off…»); `user_settings_tests` | Mejora (opción) |
+| Objetos en el minimapa | No existe | Un rombo verde claro con borde oscuro por cada objeto tirado en el suelo, donde está, bajo los puntos de los enemigos y la flecha del jugador; con los dos aspectos. Se va al recogerlo. Apagado, ninguno | `minimap_items_tests.cpp` (los dibujados, huecos vacíos fuera, apagado); `HudMinimapTests.cpp` («the minimap marks the items on the ground in view, under the enemies' dots»); `minimap_tests.cpp` (el rombo); `OptionsToggleRowsTests.cpp` («the options page turns the items on the minimap on and off…»); `UserSettingsTests` | Mejora (opción) |
 
 ## Mapa de la isla
 
@@ -1771,7 +1773,7 @@ isla», «Island map» en inglés, de las opciones; guardado en los ajustes del 
 cerrando un mapa abierto.
 
 - **El dibujo**: el original no trae ninguna imagen de la isla, así que el motor la pinta al abrirla
-  (`ui::paintWorldMap`, `dwe/ui/world_map.hpp`) desde `ui/world_map/layout.yaml` del paquete del juego (esquema
+  (`ui::paintWorldMap`, `UiWorldMap.hpp`) desde `ui/world_map/layout.yaml` del paquete del juego (esquema
   `world_map_layout`): cada zona con su centro, su radio y su color en un lienzo de 1000 × 640, y los caminos entre
   zonas. La tierra es la unión suave de las zonas con una costa ondulada y entintada; cada punto de tierra es de la zona
   más cercana (bordes punteados), con bajíos, ondas en el mar y caminos a trazos. Las zonas sin visitar se pintan
@@ -1794,7 +1796,7 @@ cerrando un mapa abierto.
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
-| Mapa de la isla (M) | No existe | `WorldMapScreen` (`world_map_screen.hpp`) publica `world_map.*` y sube `world_map.revision`; el documento `world_map` lo dibuja. La lógica pura (zonas, conocidas, marcador, salidas, tecla) está en `world_map.hpp` | `world_map_tests.cpp` de `apps/game` («a map lies in the area…», «the player knows the areas…», «the marker stands on the centre…», «the exits are the walk warps…», «M opens the island map…», «the game pack's island layout…»); `world_map_tests.cpp` de `packages/engine/ui` (el pintor); `map_visits_tests.cpp` (partida nueva y antigua); `in_game_options_tests`; capturas en las dos pieles y dos lugares con `text_fit` | Mejora (opción) |
+| Mapa de la isla (M) | No existe | `WorldMapScreen` (`world_map_screen.hpp`) publica `world_map.*` y sube `world_map.revision`; el documento `world_map` lo dibuja. La lógica pura (zonas, conocidas, marcador, salidas, tecla) está en `world_map.hpp` | `world_map_tests.cpp` de `apps/game` («a map lies in the area…», «the player knows the areas…», «the marker stands on the centre…», «the exits are the walk warps…», «M opens the island map…», «the game pack's island layout…»); `world_map_tests.cpp` de `packages/engine/ui` (el pintor); `map_visits_tests.cpp` (partida nueva y antigua); `OptionsTabsTests`; capturas en las dos pieles y dos lugares con `text_fit` | Mejora (opción) |
 
 ## Escenarios en alta definición
 
@@ -1806,14 +1808,14 @@ usuario) se aplica al momento; apagado, se ven los píxeles del original exactos
 [Alta definición en el motor](../../architecture/high-definition.md#alta-definición-en-el-motor).
 
 - **Dónde**: `hd_scenery_setting.hpp` (`startHdScenery`, `HdSceneryChanger`) lee y guarda el ajuste; `PlaySession` lo
-  pasa a la escena al empezar y `Game` al cambiarlo (`FieldScene::setHdScenery` → `render::MapRenderer::setHdScenery`).
+  pasa a la escena al empezar y `Game` al cambiarlo (`FieldGraphics::setHdScenery` → `render::MapHdScenery::setEnabled`).
   La consola y las rutas lo cambian con `hd_scenery("on")` / `hd_scenery("off")`. Cada frame, `Game` pone el pase del
-  fondo de la escena (`FieldScene::hdSceneryScene`, nada con el escenario oculto) en `FrameDesc::textureScenes`.
+  fondo de la escena (`FieldDrawers::hdSceneryScene`, nada con el escenario oculto) en `FrameDesc::textureScenes`.
 - **Colisiones**: la opción solo cambia cómo se muestrea el mapa en la GPU; el campo (`packages/game/field`) no la ve.
 - **Opciones**: es una entrada de `ui/common/game_options.lua` en la pestaña «Gráficos» (`tab = "graphics"`) de las
   [opciones en partida](#opciones-en-partida).
 - **Nitidez**: tres ajustes más, también en lo mejor por defecto, deciden cuánta definición tiene la imagen
-  (`graphics_options.hpp`; el porqué en [Nitidez](../../architecture/high-definition.md#nitidez)):
+  (`core/display/GraphicsOptions.hpp`; el porqué en [Nitidez](../../architecture/high-definition.md#nitidez)):
   `scenery_quality` (`upscaled`, el fondo ampliado una vez por mapa con el escalador del motor y guardado en la caché
   de `<datos del usuario>/cache/upscale`; `smooth`, el filtro de siempre), `antialiasing` (`true`: la escena con 4
   muestras por píxel, contornos de los modelos sin dientes) y `texture_filter` (`upscaled`, las texturas de los
@@ -1830,11 +1832,11 @@ usuario) se aplica al momento; apagado, se ven los píxeles del original exactos
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
-| Escenarios en alta definición | No existe: el fondo y las capas se ven a su resolución, ampliados píxel a píxel | `map.slang` (`sampleSmooth`, modos `SamplingSmooth` y `SamplingCutout`) filtra los colores con la paleta de la hora; `MapRenderer::resolveBackgroundColors` pasa el fondo a colores cuando cambia la paleta; `render::MapCutouts` encuentra las capas que son recortes del fondo para que tomen su color del fondo filtrado, sin costuras | `hd_scenery_tests.cpp` («HD scenery is on unless the player turned it off…», «HD scenery changes no collision, trigger, map change or camera of a walk»); `map_cutouts_tests.cpp` de `packages/engine/render`; capturas antes y después a 1280 × 720 y 1920 × 1080 en `twna01`, `trop01`, `leom01` y `frzl01`, de día y de noche | Mejora (opción) |
-| Escenarios ampliados (`scenery_quality`) | No existe | `render::upscaleScenery` dobla el fondo en cada variante de paleta (interpolación dirigida por bordes propia, tramado fundido, enfoque adaptativo suave) en un hilo, con caché en disco (`render::UpscaleCache`); `map.slang` (`SamplingUpscaledPrefilter`) lo remuestrea a la ventana con Catmull-Rom sujeto, mezcla las variantes con los pesos del fundido y toma la clase de cada píxel del texel original más cercano | `scenery_upscale_tests.cpp` de `packages/engine/render` (bordes, diagonales sin escalones, degradados, fundidos, clases, tramado, caché); `graphics_options_tests.cpp` («the sharpness options start on their best…»); capturas del mismo frame original / HD de antes / nuevo en siete mapas | Mejora (opción) |
+| Escenarios en alta definición | No existe: el fondo y las capas se ven a su resolución, ampliados píxel a píxel | `map.slang` (`sampleSmooth`, modos `SamplingSmooth` y `SamplingCutout`) filtra los colores con la paleta de la hora; `MapResolvedColors::resolve` pasa el fondo a colores cuando cambia la paleta; `render::MapCutouts` encuentra las capas que son recortes del fondo para que tomen su color del fondo filtrado, sin costuras | `hd_scenery_tests.cpp` («HD scenery is on unless the player turned it off…», «HD scenery changes no collision, trigger, map change or camera of a walk»); `map_cutouts_tests.cpp` de `packages/engine/render`; capturas antes y después a 1280 × 720 y 1920 × 1080 en `twna01`, `trop01`, `leom01` y `frzl01`, de día y de noche | Mejora (opción) |
+| Escenarios ampliados (`scenery_quality`) | No existe | `render::upscaleScenery` dobla el fondo en cada variante de paleta (interpolación dirigida por bordes propia, tramado fundido, enfoque adaptativo suave) en un hilo, con caché en disco (`render::UpscaleCache`); `map.slang` (`SamplingUpscaledPrefilter`) lo remuestrea a la ventana con Catmull-Rom sujeto, mezcla las variantes con los pesos del fundido y toma la clase de cada píxel del texel original más cercano | `scenery_upscale_tests.cpp` de `packages/engine/render` (bordes, diagonales sin escalones, degradados, fundidos, clases, tramado, caché); `GraphicsOptionsTests.cpp` («the sharpness options start on their best…»); capturas del mismo frame original / HD de antes / nuevo en siete mapas | Mejora (opción) |
 | Suavizado de bordes (`antialiasing`) | No existe | `Renderer::setMultisampling`: el pase de escena con 4 muestras (`GraphicsPipeline` con variante multimuestreada), resuelto en la ventana o en la textura del paso de luz | `pipeline_test.cpp` de `packages/engine/rhi`; capturas | Mejora (opción) |
 | Texturas de modelos (`texture_filter`) | Texels cuadrados | `ModelRenderer::setTextureFilter`: filtrado con mipmaps y anisotropía (`FlagSmooth` en `skinned_model.slang`), sobre las texturas dobladas por `upscaleRgba` (alfa interpolado, sin borde oscuro) | `scenery_upscale_tests.cpp` («a model texture's cut-out edge takes no dark fringe…»); `pipeline_test.cpp` (niveles de mip); capturas | Mejora (opción) |
-| Películas restauradas | El MDEC decodifica con su IDCT entera de 8 bits y repite el croma de cada cuadro de 2 × 2: bloques en los degradados, halos en los bordes, bandas en lo oscuro | `dwx` decodifica con la IDCT exacta en dieciseisavos de nivel (`decodePreciseFrame`), quita bloques y halos con los filtros de MPEG-4 según la escala del frame (`deblock`, `dering`) y escribe 10 bits; `dwx cook` cocina AV1 de 10 bits; `video::toRgba` interpola el croma y usa la BT.601 exacta ([vídeo](../../formats/video.md#restauración)) | `mdec_tests.cpp` y `restore_tests.cpp` de `packages/formats`; `cook_tests.cpp` de `apps/dwx` («a 10-bit movie cooks…», «pictures convert to RGB with full-range BT.601…»); capturas `video-before-*` / `video-after-*` de OP1 | Mejora |
+| Películas restauradas | El MDEC decodifica con su IDCT entera de 8 bits y repite el croma de cada cuadro de 2 × 2: bloques en los degradados, halos en los bordes, bandas en lo oscuro | `dwx` decodifica con la IDCT exacta en dieciseisavos de nivel (`decodePreciseFrame`), quita bloques y halos con los filtros de MPEG-4 según la escala del frame (`deblock`, `dering`) y escribe 10 bits; `dwx cook` cocina AV1 de 10 bits; `video::toRgba` interpola el croma y usa la BT.601 exacta ([vídeo](../../formats/video.md#restauración)) | `mdec_tests.cpp` y `restore_tests.cpp` de `packages/formats`; `MovieCookTests.cpp` de `apps/dwx` («a 10-bit movie cooks…», «pictures convert to RGB with full-range BT.601…»); capturas `video-before-*` / `video-after-*` de OP1 | Mejora |
 | Películas ampliadas (`texture_filter`) | La imagen de 320 × 176 ampliada | Con «Ampliadas», `MovieDrawer` amplía la imagen a los píxeles de la ventana con un escalado adaptativo a los bordes (`movie_upscale.slang`) y la enfoca en el pase posterior con un enfoque adaptativo al contraste (`movie_sharpen.slang`); con «Suaves» o «Píxeles», estirada con filtro lineal como siempre ([películas](../../architecture/movies.md#escalado)) | capturas `video-compare-*` (recortes 1:1 del mismo frame antes y después) | Mejora (opción) |
 
 ## Personajes en 3D
@@ -1858,7 +1860,7 @@ ven los dibujos del original. La consola y las rutas lo cambian para la partida 
 - **Dónde**: `sprite_characters.hpp` lee la tabla y calcula el sitio: los pies son el centro de la sombra, el pie
   del primer dibujo o un píxel dado (`feet`); `MapCamera::pickGround` los lleva al suelo, a la altura `height` (una
   jardinera, una cama), y el modelo mira a la cámara salvo que la tabla dé `facing` (el tendero del puesto, 3584) o
-  `look_at`, un punto del suelo en unidades del original hacia el que gira (`yawOfDirection`). `FieldScene` carga el
+  `look_at`, un punto del suelo en unidades del original hacia el que gira (`yawOfDirection`). `FieldFeature` carga el
   modelo de cada especie al entrar al mapa (`standInSpriteCharacters`) y lo dibuja cada frame con su reposo
   (`drawSpriteCharacters`) mientras el primer dibujo no esté oculto.
 - **Postura**: un dibujo que no muestra al personaje de pie lleva `animation` (el número de animación del original) y
@@ -1880,10 +1882,10 @@ ven los dibujos del original. La consola y las rutas lo cambian para la partida 
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
-| Personajes en 3D | Dibujos prerenderizados, objetos del mapa (`renderMapOverlays`, `buildMapOverlayPrim`), mostrados y ocultados por los guiones (`setMapObjectsFlag`) | `field/sprite_characters.yaml`; `sprite_characters.hpp` (`placeOf`, `standInFor`); `FieldScene::drawSpriteCharacters` dibuja el modelo de la especie con su reposo donde estaba el dibujo; `MapDepthLayers::setStoodIn` | `sprite_characters_tests.cpp` (tabla con `additive`, postura, pies, sitio en el suelo, cuándo se ve, ajuste); `map_layers_tests.cpp` («an instance stood in for is not drawn…»); `in_game_options_tests.cpp`; capturas antes y después en `topn01`, `tend01`, `tend02`, `twna02`, `room08` y `twnb02` a `twnb09` | Mejora (opción) |
-| Hacia dónde miran los bebés de la apertura | Sus dibujos (`topn01`, objetos 0 a 17) están girados hacia el jugador que despierta en medio, tumbado en (266, −2330) al empezar la escena (medido con el original: savestate `00_intro_arrival`; el de la izquierda se ve de lado mirando a la derecha, el de la derecha mirando a la izquierda, los de abajo de espaldas). El guion (193, sección 0x36) no gira a ninguno de ellos: no son entidades; solo gira a la entidad 10 con `entity_look_at_entity` | Los seis llevan `look_at: [266, -2330]` en `field/sprite_characters.yaml` y sus modelos giran hacia ese punto, como sus dibujos. Antes miraban todos a la cámara | `sprite_characters_tests.cpp` («a character with a point to look at faces it, not the camera», la tabla del pack); capturas antes/después y del original | Igual (con la opción) |
-| La postura del tendero del puesto | Un dibujo prerenderizado (objeto del mapa, instancia en el píxel 279, 86 de `twnb02` a `twnb09`, cuadros de 48×48, 12 ticks cada uno, igual de día y de noche): tumbado boca abajo sobre la alfombra, la cabeza hacia la cámara y a la derecha, junto a la caja registradora | `animation: 41`, `frame: 7`, `facing: 3584`, `feet: [305, 118]` en las ocho entradas de `field/sprite_characters.yaml`; el modelo se queda quieto en ese tick. Antes flotaba de pie con su reposo delante de la alfombra | `sprite_characters_tests.cpp` («a sprite character holds the pose its drawing shows…», la tabla del pack); capturas del original, antes y después | Igual (con la opción) |
-| El sonido de la celebración de la apertura | Tras la primera frase del anciano las dos entidades que saltan (10 y 12, clip 11) suenan `playSound(3, 49)` desde su animación (`tickAnimation`, instrucción 0x4000), una vez por salto; los seis bebés dibujados no suenan (son objetos del mapa) y el guion no pide ningún sonido (medido con el original: savestate `00_intro_arrival`, parada en `playSound`) | Las mismas dos llamadas, desde los sonidos del clip (`FieldScene::playClipSounds`, log `[port:anim] … playSound(3, 49)`); los modelos de los bebés no suenan, como sus dibujos | Ruta de la apertura con el log de depuración | Igual |
+| Personajes en 3D | Dibujos prerenderizados, objetos del mapa (`renderMapOverlays`, `buildMapOverlayPrim`), mostrados y ocultados por los guiones (`setMapObjectsFlag`) | `field/sprite_characters.yaml`; `sprite_characters.hpp` (`placeOf`, `standInFor`); `ActorPoses::drawSpriteCharacters` dibuja el modelo de la especie con su reposo donde estaba el dibujo; `MapDepthLayers::setStoodIn` | `SpriteCharactersTests.cpp` (tabla con `additive`, postura, pies, sitio en el suelo, cuándo se ve, ajuste); `map_layers_tests.cpp` («an instance stood in for is not drawn…»); `OptionsTabsTests.cpp`; capturas antes y después en `topn01`, `tend01`, `tend02`, `twna02`, `room08` y `twnb02` a `twnb09` | Mejora (opción) |
+| Hacia dónde miran los bebés de la apertura | Sus dibujos (`topn01`, objetos 0 a 17) están girados hacia el jugador que despierta en medio, tumbado en (266, −2330) al empezar la escena (medido con el original: savestate `00_intro_arrival`; el de la izquierda se ve de lado mirando a la derecha, el de la derecha mirando a la izquierda, los de abajo de espaldas). El guion (193, sección 0x36) no gira a ninguno de ellos: no son entidades; solo gira a la entidad 10 con `entity_look_at_entity` | Los seis llevan `look_at: [266, -2330]` en `field/sprite_characters.yaml` y sus modelos giran hacia ese punto, como sus dibujos. Antes miraban todos a la cámara | `SpriteCharactersTests.cpp` («a character with a point to look at faces it, not the camera», la tabla del pack); capturas antes/después y del original | Igual (con la opción) |
+| La postura del tendero del puesto | Un dibujo prerenderizado (objeto del mapa, instancia en el píxel 279, 86 de `twnb02` a `twnb09`, cuadros de 48×48, 12 ticks cada uno, igual de día y de noche): tumbado boca abajo sobre la alfombra, la cabeza hacia la cámara y a la derecha, junto a la caja registradora | `animation: 41`, `frame: 7`, `facing: 3584`, `feet: [305, 118]` en las ocho entradas de `field/sprite_characters.yaml`; el modelo se queda quieto en ese tick. Antes flotaba de pie con su reposo delante de la alfombra | `SpriteCharactersTests.cpp` («a sprite character holds the pose its drawing shows…», la tabla del pack); capturas del original, antes y después | Igual (con la opción) |
+| El sonido de la celebración de la apertura | Tras la primera frase del anciano las dos entidades que saltan (10 y 12, clip 11) suenan `playSound(3, 49)` desde su animación (`tickAnimation`, instrucción 0x4000), una vez por salto; los seis bebés dibujados no suenan (son objetos del mapa) y el guion no pide ningún sonido (medido con el original: savestate `00_intro_arrival`, parada en `playSound`) | Las mismas dos llamadas, desde los sonidos del clip (`FieldCamera::playClipSounds`, log `[port:anim] … playSound(3, 49)`); los modelos de los bebés no suenan, como sus dibujos | Ruta de la apertura con el log de depuración | Igual |
 
 ## Imágenes a pantalla ancha
 
@@ -1931,7 +1933,7 @@ aspecto original pone la clase `wide` en `#scrim`, calcula cada tick con el tama
 de la imagen (`title_picture.layout`), coloca esos elementos y mueve las cajas que cada documento le pasa; apagada,
 las cajas vuelven al sitio de su hoja de estilo. El aspecto dibuja `#picture` con las hojas `title-wide` y
 `boot-wide` (las mismas imágenes con los lados en espejo, [ui](../../architecture/ui.md#aspectos)) y los degradados
-de los lados. Las películas leen el ajuste al empezar cada una (`MovieScreen::setFillWindow`).
+de los lados. Las películas leen el ajuste al empezar cada una (`MoviePicture::setFillWindow`).
 
 Pruebas: `title_picture_tests.cpp` («the title's picture covers the window, its logo whole and the menu off it», «a
 window wider than 16:9 sees the picture's mirrored sides…», «a 4:3 window draws the title as the original…», «the
@@ -2019,16 +2021,21 @@ lista desplaza con una barra visible.
 
 «Opciones» del menú del título abre esta misma página, con las mismas pestañas, filas, descripciones y teclas, sobre
 la imagen del título: el menú manda `title_options`, `TitleScreen` oculta su recuadro y muestra el menú de pausa con
-`pause_menu.at_title` y `pause_menu.start_page` = `options` (`apps/game/src/title_options.hpp`). Sin partida no hay
+`pause_menu.at_title` y `pause_menu.start_page` = `options` (`apps/game/src/flow/title/TitleOptions.hpp`). Sin partida no hay
 nada que guardar ni portada a la que volver, así que la barra de acciones solo tiene «Salir del juego», que cierra el
 juego al momento («Cierra el juego.», `pause_menu.help.quit_title`). Volver (Ctrl, Retroceso, clic derecho, Este o la
 fila «Volver») cierra la página, manda `title_options_back` y el título vuelve a su menú con el foco en «Opciones».
 
 Todas las filas sirven en el título. Las que solo aplica una partida en curso (las sí/no de `game_options.lua` que
-atiende `PlaySession`: exploración libre, mapa de la isla, nombres largos, movimiento suave, carteles traducidos…) las
-guarda el juego en los ajustes del usuario y las vuelve a publicar (`changeGameToggle`, `publishGameToggles`); la
-siguiente partida empieza con ellas. Las demás (pantalla, escala, piel, idioma, letra, volúmenes, gráficos, minimapa)
+atiende `PlaySettingRoutes`: exploración libre, mapa de la isla, nombres largos, movimiento suave, carteles traducidos,
+objetos en el minimapa…) las guarda el juego en los ajustes del usuario y las vuelve a publicar (`TitleToggleOptions`,
+`publishGameToggles`, en el router de opciones solo mientras no corre una partida); la siguiente partida empieza con
+ellas. Las demás (pantalla, escala, piel, idioma, letra, volúmenes, gráficos, minimapa)
 tienen el mismo manejador que en partida.
+
+En memoria los ajustes van agrupados (`UserSettings` en `core/settings/UserSettings.hpp`: `ui`, `hud`, `graphics`,
+`sound`, `rules`, `tweaks`, `online`, `app`); el archivo sigue plano, una clave por ajuste, y `UserSettingsFields.cpp`
+lleva cada clave al campo de su grupo (`SettingMember`, leído y escrito con `settingIn`).
 
 Las filas de la pantalla se guardan en `settings.yaml` como las demás (`DisplayChanger`,
 `apps/game/src/display_settings.hpp`): «Pantalla» (`fullscreen`), «Sincronización vertical» (`vsync`), «Escala de la
@@ -2042,12 +2049,12 @@ automática o el canal de control no leen ni escriben esos ajustes. Tests: `disp
 La página cabe en todas las ventanas: el diseño es de 720dp de alto y al menos 960dp de ancho, así que una ventana
 4:3 deja 960dp. El recuadro moderno mide 900dp; el original, 980dp con las teclas de pestaña por fuera, se estrecha a
 880dp con las teclas sobre sus esquinas cuando la página tiene menos de 1060dp de ancho (`@media` en
-`skins/original/pause_menu/style.rcss`). `in_game_options_tests.cpp` lo comprueba de 640 × 480 a 2560 × 1080 en los
+`skins/original/pause_menu/style.rcss`). `OptionsLayoutTests.cpp` lo comprueba de 640 × 480 a 2560 × 1080 en los
 dos aspectos y los dos idiomas.
 
 | Cambio | Original | dwe | Prueba | Tipo |
 |---|---|---|---|---|
-| Opciones desde el título | No existe: el menú del título solo tiene sus cuatro entradas | «Opciones» abre la página de opciones por pestañas; «Salir del juego» en su barra | `in_game_options_tests.cpp` («over the title…», «…fits the window…»); `title_options_tests.cpp`; `ui_tests.cpp` (menú del título con teclado y con ratón); rutas `route-language.yaml` y `route-skins.yaml` | Mejora |
+| Opciones desde el título | No existe: el menú del título solo tiene sus cuatro entradas | «Opciones» abre la página de opciones por pestañas; «Salir del juego» en su barra | `OptionsNavigationTests.cpp` y `OptionsLayoutTests.cpp` («over the title…», «…fits the window…»); `title_options_tests.cpp`; `MenuInputTests.cpp` (menú del título con teclado y con ratón); rutas `route-language.yaml` y `route-skins.yaml` | Mejora |
 
 ### Datos
 
@@ -2057,7 +2064,7 @@ sí/no, sus valores (`values`) y el prefijo de sus textos (`texts`), o, para las
 número entero que se ve tal cual). Cada entrada dice además su pestaña (`tab`: `game`, `graphics`, `sound` o
 `interface`; sin ella, Juego), el texto de su descripción (`help`) y el valor que se ve en el original (`original`;
 sin él, la opción es siempre una mejora). `default` es también lo que envía «Restablecer valores». Las filas de
-pantalla, aspecto, escala, idioma y letra están en `pause_menu/logic.lua` (`display_entries`), con los mismos campos.
+pantalla, aspecto, escala, idioma y letra están en `pause_menu/options.lua` (`pause_options.display_entries`), con los mismos campos.
 
 El documento tiene 16 filas (`row-1`…`row-16`) que la página reparte al mostrar cada pestaña: les da el id de la
 opción (`<id>`, `<id>-label`, `<id>-value`, `<id>-less`, `<id>-more`, `<id>-bar`) y oculta las que sobran. Una opción
@@ -2068,7 +2075,7 @@ propia. Las rutas y las pruebas eligen pestaña con `show_tab(document, "<pesta�
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
-| Opciones por pestañas | No existe: el original no tiene opciones | Pestañas Juego, Gráficos, Sonido e Interfaz; Q/E y L1/R1; ←/→ en los dos sentidos; descripción con etiqueta; «Restablecer valores» con pregunta | `in_game_options_tests.cpp` (pestañas, valores en los dos sentidos, clics, descripción, restablecer en los dos aspectos, que todo quepa en es y en); `navigation_tests.cpp` («Q and E, and the pad's shoulders…»); `glyph_art_tests.cpp` (flechas modernas); ruta `route-options-tabs.yaml` en los dos aspectos | Mejora |
+| Opciones por pestañas | No existe: el original no tiene opciones | Pestañas Juego, Gráficos, Sonido e Interfaz; Q/E y L1/R1; ←/→ en los dos sentidos; descripción con etiqueta; «Restablecer valores» con pregunta | `Options*Tests.cpp` (pestañas, valores en los dos sentidos, clics, descripción, restablecer en los dos aspectos, que todo quepa en es y en); `navigation_tests.cpp` («Q and E, and the pad's shoulders…»); `glyph_art_tests.cpp` (flechas modernas); ruta `route-options-tabs.yaml` en los dos aspectos | Mejora |
 
 ## Volumen
 
@@ -2086,7 +2093,7 @@ volume»), de 0 (silencio) a 10 (el nivel del original, por defecto).
 
 ← se para en 0 y → en 10 (las flechas ‹ › de la fila hacen lo mismo con el ratón); confirmar (Espacio, Enter o el clic
 en la fila) sube un paso y desde 10 vuelve a 0. La fila envía la orden `music_volume` / `effects_volume` (un número);
-`VolumeChanger` (`volume_setting.hpp`) la redondea y la limita a 0–10, la aplica al momento a los controles `Music` y
+`VolumeChanger` (`core/settings/VolumeSetting.hpp`) la redondea y la limita a 0–10, la aplica al momento a los controles `Music` y
 `Effects` de `audio::Audio` (`setVolume`; el mezclador hace una rampa corta, sin saltos), publica el paso y lo guarda en
 los ajustes del usuario (`music_volume: 7`). Al arrancar, `Game` aplica los pasos guardados antes de que suene nada.
 La ganancia de un paso es su fracción al cuadrado (`volumeGain`: 10 → 1, 5 → 0,25, unos −12 dB; 1 → 0,01), para que
@@ -2094,10 +2101,10 @@ los pasos suenen repartidos en vez de apiñarse arriba. El control `Master` se q
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
-| Volumen de música | No existe: la música suena siempre al máximo (`sound.c`: `initializeMusic`, `SsSetMVol(127, 127)`) | Fila «Volumen de música», 0–10 (10 por defecto = el original); bus `Music`, que también lleva el sonido de las películas (`MovieScreen`) | `volume_setting_tests.cpp` («the options page's volume rows change the audio at once and save the steps», «the saved volumes reach the audio at start…»); `in_game_options_tests.cpp` («the options page steps the music's and the effects' volumes from 0 to 10», pieles original y moderna); `user_settings_tests.cpp` | Mejora (opción) |
+| Volumen de música | No existe: la música suena siempre al máximo (`sound.c`: `initializeMusic`, `SsSetMVol(127, 127)`) | Fila «Volumen de música», 0–10 (10 por defecto = el original); bus `Music`, que también lleva el sonido de las películas (`MovieScreen`) | `VolumeSettingTests.cpp` («the options page's volume rows change the audio at once and save the steps», «the saved volumes reach the audio at start…»); `OptionsToggleRowsTests.cpp` («the options page steps the music's and the effects' volumes from 0 to 10», pieles original y moderna); `UserSettingsTests.cpp` | Mejora (opción) |
 | Volumen de efectos | No existe: igual que la música | Fila «Volumen de efectos», 0–10; bus `Effects`: los efectos del juego y los sonidos de los menús | Los mismos | Mejora (opción) |
 | Estéreo/mono | No hay opción: el juego no cambia nunca el modo de la biblioteca de sonido | Siempre estéreo; no se añade fila de mono | — | Hueco (sin valor claro) |
-| Reverberación | La del chip, encendida al arrancar y para siempre (`sound.c`: `initializeMusic`, `STUDIO_B` a 0x7000) en los tonos con el bit de reverberación | Igual por defecto ([audio, §7.4](../../architecture/audio.md#74-reverberacion)); fila «Reverberación» («Reverb») para apagarla: la orden `reverb` (booleano) va a `VolumeChanger`, que llama a `Audio::setReverb` y la guarda (`reverb: false`) | `volume_setting_tests.cpp` («the reverb starts on, as the original, and its row turns it off and saves it»); `reverb_tests.cpp`; `user_settings_tests.cpp` | Igual (opción para quitarla) |
+| Reverberación | La del chip, encendida al arrancar y para siempre (`sound.c`: `initializeMusic`, `STUDIO_B` a 0x7000) en los tonos con el bit de reverberación | Igual por defecto ([audio, §7.4](../../architecture/audio.md#74-reverberacion)); fila «Reverberación» («Reverb») para apagarla: la orden `reverb` (booleano) va a `VolumeChanger`, que llama a `Audio::setReverb` y la guarda (`reverb: false`) | `VolumeSettingTests.cpp` («the reverb starts on, as the original, and its row turns it off and saves it»); `reverb_tests.cpp`; `UserSettingsTests.cpp` | Igual (opción para quitarla) |
 
 ## Sombras, luz y colores vivos
 
@@ -2105,9 +2112,9 @@ Mejoras opcionales que no cambian ninguna regla, ni la colisión, ni la geometr�
 encendidas por defecto, como las demás mejoras que no tocan reglas. Se cambian en las opciones del menú de pausa
 (filas «Sombras», «Luz mejorada», «Colores vivos») y en las del título con el aspecto original, se aplican al momento
 y se guardan en `settings.yaml` (`shadows`, `enhanced_lighting`, `vivid_colors`; `GraphicsChanger`,
-`apps/game/src/graphics_options.hpp`). `--graphics shadows=off|round|sun,lighting=on|off,colors=on|off` (y las de
-[nitidez](#escenarios-en-alta-definición): `scenery=`, `aa=`, `textures=`) las cambia solo para esa ejecución (capturas y rutas, que no leen los ajustes). `FieldScene` las aplica en
-`field_scene_graphics.cpp`; cómo se dibujan: [render.md](../../architecture/render.md#paso-de-luz-y-color).
+`packages/field_scene/src/GraphicsOptions.hpp`). `--graphics shadows=off|round|sun,lighting=on|off,colors=on|off` (y las de
+[nitidez](#escenarios-en-alta-definición): `scenery=`, `aa=`, `textures=`) las cambia solo para esa ejecución (capturas y rutas, que no leen los ajustes). `FieldFeature` las aplica en
+`field/light/FieldGraphics.cpp`; cómo se dibujan: [render.md](../../architecture/render.md#paso-de-luz-y-color).
 
 - Sombras: `round` es la sombra redonda del original bajo cada personaje (jugador, compañero y NPC del mapa;
   `drop_shadow.c: renderDropShadow`, que `model.c` llama para cada personaje que dibuja), del tamaño de su especie y nunca
@@ -2117,7 +2124,7 @@ y se guardan en `settings.yaml` (`shadows`, `enhanced_lighting`, `vivid_colors`;
   ninguna.
 - Luz mejorada: un tinte según el reloj del juego (dorado por la mañana, neutro a mediodía, naranja al atardecer,
   azul de noche) solo en los mapas con hora, y las luces de cada mapa (`field/lights` del paquete del juego,
-  `content/schemas/field_lights.schema.json`): lámparas, fuegos y cristales pintados en el fondo que iluminan lo que
+  `packages/content/schemas/field_lights.schema.json`): lámparas, fuegos y cristales pintados en el fondo que iluminan lo que
   tienen cerca. Por ahora: twna01 (puertas de noche), leom01 (lámparas, botella y cristales), tunn01 y frzl01 (la
   estufa, con parpadeo).
 - Colores vivos: más saturación en los colores apagados que en los vivos, un poco de contraste y un brillo suave
@@ -2125,10 +2132,10 @@ y se guardan en `settings.yaml` (`shadows`, `enhanced_lighting`, `vivid_colors`;
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
-| Sombra redonda de los personajes | `renderDropShadow`: cuadrado de 2 × radio de la especie en el suelo, SPOT256 (uv 0x40, 0x80, 63 × 63), resta con color 0x30, detrás de todo (OT 0xFFD); no en celdas con `getTileTrigger` -1 | Igual, con la opción en `round` o `sun`; se dibuja justo después del fondo y antes de los modelos (`MapRenderer::groundDrawer`) | `scene_light_tests.cpp` («the round shadow is the original's…»); `graphics_options_tests.cpp` | Portado |
+| Sombra redonda de los personajes | `renderDropShadow`: cuadrado de 2 × radio de la especie en el suelo, SPOT256 (uv 0x40, 0x80, 63 × 63), resta con color 0x30, detrás de todo (OT 0xFFD); no en celdas con `getTileTrigger` -1 | Igual, con la opción en `round` o `sun`; se dibuja justo después del fondo y antes de los modelos (`MapRenderer::groundDrawer`) | `scene_light_tests.cpp` («the round shadow is the original's…»); `GraphicsOptionsTests.cpp` | Portado |
 | Sombra del sol | No existe | Mancha alargada desde los pies en la dirección contraria al sol, con la hora del reloj | `scene_light_tests.cpp` («the sun's shadow turns through the day…», «the sun's shadow stretches from the feet…») | Mejora (opción) |
-| Luz por hora y luces del mapa | El original solo funde las paletas y sus tres luces de modelo con la hora (`map.c: updateTimeOfDay`) | Tinte suave sobre la escena y luces puntuales en píxeles del fondo, sin tocar la paleta ni el muestreo del mapa | `scene_light_tests.cpp` (tabla de luces, tintes, intensidades); `graphics_options_tests.cpp` («the game pack's light table…») | Mejora (opción) |
-| Colores vivos | No existe | Vibrance, contraste suave y brillo en la escena del campo, nunca en la UI | `in_game_options_tests.cpp` («…cycles the shadows and switches the light and the colours») | Mejora (opción) |
+| Luz por hora y luces del mapa | El original solo funde las paletas y sus tres luces de modelo con la hora (`map.c: updateTimeOfDay`) | Tinte suave sobre la escena y luces puntuales en píxeles del fondo, sin tocar la paleta ni el muestreo del mapa | `scene_light_tests.cpp` (tabla de luces, tintes, intensidades); `GraphicsOptionsTests.cpp` («the game pack's light table…») | Mejora (opción) |
+| Colores vivos | No existe | Vibrance, contraste suave y brillo en la escena del campo, nunca en la UI | `OptionsToggleRowsTests.cpp` («…cycles the shadows and switches the light and the colours») | Mejora (opción) |
 
 ## Clima
 
@@ -2139,7 +2146,7 @@ el dibujo y el sonido están en [packages/game/weather](../game/weather.md). `--
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
-| Clima del campo | No existe | Despejado (sol de día), nublado (velo gris y sombras de nubes que pasan), lluvia ligera y fuerte (gotas inclinadas y salpicaduras, bucle de lluvia), nieve ligera y fuerte (copos con deriva, ráfagas de viento); por zona, cada 3 horas de juego, con fundido de 8 s; nunca en interiores, cuevas, salas de la ciudad ni mapas de hora fija; semilla propia guardada en la partida | `weather_tests.cpp`, `weather_seed_tests.cpp`, `weather_particles_tests.cpp` | Mejora (opción) |
+| Clima del campo | No existe | Despejado (sol de día), nublado (velo gris y sombras de nubes que pasan), lluvia ligera y fuerte (gotas inclinadas y salpicaduras, bucle de lluvia), nieve ligera y fuerte (copos con deriva, ráfagas de viento); por zona, cada 3 horas de juego, con fundido de 8 s; nunca en interiores, cuevas, salas de la ciudad ni mapas de hora fija; semilla propia guardada en la partida | `weather_tests.cpp`, `weather_seed_tests.cpp`, `WeatherParticlesTests.cpp` | Mejora (opción) |
 
 ## Estaciones
 
@@ -2153,7 +2160,7 @@ y el clima sale exactamente como sin estaciones. Las reglas están en [packages/
 |---|---|---|---|---|
 | Estación del calendario | No existe | Primavera, verano, otoño e invierno, 3 días de juego cada una desde el año 0, día 0 (un partner nuevo ve las cuatro); fundido de 8 s al cambiar | `weather_tests.cpp` | Mejora (opción) |
 | Color del escenario | No existe | Solo en los mapas con clima: fondo y capas del mapa (nunca los personajes); primavera verdes frescos, verano luminoso y cálido, otoño follaje naranja y marrón, invierno frío y pálido; las zonas de clima propio (nieve, desierto, jungla) solo se empujan un poco | `weather_tests.cpp` | Mejora (opción) |
-| Pétalos y hojas | No existe | Pocos pétalos en primavera y hojas que caen en otoño, girando y con vaivén; menos con lluvia o nieve, más tenues de noche | `weather_particles_tests.cpp` | Mejora (opción) |
+| Pétalos y hojas | No existe | Pocos pétalos en primavera y hojas que caen en otoño, girando y con vaivén; menos con lluvia o nieve, más tenues de noche | `WeatherParticlesTests.cpp` | Mejora (opción) |
 | Clima por estación | No existe | Más sol en verano, más lluvia en primavera y otoño, nieve en invierno (parte de la lluvia cae como nieve donde la zona lo permite) | `weather_tests.cpp` | Mejora (opción) |
 | Nombre de la estación | No existe | En el menú de pausa (piel moderna), tras el día; nada con la opción apagada; la piel original no lo muestra | — | Mejora (opción) |
 
@@ -2231,7 +2238,7 @@ Huevo y Ultra quedan definidos (`pause_menu.chart_stage.*`) pero sin especies. E
 dice su etapa canónica («Supremo» para una Mega).
 
 La caja Mega roja (`.stage-5`) sale cuando el árbol tiene alguna especie Mega: con la opción encendida, las que la
-serie llama Mega (`MEGA_ORDER` en `ui/pause_menu/logic.lua`: `species_v`, `species_bd`, y `species_o` y
+serie llama Mega (`mega_order` en `ui/pause_menu/chart/layout.lua`: `species_v`, `species_bd`, y `species_o` y
 `species_t` cuando el ruleset los trae), y con el paso Mega, aunque la opción esté apagada, las Megas del ruleset
 (`player.chart.mega`). Va en la misma página, a la derecha de la de Ultra y de su misma altura: las seis cajas (Bebé I,
 Bebé II, Infantil, Maduro, Perfecto/Ultra y Supremo) en un panel de 960dp. Para que quepan dentro del marco, con 30dp
@@ -2254,7 +2261,7 @@ Regla de reparto (`chart_places`): la caja de una casilla es la de su columna en
 que empieza en su x o antes; las Megas, la caja Mega). Una casilla en un hueco libre de la rejilla de su caja se queda
 en él en la página 1, así que las del original quedan donde las pone el original. Las demás (una Mega, una del ruleset
 fuera de la rejilla o en un hueco ya ocupado) toman en orden los huecos libres de su caja, columna a columna de arriba
-abajo, primero en la página 1 y luego en la 2, la 3...; las Megas en el orden de `MEGA_ORDER` y luego por casilla. Así,
+abajo, primero en la página 1 y luego en la 2, la 3...; las Megas en el orden de `mega_order` y luego por casilla. Así,
 con la opción encendida `species_v` y `species_bd` dejan sus huecos de Ultra y `species_q` del contenido oculto
 ocupa uno. Con el contenido oculto y todo apagado la caja de Ultra (15 del original y `species_m`) está llena y
 `species_o` y `species_q` pasan a la página 2; con el paso Mega y la opción apagada `species_o` y `species_t` van a la
@@ -2293,7 +2300,7 @@ el nivel 5 se llama «Ultra» también en el árbol (antes «Definitivo»).
 
 La lista de opciones ya no cabe entera a 1280x720 en ninguna piel: se desplaza (`#page-options`, `overflow-y: auto`),
 la navegación lleva la fila enfocada a la vista y la rueda del ratón la mueve. La comprobación de textos no cuenta las
-filas que la lista deja fuera de su caja (`text_fit.cpp`); se comprueban al llegar a ellas.
+filas que la lista deja fuera de su caja (`text_fit/TextOverflows.cpp`); se comprueban al llegar a ellas.
 
 `route-canonical-stages.yaml` (en/es, piel original y moderna) enciende la opción con el contenido oculto, captura el
 árbol de una página con la caja Mega, abre el detalle de `species_v` («Supremo») y el de `species_w`, la apaga y
@@ -2307,7 +2314,7 @@ y su detalle) con la opción apagada, y con ella encendida los cuatro Megas en u
 
 Mejora opcional, apagada por defecto: el ajuste `rare_items` (fila «Objetos raros», «Rare items» en inglés, la última
 de la pestaña Juego de las opciones del menú de pausa y de las del título, guardado en los ajustes del usuario) llega
-desde `PlaySession` (`RareItemsSetting`) a `FieldItemsAdapter::setRareItems`. Encendido, y solo en una partida con el
+desde `PlaySession` (`RareItemsSetting`) a `RareItems::setEnabled`. Encendido, y solo en una partida con el
 contenido oculto (rulesets `oculto` u `oculto_mega`, que traen la sección `rare_items`), algunos puntos de objetos al
 azar pueden dejar un objeto raro de evolución en vez del suyo
 ([evolution.md](../game/evolution.md#objetos-raros-de-evolución)). Apagado, o con el ruleset `original`, los objetos
@@ -2319,7 +2326,7 @@ Una mejora opcional, 10 % por defecto, de una propuesta de la comunidad: en el o
 poco que los jugadores pasan horas entrando y saliendo de sus mapas. El ajuste `roaming_rare_chance` (fila "Raros
 errantes", "Roaming rares" en inglés, pestaña Juego de las opciones del menú de pausa y de las del título, valores
 `original`, `percent_5`, `percent_10`, `percent_25` y `percent_50`, guardado en los ajustes del usuario) llega a
-`session::StoryAdapter::setRoamingRareChance` desde `PlaySession::applyPlayOptions` (`rule_options.hpp`:
+`session::StoryRoamingRares::setChance` desde `PlaySession::applyPlayOptions` (`rule_options.hpp`:
 `roamingRareStep`, `roamingRarePercent`). Clásico Mejorado lo fija en `original` (`modes/classic/mode.yaml`); Folder
 Mode lo deja al jugador.
 
@@ -2341,7 +2348,7 @@ de la ciudad después de unirse (Piximon 2 de 10, MetalMamemon 1 de 8 en sus sit
 (`rules/original/story.yaml`, esquema `ruleset_story`), cada una `{script, section, variable, highest, hits_at_most}`,
 así que un mod añade las suyas. `StoryOrders::storeRandom` pregunta a un `StoryRollPort` en cada tirada; el del
 adaptador solo responde si se eligió un paso distinto de `original`, la sección en curso
-(`StoryRunner::runningSections`, la última) está en la lista y coinciden la variable y el máximo. Entonces
+(`StoryRunner::sections().running()`, la última) está en la lista y coinciden la variable y el máximo. Entonces
 `game::story::tunedRollValue` convierte la misma tirada única en el valor: un acierto (0 a `hits_at_most`) para las
 `percent * 32768 / 100` tiradas más bajas y un fallo (por encima, hasta 99) para el resto, repartidos por igual. Solo
 cambia la probabilidad: las condiciones propias de la sección (el trigger de unido, la hora) siguen decidiendo, y la
@@ -2361,7 +2368,7 @@ Tests: "without a tuned roll store_random is the original's…", "a tuned roll h
 the same single draw", "a tuned roll hits about its chance over many seeded draws" y "a tuned roll's hits stay at
 hits_at_most or less…" (`story_orders_tests.cpp`); "a roaming rare's tuned chance places it about that often, with the
 original's draws" y "the tuned chance leaves the original's conditions and other rolls alone"
-(`story_adapter_tests.cpp`); "the roaming rares appear 10% of the time by default and as the original in Classic"
+(`StoryAdapterRulesTests.cpp`); "the roaming rares appear 10% of the time by default and as the original in Classic"
 (`mode_options_tests.cpp`).
 
 ## Combates rápidos
@@ -2370,7 +2377,7 @@ Mejora opcional, apagada por defecto: el ajuste `battle_speed` (fila «Combates 
 la pestaña Juego de las opciones del menú de pausa y de las del título, guardado en los ajustes del usuario) tiene tres
 valores: `normal` (el original), `key` (cada combate empieza a su velocidad y la acción `battle_speed`, `R` o el
 gatillo derecho del mando, pone y quita el doble) y `fast` (empieza al doble y la misma tecla lo quita). Lo lleva
-`BattleSpeedChanger` (`battle_speed.hpp`) en el bucle de `game.cpp`.
+`BattleSpeedChanger` (`battle_speed.hpp`) en `FrameTiming` del bucle (`loop/FrameTiming.cpp`).
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
@@ -2448,7 +2455,7 @@ Los dos porcentajes de combate y el de entrenamiento son valores nuevos del rule
 los límites de daño de siempre). Pruebas: `rule_options_tests.cpp` (los cambios de Fácil existen en el ruleset, se
 aplican, se mantienen tras recargar y se deshacen).
 
-Difícil sigue el nivel difícil del mod dw1horizon (MIT; su `docs/reference/hard-difficulty.md`), con su escalón de
+Difícil sigue el nivel difícil del mod dw1horizon (MIT; su `apps/docs/reference/hard-difficulty.md`), con su escalón de
 final de juego solo dentro de Difícil: Normal sigue siendo el original. Los números de los enemigos se aplican donde el
 combate los construye (`difficultyStats`, [combate](../game/battle.md#dificultad-dificil)), en combates Clásico y Carpeta
 y en copas, no en versus. Los jefes de la historia y los demás combates fijos se quedan como están
@@ -2486,7 +2493,7 @@ evolucionar tras su próximo sueño. Las evoluciones de la historia, de objeto, 
 aplican al momento y no se pueden detener. Cada escena empieza con el estado de cancelar a cero, así que un cancelar
 nunca deja atascada la siguiente. El documento `evolution_notice` muestra el aviso con la barra del mantenido. Mientras
 la escena se puede detener, cancelar solo mantiene y `skip_evolution` responde a confirmar. Apagada en cooperativo.
-Pruebas: `evolution_adapter_tests.cpp` («hold to cancel: …»).
+Pruebas: `EvolutionHoldTests.cpp` («hold to cancel: …»).
 
 **Info del tiempo de evolución** (`evolution_timer_info`, fila «Info del tiempo de evolución», encendida por defecto).
 La página del compañero muestra las horas que faltan para la comprobación de su nivel (`partner.evolution.hours_left`,
@@ -2530,7 +2537,7 @@ cartas) ahora se corrigen siempre: ver [compañero](../game/partner.md), [evoluc
 |---|---|---|---|
 | Elegir el huevo al perder las vidas («Choose the egg after losing all lives») | `choose_egg_after_lives_lost` | `life.rebirth.random_egg_without_lives` | Sin vidas, la sección 0x49 del script 212 no abre la caja y `DOOA_getSequenceState` sortea el huevo (`rand() % 4`). Con la opción la caja se abre antes del renacer y cuenta el huevo elegido; el resto de la sección no cambia |
 
-Prueba: `rule_options_tests.cpp`, `user_settings_tests.cpp` (`settings of the removed bug-fix options…`).
+Prueba: `rule_options_tests.cpp`, `UserSettingsTests.cpp` (`settings of the removed bug-fix options…`).
 
 ## Hablar desde más lejos
 
@@ -2557,7 +2564,7 @@ paso de 43,5 que el choque puede dejar, así que pegado a un NPC se habla mire h
 en vez de 50 (`GenerousTalkAhead`, el doble del original); y si la casilla del jugador no es de confirmar, mira la
 casilla de 100 unidades por delante (`GenerousSignAhead`, una casilla: el cartel que tiene delante). Pruebas: «a confirm
 talks to an NPC the player's square reaches, 50 further the way it faces» y «with the generous talk range a confirm
-reads the sign's cell in front of the player» (`field_tests.cpp`).
+reads the sign's cell in front of the player» (`NpcTalkTests.cpp`).
 
 La mejora solo alcanza lo que el original no: primero el NPC al alcance del original, luego la casilla de confirmar bajo
 el jugador, luego la de delante y al final los NPC que solo el alcance amplio toca (`Field::touchNpcs`,
@@ -2583,12 +2590,12 @@ dentro del menú principal es ahora estas pantallas.
 - **Perfil** (`ui/online_profile`): el nombre en línea (se escribe en el sitio; Intro o confirmar del mando lo guarda,
   cancelar borra una letra y con el campo vacío termina la edición), el icono de una lista fija (huevo, dispositivo, corona,
   espadas, árbol, pesa; izquierda y derecha lo eligen), la conexión (Directa, o Solo por relevo: confirmar, izquierda o
-  derecha la cambian) y el récord de versus (victorias y derrotas). `OnlineProfile` (`online_profile.hpp`) lo guarda en
-  los ajustes del juego (`settings.yaml`, `online_relay_only` para la conexión), no en la partida, y su nombre es el del
-  jugador en todas las salas (12 letras como mucho; hasta que se escribe uno, el `online.profile.default_name` del
-  idioma, «Jugador» en español). Solo por relevo conecta las
-  salas cooperativas y de versus solo por el relevo (TURN) del servidor de señalización, así el otro jugador nunca sabe
-  la dirección de esta máquina; un servidor sin relevo hace fallar esa sala con «sin relevo».
+  derecha la cambian) y el récord de versus (victorias y derrotas). `OnlineProfile` (`online/rooms/OnlineProfile.hpp`)
+  lo guarda en los ajustes del juego (`settings.yaml`, `online_relay_only` para la conexión), no en la partida, y su
+  nombre es el del jugador en todas las salas (12 letras como mucho; hasta que se escribe uno, el
+  `online.profile.default_name` del idioma, «Jugador» en español). Solo por relevo conecta las salas cooperativas y de
+  versus solo por el relevo (TURN) del servidor de señalización, así el otro jugador nunca sabe la dirección de esta
+  máquina; un servidor sin relevo hace fallar esa sala con «sin relevo».
 - **Conectando y errores** (`ui/online_status`): mientras se crea una sala o se entra en ella la pantalla lo dice con
   puntos que se mueven y ofrece Cancelar; si falla, dice por qué con palabras (no se llega al servidor, la sala está
   llena, el código no existe...) con Reintentar (`online.retry` pide la misma sala otra vez) y Volver.
@@ -2606,15 +2613,15 @@ dentro del menú principal es ahora estas pantallas.
   aviso de lo que pasa ahora. El anfitrión no tiene marca de listo: es quien inicia. Cancelar va primero a Salir de la
   sala, así un cancelar sin querer no deja la sala.
 
-`OnlineRooms` (`online_rooms.hpp`) publica los ajustes `online.*` y recibe los pasos de las pantallas. Dos costuras
-separan la parte de red: `RoomDirectory` lista las salas públicas y `RoomBackend` abre, une y lleva la sala. Los pasos
-de la sala son los comandos del propio lobby cooperativo (`coop_host` con pública o privada, `coop_join` con código,
-`coop_ready`, `coop_start`), que `CoopRoomBackend` (`online_coop_room.hpp`) pasa a `CoopScreen`; `online_leave` corta
-el enlace (el `coop_close` del lobby conserva un compañero conectado para elegir partida). `RoomListing` lleva los
-campos del listado del directorio (id de sala, código, nombre, mensaje, nombre del anfitrión, modo, jugadores, plazas,
-creación y estado waiting, full o starting) más el ping, que el directorio aún no manda.
+`OnlineRooms` (`online/rooms/OnlineRooms.hpp`) publica los ajustes `online.*` y recibe los pasos de las pantallas. Dos
+costuras separan la parte de red: `RoomDirectory` lista las salas públicas y `RoomBackend` abre, une y lleva la sala.
+Los pasos de la sala son los comandos del propio lobby cooperativo (`coop_host` con pública o privada, `coop_join` con
+código, `coop_ready`, `coop_start`), que `CoopRoomBackend` (`online/rooms/OnlineCoopRoom.hpp`) pasa a `CoopScreen`;
+`online_leave` corta el enlace (el `coop_close` del lobby conserva un compañero conectado para elegir partida).
+`RoomListing` lleva los campos del listado del directorio (id de sala, código, nombre, mensaje, nombre del anfitrión,
+modo, jugadores, plazas, creación y estado waiting, full o starting) más el ping, que el directorio aún no manda.
 
-La fase de la sala es un `net::RoomSession` (`dwe/net/room_session.hpp`): Connecting, Open (el anfitrión tiene su
+La fase de la sala es un `net::RoomSession` (`RoomSession.hpp`): Connecting, Open (el anfitrión tiene su
 código), Connected (llegó el otro jugador), Ready, Playing y Closed. Sigue al enlace, y el lobby dice el resto: la marca
 de listo del invitado (o quitarla) la pone en Ready, el inicio del anfitrión y la llegada del invitado al mundo del
 anfitrión la ponen en Playing, salir o un fallo la cierran con el error. `CoopConnection` la lleva y la pantalla de Sala
@@ -2624,23 +2631,23 @@ en el registro y la entrada caduca en el servidor. El nombre del anfitrión lleg
 cooperativa, así la Sala y la etiqueta del invitado lo enseñan (un anfitrión antiguo no lo manda: «Anfitrión»).
 `VersusFlow` también lleva una sesión de sala, del código al final de la serie.
 
-Con un servidor de señalización configurado, `SignalRoomDirectory` (`online_signal_directory.hpp`) pregunta primero al
-servidor qué sabe hacer (`/v1/info`; uno sin salas públicas deja la lista sin servicio) y luego lista las salas públicas
-de la clave de compatibilidad de este juego (`/v1/rooms?compat=`, de la versión del juego del protocolo cooperativo y la
-suma del contenido: `net::compatKey`). Una sala creada como Pública se abre con `public=1` y el nombre, icono, clave y
-modo del anfitrión, para que salga en esa lista; a una Privada solo se llega por su código. Las salas que ya juegan no
-salen, y una lista actualizada demasiadas veces lo dice (`list_limit`). Sin servidor, la lista lo dice y remite al
-código. El servidor no manda ping, así que una sala de la lista no muestra barras de ping. Una sala cooperativa admite
-al anfitrión y un invitado, así que sus salas dicen 2 plazas y solo Campaña se puede jugar. Con las herramientas
-de desarrollo (o `--online-sample`), la tecla del menú cambia a la fuente de ejemplo (`SampleDirectory`,
+Con un servidor de señalización configurado, `SignalRoomDirectory` (`online/rooms/OnlineSignalDirectory.hpp`) pregunta
+primero al servidor qué sabe hacer (`/v1/info`; uno sin salas públicas deja la lista sin servicio) y luego lista las
+salas públicas de la clave de compatibilidad de este juego (`/v1/rooms?compat=`, de la versión del juego del protocolo
+cooperativo y la suma del contenido: `net::compatKey`). Una sala creada como Pública se abre con `public=1` y el nombre,
+icono, clave y modo del anfitrión, para que salga en esa lista; a una Privada solo se llega por su código. Las salas que
+ya juegan no salen, y una lista actualizada demasiadas veces lo dice (`list_limit`). Sin servidor, la lista lo dice y
+remite al código. El servidor no manda ping, así que una sala de la lista no muestra barras de ping. Una sala
+cooperativa admite al anfitrión y un invitado, así que sus salas dicen 2 plazas y solo Campaña se puede jugar. Con las
+herramientas de desarrollo (o `--online-sample`), la tecla del menú cambia a la fuente de ejemplo (`SampleDirectory`,
 `SampleRoomBackend`): siete salas de ejemplo de hasta cuatro jugadores y una sala propia a la que entran dos invitados
 de ejemplo que se ponen listos, marcadas «Datos de ejemplo» en pantalla; nunca inicia una partida. Tests:
 `apps/game/tests/online_rooms_tests.cpp`, `apps/game/tests/online_profile_tests.cpp`,
-`packages/engine/ui/tests/online_screens_tests.cpp`.
+`packages/engine/ui/tests/Online*ScreensTests.cpp`.
 
 ### En la partida cooperativa
 
-`CoopHud` (`coop_hud.hpp`) enseña el documento `coop_hud`, con un estilo propio que no cambia con el aspecto,
+`CoopHud` (`coop/hud/CoopHud.hpp`) enseña el documento `coop_hud`, con un estilo propio que no cambia con el aspecto,
 mientras tiene algo que enseñar:
 
 - **Etiqueta con el nombre**: el nombre del otro jugador flota sobre su cabeza mientras el campo corre (se oculta con
@@ -2654,41 +2661,41 @@ mientras tiene algo que enseñar:
   (era el mundo del anfitrión), vuelve el menú principal y encima sale el aviso «El anfitrión cerró la sala. Volviste
   al menú.».
 
-El bucle del juego (`game.cpp`) engancha los dos donde suelta el puente de juego (`coopLinkLoss`). Tests:
+La sincronía de pares del co-op (`net/CoopPeerSync.cpp`) engancha los dos donde suelta el puente de juego (`coopLinkLoss`). Tests:
 `apps/game/tests/coop_hud_tests.cpp`.
 
-**Combates juntos** ([multijugador, §6.1](../../architecture/multiplayer.md)): `CoopBattles` (`coop_battles.hpp`) corre
-un combate a la vez en el juego del anfitrión. En el invitado, `StorySceneGlue::handBattlesOver` pasa al anfitrión cada
+**Combates juntos** ([multijugador, §6.1](../../architecture/multiplayer.md)): `CoopBattlesGateway` (`coop/battles/`) corre
+un combate a la vez en el juego del anfitrión. En el invitado, `StoryBattles::handBattlesOver` pasa al anfitrión cada
 combate que pide su historia como un `BattleAsk`; el anfitrión lo comprueba (`game::coop::BattleReferee`), lo empieza
 con el compañero del invitado como `session::BattleRequest::visitor` (`PlaySession::startVisitorBattle`;
 `FieldScene::BattlePartner::CoopGuest` lo dibuja sobre el compañero del invitado) y le cuenta al invitado cada combate
 que corre (`BattleBegin`, un `BattleFrame` cada 3 ticks, `BattleEnd`). El campo del invitado se detiene
-(`PlaySession::holdForCoopBattle`) y sus actores toman las figuras de los frames (`FieldScene::holdFighter`; el
+(`PlaySession::holdForCoopBattle`) y sus actores toman las figuras de los frames (`FieldFighters::holdFighter`; el
 compañero del anfitrión es `BattlePartner::CoopHost`). El documento `battle` dibuja el combate como el HUD del propio
-anfitrión en la piel del jugador (`coopBattleViewOf`, `CoopBattles::publishHud`): la tarjeta de su compañero, los demás
+anfitrión en la piel del jugador (`coopBattleViewOf`, `GuestBattleHud::publish`): la tarjeta de su compañero, los demás
 compañeros como filas de aliados, los enemigos y su tira; la tira da órdenes a su compañero, la carga anima y la bolsa
 lanza objetos de su propia bolsa. El documento `coop_battle` solo es la caja final que cierra el que empezó. En el
 anfitrión, `BattleScreen::visiting` bloquea sus propias órdenes y el remate y toma las del invitado
 (`commandFromPlayer`, `cheer`, `throwLentItem`, `closeEnd`). Cuando los dos compañeros están en el mapa del combate, el
-del invitado se une como aliado (`CoopBattles` lee el `BattleOffer` del invitado; `BattleScreen::setCoopAllies`): cada
+del invitado se une como aliado (`HostBattles` lee el `BattleOffer` del invitado; `BattleScreen::setCoopAllies`): cada
 juego da órdenes a su propio
 compañero (`BattleScreen::fighterOf`), la pantalla de combate muestra la tarjeta del otro (`battle.allies`) y el
 resultado del aliado vuelve en el botín (`BattleScreen::takeAllyResults`);
 `BattleAdapter::finishVisitor` deja los bits y los objetos en el mundo del anfitrión, y la parte del compañero vuelve
 como `BattleSpoils`, que aplica el `BattleAdapter::finish` del invitado. El botón `extra` ordena el remate al jugador cuyo
-compañero pelea y anima al ayudante. Tests: `packages/game/coop/tests/battle_tests.cpp`, `packages/session/tests/battle_adapter_tests.cpp`.
+compañero pelea y anima al ayudante. Tests: `packages/game/coop/tests/Battle*Tests.cpp`, `packages/session/tests/BattleAdapterMatchTests.cpp`.
 
-**Intercambio de objetos** ([multijugador, §6.2](../../architecture/multiplayer.md)): `CoopTrades` (`coop_trades.hpp`)
-corre el `game::coop::TradeBroker` del anfitrión y el `TradeParty` propio de cada jugador. La acción `trade` (T) se lo
-pide al jugador más cercano dentro de `CoopTradeReach`; cada etiqueta del HUD cooperativo enseña la pista de la tecla
-(`coop_hud.tag.trade`, `coop_hud.tag.<n>.trade`) mientras se le puede pedir. El documento `coop_trade` enseña la petición y después la bolsa del
-jugador, las dos ofertas y las dos marcas de listo, y manda `coop_trade_answer`, `coop_trade_add`, `coop_trade_take`,
-`coop_trade_confirm` y `coop_trade_cancel`. Cada juego cambia su propia bolsa con `InventoryTradeBag`
-(`Inventory::canSwap` e `Inventory::swap`, todo o nada; deshacer cambia de vuelta), y solo se pueden dar los objetos
-que el original deja tirar. El puente de cada invitado entrega sus mensajes de intercambio tal como llegan
-(`CoopGameplayBridge::receiveTrade`); `CoopTradeLink` nombra al jugador del otro lado de cada enlace, así que el
-anfitrión lleva el intercambio de dos jugadores cualesquiera, también dos invitados. Tests: `packages/game/coop/tests/trade_tests.cpp`,
-`apps/game/tests/coop_trades_tests.cpp`.
+**Intercambio de objetos** ([multijugador, §6.2](../../architecture/multiplayer.md)): `CoopTrades`
+(`coop/trades/CoopTrades.hpp`) corre el `game::coop::TradeBroker` del anfitrión y el `TradeParty` propio de cada
+jugador. La acción `trade` (T) se lo pide al jugador más cercano dentro de `CoopTradeReach`; cada etiqueta del HUD
+cooperativo enseña la pista de la tecla (`coop_hud.tag.trade`, `coop_hud.tag.<n>.trade`) mientras se le puede pedir. El
+documento `coop_trade` enseña la petición y después la bolsa del jugador, las dos ofertas y las dos marcas de listo, y
+manda `coop_trade_answer`, `coop_trade_add`, `coop_trade_take`, `coop_trade_confirm` y `coop_trade_cancel`. Cada juego
+cambia su propia bolsa con `InventoryTradeBag` (`Inventory::canSwap` e `Inventory::swap`, todo o nada; deshacer cambia
+de vuelta), y solo se pueden dar los objetos que el original deja tirar. El puente de cada invitado entrega sus mensajes
+de intercambio tal como llegan (`CoopGameplayBridge::receive(MessageFeature::Trades)`); su `CoopPeerSet` nombra al jugador del otro lado de
+cada enlace, así que el anfitrión lleva el intercambio de dos jugadores cualesquiera, también dos invitados. Tests:
+`packages/game/coop/tests/trade_tests.cpp`, `apps/game/tests/coop_trades_tests.cpp`.
 
 ## Versus en línea
 
@@ -2698,10 +2705,10 @@ de dos máquinas: cada jugador trae los compañeros que registró en la máquina
 corre en las dos a la vez en lockstep ([versus](../game/versus.md), [net](../engine/net.md)). La demostración del
 título no cambia: no usa red.
 
-`VersusFlow` (`versus_flow.hpp`) es el flujo sin UI y `VersusScreen` lo pone en el documento `ui/versus` con enlaces
-WebRTC de verdad (`net::RtcPeerLink`, con el servidor de señalización de `versus/network.yaml` o de
-`--versus-server wss://…`); los tests usan dos flujos sobre `net::LoopbackNetwork`. Nada de esto escribe la partida: el original
-tampoco guarda nada del versus.
+`VersusFlow` (`versus/match/VersusFlow.hpp`) es el flujo sin UI y `VersusScreen` lo pone en el documento `ui/versus` con
+enlaces WebRTC de verdad (`net::RtcPeerLink`, con el servidor de señalización de `versus/network.yaml` o de
+`--versus-server wss://…`); los tests usan dos flujos sobre `net::LoopbackNetwork`. Nada de esto escribe la partida: el
+original tampoco guarda nada del versus.
 
 Para probarlo con una sola máquina, `--versus-loopback` (opción de desarrollo, `VersusLoopback`) pone al otro jugador en
 el mismo proceso: los dos flujos se hablan por una `net::LoopbackNetwork` con su propio reloj, y el otro jugador se une a
@@ -2743,7 +2750,7 @@ no cortan la serie por silencio.
 | Abandonar y fallos de red | — (una consola) | Mensajes por motivo, tiempos de 10 s y 8 s, 30 s para abrir la ruta y salas de 5 minutos | `a code that cannot be one stays on the entry...`, `a player who leaves a battle ends the series...` | Mejora (en línea) |
 | Demostración de versus | `VS_playDemo` solo existe en la versión de prueba japonesa | La demostración del título sigue como estaba, sin red | — | No aplica |
 | Carga de la arena | — (el original carga el versus antes de su menú) | La pantalla del versus abre sin cargar la arena (35 ms en Release; antes, 1,7 s de golpe). `VersusScreen` la construye mientras los jugadores se conectan, un tick después de que se vea la espera (1,5 a 3 s en Release), y en la espera carga los modelos de las otras arenas, uno por tick, para que el combate no espere al suyo | — | Mejora (carga) |
-| Combate en la arena | `vs_scene.c: VS_initializeVS`, `VS_loadVSAssets`, `VS_loadFighterEntities`; `vs_combat.c: VS__combatMain`. Medido en el original (estado `vs_fight`): `VS_BATTLE_SETUP.stage` = 0, la arena de la primera copa; en 40 vblanks las dos entidades cambian de animación (46 → 40 y 34 → 40) y de sitio | `VersusArena` (`versus_arena.hpp`) dibuja la arena elegida en su propia `FieldScene`, la de los combates de la historia: el luchador del anfitrión como compañero y el del invitado como luchador de escenario, con sus clips, efectos de técnicas, estados y chispas (`battle_scene_view.hpp`) y la cámara del versus (`game::tournament::MatchCamera`). Antes del primer frame prepara cada combate igual en las dos máquinas, con lo que da solo el contenido (los clips de los modelos y los vuelos de los guiones de efecto); la cámara tira de sus propios números y las chispas del atacante no se comparten | `vs_scene.c: VS_initializeVS: both machines show and ready each battle alike` | Igual |
+| Combate en la arena | `vs_scene.c: VS_initializeVS`, `VS_loadVSAssets`, `VS_loadFighterEntities`; `vs_combat.c: VS__combatMain`. Medido en el original (estado `vs_fight`): `VS_BATTLE_SETUP.stage` = 0, la arena de la primera copa; en 40 vblanks las dos entidades cambian de animación (46 → 40 y 34 → 40) y de sitio | `VersusArena` (`versus/match/VersusArena.hpp`) dibuja la arena elegida en su propia `FieldFeature`, la de los combates de la historia: el luchador del anfitrión como compañero y el del invitado como luchador de escenario, con sus clips, efectos de técnicas, estados y chispas (`battle_scene_view.hpp`) y la cámara del versus (`game::tournament::MatchCamera`). Antes del primer frame prepara cada combate igual en las dos máquinas, con lo que da solo el contenido (los clips de los modelos y los vuelos de los guiones de efecto); la cámara tira de sus propios números y las chispas del atacante no se comparten | `vs_scene.c: VS_initializeVS: both machines show and ready each battle alike` | Igual |
 | Entrada y cartel | `vs_intro.c: VS__runIntro` (la entrada de la copa: cada luchador camina con sus datos y su música), `vs_combat.c: VS__combatSetup` (el cartel «BATTLE» sin las marcas de enfado, que estalla a los 60 frames, sonidos 0x16, 0x10 y 0x11, el clip 0x21) | `VersusArena`: `MatchIntro` de la copa y `BattleIntro` con `skipAnger` y `burstAfter(60)`; mientras se presenta, el flujo no avanza el lockstep (las dos máquinas esperan igual) y aceptar acorta la entrada | `vs_combat.c VS__combatSetup: a versus banner opens at once and bursts after 60`; el test de las dos máquinas | Igual |
 | Música | `vs_scene.c: VS_loadVSAssets`: el banco de cada arena (30, 32, 31) y sus pistas de entrada, combate, victoria y derrota | `SessionMusic` del versus con las pistas de `tournament.yaml` (`music_font` por arena) | — | Igual |
 | HUD del combate | `vs_hud.c: VS_renderFighterStatusBars`, `VS_renderHPBarDigits`, `VS_renderCommandMenu`, `VS_renderMoveName`; `vs_main.c: VS_COMMAND_NAMES`. Medido en la captura `versus2-original-fight.png` | `ui/versus` (`#hud`) con los sprites de la historia (marco y iconos de BI_IN, «FINISH!!», «PUSH», BTLCOMND, el reloj de la copa) y la pieza 2P del reloj; las órdenes con los nombres del versus («Auto», «A la defensiva»). Diferencias: la tira del rival señala su orden actual (el cursor del otro no viaja por la red); el destello de las letras al llenarse no está y «!!» sale a la vez; el cuadro «PUSH» del lado local lleva la tecla del remate en vez del botón cuadrado; en una ventana ancha cada lado se queda en su borde a la distancia del original, como en la historia | `vs_combat.c: VS__tickInput: left and right go round the commands past the finisher`; el test de las dos máquinas (iconos, señalada, nombre) | Igual; Mejora (pantalla ancha) |

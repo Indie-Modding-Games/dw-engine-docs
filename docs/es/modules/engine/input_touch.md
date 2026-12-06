@@ -2,11 +2,11 @@
 
 La pantalla táctil como dispositivo de entrada, sin SDL y sin dibujar: los controles táctiles (un mando virtual), el
 desplazamiento con el dedo y su inercia, el gesto Select + Start del reporte de fallos y el reparto de la pantalla de un
-plegable en el formato DS. Es un paquete de la capa `systems` (`packages/engine/input_touch`, `<dwe/input/touch/...>`,
+plegable en el formato DS. Es un paquete de la capa `systems` (`packages/engine/input_touch`, headers como `<TouchPad.hpp>`,
 espacio de nombres `dwe::input::touch`) sobre `core`, `platform` e `input`. El juego convierte los eventos de dedo de
 SDL en `FingerEvent` (`apps/game/src/touch/finger_events.cpp`), dibuja los controles
 (`apps/game/src/touch/touch_controls_drawer.cpp`) y les da la vibración corta del teléfono
-(`apps/game/src/android/haptics.cpp`). Las reglas que cumple la disposición están en
+(`apps/game/src/platform/android/Haptics.cpp`). Las reglas que cumple la disposición están en
 [Controles](../../architecture/controls.md#controles-tactiles-android).
 
 ## Carpetas
@@ -48,18 +48,21 @@ de un botón para que no pase sus eventos de puntero.
   central bajo el pulgar y el central el de la burbuja) o `Menu` (sobre un menú, un combate, la pesca o un título todos
   los botones bajan a la fila inferior de la ventana, lejos de las listas y la barra de ayuda del menú). Las órdenes
   del abanico (`PraiseCommand`, `ScoldCommand`, `SleepCommand`, `BagCommand`, `PartnerCommand`) se nombran una vez en
-  `fan_commands.hpp`; `takeCommands()` da las pedidas desde la última llamada.
+  `fan_commands.hpp`; `takeCommands()` da las pedidas desde la última llamada. Son los nombres propios del abanico, no comandos de UI:
+  el juego traduce cada uno a su comando del contrato (`apps/game/src/touch/fan_command_routes.hpp`: `praise`, `scold`,
+  `sleep`, y `open_partner_menu` en la página de objetos o de estado) y lo manda por el router de comandos mientras hay
+  una partida.
 - **Disposición.** `touch_layout.cpp` es una tabla de datos: una fila por control fijo (tipo, botón, tinte, tamaño y
   un ancla: el botón central, la fila inferior o el centro de arriba, más un desplazamiento en unidades), luego la fila
   generada de acciones de menú y el arco del abanico. Una unidad es el lado de un botón; `touch_constants.hpp` guarda
   todos los tamaños, distancias, tintes y tiempos. `layout(width, height)` coloca los botones para una ventana en
-  píxeles; `setArea` los limita a una parte de la ventana (la mitad inferior del formato DS; vacía es la ventana
-  entera, y `inPanel()` dice cuál), y `setSize` y `setOpacity` son los ajustes del jugador. Los tres se aplican desde
-  el siguiente `layout()`.
-- **Alcance.** `reach()` es cuánto llega un dedo más allá del borde de un botón, en píxeles: los botones se usan al
+  píxeles; `frame().setArea` los limita a una parte de la ventana (la mitad inferior del formato DS; vacía es la
+  ventana entera, y `inPanel()` dice cuál), y `frame().setSizing` guarda el tamaño y la opacidad del jugador. Ambos
+  se aplican desde el siguiente `layout()`; `frame()` (`TouchLayout`) da también los controles y sus sitios.
+- **Alcance.** `frame().reach()` es cuánto llega un dedo más allá del borde de un botón, en píxeles: los botones se usan al
   tacto, y dos botones cuyos bordes estén a menos del doble de eso compartirían dedos.
-- **Menús.** `setMenuOpen(true)` impide que un toque arranque el stick, así toda la pantalla es del menú.
-  `setMenuActions(buttons)` muestra un botón por cada acción de mando que pide el menú abierto, hasta
+- **Menús.** El juego fija lo que muestra con `setScene(TouchScene)` en cada fotograma: `menuOpen` impide que un
+  toque arranque el stick, así toda la pantalla es del menú, y `menuActions` muestra un botón por cada acción de mando que pide el menú abierto, hasta
   `MaxMenuActions`; se fija cada fotograma desde el menú abierto. `menuActionButtons(map, actions)` convierte las
   acciones que declara el menú (`Ui::promptActions`) en esos botones: los que un pulgar no puede hacer ya (Aceptar y
   Atrás son el central y Atrás, la cruceta es el toque del menú, Select y Start son las píldoras), primero los gatillos
@@ -77,8 +80,8 @@ de un botón para que no pase sus eventos de puntero.
 
 `FlingScroller` es una sola física de desplazamiento con el dedo que comparten las listas de la UI (RmlUi) y la pantalla
 del primer arranque (Dear ImGui). Mueve un `ScrollTarget` (`offset()`, `maxOffset()`, `scrollTo()`) que cada lado
-adapta: `RmlTouchScroll` en `packages/engine/ui/src/touch_scroll/` y `scrollByDragging` en
-`apps/game/src/touch/imgui_touch_scroll.cpp`.
+adapta: `RmlTouchScroll` en `packages/engine/ui/src/touch_scroll/` y `ImGuiTouchScroll::dragWindow` en
+`apps/game/src/touch/ImGuiTouchScroll.cpp`.
 
 - `press` recuerda dónde cayó el dedo; `move` devuelve `DragStep::Started` en el movimiento que pasa el umbral (a lo
   largo del eje de desplazamiento, y al menos tanto a lo largo como de través), `Continued` después y `None` antes.
@@ -130,7 +133,7 @@ ahí viven el stick y los botones contextuales, así el compañero sigue andando
 menú.
 
 El ángulo de la bisagra, la batería y el contador de sacudidas vienen de Android
-(`apps/game/src/android/device_sensors.cpp`, ver [Android](../../architecture/android.md)).
+(`apps/game/src/platform/android/DeviceSensors.cpp`, ver [Android](../../architecture/android.md)).
 
 ## Pruebas
 

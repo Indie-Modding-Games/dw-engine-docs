@@ -13,7 +13,7 @@ Un PNG se convierte salvo que el juego lo lea de su PNG o elija su paleta mientr
 colores RGBA perdería los índices o los píxeles exactos y el lector del motor ya no podría usarla.
 
 Primero, por el tipo de asset: los IDs de la lista `assets::PngOnlyImages`
-(`packages/engine/assets/include/dwe/assets/png_only_images.hpp`) se copian siempre como PNG. La regla es una sola función,
+(`packages/engine/assets/src/AssetsPngOnlyImages.hpp`) se copian siempre como PNG. La regla es una sola función,
 `assets::pngReadingOf(id, meta)`, que comparten `dwx cook`, `dwx validate` y `dwe-game --check-content`: un tipo nuevo
 es una entrada más de la tabla, y lo que declare el `_meta` de la imagen solo puede eximir una imagen que la tabla
 nombra (hoy nada la exime), nunca añadirla. Son los fondos de mapa (`map/<id>/background_*`, sin YAML lateral: la hora
@@ -83,7 +83,7 @@ en un nivel de su tamaño; los de BasisLZ se cargan tal cual, así que los acota
 promete inflarse a gigas se rechaza sin reservar nada. Solo entonces carga e infla los texels
 (`ktxTexture2_LoadImageData`) y transcodifica todos los niveles a la vez:
 
-- a **BC7** (`KTX_TTF_BC7_RGBA`), 16 bytes por bloque de 4×4, si `rhi::Device::supportsBc7()` dice que la GPU lo
+- a **BC7** (`KTX_TTF_BC7_RGBA`), 16 bytes por bloque de 4×4, si `rhi::supportsBc7(device)` dice que la GPU lo
   muestrea en UNORM y en sRGB (todas las de escritorio);
 - si no, a **RGBA8** (`KTX_TTF_RGBA32`), 4 bytes por texel.
 

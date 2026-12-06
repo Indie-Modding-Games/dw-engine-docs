@@ -177,7 +177,7 @@ con punto no entran en la VFS); lo lee `dwx validate` de la carpeta del paquete.
 ```yaml
 sources:
   main.map_names.0003: 0a1b...   # SHA-1 del texto inglés del que se tradujo
-kept_english: [main.digimon_names.0001, main.digimon_names.0002]
+kept_english: [main.move_names.0001, main.move_names.0002]
 kept_original: [main.tournament_grades.0000]
 ```
 
@@ -195,7 +195,7 @@ sin SHA-1 en el lock, de una clave de `kept_english` o `kept_original` que tambi
 el inglés no tiene.
 Una traducción sin lock no se comprueba así.
 
-El esquema es `content/schemas/text.schema.json`. El motor todavía lee el formato anterior (`source` y `strings`, un
+El esquema es `packages/content/schemas/text.schema.json`. El motor todavía lee el formato anterior (`source` y `strings`, un
 mapping de bloque a lista de cadenas o `null`) con las mismas claves, para el contenido extraído antes de este cambio;
 `dwx extract` ya no lo escribe.
 

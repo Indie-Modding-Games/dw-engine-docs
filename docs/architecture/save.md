@@ -140,17 +140,17 @@ to clash with the game's.
 ## Slots, autosave and backups
 
 How many slots there are is set by `save/settings` of the `game` package
-([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/save_settings.schema.json)), and
+([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/save_settings.schema.json)), and
 when the game saves by itself, by the `save` section of the ruleset
-([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/ruleset_save.schema.json),
+([schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/ruleset_save.schema.json),
 [rulesets](rulesets.md)). The slots are a game preference and do not change the rules; autosave is a rule, so each
 ruleset decides it.
 
 ```yaml
-# content/packs/game/save/settings.yaml
+# packages/content/packs/game/save/settings.yaml
 manual_slots: 15
 
-# content/packs/game/rules/original/save.yaml (abridged)
+# packages/content/packs/game/rules/original/save.yaml (abridged)
 autosave:
   on_map_change: true
   on_battle_end: true
@@ -161,7 +161,7 @@ autosave:
 - **Manual slots**: `slot_01.yaml` to `slot_NN.yaml`. The original saved one file per slot, up to 15 per memory card
   (`main_menu.c: SAVEGAME_SLOT_INFO`).
 - **Autosave**: it has no slots of its own (since 2026-11-04). It writes **the game's slot**
-  (`GameSession::homeSlot`): the one that was loaded or that the player last saved to, so saving and autosaving are
+  (`SessionSaves::homeSlot`): the one that was loaded or that the player last saved to, so saving and autosaving are
   the same game and "Continue" always loads the latest. It writes like any save (atomic, with the previous game in
   `.bak`, so a bad autosave can be recovered). Rules, in order:
   - The game's slot, if it is still its own: empty (the file is gone, it is written again) or with a save of the same
@@ -179,7 +179,7 @@ autosave:
   summary names (if it is still its own, as above). Deleting a manual slot also deletes its old autosaves.
   `autosave_slots` in `save/settings` is read and ignored, so an old package loads.
 - **Player option**: "Autosave" (Yes/No, `autosave` in the user's settings, on by default), in Options of the game
-  menu (Tab) and of the title, in both skins. When off, the session never autosaves (`GameSession::setAutosaveEnabled`,
+  menu (Tab) and of the title, in both skins. When off, the session never autosaves (`SessionAutosave::setAutosaveEnabled`,
   which discards a pending request) and no notice appears; the player's saves do not change. When to autosave is still
   the ruleset's business.
 - Saving over a damaged slot that already has a backup does not replace the backup with the damaged one.
@@ -232,7 +232,7 @@ if (auto reasons = autosaves.takeRequest()) {
 ```
 
 The texts the player sees (the "saved" notice, the name of each reason) are localization keys from
-`dwe/game/save/text_keys.hpp` (`save.autosaved`, `save.autosave_failed`, `save.autosave_reason.<name>`); the texts are
+`SaveTextKeys.hpp` (`save.autosaved`, `save.autosave_failed`, `save.autosave_reason.<name>`); the texts are
 added by the interface and the localization.
 
 - **Atomic write**: `<file>.tmp` is written, the previous file is copied to `<file>.bak` and the temporary is renamed

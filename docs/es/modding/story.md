@@ -39,8 +39,8 @@ comentarios del Lua.
 Las entidades que no son NPC son constantes de `story`: `story.PLAYER` (el personaje del jugador, `tamer` en el
 listado) y `story.PARTNER` (el compañero).
 
-La tabla vive en un solo sitio, `packages/formats/src/script/story_api_names.cpp`, y las palabras que ningún nombre generado
-puede contener, en `ForbiddenNameWords` (`packages/formats/include/dwe/formats/script/story_api_names.hpp`). Un test recorre
+La tabla vive en un solo sitio, `packages/formats/src/script/ScriptStoryApiNames.cpp`, y las palabras que ningún nombre generado
+puede contener, en `ForbiddenNameWords` (`packages/formats/src/ScriptStoryApiNames.hpp`). Un test recorre
 todas las órdenes y sus operandos, y los tests del conversor y del disco miran cada módulo generado.
 
 ## Claves de texto
@@ -174,7 +174,7 @@ personaje, la cámara, los textos, el sonido, las esperas y el resto del estado.
 
 La historia trabaja con números (disparadores 0–799, variables 0–255). `story/names.yaml` del paquete `game` da una
 etiqueta a los que el motor usa para algo (medallas, objetos de la página del jugador, música…), para que las
-herramientas los muestren por nombre ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/story_names.schema.json)):
+herramientas los muestren por nombre ([esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/story_names.schema.json)):
 
 ```yaml
 triggers:

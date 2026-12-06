@@ -109,7 +109,7 @@ de peticiones desde `--control-paused` con la misma `--seed` deja el mismo estad
 
 ## Edición de mapas en vivo
 
-El editor de mapas escribe en los packs (la capa de mods del usuario, o `content/packs/game` para el equipo) y
+El editor de mapas escribe en los packs (la capa de mods del usuario, o `packages/content/packs/game` para el equipo) y
 pide `reload_map` para ver el cambio en el juego que corre:
 
 1. `rescan`: la lista de ficheros de los packs montados se rehace, así que un fichero nuevo (un `map/<id>/data`
@@ -226,18 +226,22 @@ devuelve solo las diferencias.
 
 ## Código
 
-- `apps/game/src/remote_control.*`: las peticiones y el despachador, sin socket ni juego; sus pruebas están en
-  `apps/game/tests/remote_control_tests.cpp`.
+- `apps/game/src/dev/control/`: el despachador sin socket ni juego. `RemoteControl` lleva el ritmo (pausa, avance)
+  y responde lo que no necesita el juego; `ControlRequest` lee una línea de petición con una tabla de lectores, uno
+  por comando (`ControlRequestFields` revisa los campos); `ControlHostCommands` convierte las respuestas del juego en
+  campos de respuesta; `ControlKeys` mantiene y pulsa las teclas; `ControlOutbox` guarda las respuestas que esperan
+  ticks o una captura. Sus pruebas están en `apps/game/tests/dev/control/` (`FakeControlGame` es el juego que
+  manejan).
 - `apps/game/src/control_json.*`: el JSON que lee las peticiones y elige partes del estado.
 - `apps/game/src/control_socket.*`: el socket Unix o TCP con sus clientes, sin bloquear nunca el juego; sus
   pruebas están en `apps/game/tests/control_socket_tests.cpp`.
 - `apps/game/src/control_log.*`: los avisos y errores que da `log_tail`.
 - `apps/game/src/story_state_json.*`: el JSON de `story_state`.
 - `apps/game/src/map_debug_overlay.*`: las formas de la capa de depuración del mapa, que dibuja
-  `debug::DebugUi::setShapes` (`packages/engine/debug/include/dwe/debug/overlay_shapes.hpp`).
-- `PlaySession::reloadMap`, `FieldScene::reloadMap`, `game::field::Field::reloadData`,
+  `debug::DebugUi::setShapes` (`packages/engine/debug/src/OverlayShapes.hpp`).
+- `PlaySession::reloadMap`, `MapEntry::reloadMap`, `game::field::Field::reloadData`,
   `session::StoryLuaHost::reloadScripts` y `assets::VirtualFileSystem::rescan`: la recarga.
-- `PlaySession::previewMap`, `FieldScene::previewMap`, `game::field::Field::setCollision`,
+- `PlaySession::previewMap`, `MapPreviewer::previewMap`, `game::field::Field::setCollision`,
   `assets::mapPatchSections` y `assets::loadMapDocument` con parches de más: la vista previa.
 - `PlaySession::live`: el estado en vivo.
-- `apps/game/src/game.cpp`: une el canal al bucle del juego.
+- `apps/game/src/remote/ControlLink.cpp`: une el canal al bucle del juego.

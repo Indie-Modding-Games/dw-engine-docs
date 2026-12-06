@@ -6,7 +6,7 @@ Markdown and CSV with the distribution of each metric. Usage, options and how to
 
 | File | What it has |
 |---|---|
-| `scenario.hpp` | `Scenario` (`setup`, `run(seed)`, `tables`), `ScenarioRegistry`, `builtInScenarios()` and `ScenarioRegistration` |
+| `scenario.hpp` | `Scenario` (`setup`, `run(seed)`, `tables`), `ScenarioRegistry`, `builtInScenarios()` and one `ScenarioInfo` function per scenario |
 | `runner.hpp` | `runScenario`: the runs split across threads, in order and with their seed (`seedOfRun`, SplitMix64) |
 | `report.hpp` | `summarize`, `percentileOf` and the report in Markdown and CSV |
 | `sim_options.hpp` | The command line, the `--set` overrides (`parseValueOverride`, `applyOverrides`) |
@@ -51,5 +51,5 @@ the original`) plays the whole loop on a `HeadlessGame` with the `original` rule
 It plays six seeds (in the sixth the partner gets sick) and takes about 2 s in the `ci` build:
 
 ```sh
-DWE_CONTENT=<content> scripts/dev.sh shell -c "build/ci/apps/sim/dwe_sim_tests -tc='*evolves it as the original*'"
+DWE_CONTENT=<content> packages/tooling/dev.sh shell -c "build/ci/apps/sim/dwe_sim_tests -tc='*evolves it as the original*'"
 ```

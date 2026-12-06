@@ -28,8 +28,8 @@ slowest to play.
 The eleven character models that enter as a partner in the [extra evolutions](../game/extra-evolutions.md)
 bring only the few field clips that their scenes use, and none for combat. `clip_synthesis.hpp` gives them, when loading
 the partner's model, all the ones the field and combat ask for (`addPartnerClips`), from the models that the
-user extracted from their disc: in git there are only the recipes, `animations/partner_clips.yaml` in the game pack
-(`partner_clips.hpp` reads it; schema `partner_clips`). The extractor does not change (`ExtractorVersion` stays at 15) and the
+user extracted from their disc: in git there are only the recipes, `animations/partner_clips.yaml` in the game pack with each species' own in
+`digimon/<id>/animations.yaml` (`partner_clips.hpp` reads them; schemas `partner_clips` and `species_animations`). The extractor does not change (`ExtractorVersion` stays at 15) and the
 cooked `base.pak` carries nothing new: the clips are made in memory and the recipe goes in the game pack.
 
 - **The book.** `clips` is the partner's set of clips (care, gestures, poses and combat reactions) and
@@ -54,8 +54,8 @@ cooked `base.pak` carries nothing new: the clips are made in memory and the reci
   copied.
 - **Effects.** The techniques use the donor's effect points (the species' `effect_type`), which name bones of
   its skeleton: the field takes them to the model bone that the map ties to it, or to the nearest mapped ancestor
-  (`PartnerClipsMade::effectJoints`, `FieldScene::fighterEffectJoint`).
-- **Partner only.** The field makes them in `FieldScene::loadActor` when it loads the partner model of
+  (`PartnerClipsMade::effectJoints`, `FighterViews::fighterEffectJoint`).
+- **Partner only.** The field makes them in `PartnerFollowLook::loadActor` when it loads the partner model of
   a species with a recipe, before the stand-in clips (`MissingClips::StandIn`); the characters in scenes keep
   their model and their clips. `keep` leaves the own clips that the partner keeps (its idle, its walk).
 - **Enemy models** (`keep: all`). The 49 enemy and boss models that enter as a partner have their own idle, walk,
@@ -109,8 +109,8 @@ DWE_CONTENT=<extracted content> DWE_CHIBI_PROFILE_OUT=<game pack>/models/chibi_p
 
 Without `DWE_CHIBI_PROFILE_OUT` the same test compares the saved profile with the one that comes from the user's disc. Species
 with `off: true` in `models/chibi.yaml` do not enter the profile. `dwx validate` checks the two documents with
-[`chibi_profile.schema.json`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/chibi_profile.schema.json)
-and [`chibi_overrides.schema.json`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/chibi_overrides.schema.json).
+[`chibi_profile.schema.json`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/chibi_profile.schema.json)
+and [`chibi_overrides.schema.json`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/chibi_overrides.schema.json).
 
 `buildChibiRig(model, profile)` is a detector: if all the measured proportions fall within the range of their shape
 (with a tolerance of 0.1% for the file's rounding), the model is already chibi (`ChibiRig::alreadyChibi`) and is
@@ -130,7 +130,7 @@ a little until it no longer does. The logic's matrices (`AnimationPlayer::jointM
 
 Cost: one more pass over the nodes and, per frame, the legs' support points (between 86 and 296, without
 repeats) of each model; with the debug build, the animation advance takes one and a half times longer.
-Isolated tests in `tests/chibi_tests.cpp`: box models made in the test (a tall thin humanoid and a
+Isolated tests in `tests/Chibi*Tests.cpp`: box models made in the test (a tall thin humanoid and a
 long-legged quadruped fall within the range without lifting the feet off the ground; one already chibi stays the same bit for bit
 during a step), the detector's edges, the profile written and read back and, with the extracted content, the disc's
 profile and that no original changes.

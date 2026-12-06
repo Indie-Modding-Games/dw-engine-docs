@@ -62,7 +62,7 @@ Están en Opciones > Gráficos en cualquier modo, después de la sincronización
 | Opción | Valores | Qué hace |
 |---|---|---|
 | Calidad automática (`auto_quality`) | sí, no | El ajustador de arriba |
-| Escala de renderizado (`render_scale`) | 100, 75, 50 | La pasada de escena dibuja a esa fracción de la ventana (`FrameDesc::sceneScale`, `sceneTargetExtent`) y la pasada de post la estira, con el texel más cercano; la interfaz sigue al tamaño de la ventana. Un fotograma sin pasada de post usa la del renderizador (un `SceneGrade` con valores neutros). Caminar con el ratón escala el puntero a la escena (`FieldScene::pickGround`) |
+| Escala de renderizado (`render_scale`) | 100, 75, 50 | La pasada de escena dibuja a esa fracción de la ventana (`FrameDesc::sceneScale`, `sceneTargetExtent`) y la pasada de post la estira, con el texel más cercano; la interfaz sigue al tamaño de la ventana. Un fotograma sin pasada de post usa la del renderizador (un `SceneGrade` con valores neutros). Caminar con el ratón escala el puntero a la escena (`FieldCamera::pickGround`) |
 | Límite de fotogramas (`frame_limit`) | no, 60, 30 | El bucle del juego duerme para no pasar de esos fotogramas por segundo (`FrameLimiter`); un fotograma tardío no hace correr a los siguientes |
 
 `--graphics scale=100|75|50,fps=off|30|60,auto=on|off` las pone para una partida.
@@ -80,7 +80,7 @@ título «Modo gráfico compatible», sale una vez por partida cuando la tarjeta
 
 ## Tarjetas gráficas poco potentes y ajustes gráficos
 
-Una tarjeta que mueve el juego pero puede ir justa, integrada o en el modo compatible de Vulkan 1.2 (`game.cpp`,
+Una tarjeta que mueve el juego pero puede ir justa, integrada o en el modo compatible de Vulkan 1.2 (`platform/AutoQuality.cpp`,
 `weakGpu`), empieza las opciones que el jugador no eligió desde el ajuste **Equilibrado** y activa la calidad
 automática salvo que el jugador la haya apagado. `SlowFrameWatch` (`software_mode.hpp`) mira ventanas de 5 s mientras
 hay un campo en pantalla: si la mayoría de imágenes tarda más de 25 ms (menos de 40 fps) baja un ajuste, espera 3 s y

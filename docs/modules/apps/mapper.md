@@ -124,7 +124,7 @@ confirm, each exit and bathroom) or as a raw number; X toggles wall and free.
 
 **Adding and removing NPCs.** "Add NPC" (or "Add an NPC here" with the right button on the canvas) copies the chosen NPC,
 or the last one on the map, or the first one in the content, into a new slot at the end, and makes it appear: it adds
-`story.load_species_model(t)` and `story.spawn_npc(t, slot, 1)` to the map's entry section (script 0, section =
+`story.load_species_model("<species id>")` and `story.spawn_npc(t, slot, 1)` to the map's entry section (script 0, section =
 map index), right after its `story.set_script` and before any `if`, so that it always appears in the story draft ([Events](#events)). It is all a single
 undo step. A map has at most 8 NPCs. "Remove the last NPC" removes only the last slot and its `spawn_npc`: the
 story names the NPCs by their number, so removing one from the middle would change who each section talks to. A map
@@ -290,7 +290,7 @@ whole list on hover.
 
 **Destination** ("File → Destination"): the pack where it writes. It can be a mounted mod pack (the folders from
 `--mods`), a new one ("New mod pack…": a folder with its `pack.yaml` in the `mods` layer, which is mounted when
-created) or, only in a repository checkout, the team's `game` pack (`content/packs/game`). Never the base
+created) or, only in a repository checkout, the team's `game` pack (`packages/content/packs/game`). Never the base
 pack or an extracted or generated one. The editor remembers the last destination in `dwe-mapper/settings.yaml` in the user's
 configuration folder (`$XDG_CONFIG_HOME`, `%APPDATA%` or `~/.config`).
 
@@ -498,7 +498,7 @@ Rust tool will be able to use them. Their tests check those rules with synthetic
 
 - **Camera:** `dwe-map/tests/camera.rs` compares the projection, the offset and `pick_ground` with the values that
   the engine's `MapCamera` gives on the same inputs (`tests/data/camera_vectors.txt` → `.expected`).
-  `scripts/mapper.sh camera-vectors` generates them again by compiling `tests/cpp/camera_vectors.cpp` with the engine.
+  `packages/tooling/mapper.sh camera-vectors` generates them again by compiling `tests/cpp/camera_vectors.cpp` with the engine.
 - **Collision:** reading and rewriting the section gives the same text as `dwx` (legend and hexadecimal).
 - **Patches:** `dwe-map/src/patch.rs` repeats the cases of `packages/engine/assets/tests/map_patch_tests.cpp` on the
   same test map (an exit field by field, the stack order, rectangles after a whole grid, objects,
@@ -542,7 +542,7 @@ Rust tool will be able to use them. Their tests check those rules with synthetic
   tool list, reads, an edit with `dry_run` that changes nothing, the same edit saved in a new mod
   and read back by another server, the errors, and a new map planned, created and connected.
 - **Live:** `mapper-live` talks to a fake game (a server in a thread that answers like
-  `remote_control.cpp`): the answers, the rejections, the fifth client rejected, that the link reconnects
+  `dev/control/RemoteControl.cpp`): the answers, the rejections, the fifth client rejected, that the link reconnects
   when the game returns, that it only requests the log when it changes and that on closing it removes the preview.
 - **Real content** (optional): with `DWE_MAPPER_CONTENT=<content folder>`, `tests/real_content.rs` reads all the
   maps, checks the collision round trip and that each map without patches is written byte for byte the same. With `DWE_CAMERA_VECTORS=<path without extension>` it also compares other
@@ -558,12 +558,12 @@ files when opening the content and again after each save or with "File → Reloa
 ## Using it
 
 ```sh
-scripts/mapper.sh build                    # build/mapper/release/dwe-mapper
-scripts/mapper.sh run --content <folder>   # builds it and opens it on this machine
+packages/tooling/mapper.sh build                    # build/mapper/release/dwe-mapper
+packages/tooling/mapper.sh run --content <folder>   # builds it and opens it on this machine
 ```
 
 Without `--content` it opens empty and the folder is chosen in "File → Open content folder". Inside the repository it finds
-only `content/packs` (the team packs). Options (`dwe-mapper --help`):
+only `packages/content/packs` (the team packs). Options (`dwe-mapper --help`):
 
 | Option | What it does |
 |---|---|
@@ -589,10 +589,10 @@ only `content/packs` (the team packs). Options (`dwe-mapper --help`):
 All in Docker with the launcher image (`dwe-launcher-dev`, which already brings Rust, clippy and rustfmt); no GPU is needed.
 
 ```sh
-scripts/dev.sh test --filter mapper   # or scripts/mapper.sh test
+packages/tooling/dev.sh test --filter mapper   # or packages/tooling/mapper.sh test
 ```
 
-`scripts/mapper.sh test` passes `cargo fmt --check`, `cargo test --locked` and `cargo clippy -D warnings` across the whole
+`packages/tooling/mapper.sh test` passes `cargo fmt --check`, `cargo test --locked` and `cargo clippy -D warnings` across the whole
 workspace (`apps/mapper/Cargo.toml` is its root and includes the crates in `packages/rust`). In CI the `mapper` job runs
-when `apps/mapper/`, `packages/rust/` or `scripts/mapper.sh` changes; it is not required and a change only there
+when `apps/mapper/`, `packages/rust/` or `packages/tooling/mapper.sh` changes; it is not required and a change only there
 does not build the C++.

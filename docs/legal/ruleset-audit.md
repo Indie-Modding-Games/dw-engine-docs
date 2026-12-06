@@ -67,7 +67,7 @@ do not store data.
 
 ---
 
-## `content/packs/game/rules/original/`
+## `packages/content/packs/game/rules/original/`
 
 ### `ruleset.yaml`
 
@@ -732,7 +732,7 @@ because the `original` ruleset brings that value or that entity in the list (als
 being there); it is (a) if the value is set by the test itself, if it comes from an invented table of the fixture, or
 if it only looks at sizes or at something existing. The fixtures that repeat a (b) list count as asserts. In addition,
 the formula tests that run with `originalRules()` were reviewed in case their expected result depends on a cell of a
-matrix (`TYPE_FACTORS`, `FLEE_CHANCES`): `battle_tests.cpp:250-260` (damage) and `battle_tests.cpp:448-457` (joining
+matrix (`TYPE_FACTORS`, `FLEE_CHANCES`): `BattleHitTests.cpp` (damage) and `BattleRewardTests.cpp` (joining
 the battle) do; those that only count results of whole battles with unequal stats (`runBattles`) do not.
 
 **Criterion for addresses and sizes** (D9, "Decided by the coordinator (2026-10-21)"): the addresses of tables and
@@ -741,55 +741,55 @@ executable; they do not contain its data. They are (a), like `ExecutableLayout`,
 
 ### How `dwx` locates the tables by version
 
-The version comes from the executable's SHA-1 (`packages/formats/src/disc/known_releases.cpp`: us, eu, jp, jp_rev1).
-With it, `formats::exe::findExecutableLayout` (`packages/formats/src/exe/executable_layout.cpp`) gives the address and
+The version comes from the executable's SHA-1 (`packages/formats/src/disc/DiscKnownReleases.cpp`: us, eu, jp, jp_rev1).
+With it, `formats::exe::findExecutableLayout` (`packages/formats/src/exe/ExecutableLayout.cpp`) gives the address and
 the number of entries of each table (`TableLocation`), and `apps/dwx/src/game_tables.cpp: readGameTables` reads them.
 The values that are in the code and not in a data table are read by executing a constant switch (`ConstantSwitch`,
-`packages/formats/include/dwe/formats/exe/constant_switch.hpp`: `handleFood`, `handleChips`). The overlays have their
-own layout (`packages/formats/src/exe/overlay.cpp`, `overlay_tables.cpp`). Only the American version is located; the
+`packages/formats/src/exe/ConstantSwitch.hpp`: `handleFood`, `handleChips`). The overlays have their
+own layout (`packages/formats/src/exe/ExeOverlay.cpp`, `overlay_tables.cpp`). Only the American version is located; the
 others fail with a clear error until someone fills in their addresses from the decomp's `config/<version>/symbols.txt`.
 
 | Where | What | Class | Reason |
 |---|---|---|---|
-| `packages/formats/src/exe/executable_layout.cpp` | addresses and number of entries of some 37 tables, 9 item handlers and the indices of the first item of each effect table (US) | a | Format (D9). |
-| `packages/formats/src/exe/executable_layout.cpp: UsFoodValues, UsChipValues` | where the local values of `handleFood` and `handleChips` are (18 and 7 registers or stack slots) | a | Format (D9): it says where to read, not what is worth. |
-| `packages/formats/src/exe/tables.cpp` | size of each record (DigimonPara, Move, Item, EvoRequirements...) | a | Format. |
-| `packages/formats/src/exe/overlay.cpp`, `overlay_tables.cpp` | headers, load addresses, ranges of `SHOP_REL.BIN`, the overlays' tables (US) | a | Format (D9). |
-| `packages/formats/src/disc/file_table.cpp`, `packages/formats/src/video/movie.cpp`, `packages/formats/src/text/font.cpp`, `packages/formats/src/image/tim_packs.cpp`, `packages/formats/src/audio/vhb.cpp` | addresses, capacities and steps of file, video, font, TIM and sound tables | a | Format. |
-| `packages/formats/src/effect/efe_script.cpp`, `efe_subops.cpp`, `efe_file.cpp`, `efe_analysis.cpp` | 18 opcodes and 0x61 effect sub-commands with their arguments; VRAM layout | a | Format of the effects language. |
-| `packages/formats/src/script/disassembly.cpp` | 105 script opcodes with their operands | a | Format of the scripts language. |
-| `packages/formats/src/script/new_game_stats.cpp` | script 193 and 4 opcodes | a | Format: where to read the initial stats (the values come from the disc). |
-| `packages/formats/src/text/game_text.cpp` | text control bytes | a | Format. |
-| `packages/formats/src/map/map_file.cpp` | caps of a map (35 tiles, 188 instances, 8 NPCs) and the path `MAP<id/15+1>` | a | Format. |
-| `packages/formats/src/text/string_manifest.cpp` | US: 25 string blocks and some 24 lists of addresses of specific messages | a | D9. "Decided by the coordinator (2026-10-21)": per-message locators (format). |
-| `packages/formats/src/text/charset.cpp: NonKanjiRows` | cp932 table | a | Encoding standard, not the game's. |
-| `packages/formats/include/dwe/formats/exe/item_effects.hpp` and its copies in `packages/engine/assets`, `packages/game/inventory` | names of 10 handlers, 18 food values and 7 chip values | a | Own names of fields (schema). |
+| `packages/formats/src/exe/ExecutableLayout.cpp` | addresses and number of entries of some 37 tables, 9 item handlers and the indices of the first item of each effect table (US) | a | Format (D9). |
+| `packages/formats/src/exe/ExecutableLayout.cpp: UsFoodValues, UsChipValues` | where the local values of `handleFood` and `handleChips` are (18 and 7 registers or stack slots) | a | Format (D9): it says where to read, not what is worth. |
+| `packages/formats/src/exe/ExeTables.cpp` | size of each record (DigimonPara, Move, Item, EvoRequirements...) | a | Format. |
+| `packages/formats/src/exe/ExeOverlay.cpp`, `overlay_tables.cpp` | headers, load addresses, ranges of `SHOP_REL.BIN`, the overlays' tables (US) | a | Format (D9). |
+| `packages/formats/src/disc/DiscFileTable.cpp`, `packages/formats/src/video/VideoMovie.cpp`, `packages/formats/src/text/TextFont.cpp`, `packages/formats/src/image/ImageTimPacks.cpp`, `packages/formats/src/audio/AudioVhb.cpp` | addresses, capacities and steps of file, video, font, TIM and sound tables | a | Format. |
+| `packages/formats/src/effect/EffectEfeScript.cpp`, `efe_subops.cpp`, `efe_file.cpp`, `efe_analysis.cpp` | 18 opcodes and 0x61 effect sub-commands with their arguments; VRAM layout | a | Format of the effects language. |
+| `packages/formats/src/script/ScriptDisassembly.cpp` | 105 script opcodes with their operands | a | Format of the scripts language. |
+| `packages/formats/src/script/NewGameStats.cpp` | script 193 and 4 opcodes | a | Format: where to read the initial stats (the values come from the disc). |
+| `packages/formats/src/text/TextGameText.cpp` | text control bytes | a | Format. |
+| `packages/formats/src/map/MapFile.cpp` | caps of a map (35 tiles, 188 instances, 8 NPCs) and the path `MAP<id/15+1>` | a | Format. |
+| `packages/formats/src/text/StringManifest.cpp` | US: 25 string blocks and some 24 lists of addresses of specific messages | a | D9. "Decided by the coordinator (2026-10-21)": per-message locators (format). |
+| `packages/formats/src/text/TextCharset.cpp: NonKanjiRows` | cp932 table | a | Encoding standard, not the game's. |
+| `packages/formats/src/exe/ExeItemEffects.hpp` and its copies in `packages/engine/assets`, `packages/game/inventory` | names of 10 handlers, 18 food values and 7 chip values | a | Own names of fields (schema). |
 | `apps/dwx/src/audio_extractors.cpp` | VAB slots, base note, types with enemy music, tracks that play once | a | Format of the sound. |
 | `apps/dwx/src/model_extractors.cpp: KnownScenes, RuntimeTextures` | some 30 models → TIM, map or routine where the original shows them | a | D9. "Decided by the coordinator (2026-10-21)": per-file locators (format). |
 | `apps/dwx/src/model_extractors.cpp`, `map_extractors.cpp`, `image_extractors.cpp`, `padding_extractor.cpp` | CLUT rows, sectors per model, stacked TIMs, padding ranges of `MMM.DAT` | a | Format. |
-| `packages/engine/assets/include/dwe/assets/map_images.hpp`, `map_document.hpp` | VRAM pages and rows, map order, 100 × 100 collision, 3 lights, 10 warps | a | Format. |
-| `packages/engine/ui/src/minimap.cpp`, `packages/game/field/src/field.cpp` | warp triggers 110 to 119 | a | Mechanic range. |
-| `packages/engine/render/include/dwe/render/map_camera.hpp`, `map_layers.hpp`, `map_renderer.hpp` | 320 × 240, near plane 100, OT step 16, 20 fps, fade of 25 | a | Presentation mechanic. |
-| `packages/engine/ruleset/include/dwe/ruleset/game_clock.hpp: ClockRules` | 20 fps, 20 frames per minute, 30 days, 100 years, 8:00 | a | Repeats `clock.yaml` as default values. |
-| `packages/game/field/include/dwe/game/field/rules.hpp:27-29` | default radius and walk and run speeds | **b** | D11. "Decided by the coordinator (2026-10-21)": values of a species; the header enters the D11 step of the migration. |
-| `packages/game/field/include/dwe/game/field/rules.hpp` (the rest) | distances in radii, fades, hours of the day, default lights | a | Repeats the (a) part of `field/rules.yaml`. |
+| `packages/engine/assets/src/MapImages.hpp`, `map_document.hpp` | VRAM pages and rows, map order, 100 × 100 collision, 3 lights, 10 warps | a | Format. |
+| `packages/engine/ui/src/UiMinimap.cpp`, `packages/game/field/src/triggers/FieldTriggers.cpp` | warp triggers 110 to 119 | a | Mechanic range. |
+| `packages/engine/render/src/MapCamera.hpp`, `map_layers.hpp`, `map_renderer.hpp` | 320 × 240, near plane 100, OT step 16, 20 fps, fade of 25 | a | Presentation mechanic. |
+| `packages/engine/ruleset/src/GameCalendar.hpp: ClockRules` | 20 fps, 20 frames per minute, 30 days, 100 years, 8:00 | a | Repeats `clock.yaml` as default values. |
+| `packages/game/field/src/FieldRules.hpp:27-29` | default radius and walk and run speeds | **b** | D11. "Decided by the coordinator (2026-10-21)": values of a species; the header enters the D11 step of the migration. |
+| `packages/game/field/src/FieldRules.hpp` (the rest) | distances in radii, fades, hours of the day, default lights | a | Repeats the (a) part of `field/rules.yaml`. |
 | `packages/game/battle` (`combatant.hpp`, `state.hpp`, `moves.hpp`, `rules.hpp`, `battle.hpp`, `movement.cpp`, `targeting.cpp`, `original_partner_ai.cpp`, `fighter_actions.cpp`, `enemy_decisions.cpp`, `move_plans.cpp`) | 3 + 1 slots, 16 techniques per species, animation 0x2E, numbering of commands, technique bits, 7 specialties, sentinels | a | Structure and mechanic. |
-| `packages/game/partner/src/poop_piles.cpp`, `packages/game/field/src/field.cpp` | orientation bands | a | Mechanic. |
-| `packages/game/evolution/include/dwe/game/evolution/tables.hpp` | requirement sentinel and bits 0x01/0x10 | a | Format. |
-| `packages/screens/src/partner_status_view.cpp`, `bag_view.cpp`; `apps/game/src/field_scene.cpp` | bar caps 999 and 9999, color 255, ambient light 0.5 | a | Presentation mechanic. |
-| `packages/session/src/battle_adapter.cpp`, `evolution_adapter.cpp` | 0x2E/0xFF on rebirth; caps 9999/999 | a | Structure; the caps come from `care.limits`. |
+| `packages/game/partner/src/PoopPiles.cpp`, `packages/game/field/src/map/MapEntry.cpp` | orientation bands | a | Mechanic. |
+| `packages/game/evolution/src/EvolutionTables.hpp` | requirement sentinel and bits 0x01/0x10 | a | Format. |
+| `packages/screens/src/PartnerStatusView.cpp`, `bag_view.cpp`; `packages/field_scene/src/light/TimeOfDayLight.cpp` | bar caps 999 and 9999, color 255, ambient light 0.5 | a | Presentation mechanic. |
+| `packages/session/src/BattleAdapter.cpp`, `EvolutionActions.cpp` | 0x2E/0xFF on rebirth; caps 9999/999 | a | Structure; the caps come from `care.limits`. |
 | `apps/sim/scenarios/care_scenario.cpp: MealEnergy, MealWeight` | the energy and weight the original's meat gives | **b** | Effect of a specific item copied into C++ (`handleFood`). Target: read it from `data/item_effects` or use invented values. |
-| `apps/sim/tests/stand-in/*.yaml`, `tests/mods/example_mod/data/*.yaml` | invented species and techniques, with the original's ids and indices | a | Invented. "Decided by the coordinator (2026-10-21)": a test with a disc checks that no value of a fixture matches its entity's real table. |
-| `content/packs/game/field/rules.yaml: partner.radius, walk_speed, run_speed`; `player.radius, walk_speed, run_speed` | radius and speeds of the initial partner and the player | **b** | D11. "Decided by the coordinator (2026-10-21)": radius from `data/digimon`, speeds from the model's root motion. |
-| `content/packs/game/field/rules.yaml` (the rest) | distances in radii, fades, hours of the day, lights | a | Mechanic. |
-| `content/packs/game/field/warps.yaml: start` | start map and exit | a | Reference (criterion 2). |
-| ~~`content/packs/game/field/warps.yaml: scripted_warps`~~ | 1 script warp (map, trigger, destination, flag) | **b** | D10. "Decided by the coordinator (2026-10-21)". **Deleted** in p4-scripted-warps (2026-10-21): replaced by `field/script_warps`, which `dwx` extracts from the user's disc. |
-| `content/packs/game/models/partner.yaml`, `tamer.yaml` | animation ids 0 to 4 | a | Structure. |
-| `content/packs/game/save/settings.yaml: manual_slots` | 15 | a | Size. |
-| `content/packs/game/ui/battle/logic.lua`, `ui/partner_menu/logic.lua` | 11 commands at most, 30 slots | a | Sizes; they repeat the ruleset. |
-| `content/packs/es-translation/text/es/*.yaml` | own translation, by block and index of the original, with the source text's SHA-1 | — | Outside this audit: derived text. "Decided by the coordinator (2026-10-21)": it moves to a separate content repository (package `p4-translation-split`). It does not count in the tally. |
+| `apps/sim/tests/stand-in/*.yaml`, `packages/testing/mods/example_mod/data/*.yaml` | invented species and techniques, with the original's ids and indices | a | Invented. "Decided by the coordinator (2026-10-21)": a test with a disc checks that no value of a fixture matches its entity's real table. |
+| `packages/content/packs/game/field/rules.yaml: partner.radius, walk_speed, run_speed`; `player.radius, walk_speed, run_speed` | radius and speeds of the initial partner and the player | **b** | D11. "Decided by the coordinator (2026-10-21)": radius from `data/digimon`, speeds from the model's root motion. |
+| `packages/content/packs/game/field/rules.yaml` (the rest) | distances in radii, fades, hours of the day, lights | a | Mechanic. |
+| `packages/content/packs/game/field/warps.yaml: start` | start map and exit | a | Reference (criterion 2). |
+| ~~`packages/content/packs/game/field/warps.yaml: scripted_warps`~~ | 1 script warp (map, trigger, destination, flag) | **b** | D10. "Decided by the coordinator (2026-10-21)". **Deleted** in p4-scripted-warps (2026-10-21): replaced by `field/script_warps`, which `dwx` extracts from the user's disc. |
+| `packages/content/packs/game/models/partner.yaml`, `tamer.yaml` | animation ids 0 to 4 | a | Structure. |
+| `packages/content/packs/game/save/settings.yaml: manual_slots` | 15 | a | Size. |
+| `packages/content/packs/game/ui/battle/`, `ui/partner_menu/` | 11 commands at most, 30 slots | a | Sizes; they repeat the ruleset. |
+| `packages/content/packs/es-translation/text/es/*.yaml` | own translation, by block and index of the original, with the source text's SHA-1 | — | Outside this audit: derived text. "Decided by the coordinator (2026-10-21)": it moves to a separate content repository (package `p4-translation-split`). It does not count in the tally. |
 | Tests that repeat US addresses and counts (`packages/formats/tests/exe_tables_tests.cpp`, `file_table_tests.cpp`, `overlay_tables_tests.cpp`, `packages/game/evolution/tests/extracted_tests.cpp`) | addresses, counts (44 items from 0x47) | a | Format (D9). |
-| `content/schemas/*.json` | descriptions that cite decomp functions | a | No values. |
+| `packages/content/schemas/*.json` | descriptions that cite decomp functions | a | No values. |
 | `packages/game/partner/tests/rules_tests.cpp:51-52, 60-63` | hours of four schedules of `SLEEP_PATTERN` | **b** | Repeats (b) values (D3). |
 | `packages/game/partner/tests/rules_tests.cpp:65` | stats of the first baby on rebirth | **b** | Repeats (b) values. |
 | `packages/game/partner/tests/rules_tests.cpp:50, 58` | sizes (8 schedules, 4 babies) | a | Sizes only. |
@@ -800,31 +800,31 @@ others fail with a clear error until someone fills in their addresses from the d
 | `packages/game/evolution/tests/effects_tests.cpp:141` | the four rebirth species | **b** | Repeats (b) values. |
 | `packages/game/battle/tests/rules/rules_tests.cpp:17` | a cell of `TYPE_FACTORS` | **b** | Repeats (b) values (D3). |
 | `packages/game/battle/tests/rules/rules_tests.cpp:99-100` | that one technique has a boost and another a pair | a | Existence and size only. |
-| `packages/game/battle/tests/core/battle_tests.cpp:419` | a pair of techniques that are learned together | **b** | Repeats (b) values. |
+| `packages/game/battle/tests/core/BattleRewardTests.cpp` | a pair of techniques that are learned together | **b** | Repeats (b) values. |
 | `packages/game/inventory/tests/rules_tests.cpp:55` | size of `sortOrders` | a | Size only. |
 | `packages/game/inventory/tests/effects_tests.cpp:32-33, 42, 44, 48, 54, 84` | double floppy, cures, revive, disk and script section | **b** | Repeats (b) values (D6 and per-item effects). |
 | `packages/game/partner/tests/sleep_tests.cpp:20-21, 31` | `SleepyHour` and `WakeHour` (a schedule of `SLEEP_PATTERN`) and its awake hours; they are checked at :29-30, :59, :85, :88 and :91, and the rest of the file plays until `SleepyHour` | **b** | Repeats (b) values (D3). |
 | `packages/game/partner/tests/sleep_tests.cpp:41-45` | the sleep hours of a baby and of an in-training, which come from their schedules | **b** | Repeats (b) values (D3). |
 | `packages/game/partner/tests/hunger_tests.cpp:172-185` | the wake-up hour of a schedule, on which the next meal depends | **b** | Repeats (b) values (D3). |
 | `packages/game/partner/tests/life_tests.cpp:180` | the first baby of the rebirth list | **b** | Repeats (b) values. |
-| `packages/session/tests/session_tests.cpp:373-374` | the four rebirth babies | **b** | Repeats (b) values. |
-| `packages/game/partner/tests/partner_fixture.hpp:129`, `packages/session/tests/session_fixture.hpp:103`, `packages/session/tests/example_mod_tests.cpp:110` | fixtures that create the species of the four rebirth babies, in their order | **b** | Repeats (b) values. |
+| `packages/session/tests/SessionPartnerLifeTests.cpp:68-69` | the four rebirth babies | **b** | Repeats (b) values. |
+| `packages/game/partner/tests/partner_fixture.hpp:129`, `packages/session/tests/session_fixture.hpp:77`, `packages/session/tests/example_mod_tests.cpp:105` | fixtures that create the species of the four rebirth babies, in their order | **b** | Repeats (b) values. |
 | `packages/game/partner/tests/toilet_tests.cpp:152-153, 167` | that one species eats poop and another does not | **b** | Repeats (b) values (D2). |
 | `packages/game/evolution/tests/selection_tests.cpp:62-67, 108-116` | a baby's target, and a baby that is removed from `baby_targets` | **b** | Repeats (b) values. |
 | `packages/game/evolution/tests/state_tests.cpp:150-160` | that a baby has an in-training target | **b** | Repeats (b) values. |
 | `packages/game/evolution/tests/effects_tests.cpp:58-66` | the stat changes of two species of `scaled_targets` | **b** | Repeats (b) values (D2). |
-| `packages/session/tests/evolution_adapter_tests.cpp:91-99` | a baby's target (`baby_targets`) | **b** | Repeats (b) values. |
-| `packages/session/tests/evolution_adapter_tests.cpp:201-203, 231-243` | the fixed target of an evolution item (`items.fixed`) | **b** | Repeats (b) values. |
+| `packages/session/tests/EvolutionNaturalCheckTests.cpp:29-50` | a baby's target (`baby_targets`) | **b** | Repeats (b) values. |
+| `packages/session/tests/EvolutionWaysTests.cpp:61-78, 169-171` | the fixed target of an evolution item (`items.fixed`) | **b** | Repeats (b) values. |
 | `packages/game/inventory/tests/effects_tests.cpp:77-83, 86` | a chip from the tamer level list, and one that is outside the chip lists | **b** | Repeats (b) values (D7). |
 | `packages/game/inventory/tests/effects_tests.cpp:111-114` | the fixed target of an evolution item | **b** | Repeats (b) values. |
 | `packages/game/inventory/tests/use_tests.cpp:91, 100-101` | a chip that is outside the chip lists and does nothing | **b** | Repeats (b) values (D7). |
 | `packages/game/inventory/tests/bag_tests.cpp:114-129` | two orders of `ITEM_SORT_ORDER`, in comments and in the expected order | **b** | Repeats (b) values (D3). |
-| `packages/session/tests/inventory_adapter_tests.cpp:162-171` | an item of `refusal.never_taken` | **b** | Repeats (b) values (D5). |
-| `packages/session/tests/inventory_adapter_tests.cpp:173-190` | the acceptance level of a fixed-evolution item (`refusal.fixed_level_evolutions`) | **b** | Repeats (b) values. |
-| `packages/game/battle/tests/core/battle_tests.cpp:245-251, 355-360` | a technique of `moves.buffs` and its boost percentage | **b** | Repeats (b) values. |
-| `packages/game/battle/tests/core/battle_tests.cpp:439-442` | the map of `rewards.no_drop_maps` | **b** | Repeats (b) values. |
-| `packages/game/battle/tests/core/battle_tests.cpp:256-266` | the expected damage range, which comes from a diagonal cell of `TYPE_FACTORS` | **b** | Repeats (b) values (D3). |
-| `packages/game/battle/tests/core/battle_tests.cpp:454-463` | how many enemies join, which comes from two cells of `FLEE_CHANCES` | **b** | Repeats (b) values (D3). |
+| `packages/session/tests/InventoryAdapterUseTests.cpp:181-190` | an item of `refusal.never_taken` | **b** | Repeats (b) values (D5). |
+| `packages/session/tests/InventoryAdapterUseTests.cpp:192-210` | the acceptance level of a fixed-evolution item (`refusal.fixed_level_evolutions`) | **b** | Repeats (b) values. |
+| `packages/game/battle/tests/core/BattleStatusTests.cpp` | a technique of `moves.buffs` and its boost percentage | **b** | Repeats (b) values. |
+| `packages/game/battle/tests/core/BattleRewardTests.cpp` | the map of `rewards.no_drop_maps` | **b** | Repeats (b) values. |
+| `packages/game/battle/tests/core/BattleHitTests.cpp` | the expected damage range, which comes from a diagonal cell of `TYPE_FACTORS` | **b** | Repeats (b) values (D3). |
+| `packages/game/battle/tests/core/BattleRewardTests.cpp` | how many enemies join, which comes from two cells of `FLEE_CHANCES` | **b** | Repeats (b) values (D3). |
 | `packages/game/field/tests/rules_tests.cpp:150-152` | the script warp: how many there are, its trigger and its exit | **b** | Repeats (b) values (D10). |
 
 ---
@@ -879,7 +879,7 @@ None is copied here. "File" says which file of the user's disc it comes from (th
 | `inventory.yaml: effects.double_floppy` (D6) | main executable | `handleDoubleFloppy` (item.c) | code constants | `data/item_effects`, next to `HEALING_VALUES` |
 | `inventory.yaml: effects.chip.tamer_level.items` (D7) | main executable | `handleChips` (item.c) | constant switch | `data/item_effects`: `chip_effect` |
 | ~~`field/warps.yaml: scripted_warps`~~ (D10) | the map's script | — | `field/script_warps` (dwx) | deleted in p4-scripted-warps |
-| `field/rules.yaml` and `packages/game/field/include/dwe/game/field/rules.hpp:27-29`: radius and speeds (D11) | main executable and the models | `DIGIMON_DATA.radius`; root motion of the animations | already extracted | `data/digimon` and the models |
+| `field/rules.yaml` and `packages/game/field/src/FieldRules.hpp:27-29`: radius and speeds (D11) | main executable and the models | `DIGIMON_DATA.radius`; root motion of the animations | already extracted | `data/digimon` and the models |
 | Test asserts that repeat (b) values (see "Other constants") | — | — | — | invented values in the stand-in packs, or tests with a disc |
 
 The symbols and functions in these tables are named only to locate the data on the user's disc: neither the decomp's
@@ -925,9 +925,9 @@ They were made by the coordinator, to whom the user delegated these decisions. E
 - **D11. Field radius and speeds** (`field/rules.yaml`, initial partner and player): **(b)**. The radius comes from
   `data/digimon` and the speeds from the model's root motion. Reason: they are values of a species, and that way a new
   partner walks at its own speed.
-- **Test fixtures** (`apps/sim/tests/stand-in/`, `tests/mods/example_mod/`): accepted as invented, with a test with a
+- **Test fixtures** (`apps/sim/tests/stand-in/`, `packages/testing/mods/example_mod/`): accepted as invented, with a test with a
   disc that checks that no value of a fixture matches its entity's real table.
-- **Spanish translation** (`content/packs/es-translation/`): moves to a separate content repository (package
+- **Spanish translation** (`packages/content/packs/es-translation/`): moves to a separate content repository (package
   `p4-translation-split`).
 - **Phase B plan and migration order**: accepted.
 
@@ -939,8 +939,8 @@ Goal: that no (b) table is in git, without changing the game.
 
 Three mechanisms, all per version. The addresses come from the decomp's `config/<version>/symbols*.txt`; the values,
 from the user's disc. What is in the main executable is located with `ExecutableLayout`
-(`packages/formats/src/exe/executable_layout.cpp`); what is in an overlay (EVL_REL, BTL_REL, STD_REL, VS_REL), with the
-overlay layout of `packages/formats/src/exe/overlay_tables.cpp` (`findOverlayTablesLayout`), which gains the entries of
+(`packages/formats/src/exe/ExecutableLayout.cpp`); what is in an overlay (EVL_REL, BTL_REL, STD_REL, VS_REL), with the
+overlay layout of `packages/formats/src/exe/OverlayLayouts.cpp` (`findOverlayTablesLayout`), which gains the entries of
 EVL_REL and BTL_REL. A version that is not located fails with a clear error, as today.
 
 1. **Data table** (`TableLocation`, already exists): `REINCARNATE_BABY_TYPE` and (D3) `TYPE_FACTORS`,
@@ -957,11 +957,11 @@ EVL_REL and BTL_REL. A version that is not located fails with a clear error, as 
      `battleStatsGainsAndDrops`;
    - decisions D1, D2, D5, D6 and D7.
 
-   It lives in `formats/exe` next to `constant_switch`, with its page in `docs/modules/` and its tests.
+   It lives in `formats/exe` next to `constant_switch`, with its page in `apps/docs/modules/` and its tests.
 
 ### 2. Format in the base pack
 
-YAML documents in `data/`, each with its schema in `content/schemas/` and references by id (as `tablesToYaml` does
+YAML documents in `data/`, each with its schema in `packages/content/schemas/` and references by id (as `tablesToYaml` does
 today), never by number:
 
 - `data/rebirth` (new): `babies: [{ digimon, hp, mp, offense, defense, speed, brain }]`.
@@ -998,7 +998,7 @@ Each new field is optional in the schema (additive change): dw1fe and the tools 
   expected entries and ids and the ruleset loads without error.
 - The test asserts that repeat (b) values (see "Other constants") move to invented values of the stand-in packs or to
   tests with a disc that compare with the extracted table; those that only look at sizes stay.
-- A test with a disc of the fixtures: no value of a fixture (`apps/sim/tests/stand-in/`, `tests/mods/example_mod/`)
+- A test with a disc of the fixtures: no value of a fixture (`apps/sim/tests/stand-in/`, `packages/testing/mods/example_mod/`)
   matches that of its entity's real table.
 
 ### 5. Acceptance criterion: the game does not change
@@ -1050,11 +1050,11 @@ How it is built:
    | `battle.rewards.no_drop_maps` | winning a battle in each map of the list and in one that is not on it |
    | `apps/sim` (care scenario meat) | the `care` scenario |
    | `field/rules.yaml` and `rules.hpp` (radius and speeds) | the partner follows the player along a fixed route |
-   | `field/script_warps` (replaces `scripted_warps`) | the `room08` door with trigger 203 set and cleared (`packages/game/field/tests/field_tests.cpp`) |
+   | `field/script_warps` (replaces `scripted_warps`) | the `room08` door with trigger 203 set and cleared (`packages/game/field/tests/ScriptWarpStoryTests.cpp`) |
 
    **Coverage:** the `--trace` mode notes each (b) entry that is read. The test fails if a migrated entry is not read
    at least once during the scenarios, so a new table without a scenario does not pass.
-2. **Record before, compare after.** In the commit before the migration, `scripts/dev.sh parity-record` runs the
+2. **Record before, compare after.** In the commit before the migration, `packages/tooling/dev.sh parity-record` runs the
    scenarios with the current extraction and stores the trace outside git (`local/parity/<sha>.trace`; the trace
    contains game values and is never versioned). After each migration commit, `parity-check` runs the same and
    compares line by line; the first difference fails the test with the scenario, the seed and the event.
@@ -1084,7 +1084,7 @@ in the second, because the second deletes the YAML keys they read. Order:
 7. `apps/sim`: the care scenario's meat comes from `data/item_effects`.
 8. `data/maps: no_drops` (criterion 2).
 9. Decisions D1 to D11, from the cheapest to the most expensive: D4 (derive), D3 (data tables), D6, D7, D5 (first
-   check whether `meals` is derived), D2, D11 (also `packages/game/field/include/dwe/game/field/rules.hpp:27-29`), D1;
+   check whether `meals` is derived), D2, D11 (also `packages/game/field/src/FieldRules.hpp:27-29`), D1;
    D10 with the Lua scripts.
 10. Final review of the test asserts: none repeats a (b) value any more; those that remain move to invented values or
     to tests with a disc.

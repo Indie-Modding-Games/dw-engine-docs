@@ -7,7 +7,7 @@ changes without restarting.
 ## Where it lives
 
 `packages/engine/localization`, in the **systems** layer, next to `assets`, which it depends on (and `core`). Reading
-and checking the tables (`dwe/assets/text_table.hpp`) are in `assets`.
+and checking the tables (`TextTable.hpp`) are in `assets`.
 
 - It has to be below `ui` and `script` (services), which use it, and within reach of `packages/game/*`, which will be
   able to ask for texts without knowing the UI. That is why it cannot be a service.
@@ -23,7 +23,7 @@ and checking the tables (`dwe/assets/text_table.hpp`) are in `assets`.
 
 | Folder | What it has | Who writes it |
 |---|---|---|
-| `localization/<language>/<area>.yaml` | The engine's texts: menus, HUD, button prompts, save messages | The team (`content/packs/game`), in `en` and `es` |
+| `localization/<language>/<area>.yaml` | The engine's texts: menus, HUD, button prompts, save messages | The team (`packages/content/packs/game`), in `en` and `es` |
 | `text/<language>/<source>.yaml` | The original game's text: map names, techniques, items, messages | `dwx extract` the English (base package); translations go in a translation package |
 
 Both use the same format: a flat mapping from key to text, with no metadata.
@@ -86,7 +86,7 @@ between languages without touching the code.
 
 A UI script writes a text in capitals with `ui.upper` (and in small letters with `ui.lower`), since Lua's
 `string.upper` only knows ASCII. They cover Latin with its accents (Latin-1 and Latin Extended-A), Greek and
-Cyrillic (`dwe/localization/text_case.hpp`); ß becomes SS, and Chinese, Japanese, Korean, signs and bytes that are not
+Cyrillic (`LocalizationTextCase.hpp`); ß becomes SS, and Chinese, Japanese, Korean, signs and bytes that are not
 valid UTF-8 stay as they are.
 
 ## How a text is requested
@@ -100,7 +100,7 @@ There is a single lookup, by key, the same everywhere:
 | UI Lua | `t("pause_menu.ui_scale.value", {percent = 150})`; `ui.languages()` gives the available languages |
 | Game Lua (`ScriptVm`) | `t(key[, arguments])` and `texts.language()`, after `bindTexts(catalog)` |
 | Minimap | `ui.setMinimap(grid, nameKey)`: the UI looks up the name and looks it up again when the language changes |
-| Map name on a map change | The app publishes the key in the `map_title_key` setting (from `FieldScene::nameKeyOf`, the only place that looks up a map's name) and the HUD writes it with `t()`, also in its `on_language` |
+| Map name on a map change | The app publishes the key in the `map_title_key` setting (from `FieldQueries::nameKeyOf`, the only place that looks up a map's name) and the HUD writes it with `t()`, also in its `on_language` |
 
 A key that the chosen language does not have comes out in English. On load, the log warns about each missing table
 and about the missing keys, with a maximum of five keys per warning. The keys that a translation's lock deliberately
@@ -142,7 +142,7 @@ A hidden document is updated when it is shown, in its `on_show`.
 - **Changing a text:** a package higher in the stack with the same file and only the keys it changes. The tables are
   merged key by key from the bottom up (`assets::readTextTable`), unlike the rest of the assets, where the whole file
   wins.
-- **Translation of the original:** the Spanish of the game text goes in `content/packs/es-translation`
+- **Translation of the original:** the Spanish of the game text goes in `packages/content/packs/es-translation`
   (`text/es/<source>.yaml`). The Digimon names stay in English and are not repeated in those files: the translation's
   lock (`text/es/.sources.lock`, see [texts](../formats/texts.md#a-translations-lock)) lists them and stores the
   SHA-1 of the English of each translated string. How to translate: [translate](../guides/translate.md). The style
@@ -179,16 +179,16 @@ Rules so that everything comes out in the chosen language:
 | The banner that opens a battle draws the word of `battle.banner_shape` (`#` cells of the original's pieces); English gives the original's same pieces | `dwe_screens_tests` (`battle_intro_tests`) |
 | RmlUi's `text-transform: uppercase` only raises a-z: the font also raises accented letters and ñ in an already uppercase text (`finishUppercase`) | `dwe_ui_tests` (`uppercase_tests`) |
 | In C++ only the logs for developers are English literals; what the player sees goes through `tr()` | Review (there is no cheap test) | The route
-`tests/autotest/route-language.yaml` runs once per language (see [vertical slice](../guides/vertical-slice.md)).
+`packages/testing/autotest/route-language.yaml` runs once per language (see [vertical slice](../guides/vertical-slice.md)).
 
 ## Adding a text
 
 1. Choose the area (the document that shows it, or `common`) and a key: `pause_menu.save_done`.
-2. Add it to `content/packs/game/localization/en/<area>.yaml` and to `.../es/<area>.yaml`, with the same
+2. Add it to `packages/content/packs/game/localization/en/<area>.yaml` and to `.../es/<area>.yaml`, with the same
    placeholders.
 3. Use it: `text-key="pause_menu.save_done"` in the RML, `t("pause_menu.save_done")` in Lua or
    `localization::tr("pause_menu.save_done")` in C++.
-4. `dwx validate --engine content/packs/game --with <base>` checks that both languages match.
+4. `dwx validate --engine packages/content/packs/game --with <base>` checks that both languages match.
 
 ## Legal note
 

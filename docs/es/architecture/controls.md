@@ -26,7 +26,7 @@ Además, dos reglas prácticas para el teclado:
   vecinos (`Q` `E` `R` `F` `C` `V` `X` `Z`, `Tab`, `Espacio`, `Shift`, `Ctrl`), no en filas de función ni en teclas
   de navegación del documento (`Inicio`, `Fin`, `Supr`, `RePág`).
 - **Cuidado con las teclas que escriben texto.** El mapa de acciones usa teclas sueltas, sin modificadores. La caja
-  de nombres (`naming_box.cpp`) procesa el texto **antes** que las acciones (`line 137`: *"its keys are also the
+  de nombres (`flow/options/NamingBox.cpp`) procesa el texto **antes** que las acciones (`NamingBox::press`: *"its keys are also the
   movement and confirm actions"*), así que una letra asignada a una acción **se escribirá** al nombrar y no
   disparará la acción en esa pantalla. Por eso `E`/`Q` no
   disparan `alt`/`extra` en esa caja (ver la nota bajo el mapa).
@@ -63,13 +63,13 @@ que muestran los avisos.
 | `debug_next_map` | N | — | — | Vistas de desarrollo. |
 
 > **Teclado y la caja de nombres.** `E`/`Q` son letras, así que al escribir un nombre se teclean y no disparan
-> `alt`/`extra` (el texto se procesa antes que las acciones, `naming_box.cpp:137`); esos atajos quedan solo en el
+> `alt`/`extra` (el texto se procesa antes que las acciones, `flow/options/NamingBox.cpp: NamingBox::press`); esos atajos quedan solo en el
 > mando.
 
 Los botones del mando se identifican por posición (`south`, `east`, `west`, `north`, `left_shoulder`,
 `right_shoulder`, `start`, `back`, `dpad_*`, stick). El glifo que ve el jugador (X/Cross, ○/Circle, □/Square,
 △/Triangle, A/B/X/Y, etc.) lo decide la fila de la familia en la tabla de familias de mando ([abajo](#paquetes-de-entrada)),
-que lee `packages/engine/ui/src/prompts.cpp`.
+que leen los avisos (`packages/engine/ui/src/prompts/PromptGlyphs.cpp`).
 
 ## Paquetes de entrada
 
@@ -77,7 +77,7 @@ Cada tipo de dispositivo es su propio paquete en `packages/engine/`, e `input` l
 
 | Paquete | Atiende | Contiene |
 |---|---|---|
-| [`input`](../modules/engine/input.md) | Acciones | `ActionMap`, `defaultActionMap`, los ids de acción (`dwe/input/action_ids.hpp`), los códigos de tecla, `InputState` |
+| [`input`](../modules/engine/input.md) | Acciones | `ActionMap`, `defaultActionMap`, los ids de acción (`InputActionIds.hpp`), los códigos de tecla, `InputState` |
 | [`input_keyboard_mouse`](../modules/engine/input_keyboard_mouse.md) | Teclado y ratón | Teclas y botones del ratón pulsados, dónde está el puntero y si el jugador lo movió |
 | [`input_gamepad`](../modules/engine/input_gamepad.md) | Mandos | Mandos conectados, sus botones y ejes, la zona muerta, un mando perdido, y la tabla de familias de mando |
 | `input_touch` | Pantallas táctiles | Los controles táctiles, que juegan como un mando virtual de la familia táctil |
@@ -102,7 +102,7 @@ Hay dos caminos. El mapa completo importa para entender dónde hay que tocar cua
 
 ### 1. La UI (documentos modales)
 
-`packages/engine/ui/src/ui.cpp:Ui::takeCommands` convierte las acciones `move_left/right/up/down`, `confirm`, `cancel`
+`packages/engine/ui/src/input/MenuNavigation.cpp:MenuNavigation::step` convierte las acciones `move_left/right/up/down`, `confirm`, `cancel`
 y `menu` en comandos de navegación (`up`, `down`, `left`, `right`, `confirm`, `cancel`, `menu`) y los entrega
 al documento modal que esté arriba mediante su `on_action(document, action)`. Si devuelve `true`, la UI no
 aplica la acción por defecto (mover el foco, confirmar el enfocado, volver, abrir el menú de juego).
@@ -121,7 +121,7 @@ En campo:
   directo a la página de opciones, y la cierra si ya estaba abierto en ella.
 - `cancel` (`Ctrl` en teclado, Este en mando) cierra el menú.
 
-En batalla (`content/packs/game/ui/battle/logic.lua:on_action` y `apps/game/src/play_session.cpp:pressBattle`):
+En batalla (`packages/content/packs/game/ui/battle/main.lua:on_action` y `apps/game/src/play/session/PlayInputs.cpp:pressBattle`):
 
 - `confirm` elige el comando enfocado, carga el medidor del remate mientras dura el aura (fase `charging`) y
   avanza las cajas de texto del resultado.
@@ -152,16 +152,16 @@ Cuando un cuadro pide texto (poner nombre al compañero, a una sala, una línea 
 - Select y Start van juntos arriba en el centro. No hay botón de mapa en ningún formato: tocar el minimapa abre el mapa. En el DS desaparecen Select y Start.
 - En el campo el hub (dispositivo del compañero / aceptar) va abajo a la derecha; la burbuja contextual (hablar, leer, coger) y el hub intercambian sitio, siendo el segundo justo encima del hub; Atrás sale a la izquierda del hub solo con el abanico abierto. El abanico (elogiar, regañar, dormir, mochila, compañero) se abre arriba y a la izquierda.
 - En un menú, un combate, la pesca o el título (`careShown` falso) todos los botones pasan a la fila inferior: el hub en la esquina, Atrás a su izquierda, y luego la mochila del domador (combate) o las acciones propias del menú. La pista del stick en reposo no se dibuja (taparía la barra de ayudas); el stick sigue naciendo bajo el pulgar.
-- Acciones de menú: `setMenuActions({RightShoulder, West, ...})` (hasta 3) muestra un botón por cada acción de la barra de ayudas del menú abierto que solo tenía el mando (p. ej. Actualizar en Multijugador > Buscar salas es el hombro derecho). Cada uno envía ese botón del mando virtual y solo aparece mientras el menú lo declara, nunca en el campo, un combate ni el panel DS.
-- Botones táctiles sobre un menú (el gancho): el menú abierto declara sus acciones de mando con `element:set_prompt("<acción>")` (la misma llamada que dibuja el glifo de la barra de ayudas, que deja la acción en el elemento). En cada fotograma `TouchHud` lee `Ui::promptActions()` (las visibles del documento modal superior), `input::touch::menuActionButtons(actionMap, acciones)` conserva los botones que un dedo aún no puede hacer (hombro derecho `tab_next`, hombro izquierdo `tab_previous`, oeste `extra`, norte `alt`/`menu`; nunca aceptar y cancelar, que son el hub y Atrás, ni la cruceta, Select o Start) en ese orden, y `setMenuActions` muestra hasta 3 en la hilera inferior, a la izquierda de Atrás (hombro derecho: flecha circular, hombro izquierdo: L, oeste: la cabeza del compañero, norte: el signo de menú). Un menú no necesita nada más: declara la acción con `set_prompt` y el botón aparece (Actualizar en Buscar salas, las pestañas en Ajustes).
-- El stick sobre un menú: `setMenuOpen(ui.capturesInput())` impide que un toque inicie el stick, así que toda la pantalla es del menú (responden las pestañas de la mitad izquierda de unos Ajustes a pantalla completa) y los botones de acción, al ser controles, se comprueban antes que el stick de todos modos. En el campo, un combate, la pesca y el entrenamiento el stick sigue ocupando la mitad izquierda.
+- Acciones de menú: `TouchScene::menuActions = {RightShoulder, West, ...}` (hasta 3) muestra un botón por cada acción de la barra de ayudas del menú abierto que solo tenía el mando (p. ej. Actualizar en Multijugador > Buscar salas es el hombro derecho). Cada uno envía ese botón del mando virtual y solo aparece mientras el menú lo declara, nunca en el campo, un combate ni el panel DS.
+- Botones táctiles sobre un menú (el gancho): el menú abierto declara sus acciones de mando con `element:set_prompt("<acción>")` (la misma llamada que dibuja el glifo de la barra de ayudas, que deja la acción en el elemento). En cada fotograma `TouchHud` lee `Ui::promptActions()` (las visibles del documento modal superior), `input::touch::menuActionButtons(actionMap, acciones)` conserva los botones que un dedo aún no puede hacer (hombro derecho `tab_next`, hombro izquierdo `tab_previous`, oeste `extra`, norte `alt`/`menu`; nunca aceptar y cancelar, que son el hub y Atrás, ni la cruceta, Select o Start) en ese orden, y `TouchScene::menuActions` muestra hasta 3 en la hilera inferior, a la izquierda de Atrás (hombro derecho: flecha circular, hombro izquierdo: L, oeste: la cabeza del compañero, norte: el signo de menú). Un menú no necesita nada más: declara la acción con `set_prompt` y el botón aparece (Actualizar en Buscar salas, las pestañas en Ajustes).
+- El stick sobre un menú: `TouchScene::menuOpen = ui.capturesInput()` impide que un toque inicie el stick, así que toda la pantalla es del menú (responden las pestañas de la mitad izquierda de unos Ajustes a pantalla completa) y los botones de acción, al ser controles, se comprueban antes que el stick de todos modos. En el campo, un combate, la pesca y el entrenamiento el stick sigue ocupando la mitad izquierda.
 
 ### En la app del juego
 
-`runGame` solo llama una vez por fotograma a las piezas de abajo; cada una vive en `apps/game/src` en su carpeta o
+El bucle de la app (`loop/AppLoop.cpp`) solo llama una vez por fotograma a las piezas de abajo; cada una vive en `apps/game/src` en su carpeta o
 archivo.
 
-- `touch/touch_hud.cpp` (`TouchHud`) es dueño de `TouchControls`, del dibujante de los botones y del fondo del panel DS
+- `touch_hud/icons/TouchHud.cpp` (`TouchHud`) es dueño de `TouchControls`, del dibujante de los botones y del fondo del panel DS
   (el mismo dibujante con `setFrameOnly`) y de los iconos. Antes de los eventos de la plataforma `prepare` coloca los
   botones en la ventana (en el panel DS cuando está abierto), lee la batería cada 5 s y anuncia el mando virtual una
   vez; durante los eventos toma los dedos sobre botones visibles; después `update` descarta los eventos de ratón bajo
@@ -182,10 +182,10 @@ archivo.
 - `text_input_focus.cpp` (`TextInputFocus`): el teclado del dispositivo se abre con un cuadro de nombre, sigue cerrado
   con un mando real, vuelve con un toque en el cuadro del nombre (la franja del 20% al 40% de la altura de la ventana)
   y sabe dónde está el campo en uso.
-- `device_motion.cpp`: cada sacudida desde el fotograma anterior (como mucho 4) es un `battle_charge` durante una
+- `platform/DeviceMotion.cpp`: cada sacudida desde el fotograma anterior (como mucho 4) es un `battle_charge` durante una
   batalla.
 - `ds_panel/` (`DsPanel`): ver [UI, «El formato DS»](ui.md#el-formato-ds). Las entradas de sus ajustes (`ds_select`, la
   misma pulsación que Select en un mando, y `open_dev_menu`) son una tabla de manejadores
   (`ds_panel/ds_panel_commands.cpp`) por la que pasan primero los comandos de la UI.
 
-Pruebas: `packages/engine/input_touch/tests/controls/touch_controls_layout_tests.cpp` comprueba una tabla de formas de ventana contra cada estado (campo reposo/hablar/coger/pescar/abanico abierto, menú, combate, menú con 1 y 3 acciones); la correspondencia del gancho (`menuActionButtons`), que sobre un menú el stick no arranca y las pestañas de la mitad izquierda responden, que cada botón de acción responde ahí y que Atrás conserva el alcance de un dedo libre de todo otro botón en los estados abanico, menú y combate, en las formas cubierta, interior y vertical.
+Pruebas: `packages/engine/input_touch/tests/controls/TouchLayoutTests.cpp` y `TouchPressTests.cpp` comprueba una tabla de formas de ventana contra cada estado (campo reposo/hablar/coger/pescar/abanico abierto, menú, combate, menú con 1 y 3 acciones); la correspondencia del gancho (`menuActionButtons`), que sobre un menú el stick no arranca y las pestañas de la mitad izquierda responden, que cada botón de acción responde ahí y que Atrás conserva el alcance de un dedo libre de todo otro botón en los estados abanico, menú y combate, en las formas cubierta, interior y vertical.

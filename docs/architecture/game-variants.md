@@ -23,7 +23,7 @@ their [ruleset](rulesets.md) and the player's options as always, and the variant
 game offers and which options stay at the original's value while one of its games is played.
 
 ```yaml
-# content/packs/game/modes/classic/mode.yaml
+# packages/content/packs/game/modes/classic/mode.yaml
 id: classic
 name: modes.classic_name
 description: modes.classic_description
@@ -83,8 +83,8 @@ cells come from the dw1horizon mod (MIT, credited in [assets](../legal/assets.md
 | Bug in the original | What dwe does | Where |
 |---|---|---|
 | 268 collision cells in 73 maps are wrong: open cells inside rocks, walls and furniture, pockets the player's body cannot leave, a factory exit trigger that covers only part of its edge, broken stones that stay solid | The game pack's table `field/collision_fixes.yaml` sets each cell on top of the disc's collision, only where the disc holds the value the table expects; any other value is logged and left alone; `dwx validate`'s reach audit finds the rest and proves every arrival and exit stays reachable | [game](../modules/apps/game.md#collision-fixes), `packages/game/field`, `apps/dwx` |
-| Five arrivals (ogre02, koda00, mgen01, mgen04, mgen09, exit 1) stand inside the body square of a character that talks on touch, so its section starts as the player arrives | The arrival moves just clear of the square in each map's `patch.yaml` | `content/packs/game/map/{ogre02,koda00,mgen01,mgen04,mgen09}` |
-| The restaurant's counter (ROOM05A and ROOM05B) is drawn in front of the order cells behind it: its depth is 10657, nearer than theirs | The counter sprite's `z` moves to 1255 in each map's `patch.yaml`, so it sorts behind them | `content/packs/game/map/room05a`, `room05b` |
+| Five arrivals (ogre02, koda00, mgen01, mgen04, mgen09, exit 1) stand inside the body square of a character that talks on touch, so its section starts as the player arrives | The arrival moves just clear of the square in each map's `patch.yaml` | `packages/content/packs/game/map/{ogre02,koda00,mgen01,mgen04,mgen09}` |
+| The restaurant's counter (ROOM05A and ROOM05B) is drawn in front of the order cells behind it: its depth is 10657, nearer than theirs | The counter sprite's `z` moves to 1255 in each map's `patch.yaml`, so it sorts behind them | `packages/content/packs/game/map/room05a`, `room05b` |
 | Curling: two stones that overlap while moving apart get no push, so the last substep reruns for ever and the game hangs | The separation loops and the reruns are capped, and a hit exchanges the stones' motion along the line between their centres | [curling](../modules/game/curling.md) |
 | A scripted walk ends only in its point's cell; a point a few units from the cell's edge, like the File City steps' transport, can make every step overshoot the cell and the player turns in place for ever | A walk that would step past its point without entering the cell stops on the point, which also ends the six other stalls dw1horizon found (Freezeland, Lava Cave, Leomon's cave, Native Forest, Toy Mansion, File City) and any point of a cell; `dwx validate` warns about a mod's walk of the player to a point closer than half a step to its cell's edge | `packages/game/story`, `apps/dwx` |
 | A battle's loot can land inside a wall or a pocket the player cannot reach | The drop moves to the nearest cell toward the player with room to stand | `packages/game/field` (`dropCell`) |
@@ -98,7 +98,7 @@ cells come from the dw1horizon mod (MIT, credited in [assets](../legal/assets.md
 | The Ice Sanctuary's white force and the Grey Lord's Mansion gate let in only a partner of one attribute, even after their guardian (Angemon, trigger 220; Myotismon, trigger 266) lives in the city; with every species a partner that shuts players out for nothing | Once the guardian joined, any partner goes through | `story/patches/attribute_door_088.lua`, `attribute_door_035.lua` |
 | The Drill Tunnel's dirt pile (tunn05): its cells stay blocked once the pile is too small to draw (an invisible wall until the next map), and since its size is never saved, a reload after the digging is done shows the full pile again | The field opens the pile's cells to the map's own values when the pile is under size 6 (`Field::openCells`), and once variable 18 reaches 10 the entry takes the pile away first (routine 263) | `apps/game` (`field_story_props`), `story/patches/dirt_pile_029.lua` |
 | Loading or waking held a due evolution | `partner_impl.c: tickConditions` returned before the evolution checks during the protected hour after loading or waking (`IMMORTAL_HOUR == HOUR`), so a partner due to evolve waited up to an hour after every load | Fixed: that hour still guards against death and sickness, but a due evolution happens at once (`EvolutionAdapter::tick`) |
-| The battle's end box stood still until a press | `battle_hud.c: BTL_tickBattleEndText` typed two letters of a drop, an injury or a learned technique and then waited for confirm or cancel with no prompt, so the box looked frozen | Fixed in the battle screen: the text types on by itself and after each row's wait, a press only hurries it, and a confirm prompt shows while it waits (`ui/battle/logic.lua`, see [battle](../modules/game/battle.md)) |
+| The battle's end box stood still until a press | `battle_hud.c: BTL_tickBattleEndText` typed two letters of a drop, an injury or a learned technique and then waited for confirm or cancel with no prompt, so the box looked frozen | Fixed in the battle screen: the text types on by itself and after each row's wait, a press only hurries it, and a confirm prompt shows while it waits (`ui/battle/`, see [battle](../modules/game/battle.md)) |
 | A fighter back up from a squash keeps the tired stance | The squash shows the weak (tired) stance whatever the HP, and `btl.c: handleBattleIdle` keeps whichever stance is on show, so a healthy fighter stayed tired until its next action | Fixed: once restored, a fighter takes the stance its HP calls for (`updateShownClip`) |
 
 The first partner starting with less lifetime than later partners is the original's data, not a bug, and stays as it
@@ -203,18 +203,18 @@ The variant logic is deliberately thin: it lives at the edges of the game, not i
 
 | Layer | Where | What it owns |
 |---|---|---|
-| Rules and data | `content/packs/game/modes/<id>/mode.yaml`, `content/schemas/mode.schema.json` | Which rulesets a mode admits, its default ruleset, its position in the list and its fixed options. No code per mode |
+| Rules and data | `packages/content/packs/game/modes/<id>/mode.yaml`, `packages/content/schemas/mode.schema.json` | Which rulesets a mode admits, its default ruleset, its position in the list and its fixed options. No code per mode |
 | Mode catalog | `packages/game/modes` (`ModeCatalog`, `parseGameMode`) | Reads and validates manifests, checks that every ruleset exists and sorts the list. A broken mode is skipped and logged |
 | New game | `apps/game` (`title_screen`, `NewGameModes`) | Asks the mode at new-save creation: that choice defines the save type and replaces hidden-content activation; the legacy rules screen still needs to be folded into it (task 10) |
 | Play session | `apps/game` (`PlaySession`, `ModeOptions`) | Applies the mode's pins over the player's settings, publishes them as locked, refuses changes and restores the player's values on exit |
 | Saves | `packages/session`, `packages/game/save` | Writes the mode in the `mode` section and in the format-4 summary; migrates older files. `save` knows no variant names |
-| Co-op | `apps/game` (`coop_*`, `online_rooms`) | Compares the guest's save with the host's mode and decides which progress may go home |
+| Co-op | `apps/game` (`coop/`, `online/rooms/`) | Compares the guest's save with the host's mode and decides which progress may go home |
 | Systems | `packages/game/*` (field, care, battle, evolution, story, shop...) and `packages/engine/*` | Read their ruleset and their settings as always; they never ask which variant is active |
 
 Content is organized by what it is, not by variant:
 
 ```text
-content/packs/game/
+packages/content/packs/game/
 ├─ modes/classic/mode.yaml      # original only, five pinned options
 ├─ modes/folder/mode.yaml       # six rulesets, no pins
 ├─ rules/original/...           # shared rules, including the approved deviations
@@ -259,11 +259,11 @@ an expansion would be felt; they are ordered by dependency.
 | # | Current system | Limit | Refactor |
 |---|---|---|---|
 | 1 | `FixableOptions` and `ModeOptions::withPins` (`apps/game/src/mode_options.hpp`) | The options a mode may pin are a C++ array and their values are checked with a YAML round-trip through the settings parser; a new fixable option needs code | Give each setting its own fixability and value-domain metadata (schema or declaration) and validate pins once against it. The mode manifest stays the only description of a variant |
-| 2 | Pack manifest (`content/schemas/pack.schema.json`) | A pack cannot declare which modes it plays in, so an expansion aimed at Folder Mode is still mounted in a Classic Enhanced game | Add an optional mode compatibility list to `pack.yaml`, resolve it with the pack's `dependencies` and hide a pack whose modes do not include the save's variant |
-| 3 | Room directory and co-op lobby (`apps/game/src/online_rooms.cpp`) | The host's variant is only known from the save after joining, so the room list cannot show it | Carry the mode id in the room's directory entry and in the join request, and check compatibility before joining. This is a protocol change ([co-op](multiplayer.md)) |
-| 4 | `currentModeId` and `ModeNotMounted` (`packages/game/modes`, `apps/game/src/play_session.cpp`) | A missing, legacy or now-unmounted mode silently becomes Folder Mode with no options fixed: right for old saves, indistinguishable from a typo or a removed mod | Log the reason for the fallback and offer a one-way Classic Enhanced → Folder Mode conversion on the slot list; keep the load itself permissive |
+| 2 | Pack manifest (`packages/content/schemas/pack.schema.json`) | A pack cannot declare which modes it plays in, so an expansion aimed at Folder Mode is still mounted in a Classic Enhanced game | Add an optional mode compatibility list to `pack.yaml`, resolve it with the pack's `dependencies` and hide a pack whose modes do not include the save's variant |
+| 3 | Room directory and co-op lobby (`apps/game/src/online/rooms/`) | The host's variant is only known from the save after joining, so the room list cannot show it | Carry the mode id in the room's directory entry and in the join request, and check compatibility before joining. This is a protocol change ([co-op](multiplayer.md)) |
+| 4 | `currentModeId` and `ModeNotMounted` (`packages/game/modes`, `apps/game/src/play/session/PlaySettings.cpp`) | A missing, legacy or now-unmounted mode silently becomes Folder Mode with no options fixed: right for old saves, indistinguishable from a typo or a removed mod | Log the reason for the fallback and offer a one-way Classic Enhanced → Folder Mode conversion on the slot list; keep the load itself permissive |
 | 5 | `ShownModes` (`apps/game/src/new_game_mode.hpp`) and the command line | The list shows only the first six modes and there is no `--mode` switch: enough for two, not for a catalog of variants | Paginate the list and add `--mode` for routes and tests, keeping Folder Mode as the default when the title is skipped |
-| 6 | Graphics and interface options (`apps/game/src/graphics_options.hpp` and the skins) | They are applied outside a game's settings, so a mode cannot pin them | Put their values under the same option metadata as the game's options, then allow pins when the manifest's value domain covers them |
+| 6 | Graphics and interface options (`packages/field_scene/src/GraphicsOptions.hpp` and the skins) | They are applied outside a game's settings, so a mode cannot pin them | Put their values under the same option metadata as the game's options, then allow pins when the manifest's value domain covers them |
 | 7 | Mode manifest (`GameMode`) and session mounting | A mode chooses rulesets and pins, not which systems run: an arena still mounts the story's field and care systems (#118) | Extend the manifest with the systems a game activates and have the session mount that set. Keep the key optional so today's modes do not change |
 | 8 | New-game rules screen (`ui/new_game_rules`) | It still asks to activate hidden content after the mode has been chosen, so the mode selector does not yet replace that step | Fold hidden-content activation into the mode choice; keep at most the Folder Mode ruleset pick, and write the chosen mode to the first save |
 

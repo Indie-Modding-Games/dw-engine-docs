@@ -80,8 +80,8 @@ The functions in `clip_sampling.hpp` are pure and the `AnimationPlayer` uses the
 
 ## Player and partner
 
-The data is in the `game` package (`content/packs/game/models/`, schema
-[`character_model.schema.json`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/character_model.schema.json)):
+The data is in the `game` package (`packages/content/packs/game/models/`, schema
+[`character_model.schema.json`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/character_model.schema.json)):
 
 ```yaml
 model: digimon/boys/model
@@ -101,7 +101,7 @@ The field asks for animations by name (`idle`, `walk`, `run`) and `CharacterMode
 
 The partner's ids are the same for any Digimon: changing partner is changing `model`. This is what the game does when
 the partner changes species (evolution, virus form or rebirth, and when loading a save):
-`FieldScene::showPartnerSpecies` draws it with `digimon/<species>/model` from the base package and the animations of
+`SpeciesModels::showPartnerSpecies` draws it with `digimon/<species>/model` from the base package and the animations of
 `models/partner` (see the [apps/game page](../modules/apps/game.md)).
 
 In the original, movement comes from the animation (root motion). Measured on the extracted models (checked by the
@@ -117,7 +117,7 @@ In the original, movement comes from the animation (root motion). Measured on th
 The player runs by default and walks with a held button: this is the original's behavior.
 
 **With the field.** `packages/game/field` moves the entities with their own speeds
-(`content/packs/game/field/rules.yaml`, the same models: `digimon/boys/model` and `digimon/agum/model`) and leaves a
+(`packages/content/packs/game/field/rules.yaml`, the same models: `digimon/boys/model` and `digimon/agum/model`) and leaves a
 `scene::AnimationIntent` on each one. `scene::motionName(intent.motion)` gives `idle`, `walk` or `run`, the names in
 these YAML files, so the clip is `clipOf(motionName(motion))`: `models/tamer` for the entity with `PlayerTag` and
 `models/partner` for the one with `PartnerTag`. So that the feet do not slide, the clip goes at
@@ -185,7 +185,7 @@ player.advance(seconds);
 
 ## Model viewer
 
-`scripts/dev.sh run --content <extracted content> --model-viewer [id...]` mounts the content's packages plus the
+`packages/tooling/dev.sh run --content <extracted content> --model-viewer [id...]` mounts the content's packages plus the
 `game` package and lines up each character (by default `models/tamer` and `models/partner`), once per animation, in
 place (without root motion), with a rotating camera. It adapts to any window size. It puts the opaque drawer and then
 the semitransparent one in `FrameDesc::scene`, calls `clear()` before submitting each frame and logs how long each

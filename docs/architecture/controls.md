@@ -26,7 +26,7 @@ In addition, two practical rules for the keyboard:
   neighbors (`Q` `E` `R` `F` `C` `V` `X` `Z`, `Tab`, `Space`, `Shift`, `Ctrl`), not on function rows or on document
   navigation keys (`Home`, `End`, `Delete`, `PageUp`).
 - **Careful with keys that type text.** The action map uses single keys, with no modifiers. The name box
-  (`naming_box.cpp`) processes the text **before** the actions (`line 137`: *"its keys are also the
+  (`flow/options/NamingBox.cpp`) processes the text **before** the actions (`NamingBox::press`: *"its keys are also the
   movement and confirm actions"*), so a letter assigned to an action **will be typed** when naming and
   will not trigger the action on that screen. That is why `E`/`Q` do not
   trigger `alt`/`extra` in that box (see the note under the map).
@@ -63,13 +63,13 @@ one the prompts show.
 | `debug_next_map` | N | — | — | Development views. |
 
 > **Keyboard and the name box.** `E`/`Q` are letters, so when typing a name they are typed and do not trigger
-> `alt`/`extra` (the text is processed before the actions, `naming_box.cpp:137`); those shortcuts remain on the
+> `alt`/`extra` (the text is processed before the actions, `flow/options/NamingBox.cpp: NamingBox::press`); those shortcuts remain on the
 > gamepad only.
 
 Gamepad buttons are identified by position (`south`, `east`, `west`, `north`, `left_shoulder`,
 `right_shoulder`, `start`, `back`, `dpad_*`, stick). The glyph the player sees (X/Cross, ○/Circle, □/Square,
 △/Triangle, A/B/X/Y, etc.) is decided by the family's row in the gamepad family table ([below](#input-packages)),
-which `packages/engine/ui/src/prompts.cpp` reads.
+which the prompts read (`packages/engine/ui/src/prompts/PromptGlyphs.cpp`).
 
 ## Input packages
 
@@ -77,7 +77,7 @@ Each kind of device is its own package under `packages/engine/`, and `input` put
 
 | Package | Handles | Owns |
 |---|---|---|
-| [`input`](../modules/engine/input.md) | Actions | `ActionMap`, `defaultActionMap`, the action ids (`dwe/input/action_ids.hpp`), the key codes, `InputState` |
+| [`input`](../modules/engine/input.md) | Actions | `ActionMap`, `defaultActionMap`, the action ids (`InputActionIds.hpp`), the key codes, `InputState` |
 | [`input_keyboard_mouse`](../modules/engine/input_keyboard_mouse.md) | Keyboard and mouse | Keys and mouse buttons held, the pointer's place and whether the player moved it |
 | [`input_gamepad`](../modules/engine/input_gamepad.md) | Gamepads | Connected pads, their buttons and axes, the deadzone, a lost pad, and the gamepad family table |
 | `input_touch` | Touch screens | The touch controls, which play as a virtual gamepad of the touch family |
@@ -102,7 +102,7 @@ There are two paths. The full map matters for understanding where to make change
 
 ### 1. The UI (modal documents)
 
-`packages/engine/ui/src/ui.cpp:Ui::takeCommands` converts the actions `move_left/right/up/down`, `confirm`, `cancel`
+`packages/engine/ui/src/input/MenuNavigation.cpp:MenuNavigation::step` converts the actions `move_left/right/up/down`, `confirm`, `cancel`
 and `menu` into navigation commands (`up`, `down`, `left`, `right`, `confirm`, `cancel`, `menu`) and delivers them
 to the modal document on top through its `on_action(document, action)`. If it returns `true`, the UI does not
 apply the default action (move focus, confirm the focused element, go back, open the game menu).
@@ -121,7 +121,7 @@ In the field:
   directly to the options page, and closes it if it was already open on it.
 - `cancel` (`Ctrl` on the keyboard, East on the gamepad) closes the menu.
 
-In battle (`content/packs/game/ui/battle/logic.lua:on_action` and `apps/game/src/play_session.cpp:pressBattle`):
+In battle (`packages/content/packs/game/ui/battle/main.lua:on_action` and `apps/game/src/play/session/PlayInputs.cpp:pressBattle`):
 
 - `confirm` chooses the focused command, charges the finisher meter while the aura lasts (`charging` phase) and
   advances the result text boxes.
@@ -152,15 +152,15 @@ When a box takes text (naming the partner, a room, a chat line) the game asks fo
 - Select and Start sit together at the top's middle. There is no map button in any format: touching the minimap opens the map. In the DS format Select and Start are gone.
 - In the field the hub (partner's device / confirm) sits low on the right; the contextual bubble (talk, read, take) and the hub trade places, the second place being right above the hub; Back shows at the hub's left only with the fan open. The fan (praise, scold, sleep, bag, partner) opens up and to the left.
 - Over a menu, a fight, fishing or a title (`careShown` false) every button moves to the window's bottom row: the hub in the corner, Back at its left, then the tamer's bag (fight) or the menu's own actions further left. The stick's resting hint is not drawn there (it would cover the menu's help bar); the stick still starts under the thumb.
-- Menu actions: `setMenuActions({RightShoulder, West, ...})` (up to 3) shows one button per action the open menu's help bar has that only a pad could do (for example Refresh in Multiplayer > Search rooms is the right shoulder). Each sends that button of the virtual pad and shows only while the menu declares it, never in the field, a fight or the DS panel.
-- Touch buttons over a menu (the hook): the open menu declares its pad actions with `element:set_prompt("<action>")` (the same call that draws the help bar's glyph, which leaves the action on the element). Each frame `TouchHud` reads `Ui::promptActions()` (the visible ones of the top modal document), `input::touch::menuActionButtons(actionMap, actions)` keeps the buttons a finger cannot already do (right shoulder `tab_next`, left shoulder `tab_previous`, west `extra`, north `alt`/`menu`; never confirm and cancel, which are the hub and Back, nor the d-pad, Select or Start) in that order, and `setMenuActions` shows up to 3 in the bottom row, left of Back (right shoulder: circling arrow, left shoulder: L, west: the partner's head, north: the menu sign). A menu needs nothing else: declare the action with `set_prompt` and the button appears (Refresh in Search rooms, the tabs in Settings).
-- The stick over a menu: `setMenuOpen(ui.capturesInput())` stops a touch from starting the stick, so the whole screen is the menu's (the tabs on the left half of a full-screen Settings answer) and the action buttons, being controls, are tested before the stick anyway. In the field, a fight, fishing and training the stick still takes the left half.
+- Menu actions: `TouchScene::menuActions = {RightShoulder, West, ...}` (up to 3) shows one button per action the open menu's help bar has that only a pad could do (for example Refresh in Multiplayer > Search rooms is the right shoulder). Each sends that button of the virtual pad and shows only while the menu declares it, never in the field, a fight or the DS panel.
+- Touch buttons over a menu (the hook): the open menu declares its pad actions with `element:set_prompt("<action>")` (the same call that draws the help bar's glyph, which leaves the action on the element). Each frame `TouchHud` reads `Ui::promptActions()` (the visible ones of the top modal document), `input::touch::menuActionButtons(actionMap, actions)` keeps the buttons a finger cannot already do (right shoulder `tab_next`, left shoulder `tab_previous`, west `extra`, north `alt`/`menu`; never confirm and cancel, which are the hub and Back, nor the d-pad, Select or Start) in that order, and `TouchScene::menuActions` shows up to 3 in the bottom row, left of Back (right shoulder: circling arrow, left shoulder: L, west: the partner's head, north: the menu sign). A menu needs nothing else: declare the action with `set_prompt` and the button appears (Refresh in Search rooms, the tabs in Settings).
+- The stick over a menu: `TouchScene::menuOpen = ui.capturesInput()` stops a touch from starting the stick, so the whole screen is the menu's (the tabs on the left half of a full-screen Settings answer) and the action buttons, being controls, are tested before the stick anyway. In the field, a fight, fishing and training the stick still takes the left half.
 
 ### In the game app
 
-`runGame` only calls the pieces below once a frame; each lives in `apps/game/src` with its own folder or file.
+The app's loop (`loop/AppLoop.cpp`) only calls the pieces below once a frame; each lives in `apps/game/src` with its own folder or file.
 
-- `touch/touch_hud.cpp` (`TouchHud`) owns `TouchControls`, the buttons' drawer and the DS panel's ground drawer (the
+- `touch_hud/icons/TouchHud.cpp` (`TouchHud`) owns `TouchControls`, the buttons' drawer and the DS panel's ground drawer (the
   same drawer with `setFrameOnly`), and the icons. Before the platform's events `prepare` places the buttons in the
   window (in the DS panel when it is open), reads the battery every 5 s and announces the virtual pad once; during the
   events it takes the fingers on shown buttons; after them `update` drops the mouse events under a held button,
@@ -179,9 +179,9 @@ When a box takes text (naming the partner, a room, a chat line) the game asks fo
 - `text_input_focus.cpp` (`TextInputFocus`): the device's keyboard opens with a naming box, stays closed with a real
   gamepad, comes back with a touch on the name's box (the band from 20% to 40% of the window's height) and is told
   where the field in use is.
-- `device_motion.cpp`: each shake since the last frame (at most 4) is one `battle_charge` while a battle is on.
+- `platform/DeviceMotion.cpp`: each shake since the last frame (at most 4) is one `battle_charge` while a battle is on.
 - `ds_panel/` (`DsPanel`): see [UI, «The DS format»](ui.md#the-ds-format). Its settings' entries (`ds_select`, the
   same press as Select on a pad, and `open_dev_menu`) are a table of handlers (`ds_panel/ds_panel_commands.cpp`)
   the UI commands go through first.
 
-Tests: `packages/engine/input_touch/tests/controls/touch_controls_layout_tests.cpp` checks a table of window shapes against every state (field idle/talk/take/fish/fan open, menu, fight, menu with 1 and 3 actions); the hook's mapping (`menuActionButtons`), that over a menu the stick does not start and the tabs on the left half answer, that every action button answers there, and that Back keeps a finger's reach clear of every other button in the fan, menu and fight states, in the cover, inner and upright shapes.
+Tests: `packages/engine/input_touch/tests/controls/TouchLayoutTests.cpp` and `TouchPressTests.cpp` checks a table of window shapes against every state (field idle/talk/take/fish/fan open, menu, fight, menu with 1 and 3 actions); the hook's mapping (`menuActionButtons`), that over a menu the stick does not start and the tabs on the left half answer, that every action button answers there, and that Back keeps a finger's reach clear of every other button in the fan, menu and fight states, in the cover, inner and upright shapes.

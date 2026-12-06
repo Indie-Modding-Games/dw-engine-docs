@@ -59,7 +59,7 @@ Seguimos el marco [Diátaxis](https://diataxis.fr/), que separa los documentos s
 | Tipo | Para qué | Carpeta |
 |---|---|---|
 | Tutorial | Aprender desde cero | [`getting-started/`](getting-started/setup.md) |
-| Guía práctica | Hacer una tarea concreta | `guides/`: el [visor de assets](guides/asset-viewer.md), la [prueba vertical](guides/vertical-slice.md), [pasar el gate](guides/gate.md), las [simulaciones](guides/simulations.md), la [traza de estado](guides/state-trace.md) para comparar con el original, la [comprobación del entrenamiento](guides/check-training.md), el [control remoto](guides/remote-control.md) del juego en marcha, la [beta para Linux](guides/beta-linux.md), la [beta para Windows y macOS](guides/beta-windows-macos.md), los [complementos del lanzador](guides/launcher-addons.md), las [imágenes personalizadas](guides/custom-images.md), [cómo funcionan las evoluciones](guides/evolutions.md) y [traducir los textos del original](guides/translate.md), con sus glosarios: [Español](guides/spanish-glossary.md), [Deutsch](guides/de-glossary.md), [Français](guides/fr-glossary.md), [Português (Brasil)](guides/pt-glossary.md), [Русский](guides/ru-glossary.md), [简体中文](guides/zh-glossary.md), [한국어](guides/ko-glossary.md), [日本語](guides/ja-glossary.md) |
+| Guía práctica | Hacer una tarea concreta | `guides/`: el [visor de assets](guides/asset-viewer.md), la [prueba vertical](guides/vertical-slice.md), [pasar el gate](guides/gate.md), las [simulaciones](guides/simulations.md), el [presupuesto de rendimiento](guides/perf-budget.md), la [traza de estado](guides/state-trace.md) para comparar con el original, la [comprobación del entrenamiento](guides/check-training.md), el [control remoto](guides/remote-control.md) del juego en marcha, la [beta para Linux](guides/beta-linux.md), la [beta para Windows y macOS](guides/beta-windows-macos.md), los [complementos del lanzador](guides/launcher-addons.md), las [imágenes personalizadas](guides/custom-images.md), [cómo funcionan las evoluciones](guides/evolutions.md) y [traducir los textos del original](guides/translate.md), con sus glosarios: [Español](guides/spanish-glossary.md), [Deutsch](guides/de-glossary.md), [Français](guides/fr-glossary.md), [Português (Brasil)](guides/pt-glossary.md), [Русский](guides/ru-glossary.md), [简体中文](guides/zh-glossary.md), [한국어](guides/ko-glossary.md), [日本語](guides/ja-glossary.md) |
 | Referencia | Consultar un detalle exacto | [`reference/`](reference/index.md) (el original y la [cobertura del port](reference/port-coverage.md)), [`packages/formats/`](formats/index.md) (los formatos del disco), [`modules/`](modules/index.md) (la API de cada módulo), `modding/` |
 | Explicación | Entender por qué es así | [`architecture/`](architecture/overview.md), [`adr/`](adr/index.md) |
 
@@ -69,15 +69,15 @@ Además: `conventions/` (normas del equipo: [código](conventions/code.md), [com
 
 ## Normas
 
-- Toda la documentación vive en `docs/` y forma este sitio (VitePress). Cada módulo tiene su página en
+- Toda la documentación vive en `apps/docs/` y forma este sitio (VitePress). Cada módulo tiene su página en
   [`modules/`](modules/index.md); el README junto a su código es corto y enlaza a ella. Las herramientas que no son
   parte del motor (`apps/studio`, `apps/beta-gateway`, `apps/versus-signal`, `apps/mapper`) guardan un README más largo
   con los pasos para usarlas o desplegarlas.
-- Markdown, una idea por sección y frases cortas, en inglés. `docs/es/` tiene la traducción al español, con los mismos
+- Markdown, una idea por sección y frases cortas, en inglés. `apps/docs/es/` tiene la traducción al español, con los mismos
   nombres de fichero y títulos.
 - Los diagramas van en [Mermaid](https://mermaid.js.org/), como texto: el sitio y GitHub los dibujan y se revisan en
   los PR.
 - Un ADR aceptado no se reescribe: se sustituye con otro nuevo.
-- `scripts/dev.sh docs` construye el sitio y falla con un enlace roto; `scripts/dev.sh check-full` lo pasa, y un pull
-  request que cambia `docs/` lo construye también (sin publicarlo). `scripts/dev.sh docs-dev` lo sirve en local mientras
+- `packages/tooling/dev.sh docs` construye el sitio y falla con un enlace roto; `packages/tooling/dev.sh check-full` lo pasa, y un pull
+  request que cambia `apps/docs/` lo construye también (sin publicarlo). `packages/tooling/dev.sh docs-dev` lo sirve en local mientras
   escribes.

@@ -1,12 +1,12 @@
 # Editar menús
 
-Los menús y el HUD son documentos de RmlUi en el paquete `game` (`content/packs/game/ui/`). Se editan como texto y,
+Los menús y el HUD son documentos de RmlUi en el paquete `game` (`packages/content/packs/game/ui/`). Se editan como texto y,
 en un build de desarrollo, el juego los recarga solo al guardarlos. Arquitectura en [ui.md](../architecture/ui.md).
 
 ## Dónde está cada cosa
 
 ```
-content/packs/game/ui/
+packages/content/packs/game/ui/
   common/base.rcss           la estructura común, igual en todos los aspectos: display, tamaño, navegación
   common/ui_skin_choice.lua  la fila «Aspecto de la interfaz» de las opciones
   skins/modern/skin.yaml     el aspecto moderno: qué hojas pone sobre cada pantalla
@@ -16,17 +16,17 @@ content/packs/game/ui/
                              (imágenes del disco por asset id y paleta) y document_classes
   skins/original/<pantalla>/style.rcss
   fonts/                     fuentes (.ttf/.otf) y sus licencias; se cargan todas. original_look.yaml
-                             describe la familia original-look (ver docs/architecture/ui.md)
+                             describe la familia original-look (ver apps/docs/architecture/ui.md)
   pause_menu/document.rml    el menú de pausa
   pause_menu/structure.rcss  su comportamiento en todos los aspectos: las listas dan la vuelta
-  pause_menu/logic.lua
+  pause_menu/main.lua        sus puntos de entrada; tabs.lua, options.lua, chart/... tienen el resto
   sleep_menu/                el menú de dormir (dormir, o guardar y dormir)
   save_slots/, dialog/       la lista de ranuras de la portada y el diálogo de guardar
   hud/document.rml           el HUD con el minimapa
   hud/presenter.lua          qué enseña el HUD (de los datos del juego)
   hud/view.lua               cómo lo dibuja
   ui_sounds.yaml             qué sonido toca cada aviso de los menús (mover, confirmar, cancelar): un banco de
-                             sound/ y un sonido de él (ver docs/architecture/audio.md)
+                             sound/ y un sonido de él (ver apps/docs/architecture/audio.md)
 ```
 
 Cada documento va en su carpeta porque los ficheros se leen por asset id, que es la ruta sin extensión:
@@ -42,7 +42,7 @@ cambiar de aspecto.
 Las hojas de sprites de un aspecto nombran imágenes del paquete base por su asset id (`texture/etcdat/system_w`), su
 paleta y su tamaño en el original (`original_size`); si un paquete de capa remaster trae la misma imagen más grande
 (su `_meta.yaml` dice `scale`), el aspecto la usa sin cambiar nada y se ve más nítida. Así llegan las del aspecto
-original: `dwx extract` las agranda ×4 con la receta incluida `content/enhance/ui_original.recipe.yaml`. Una hoja
+original: `dwx extract` las agranda ×4 con la receta incluida `packages/content/enhance/ui_original.recipe.yaml`. Una hoja
 con `upscale: smooth` (las dos de la portada) se dibuja en cambio suavizada por el reescalador de texturas de los
 modelos (`render::upscaleRgba`, el alfa interpolado como un color, así el borde recortado no hace escalones), desde
 los píxeles del original hasta 2560 de ancho, cuando el filtro de texturas del jugador es «reescalado»; con los otros
@@ -82,12 +82,19 @@ propio del documento, en el sandbox de la UI (sin ficheros, ni `os`, ni cargar c
 Lua y ven `event`, `element` y `document`:
 
 ```xml
-<button id="quit" onclick="ui.send('quit')" text-key="pause_menu.quit"></button>
+<button id="quit" onclick="ui.send(commands.Quit)" text-key="pause_menu.quit"></button>
 <button id="open-options" onclick="open_page(document, 'options')" text-key="pause_menu.options"></button>
 ```
 
+Una pantalla larga reparte su lógica en ficheros de su carpeta (`pause_menu/`, `battle/`, `partner_menu/`). Cada
+fichero define una tabla con el nombre de la pantalla y del fichero (`pause_chart_layout` para
+`pause_menu/chart/layout.lua`), y `.luacheckrc` la declara. El documento los lista con `<script src>` antes de
+`main.lua`, que conserva las funciones que el documento y el juego llaman por su nombre (`on_show`, `on_action`, los
+manejadores de su marcado). Todos corren en el entorno del documento, así que un fichero llega a otro por su tabla. Lo
+que comparten dos pantallas va en `common/` (`common/battle/widgets.lua` para el combate y el HUD del versus).
+
 Un documento no lleva texto escrito: el atributo `text-key` pone el texto de esa clave en el idioma del juego, al
-cargar y al cambiar de idioma. Las claves están en `content/packs/game/localization/<idioma>/` y cada una tiene que
+cargar y al cambiar de idioma. Las claves están en `packages/content/packs/game/localization/<idioma>/` y cada una tiene que
 estar en inglés y en español ([localización](../architecture/localization.md#añadir-un-texto)).
 
 El documento puede definir estas funciones, que la UI llama con el documento como primer argumento:
@@ -141,9 +148,9 @@ etiquetas siempre dicen la verdad (por ejemplo, si la pantalla completa no se pu
 
 ## Probar
 
-- `scripts/dev.sh run -- --ui-demo --content <contenido extraído>` abre la demo de la UI con el minimapa de un mapa
+- `packages/tooling/dev.sh run -- --ui-demo --content <contenido extraído>` abre la demo de la UI con el minimapa de un mapa
   (`--map <id>`) y un jugador que pasea; la acción `menu` (Tab, botón norte) abre el menú. Editar y guardar un `.rml`,
-  `.rcss` o `.lua` de `content/packs/game/ui/` lo recarga al momento.
+  `.rcss` o `.lua` de `packages/content/packs/game/ui/` lo recarga al momento.
 - Los errores de RML, RCSS y Lua salen en el log con el fichero y la línea.
 - `dwe_ui_tests` recorre el menú de pausa con teclado, mando y ratón; si se cambian los ids de sus elementos hay que
   actualizar sus tests.

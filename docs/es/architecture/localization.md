@@ -7,7 +7,7 @@ cambia sin reiniciar.
 ## Dónde vive
 
 `packages/engine/localization`, en la capa de **sistemas**, junto a `assets`, del que depende (y de `core`). La lectura y la
-comprobación de las tablas (`dwe/assets/text_table.hpp`) están en `assets`.
+comprobación de las tablas (`TextTable.hpp`) están en `assets`.
 
 - Tiene que estar por debajo de `ui` y `script` (servicios), que la usan, y al alcance de `packages/game/*`, que podrá pedir
   textos sin conocer la UI. Por eso no puede ser un servicio.
@@ -22,7 +22,7 @@ comprobación de las tablas (`dwe/assets/text_table.hpp`) están en `assets`.
 
 | Carpeta | Qué tiene | Quién la escribe |
 |---|---|---|
-| `localization/<idioma>/<área>.yaml` | Los textos del motor: menús, HUD, avisos de botones, mensajes de guardado | El equipo (`content/packs/game`), en `en` y `es` |
+| `localization/<idioma>/<área>.yaml` | Los textos del motor: menús, HUD, avisos de botones, mensajes de guardado | El equipo (`packages/content/packs/game`), en `en` y `es` |
 | `text/<idioma>/<fuente>.yaml` | El texto del juego original: nombres de mapas, técnicas, objetos, mensajes | `dwx extract` el inglés (paquete base); las traducciones van en un paquete de traducción |
 
 Las dos usan el mismo formato: un mapping plano de clave a texto, sin metadatos.
@@ -85,7 +85,7 @@ puede cambiar entre idiomas sin tocar el código.
 
 Un script de la UI escribe un texto en mayúsculas con `ui.upper` (y en minúsculas con `ui.lower`), porque el
 `string.upper` de Lua solo conoce ASCII. Cubren el latín con sus tildes (Latin-1 y Latin Extended-A), el griego y el
-cirílico (`dwe/localization/text_case.hpp`); ß pasa a SS, y el chino, el japonés, el coreano, los signos y los bytes
+cirílico (`LocalizationTextCase.hpp`); ß pasa a SS, y el chino, el japonés, el coreano, los signos y los bytes
 que no son UTF-8 válido quedan como están.
 
 ## Cómo se pide un texto
@@ -99,7 +99,7 @@ Hay una sola búsqueda, por clave, igual en todas partes:
 | Lua de la UI | `t("pause_menu.ui_scale.value", {percent = 150})`; `ui.languages()` da los idiomas que hay |
 | Lua del juego (`ScriptVm`) | `t(clave[, argumentos])` y `texts.language()`, tras `bindTexts(catalog)` |
 | Minimapa | `ui.setMinimap(rejilla, claveDelNombre)`: la UI busca el nombre y lo vuelve a buscar al cambiar de idioma |
-| Nombre del mapa en el cambio de mapa | La app publica la clave en el ajuste `map_title_key` (de `FieldScene::nameKeyOf`, el único sitio que busca el nombre de un mapa) y el HUD la escribe con `t()`, también en su `on_language` |
+| Nombre del mapa en el cambio de mapa | La app publica la clave en el ajuste `map_title_key` (de `FieldQueries::nameKeyOf`, el único sitio que busca el nombre de un mapa) y el HUD la escribe con `t()`, también en su `on_language` |
 
 Una clave que no tiene el idioma elegido sale en inglés. Al cargar, el log avisa de cada tabla que falta y de las
 claves que faltan, con un máximo de cinco claves por aviso. Las claves que el lock de una traducción deja a
@@ -141,7 +141,7 @@ Un documento oculto se actualiza al mostrarse, en su `on_show`.
 - **Cambiar un texto:** un paquete más alto en la pila con el mismo fichero y solo las claves que cambia. Las tablas
   se mezclan clave a clave de abajo arriba (`assets::readTextTable`), al contrario que el resto de los assets, donde
   gana el fichero entero.
-- **Traducción del original:** el español del texto del juego va en `content/packs/es-translation`
+- **Traducción del original:** el español del texto del juego va en `packages/content/packs/es-translation`
   (`text/es/<fuente>.yaml`). Los nombres de Digimon se quedan en inglés y no se repiten en esos ficheros:
   el lock de la traducción (`text/es/.sources.lock`, ver [textos](../formats/texts.md#lock-de-una-traducción)) los
   lista y guarda el SHA-1 del inglés de cada cadena traducida. Cómo traducir: [traducir](../guides/translate.md). Las
@@ -180,15 +180,15 @@ Reglas para que todo salga en el idioma elegido:
 | El rótulo que abre un combate dibuja la palabra de `battle.banner_shape` (celdas `#` de las piezas del original); el inglés da las mismas piezas del original | `dwe_screens_tests` (`battle_intro_tests`) |
 | `text-transform: uppercase` de RmlUi solo sube a-z: la fuente sube también las letras con tilde y la ñ de un texto ya en mayúsculas (`finishUppercase`) | `dwe_ui_tests` (`uppercase_tests`) |
 | En C++ solo los logs para desarrolladores son literales en inglés; lo que ve el jugador pasa por `tr()` | Revisión (no hay test barato) | La ruta
-`tests/autotest/route-language.yaml` corre una vez por idioma (ver [prueba vertical](../guides/vertical-slice.md)).
+`packages/testing/autotest/route-language.yaml` corre una vez por idioma (ver [prueba vertical](../guides/vertical-slice.md)).
 
 ## Añadir un texto
 
 1. Escoge el área (el documento que lo muestra, o `common`) y una clave: `pause_menu.save_done`.
-2. Añádela a `content/packs/game/localization/en/<área>.yaml` y a `.../es/<área>.yaml`, con los mismos marcadores.
+2. Añádela a `packages/content/packs/game/localization/en/<área>.yaml` y a `.../es/<área>.yaml`, con los mismos marcadores.
 3. Úsala: `text-key="pause_menu.save_done"` en el RML, `t("pause_menu.save_done")` en Lua o
    `localization::tr("pause_menu.save_done")` en C++.
-4. `dwx validate --engine content/packs/game --with <base>` comprueba que los dos idiomas cuadran.
+4. `dwx validate --engine packages/content/packs/game --with <base>` comprueba que los dos idiomas cuadran.
 
 ## Nota legal
 

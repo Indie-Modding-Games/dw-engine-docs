@@ -27,7 +27,8 @@ primer caso. Los clips del original no necesitan nada de esto (`animation_tests`
 Los once modelos de personaje que entran como compañero en las [evoluciones extra](../game/extra-evolutions.md)
 traen solo los pocos clips de campo que tocan sus escenas, y ninguno de combate. `clip_synthesis.hpp` les da al cargar
 el modelo del compañero todos los que piden el campo y el combate (`addPartnerClips`), a partir de los modelos que el
-usuario extrajo de su disco: en git solo están las recetas, `animations/partner_clips.yaml` del paquete del juego
+usuario extrajo de su disco: en git solo están las recetas, `animations/partner_clips.yaml` del paquete del juego y las de cada especie en
+`digimon/<id>/animations.yaml`
 (`partner_clips.hpp` la lee; esquema `partner_clips`). El extractor no cambia (`ExtractorVersion` sigue en 15) y el
 `base.pak` cocinado no lleva nada nuevo: los clips se hacen en memoria y la receta va en el paquete del juego.
 
@@ -54,8 +55,8 @@ usuario extrajo de su disco: en git solo están las recetas, `animations/partner
   copian.
 - **Efectos.** Las técnicas usan los puntos de efecto del donante (`effect_type` de la especie), que nombran huesos de
   su esqueleto: el campo los lleva al hueso del modelo que el mapa le ata, o al antepasado mapeado más cercano
-  (`PartnerClipsMade::effectJoints`, `FieldScene::fighterEffectJoint`).
-- **Solo el compañero.** El campo los hace en `FieldScene::loadActor` cuando carga el modelo del compañero de una
+  (`PartnerClipsMade::effectJoints`, `FighterViews::fighterEffectJoint`).
+- **Solo el compañero.** El campo los hace en `PartnerFollowLook::loadActor` cuando carga el modelo del compañero de una
   especie con receta, antes de los clips sustitutos (`MissingClips::StandIn`); los personajes de las escenas siguen
   con su modelo y sus clips. `keep` deja los clips propios que el compañero conserva (su espera, su caminar).
 - **Modelos de enemigo** (`keep: all`). Los 49 modelos de enemigo y de jefe que entran como compañero traen su espera,
@@ -110,8 +111,8 @@ DWE_CONTENT=<contenido extraído> DWE_CHIBI_PROFILE_OUT=<paquete del juego>/mode
 
 Sin `DWE_CHIBI_PROFILE_OUT` la misma prueba compara el perfil guardado con el que sale del disco del usuario. Las
 especies con `off: true` en `models/chibi.yaml` no entran en el perfil. `dwx validate` comprueba los dos documentos con
-[`chibi_profile.schema.json`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/chibi_profile.schema.json)
-y [`chibi_overrides.schema.json`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/schemas/chibi_overrides.schema.json).
+[`chibi_profile.schema.json`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/chibi_profile.schema.json)
+y [`chibi_overrides.schema.json`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/chibi_overrides.schema.json).
 
 `buildChibiRig(modelo, perfil)` es un detector: si todas las proporciones medidas caen dentro del rango de su forma
 (con una tolerancia de 0,1 % por el redondeo del archivo), el modelo ya es chibi (`ChibiRig::alreadyChibi`) y se
@@ -131,7 +132,7 @@ un poco hasta que no. Las matrices de la lógica (`AnimationPlayer::jointMatrice
 
 Coste: una pasada más por los nodos y, por fotograma, los puntos de apoyo de las piernas (entre 86 y 296, sin
 repetir) de cada modelo; con la compilación de depuración, el avance de la animación tarda una vez y media más.
-Pruebas aisladas en `tests/chibi_tests.cpp`: modelos de cajas hechos en la prueba (un humanoide alto y delgado y un
+Pruebas aisladas en `tests/Chibi*Tests.cpp`: modelos de cajas hechos en la prueba (un humanoide alto y delgado y un
 cuadrúpedo de patas largas entran en el rango sin despegar los pies del suelo; uno ya chibi queda igual bit a bit
 durante un paso), los bordes del detector, el perfil escrito y leído de nuevo y, con el contenido extraído, el perfil
 del disco y que ningún original cambia.

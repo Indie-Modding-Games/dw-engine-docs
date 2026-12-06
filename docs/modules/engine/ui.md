@@ -30,20 +30,20 @@ image is loaded with `loadDrawnImage` (`image_reference.hpp`), which gives its p
 so rectangles, sprites and layout do not change and it only gains detail. One that does not measure the original times
 an integer, the same on both axes, is discarded with a warning in the log; `imageSize` also gives the drawn size. The
 tests: `tests/image_replacement_tests.cpp`. Details in
-[docs/architecture/ui.md](../../architecture/ui.md); how to edit menus in
-[docs/guides/edit-menus.md](../../guides/edit-menus.md).
+[apps/docs/architecture/ui.md](../../architecture/ui.md); how to edit menus in
+[apps/docs/guides/edit-menus.md](../../guides/edit-menus.md).
 
 The HUD shows the minimap as a disc around the player, with north up: the `minimap-disc` decorator
 (`src/minimap_disc.*`, registered as `original-box`) paints the disc with the image from `buildMinimap` and its ring, plain
 with a shine (`plain`, modern skin) or with the border stripes of the original's windows (`original`); the
-computation of the window and the markers (`minimapDiscView`, `locateOnDisc`) is in `dwe/ui/minimap.hpp`
+computation of the window and the markers (`minimapDiscView`, `locateOnDisc`) is in `UiMinimap.hpp`
 ([ui.md](../../architecture/ui.md#minimap)). The N for north sits on the ring in an opaque badge in both skins
 (black with a light cyan border in the original), so it can be read and does not cross the ring (`hud_fit_tests.cpp`).
 
 | What | Original | dwe | Test | Status |
 |---|---|---|---|---|
-| Round minimap | Does not exist | Map disc centered on the player, north (−Z) up, view radius of 800 to 1800 units depending on the map; partner on the edge (90% of the radius) if outside; `plain` or `original` ring | `minimap_tests.cpp` ("the round minimap's view…", "…window is centred on the player, north-up", "a marker lands on the disc…"), `minimap_disc_tests.cpp`, `ui_tests.cpp` ("…round the player, north-up") | Improvement (option) |
-| Minimap exits | No minimap; a cell changes the map when it is a warp cell 110-119 (`tamer.c: checkMapInteraction` takes `MAP_WARPS`) or a step cell 51-79 whose script section ends in `warp_to` (`callScriptSection`, then `map.c: scriptTickChangeMap`), as gias00's south edge (section 51: to miha04a or miha04b) | Exits painted orange: warp cells with a destination plus the step cells `Field::stepExits` decides warp now (`minimapGridOf(map, stepExits)`), redrawn when a trigger changes them; 132 maps have such step cells (10144 cells) that the minimap used to paint as floor. Confirm cells (doors you press on) stay floor | `minimap_tests.cpp` ("a map's collision becomes a minimap grid"), `field_tests.cpp` ("…refreshing decides the map's step cells again") | Improvement (option) |
+| Round minimap | Does not exist | Map disc centered on the player, north (−Z) up, view radius of 800 to 1800 units depending on the map; partner on the edge (90% of the radius) if outside; `plain` or `original` ring | `minimap_tests.cpp` ("the round minimap's view…", "…window is centred on the player, north-up", "a marker lands on the disc…"), `minimap_disc_tests.cpp`, `HudMinimapTests.cpp` ("…round the player, north-up") | Improvement (option) |
+| Minimap exits | No minimap; a cell changes the map when it is a warp cell 110-119 (`tamer.c: checkMapInteraction` takes `MAP_WARPS`) or a step cell 51-79 whose script section ends in `warp_to` (`callScriptSection`, then `map.c: scriptTickChangeMap`), as gias00's south edge (section 51: to miha04a or miha04b) | Exits painted orange: warp cells with a destination plus the step cells `Field::stepExits` decides warp now (`minimapGridOf(map, stepExits)`), redrawn when a trigger changes them; 132 maps have such step cells (10144 cells) that the minimap used to paint as floor. Confirm cells (doors you press on) stay floor | `minimap_tests.cpp` ("a map's collision becomes a minimap grid"), `ScriptWarpStoryTests.cpp` ("…refreshing decides the map's step cells again") | Improvement (option) |
 
 `world_map.hpp` paints the [island map](../apps/game.md#island-map) with loose values (zones, paths and their
 look), without knowing anything about maps or the game: `paintWorldMap` draws the sea, each zone's land (dimmed if it is not
@@ -61,7 +61,7 @@ as a value that a child can set again (the unavailable entries of the field menu
 player page), and those children were seen on their own during the five frames of the outline, like the ghost "Sleep" when closing the
 menu. It is not hidden with `visibility`: a hidden element does not take focus, and a box takes it before opening.
 
-`Ui::overflowingTexts()` (`text_fit.cpp`) gives the texts that do not fit in the documents that are shown: each text that the
+`Ui::overflowingTexts()` (`text_fit/TextOverflows.cpp`) gives the texts that do not fit in the documents that are shown: each text that the
 player sees is compared with the drawn box that surrounds it (opaque background, decorator, border, or a box's piece
 frame), with what clips it and with the window, and then with the edges of the boxes and the texts next to it. What
 a later opaque box covers does not count. The margin is one pixel of the original (3dp). The autotest step
@@ -84,5 +84,5 @@ confirm, Ctrl to cancel) in a drawn key; with a gamepad, the face button in the 
 with the letters of its family, the four shapes of the original gamepad or, for an unknown gamepad, just its position.
 They change live when another device is touched. The 33 texts of the original that name a button with a character (○ □ △ ×,
 which the modern font does not have and which came out as boxes) go through the same system in the story box, and the
-own texts write `{prompt:<action>}`. Details in [docs/architecture/ui.md](../../architecture/ui.md),
+own texts write `{prompt:<action>}`. Details in [apps/docs/architecture/ui.md](../../architecture/ui.md),
 "Button glyphs".

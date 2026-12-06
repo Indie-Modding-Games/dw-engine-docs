@@ -12,7 +12,7 @@ oculto: el modo elegido define el tipo de guardado y se guarda en la partida nue
 
 ## El manifiesto
 
-Cada modo es una carpeta `modes/<id>/` de un paquete con un `mode.yaml` (esquema `content/schemas/mode.schema.json`,
+Cada modo es una carpeta `modes/<id>/` de un paquete con un `mode.yaml` (esquema `packages/content/schemas/mode.schema.json`,
 que `dwx validate` comprueba):
 
 ```yaml
@@ -48,7 +48,7 @@ const dwe::game::modes::GameMode* mode = catalog.defaultMode();   // folder, o e
 - **Catálogo**: `ModeCatalog::load` lee cada `modes/<carpeta>/mode`, comprueba que cada ruleset del modo existe
   (`rules/<id>/ruleset`) y deja fuera, con su motivo en el log, el modo que no se lee: un mod roto no impide
   arrancar. Ordena por `order` y luego por id.
-- **Partida nueva**: la pantalla de título (`apps/game/src/title_screen.cpp`, `NewGameModes`) muestra la lista
+- **Partida nueva**: la pantalla de título (`apps/game/src/flow/title/TitleNewGame.cpp`, `NewGameModes`) muestra la lista
   `ui/new_game_mode` solo si hay más de un modo; con uno (un mod que sustituye ambos), no pregunta nada. Este es el paso
   que reemplaza la antigua pregunta «activar contenido oculto»: elegir el modo al crear la partida define su tipo y
   escribe `PlayStart::modeId`. La pantalla de reglas (`ui/new_game_rules`) sigue saliendo para un modo que ofrece
@@ -59,7 +59,7 @@ const dwe::game::modes::GameMode* mode = catalog.defaultMode();   // folder, o e
   [configuración del aleatorizador](randomizer.md) (`ui/new_game_randomizer`).
 - **Guardado**: la sesión guarda el modo en la sección `mode` (`id`) y en el resumen de la cabecera (formato 4); una
   partida guardada antes de los modos no la tiene, y una guardada antes de las variantes tiene `original`: ambas se
-  cargan como `folder` (`currentModeId`, `session::ModeSave`). `GameSession::mode()` lo devuelve.
+  cargan como `folder` (`currentModeId`, `session::ModeSave`). `SessionRuleBook::mode()` lo devuelve.
 
 ## Pendiente
 

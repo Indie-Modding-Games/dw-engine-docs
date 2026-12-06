@@ -6,7 +6,7 @@ informe en Markdown y CSV con la distribución de cada métrica. Uso, opciones y
 
 | Fichero | Qué tiene |
 |---|---|
-| `scenario.hpp` | `Scenario` (`setup`, `run(seed)`, `tables`), `ScenarioRegistry`, `builtInScenarios()` y `ScenarioRegistration` |
+| `scenario.hpp` | `Scenario` (`setup`, `run(seed)`, `tables`), `ScenarioRegistry`, `builtInScenarios()` y una función `ScenarioInfo` por escenario |
 | `runner.hpp` | `runScenario`: las partidas repartidas entre hilos, en orden y con su semilla (`seedOfRun`, SplitMix64) |
 | `report.hpp` | `summarize`, `percentileOf` y el informe en Markdown y CSV |
 | `sim_options.hpp` | La línea de órdenes, los `--set` (`parseValueOverride`, `applyOverrides`) |
@@ -51,5 +51,5 @@ the original`) juega el bucle entero sobre una `HeadlessGame` con el ruleset `or
 Juega seis semillas (en la sexta el partner enferma) y tarda unos 2 s en el build `ci`:
 
 ```sh
-DWE_CONTENT=<contenido> scripts/dev.sh shell -c "build/ci/apps/sim/dwe_sim_tests -tc='*evolves it as the original*'"
+DWE_CONTENT=<contenido> packages/tooling/dev.sh shell -c "build/ci/apps/sim/dwe_sim_tests -tc='*evolves it as the original*'"
 ```

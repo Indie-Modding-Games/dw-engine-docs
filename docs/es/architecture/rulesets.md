@@ -10,9 +10,9 @@ dónde está el código que lo lee y cómo lo usa cada sistema.
 | Qué | Dónde |
 |---|---|
 | Código | [`packages/engine/ruleset`](../modules/engine/ruleset.md) (`dwe::ruleset`), capa de servicios |
-| Ruleset `original` | [`content/packs/game/rules/original/`](https://github.com/Indie-Modding-Games/dw-engine/tree/main/content/packs/game/rules/original) |
-| Esquemas | `content/schemas/ruleset.schema.json` (manifiesto) y `ruleset_<sección>.schema.json` (una por sección) |
-| Reglas de esquema | `schemas:` de [`content/packs/game/pack.yaml`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/content/packs/game/pack.yaml) |
+| Ruleset `original` | [`packages/content/packs/game/rules/original/`](https://github.com/Indie-Modding-Games/dw-engine/tree/main/packages/content/packs/game/rules/original) |
+| Esquemas | `packages/content/schemas/ruleset.schema.json` (manifiesto) y `ruleset_<sección>.schema.json` (una por sección) |
+| Reglas de esquema | `schemas:` de [`packages/content/packs/game/pack.yaml`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/packs/game/pack.yaml) |
 
 **Por qué un módulo de servicios y no `packages/game/ruleset`.** Todos los sistemas del juego (partner, batalla, inventario,
 guardado) leen su sección del ruleset, y la regla 4 de las [reglas de dependencias](dependency-rules.md) prohíbe que
@@ -88,7 +88,7 @@ sections: [care]             # su care.yaml sustituye al de original; el reloj y
 `extends` sustituye tablas enteras, y una tabla de evolución o de crianza entera es dato del disco que no se puede
 subir al repositorio. Un ruleset que añade compañeros (el [contenido oculto](../modules/game/evolution.md#contenido-oculto))
 dice solo lo que añade en la sección `species_extra` (esquema `ruleset_species_extra`), por id de especie, y
-`dwe::ruleset::loadPatched{Digimon,Raise,Evolution}Table` (`packages/engine/ruleset/include/dwe/ruleset/species_extra.hpp`)
+`dwe::ruleset::loadPatched{Digimon,Raise,Evolution}Table` (`packages/engine/ruleset/src/SpeciesExtra.hpp`)
 lo aplica sobre las tablas que el ruleset nombra:
 
 | Campo | Qué hace |
@@ -277,7 +277,7 @@ cada 20 fotogramas, 30 días por año, el año vuelve a 0 en 100, y una partida 
 - **Pausa y saltos.** `setRunning(false)` es el `stopGameTime` del original. `jumpTo(hora, minuto)` es el salto al
   dormir (`advanceToTime`): solo cuenta el cambio de día, no las horas saltadas.
 - **Uno por partida.** El reloj lo tiene la partida (`packages/session`), que lo avanza solo en los ticks en que el campo
-  corre tiempo de juego (`Field::gameTimeRan`) y lo guarda con sus fracciones (`restore(fotogramas, pendientes)`),
+  corre tiempo de juego (`FieldTiming::gameTimeRan`) y lo guarda con sus fracciones (`restore(fotogramas, pendientes)`),
   así que una partida cargada sigue igual que la guardada.
 
 ## Recarga en caliente y ajuste
@@ -308,7 +308,7 @@ ficheros.
 
 - **Al cargar** (`loadRuleset`): el manifiesto, que cada tabla, sección y script exista, `extends`, la sección `clock`
   y las comprobaciones de los sistemas. Los errores dicen el fichero, la línea y la columna.
-- **`dwx validate --engine --with <content>/base content/packs/game`**: el manifiesto y cada sección contra su esquema, y las
+- **`dwx validate --engine --with <content>/base packages/content/packs/game`**: el manifiesto y cada sección contra su esquema, y las
   referencias del manifiesto (tablas, secciones, scripts y `extends`) con `assetReference`, así que una tabla que
   falta en el paquete base es un problema.
 - **Test del disco** (`packages/engine/ruleset`, con `DWE_CONTENT`): cada tabla de `original` está en el paquete base

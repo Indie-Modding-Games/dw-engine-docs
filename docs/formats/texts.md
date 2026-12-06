@@ -177,7 +177,7 @@ starting with a dot do not enter the VFS); it is read by `dwx validate` from the
 ```yaml
 sources:
   main.map_names.0003: 0a1b...   # SHA-1 of the English text it was translated from
-kept_english: [main.digimon_names.0001, main.digimon_names.0002]
+kept_english: [main.move_names.0001, main.move_names.0002]
 kept_original: [main.tournament_grades.0000]
 ```
 
@@ -195,7 +195,7 @@ without a SHA-1 in the lock, a `kept_english` or `kept_original` key that is als
 the English does not have.
 A translation without a lock is not checked this way.
 
-The schema is `content/schemas/text.schema.json`. The engine still reads the previous format (`source` and `strings`, a
+The schema is `packages/content/schemas/text.schema.json`. The engine still reads the previous format (`source` and `strings`, a
 mapping from block to a list of strings or `null`) with the same keys, for content extracted before this change;
 `dwx extract` no longer writes it.
 

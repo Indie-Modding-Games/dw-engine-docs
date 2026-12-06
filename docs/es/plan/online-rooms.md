@@ -33,7 +33,7 @@ sus secretos de TURN, ver el [servidor](../modules/services/versus-signal.md#rel
 | Servidor | Un Worker de Cloudflare con un Durable Object por sala (`apps/versus-signal`). Reenvía la oferta, la respuesta y los candidatos de WebRTC y cierra la sala cuando los dos están conectados. Una sala vive como mucho 5 minutos; no hay lista de salas ni datos guardados |
 | Conexión | WebRTC de par a par con libdatachannel ([net](../modules/engine/net.md)): un carril fiable y otro sin garantías, STUN de Cloudflare, sin TURN. El certificado del servidor se comprueba (#273) |
 | Partida | Lockstep: cada máquina manda solo sus entradas y las dos simulan lo mismo. Antes de empezar se comprueban la versión del protocolo y una suma del contenido (`versusContentHash`): dos jugadores con distinto contenido no juegan |
-| Cliente | `VersusFlow` (`apps/game/src/versus_flow.hpp`) es el flujo sin UI, con un enum explícito de pantallas (`View`: menú, preparar la sala, esperar, código, elegir partida y compañeros, combate, resultado, error). `VersusScreen` lo pone en el documento `ui/versus` |
+| Cliente | `VersusFlow` (`apps/game/src/versus/match/VersusFlow.hpp`) es el flujo sin UI, con un enum explícito de pantallas (`View`: menú, preparar la sala, esperar, código, elegir partida y compañeros, combate, resultado, error). `VersusScreen` lo pone en el documento `ui/versus` |
 | Perfil | No hay: cada jugador lleva su nombre y sus compañeros de la partida que elige. El versus no escribe nada en la partida, como el original |
 
 El versus del original era de dos mandos en una consola; aquí es de dos máquinas por internet con las mismas reglas
@@ -164,7 +164,7 @@ cachea unos segundos en el Worker; el plan de pago (5 USD al mes) sube los lími
 
 - **Nada cambia por defecto.** «Versus en línea» sigue con «Crear sala» y «Unirse con código». Las filas «Salas
   públicas» y «Buscar partida» solo salen con la Mejora **«Salas públicas en línea»** activada (desactivada por defecto,
-  documentada en `docs/modules/apps/game.md` como las otras Mejoras) y si el servidor dice que las sabe hacer
+  documentada en `apps/docs/modules/apps/game.md` como las otras Mejoras) y si el servidor dice que las sabe hacer
   (`/v1/info`).
 - **Mismo protocolo de partida.** Las salas públicas solo cambian cómo se encuentran los jugadores: el `join` por código,
   la comprobación de versión y contenido, el lockstep y las reglas del versus (las del original) no se tocan.
@@ -202,7 +202,7 @@ cachea unos segundos en el Worker; el plan de pago (5 USD al mes) sube los lími
    - Lista refrescada de salas compatibles, entrar con aceptar, crear sala pública o privada, «Buscar partida»; el aviso
      de privacidad.
    - Cierre: test del flujo sobre la red simulada (listar, entrar, buscar sin salas y crear) y capturas de la pantalla;
-     documentado en `docs/modules/apps/game.md` como Mejora.
+     documentado en `apps/docs/modules/apps/game.md` como Mejora.
 4. **Perfil en línea local**
    - Apodo, icono de una lista fija y récord de victorias y derrotas, en la configuración del juego (no en la
      partida).

@@ -59,7 +59,7 @@ We follow the [Diátaxis](https://diataxis.fr/) framework, which separates docum
 | Type | Purpose | Folder |
 |---|---|---|
 | Tutorial | Learn from scratch | [`getting-started/`](getting-started/setup.md) |
-| How-to guide | Do a concrete task | `guides/`: the [asset viewer](guides/asset-viewer.md), the [vertical slice](guides/vertical-slice.md), [passing the gate](guides/gate.md), the [simulations](guides/simulations.md), the [state trace](guides/state-trace.md) for comparing with the original, the [training check](guides/check-training.md), the [remote control](guides/remote-control.md) of the running game, the [beta for Linux](guides/beta-linux.md), the [beta for Windows and macOS](guides/beta-windows-macos.md), the [launcher add-ons](guides/launcher-addons.md), the [custom images](guides/custom-images.md), [how evolutions work](guides/evolutions.md) and [translating the original's texts](guides/translate.md), with its glossaries: [Español](guides/spanish-glossary.md), [Deutsch](guides/de-glossary.md), [Français](guides/fr-glossary.md), [Português (Brasil)](guides/pt-glossary.md), [Русский](guides/ru-glossary.md), [简体中文](guides/zh-glossary.md), [한국어](guides/ko-glossary.md), [日本語](guides/ja-glossary.md) |
+| How-to guide | Do a concrete task | `guides/`: the [asset viewer](guides/asset-viewer.md), the [vertical slice](guides/vertical-slice.md), [passing the gate](guides/gate.md), the [simulations](guides/simulations.md), the [performance budget](guides/perf-budget.md), the [state trace](guides/state-trace.md) for comparing with the original, the [training check](guides/check-training.md), the [remote control](guides/remote-control.md) of the running game, the [beta for Linux](guides/beta-linux.md), the [beta for Windows and macOS](guides/beta-windows-macos.md), the [launcher add-ons](guides/launcher-addons.md), the [custom images](guides/custom-images.md), [how evolutions work](guides/evolutions.md) and [translating the original's texts](guides/translate.md), with its glossaries: [Español](guides/spanish-glossary.md), [Deutsch](guides/de-glossary.md), [Français](guides/fr-glossary.md), [Português (Brasil)](guides/pt-glossary.md), [Русский](guides/ru-glossary.md), [简体中文](guides/zh-glossary.md), [한국어](guides/ko-glossary.md), [日本語](guides/ja-glossary.md) |
 | Reference | Look up an exact detail | [`reference/`](reference/index.md) (the original and the [port coverage](reference/port-coverage.md)), [`packages/formats/`](formats/index.md) (the disc formats), [`modules/`](modules/index.md) (each module's API), `modding/` |
 | Explanation | Understand why it is the way it is | [`architecture/`](architecture/overview.md), [`adr/`](adr/index.md) |
 
@@ -69,15 +69,15 @@ Also: `conventions/` (team rules: [code](conventions/code.md), [commits](convent
 
 ## Rules
 
-- All documentation lives in `docs/` and makes up this site (VitePress). Each module has its page in
+- All documentation lives in `apps/docs/` and makes up this site (VitePress). Each module has its page in
   [`modules/`](modules/index.md); the README next to its code is short and links to it. The tools that are not part of
   the engine (`apps/studio`, `apps/beta-gateway`, `apps/versus-signal`, `apps/mapper`) keep a longer README with the
   steps to use or deploy them.
-- Markdown, one idea per section and short sentences, in English. `docs/es/` has the Spanish translation, with the same
+- Markdown, one idea per section and short sentences, in English. `apps/docs/es/` has the Spanish translation, with the same
   file names and headings.
 - Diagrams are written in [Mermaid](https://mermaid.js.org/), as text: the site and GitHub render them and they are reviewed
   in PRs.
 - An accepted ADR is not rewritten: it is replaced with a new one.
-- `scripts/dev.sh docs` builds the site and fails on a broken link; `scripts/dev.sh check-full` runs it, and a pull
-  request that changes `docs/` builds it too (without publishing it). `scripts/dev.sh docs-dev` serves it locally while
+- `packages/tooling/dev.sh docs` builds the site and fails on a broken link; `packages/tooling/dev.sh check-full` runs it, and a pull
+  request that changes `apps/docs/` builds it too (without publishing it). `packages/tooling/dev.sh docs-dev` serves it locally while
   you write.

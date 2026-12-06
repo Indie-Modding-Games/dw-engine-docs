@@ -10,13 +10,13 @@ La UI del juego (menús y HUD) vive en `packages/engine/ui`, en la capa de servi
 | `Ui` | La fachada que usa la app: carga documentos, los muestra, recibe eventos y acciones, devuelve comandos y dibuja |
 | Interfaces de RmlUi (`src/rml_interfaces.*`) | Reloj y log (`SystemInterface`), ficheros por asset id (`FileInterface`), rutas relativas al documento y las imágenes generadas (`generated:<nombre>`) |
 | `UiRenderer` | Un `render::Drawer` del pase de UI: dibuja lo que RmlUi grabó en `update()` con un pipeline propio (`shaders/rml.slang`, alfa premultiplicado) |
-| Puente de render (`src/render_bridge.*`) | La `RenderInterface` de RmlUi: crea las texturas en el `Renderer` y graba cada llamada de dibujo para el `UiRenderer`; sin renderer (tests) solo da tamaños de textura |
+| Puente de render (`src/rendering/`) | La `RenderInterface` de RmlUi (`RenderBridge`): su `TextureStore` crea las texturas en el `Renderer` (con `ImageSmoother` suavizando imágenes en hilos) y su `DrawRecorder` graba cada llamada de dibujo para el `UiRenderer`; sin renderer (tests) solo da tamaños de textura |
 | Scripts (`src/scripting.*`) | El `ScriptVm` propio de la UI, la API de Lua y los instanciadores de RmlUi: cada `<body>` es un `ScriptedDocument` con su entorno de Lua, y cada atributo `on*` un manejador en Lua |
 | `Navigation` | Convierte las acciones de un tick en pasos de navegación, con repetición al mantener una dirección |
 | `promptControl`, `promptLabel` | El control que dispara una acción en el último dispositivo usado (`key:enter`, `gamepad:south`) y su nombre para el jugador, en el idioma del juego (`localization/<idioma>/prompt.yaml`) |
 | Textos | Los textos salen del `localization::Catalog` que da la app (`UiDesc::texts`; sin él, la UI carga el inglés): `text-key` en el RML, `t()` en Lua, y `refreshTexts()` al cambiar de idioma ([localización](localization.md)) |
 | Sonidos de menú (`UiCue`, `takeCues`) | Confirmar y cancelar suenan siempre y mover cuando el cursor se mueve, en el documento modal de arriba. Un `<body own-sounds="true">` no suena: su juego toca sus propios sonidos (la caja de los huevos, `DOO2_tickEggInput`). `ui.cue` en Lua suena igual |
-| `FontEngine` (`src/font_engine.*`), `BitmapFont` | El motor de fuentes de RmlUi con la familia `original-look` encima: dibuja con la fuente de mapa de bits del original o con la moderna, según el ajuste `text_font` (ver [Aspecto original](#aspecto-original)); el resto de familias va al motor de RmlUi (FreeType) |
+| `FontEngine` (`src/fonts/`), `BitmapFont` | El motor de fuentes de RmlUi con la familia `original-look` encima (`OriginalLookFaces`, `BitmapFaces`) y las cadenas de respaldo (`FallbackChains`, `FaceCoverages`): dibuja con la fuente de mapa de bits del original o con la moderna, según el ajuste `text_font` (ver [Aspecto original](#aspecto-original)); el resto de familias va al motor de RmlUi (FreeType) |
 | Aspectos (`SkinCatalog`, `src/skin_styler.*`) | Los aspectos que ofrecen los paquetes (`ui/skins/<id>/skin.yaml`) y las hojas de estilo que cada uno pone sobre cada documento; ver [Aspectos](#aspectos) |
 | Imágenes (`image_reference.*`) | Lo que nombra una imagen de RCSS o RML: un asset sin extensión y, si se piden, una paleta (`?palette=N`) y un tono (`tone=grey`, unidos con `&`) |
 | `buildMinimap` | Dibuja el minimapa desde una rejilla de celdas (`MinimapGrid`) y da el `MinimapLayout` que sitúa posiciones del mundo en la imagen |
@@ -63,8 +63,8 @@ Se destruyen al revés: `Ui` (suelta sus texturas en el renderer), `UiRenderer`,
 ### Pantallas e interfaz por defecto
 
 El juego pide **pantallas** (`hud`, `pause_menu`, `partner_menu`...) y la interfaz activa decide qué documento las
-enseña. La interfaz por defecto se describe en `content/packs/game/ui/addon.yaml` (esquema
-`content/schemas/ui_addon.schema.json`): nombra el documento de cada pantalla, y el juego lo carga con el nombre de la
+enseña. La interfaz por defecto se describe en `packages/content/packs/game/ui/addon.yaml` (esquema
+`packages/content/schemas/ui_addon.schema.json`): nombra el documento de cada pantalla, y el juego lo carga con el nombre de la
 pantalla (`ui::readUiAddon` + `loadDocument`). Un test comprueba que cada `ui/<carpeta>/document.rml` del paquete está
 ahí, salvo `ui/dev_assets`, que carga `DevAssetsBanner`.
 
@@ -77,7 +77,7 @@ el nombre de la pantalla no cambian.
 
 ### Addons de interfaz
 
-Un addon de interfaz es una carpeta `ui/addons/<id>/` con su `addon.yaml` (`docs/modding/ui-addons.md`). Vienen de
+Un addon de interfaz es una carpeta `ui/addons/<id>/` con su `addon.yaml` (`apps/docs/modding/ui-addons.md`). Vienen de
 dos sitios: de cualquier paquete montado y de la carpeta de datos del usuario,
 `<datos de usuario>/indie-modding-games/dwe/ui/addons/`, que `content::UserUiAddonsFileSystem` monta como un paquete
 sintético de capa `user` (`user_ui_addons`) que solo sirve esa carpeta. Un `.zip` de esa carpeta se lee en su sitio
@@ -102,10 +102,11 @@ de la API (`battle`, `bag`...) llaman a las funciones de la API como el addon (`
 estas mandan con el `ui.send` global pasa por el mismo filtro. Una plantilla de un addon dentro de un documento del
 motor se rechaza.
 
-En el juego, `UiAddonChanger` (`apps/game/src/ui_addon_setting.hpp`) publica `ui_addon`, `ui_addons`,
+En el juego, `UiAddonChanger` (`apps/game/src/core/skins/UiAddonSetting.hpp`) publica `ui_addon`, `ui_addons`,
 `ui_addon.name.<id>`, `ui_addon.safe`, `ui_addon.problem`, `ui_plugins` y `ui_plugins.count`; las filas «Interfaz» y
-«Complementos» de Opciones → Interfaz mandan `ui_addon` y `ui_plugins`, que se guardan en los ajustes del usuario y
-se aplican al cerrar el menú. La consola y las rutas usan `ui_addon("id")`. Si el addon no puede ponerse,
+«Complementos» de Opciones → Interfaz mandan `ui_addon` y `ui_plugins`, que le llegan por el router de opciones (sus
+rutas, [composición](composition.md#contract)), se guardan en los ajustes del usuario y se aplican al cerrar el menú.
+La consola y las rutas usan `ui_addon("id")`. Si el addon no puede ponerse,
 vuelve la interfaz del juego y `ui/ui_notice` lo avisa unos segundos. **Modo seguro:** `--safe-ui` o Mayús pulsada al
 arrancar dejan la interfaz del juego y no montan la carpeta de addons del usuario.
 
@@ -146,7 +147,7 @@ recorte de RmlUi (`EnableClipMask`) no están implementadas: solo hacen falta pa
   `RmlFlingTuning`.
 - **Acciones declaradas:** `element:set_prompt(acción)` deja además la acción en el elemento (`data-prompt-action`) y
   `Ui::promptActions()` da las visibles del documento modal superior, en orden y sin repetir: lo que la barra de ayudas
-  del menú abierto pide al mando. El juego se lo pasa a los controles táctiles (docs/es/architecture/controls.md,
+  del menú abierto pide al mando. El juego se lo pasa a los controles táctiles (apps/docs/es/architecture/controls.md,
   «Botones táctiles sobre un menú»).
 - **Pérdida del foco de la ventana** (`FocusLost`): los botones del ratón pulsados sobre la UI se sueltan sin hacer
   clic, porque la ventana no verá cuándo se sueltan de verdad.
@@ -198,7 +199,7 @@ recorte de RmlUi (`EnableClipMask`) no están implementadas: solo hacen falta pa
   textos con `{key}` de nuestros menús (`pause_menu.settings_hint`, «Pulsa …» de la portada, la ayuda de una opción
   con `help_prompt` como `pause_menu.help.world_map`). La pista de la caja de pausa va en su propia fila
   (`#hint-row`), centrada en la caja y tan ancha como lo pidan el idioma y el nombre del botón del mando. Una traducción escribe
-  el marcador donde el inglés nombra un botón con palabras (`scripts/translation.sh` no lo cuenta como etiqueta).
+  el marcador donde el inglés nombra un botón con palabras (`packages/tooling/translation.sh` no lo cuenta como etiqueta).
 - **Mando virtual:** `Platform::attachVirtualGamepad` conecta un mando de software que pasa por el mismo camino que uno
   real. Lo usan los tests de `platform` y la demo (`--virtual-gamepad`).
 
@@ -224,7 +225,7 @@ panel con `screen_fit.apply_around`, que pone la transformación en `#scrim`; en
 cajas son diálogos centrados. El puntero sigue a lo dibujado (RmlUi proyecta el clic con la transformación). La página
 de opciones no se encoge: con menos de 700 dp de alto (aspecto original) o de 660 dp (moderno) la lista de opciones
 pasa a desplazarse en menos filas (reglas `@media (max-height: …)` de cada piel), así que la descripción y las acciones
-de debajo siguen en la ventana. Pruebas: `screen_fit_tests.cpp` (página de estado) e `in_game_options_tests.cpp`
+de debajo siguen en la ventana. Pruebas: `screen_fit_tests.cpp` (página de estado) y `OptionsLayoutTests.cpp`
 (opciones sobre el título y en partida a 1680 × 1050 al 115 % y a 1920 × 1080 y 1280 × 720 al 130 %). La
 comprobación de textos (`overflowingTexts`) no cuenta las cajas de las filas que la lista ha desplazado fuera de su
 caja: no se dibujan.
@@ -296,7 +297,7 @@ está respecto al jugador (`locateOnDisc`) y, si queda fuera de la vista, en el 
 dirección, con la clase `pinned`. `setMinimapMarkers` se llama en cada frame, pero la UI guarda los elementos de los
 marcadores y lo que muestran: solo los vuelve a buscar cuando se cargan documentos, y solo les cambia las propiedades
 cuando el marcador se ha movido; el decorador rehace el abanico solo cuando la ventana cambia. El cálculo
-(`minimapViewRadius`, `minimapDiscView`, `locateOnDisc`, `minimapHeading`) está en `dwe/ui/minimap.hpp`, sin nada del
+(`minimapViewRadius`, `minimapDiscView`, `locateOnDisc`, `minimapHeading`) está en `UiMinimap.hpp`, sin nada del
 HUD, para que otra vista del mapa (un mapa grande) pueda usarlo igual.
 
 ### Contrato del HUD
@@ -339,7 +340,7 @@ enemigos, en su capa `minimap-items`, con rombos en vez de puntos.
 
 Una capa solo cuenta dentro del disco (`#minimap-frame`): la página de opciones da a sus filas el id de su opción, y
 las filas «Objetos en el minimapa» (`minimap-items`) y «Enemigos en el minimapa» (`minimap-enemies`) se llaman igual que
-las capas. Antes la UI las tomaba por capas y escondía su texto en partida. Prueba: `in_game_options_tests.cpp`.
+las capas. Antes la UI las tomaba por capas y escondía su texto en partida. Prueba: `OptionsToggleRowsTests.cpp`.
 
 ## Estado del campo
 
@@ -349,7 +350,7 @@ dibuja los mismos datos con su propio documento).
 
 - **Modelo:** `FieldHudView` (`packages/screens`: `field_hud_view.hpp`), solo números y booleanos. Lo construye
   `fieldHudViewOf(hora, compañero, shown)` desde `GameSession::clock().time()` (`ruleset::GameTime`) y
-  `GameSession::partnerView()` (`packages/session`: `partner_view.cpp: viewOf`), sin decidir ninguna regla: los rangos
+  `SessionCare::partnerView()` (`packages/session`: `partner_view.cpp: viewOf`), sin decidir ninguna regla: los rangos
   salen del ruleset (`care.yaml`: `limits`) y las necesidades son las condiciones que ya tiene el compañero.
 - **Enlace:** `FieldHud` (`apps/game/src/field_hud.*`) publica las etiquetas una vez al crearse
   (`fieldHudLabelSettings`) y, en cada frame, construye la vista y la compara con la última que publicó. Solo si
@@ -382,9 +383,9 @@ con valor entero.
 | `hud.danger.revision` | número | Sube en uno cuando cambia alguna marca (evento `field.danger`) |
 | `hud.pool.<i>.{value,max}` | números | HP (0) y MP (1): lo que le queda y su máximo |
 | `hud.pool.<i>.label` | clave | Una vez: las etiquetas del original, `main.stat_labels.0000` (HP) y `.0001` (MP) |
-| `hud.partner.area` | 0, 1, 2 | Lo que le parece al compañero el mapa en el que está, con los números del original (`MAP_TILE_DATA.partnerAreaResponse`): 0 nada en especial, 1 le gusta, 2 no le gusta. Va con `hud.revision`, como el resto del estado. El original lo calcula al cargar el mapa (`map.c: loadMapSetup`): recorre a la vez, casilla a casilla, las dos listas de regiones del mapa (`regions.a` y `regions.b` de `map/<id>/data.yaml`) y la primera casilla de cualquiera de las dos que tenga la región favorita de la especie (`favored_region` de `data/raise`) decide: la lista `a` da 1 y la `b` da 2. La sesión lo calcula igual al entrar en cada mapa (`packages/game/partner`: `areaResponseOf`; `GameSession::areaResponse`), y lo usan también las reglas del cuidado (`CareContext::area`, `SleepContext::area`) |
+| `hud.partner.area` | 0, 1, 2 | Lo que le parece al compañero el mapa en el que está, con los números del original (`MAP_TILE_DATA.partnerAreaResponse`): 0 nada en especial, 1 le gusta, 2 no le gusta. Va con `hud.revision`, como el resto del estado. El original lo calcula al cargar el mapa (`map.c: loadMapSetup`): recorre a la vez, casilla a casilla, las dos listas de regiones del mapa (`regions.a` y `regions.b` de `map/<id>/data.yaml`) y la primera casilla de cualquiera de las dos que tenga la región favorita de la especie (`favored_region` de `data/raise`) decide: la lista `a` da 1 y la `b` da 2. La sesión lo calcula igual al entrar en cada mapa (`packages/game/partner`: `areaResponseOf`; `SessionField::areaResponse`), y lo usan también las reglas del cuidado (`CareContext::area`, `SleepContext::area`) |
 | `hud.partner.revision` | número | Sube en uno cada vez que cambia alguno de los tres de abajo. Va aparte de `hud.revision` porque cambia mientras el compañero anda, y así el resto del estado no se redibuja con él |
-| `hud.partner.x`, `hud.partner.y` | 0–100, décimas | Dónde se asienta la burbuja del original sobre el compañero, en porcentaje del ancho y el alto de la ventana desde la esquina de arriba a la izquierda, redondeado a décimas (menos de un píxel en una ventana de 1000). La burbuja nace a la altura de la especie menos 20 unidades sobre la posición del compañero (`bubble.c: addConditionBubble`; la altura es `height` de `data/digimon`) y en sus 10 primeros frames sube 65 más, donde se queda (`bubble.c: tickConditionBubble`); ese es el punto publicado (`BubbleDrop` y `BubbleRise` en `apps/game/src/game.cpp: partnerBubbleOf`). Su vaivén de 12 unidades arriba y abajo alrededor de él es animación del aspecto y no se publica |
+| `hud.partner.x`, `hud.partner.y` | 0–100, décimas | Dónde se asienta la burbuja del original sobre el compañero, en porcentaje del ancho y el alto de la ventana desde la esquina de arriba a la izquierda, redondeado a décimas (menos de un píxel en una ventana de 1000). La burbuja nace a la altura de la especie menos 20 unidades sobre la posición del compañero (`bubble.c: addConditionBubble`; la altura es `height` de `data/digimon`) y en sus 10 primeros frames sube 65 más, donde se queda (`bubble.c: tickConditionBubble`); ese es el punto publicado (`BubbleDrop` y `BubbleRise` en `apps/game/src/play/session/PlayPresenter.cpp: partnerBubbleOf`). Su vaivén de 12 unidades arriba y abajo alrededor de él es animación del aspecto y no se publica |
 | `hud.partner.visible` | booleano | `false` con el campo parado (como `hud.shown`; el original no dibuja las burbujas en un menú), salvo mientras sale el globo de la evolución, en una escena de cuidado (`handleConditionBubble` solo corre en el estado normal del compañero) o con el punto fuera de la ventana o detrás de la cámara; entonces `x` e `y` valen 0 |
 | `hud.partner.evolving` | 0–51 | El cuadro del globo de la evolución (`bubble.c: CONDITION_ICON_EVOLVING`, que `main/evl.c: tickEvoSequenceLoading` crea al empezar el clip `ready` de la escena), de 1 a 51 (el estallido); 0 sin globo (`apps/game: evolving_bubble.hpp`) |
 
@@ -399,7 +400,7 @@ burbuja sobre el compañero (`bubble.c`; por prioridad, sueño, cansancio, hambr
 | Sueño | Al entrar en su franja de sueño (`partner_impl.c: tickSleepMechanics`) | A la hora de despertar |
 | Baño | Cuando el contador del baño llega a 0 (`partner_impl.c: tickPoopingMechanic`) | Tras `(disciplina + 20) × 0,6` minutos de juego, haciéndolo donde está |
 | Cansancio | Cuando el cansancio llega a 80 (`tired_threshold` del ruleset; `partner_impl.c: tickTirednessMechanics`) | No acaba sola: el cansancio baja descansando o durmiendo, y la condición se va al bajar de 80 |
-| Herida | Por azar al acabar un combate (`Partner::applyBattle`) | No acaba sola: se cura con una medicina, y a las 12 horas de juego se vuelve enfermedad (`partner_impl.c: tickSicknessMechanics`) |
+| Herida | Por azar al acabar un combate (`PartnerActivities::applyBattle`) | No acaba sola: se cura con una medicina, y a las 12 horas de juego se vuelve enfermedad (`partner_impl.c: tickSicknessMechanics`) |
 | Enfermedad | Por falta de sueño, por un mapa que no le gusta, por una herida sin curar o por comida (`partner_impl.c: tickSicknessMechanics`) | No acaba sola: se cura con una medicina o en el hospital; a las 12 horas de juego pierde una vida |
 
 Estos plazos son reglas del compañero (`packages/game/partner`, ruleset `original`); el contrato solo publica si la necesidad
@@ -443,7 +444,7 @@ aspecto lo dibuje a su manera:
 | clase `area-liked` o `area-disliked` en `#field-status` | Pone `area-liked` con `hud.partner.area` a 1, `area-disliked` con 2, y ninguna con 0 | La cara de la felicidad que alterna con otra en una zona que le gusta o le disgusta al compañero (ver arriba); el moderno no la usa |
 | clase `low` en `#field-meter-<i>` | La pone si el valor está por debajo de la mitad de su rango (`(min + max) / 2`) y la quita si no | El icono de la barra: la cara de la felicidad se pone triste por debajo de 0 y el de la disciplina cambia por debajo de 50 (`partner_impl.c: renderStatusBars`); el moderno no la usa |
 | `#field-partner-bubble` | `left` y `top` desde `hud.partner.x` y `hud.partner.y` (redibuja con `hud.partner.revision`); la clase `shown` solo con `hud.partner.visible` y alguna necesidad; y una sola clase de necesidad, `hunger`, `sleep`, `toilet`, `tired`, `injured` o `sick`; una clase de necesidad en cada `#field-partner-bubble-icon-<i>` que la enseña (0 a 4, la más urgente primero por `hud.need.<i>.urgency`; con una sola, el 0); con varias necesidades y `need_bubble_stack`, `stack-2` a `stack-5` en vez de la clase de necesidad de la burbuja, y un `margin-left` que la mete en la ventana si se saldría por un lado; y `frame-<n>` (1 a 60), el frame del original en que va la burbuja; con `hud.partner.evolving`, la clase `evolving` en la burbuja y en `#field-partner-bubble-icon-0`, ninguna necesidad ni `stack-<n>`, y `frame-<n>` con el cuadro que da la partida | La burbuja del original sobre el compañero (`bubble.c`). Cuelga del centro de su borde de abajo (`ui/hud/structure.rcss`), así que el aspecto solo le da tamaño y dibujo; el moderno no la enseña porque ya tiene el panel de necesidades |
-| `#field-gauge-<i>` (en `#field-gauges`) | El id de la necesidad como clase (`hunger`, `toilet`, `tired`), `active` mientras el compañero la tiene, y el ancho de `#field-gauge-<i>-fill` desde `hud.gauge.<i>.fill` (en pips con `bars: pips`); `hidden` en `#field-gauges` con `need_meters` apagado | Los medidores de necesidades. `structure.rcss` oculta `#field-gauges`; el aspecto pixel los muestra como cajas finas a la izquierda de las barras con iconos propios (`nb-field-alerts` en su `skin.yaml`, dibujados por `scripts/art/make_field_alerts.py`) |
+| `#field-gauge-<i>` (en `#field-gauges`) | El id de la necesidad como clase (`hunger`, `toilet`, `tired`), `active` mientras el compañero la tiene, y el ancho de `#field-gauge-<i>-fill` desde `hud.gauge.<i>.fill` (en pips con `bars: pips`); `hidden` en `#field-gauges` con `need_meters` apagado | Los medidores de necesidades. `structure.rcss` oculta `#field-gauges`; el aspecto pixel los muestra como cajas finas a la izquierda de las barras con iconos propios (`nb-field-alerts` en su `skin.yaml`, dibujados por `packages/tooling/art/make_field_alerts.py`) |
 | `#field-danger-<n>` (en `#field-dangers`) | `left` y `top` desde `hud.danger.<n>.x` e `.y`, y la clase `shown` con `.visible` (se redibuja con `field.danger`) | Las marcas de peligro. Cuelgan del centro de su borde inferior y su `.icon` flota (`structure.rcss`); el aspecto pixel dibuja el diablo |
 | `#field-clock-minute-hand` | `transform: rotate(minuto × 6deg)` | La aguja de minutos de `clock.c: renderGameClock`, una vuelta por hora |
 | `#field-clock-hour-dot` | `left` y `top` en porcentaje sobre un círculo, 15° por hora, la hora 0 arriba | El punto de las horas en el anillo de 24 horas |
@@ -488,12 +489,12 @@ fija, turnándose las dos más altas). Con las seis a la vez la sexta, la menos 
 
 *Orden por urgencia.* La urgencia es cuánto falta para que la necesidad haga un daño duradero si nadie la atiende,
 medido con los mismos contadores que ya corren las reglas del cuidado (`packages/game/partner`:
-`need_deadlines.hpp`, `needDeadlinesOf`; `partner_tick.cpp`), en frames del reloj desde ahora:
+`need_deadlines.hpp`, `needDeadlinesOf`; `PartnerHunger.cpp`, `PartnerToilet.cpp`), en frames del reloj desde ahora:
 
 | Necesidad | Daño | Plazo (reglas `original`) |
 |---|---|---|
-| Baño | Se hace encima en el suelo: fallo de cuidado, barra del virus, nivel del domador (`tickPoop`) | `urgeFrames`, uno por frame: (disciplina + 20) × 1200 / 100, de 240 a 1440 frames (12 a 72 minutos de juego); 0 si el montón ya espera su escena |
-| Hambre | Se cierra la ventana sin comer: fallo de cuidado (`tickHunger`) | `windowSteps` pasos de 10 frames: 90 minutos desde que tiene hambre |
+| Baño | Se hace encima en el suelo: fallo de cuidado, barra del virus, nivel del domador (`PartnerToilet::tick`) | `urgeFrames`, uno por frame: (disciplina + 20) × 1200 / 100, de 240 a 1440 frames (12 a 72 minutos de juego); 0 si el montón ya espera su escena |
+| Hambre | Se cierra la ventana sin comer: fallo de cuidado (`PartnerHunger::tick`) | `windowSteps` pasos de 10 frames: 90 minutos desde que tiene hambre |
 | Sueño | Llega la hora de despertar sin haberlo acostado: fallo de cuidado (`tickSleep`: `missSleep`) | Hasta la hora de despertar (`wakeHour`), horas |
 | Herida | A las 12 horas herido enferma (`tickSickness`: `injuredHours`) | (`injury_hours` − horas herido) horas; sin plazo si ya está enfermo, porque no puede volver a enfermar |
 | Enfermedad | A las 12 horas sin curar pierde una vida (`tickSickness`: `sickHours`) | (`untreated_hours` − horas enfermo) horas |
@@ -572,16 +573,41 @@ La pantalla de combate (`ui/battle`) envía `battle_command` (el número del com
 toca sus sonidos),
 `battle_bag_open` y `battle_bag_close` (la bolsa del domador, que abre la acción `menu`; el juego muestra entonces
 `ui/partner_menu` en su página de objetos con `partner_menu.context = battle`, y su `bag_use` lanza el objeto) y
-`battle_throw` (el número de la ranura cuyo objeto se lanza al compañero, para la consola y las pruebas). El menú de
+`battle_throw` (el número de la ranura cuyo objeto se lanza al compañero, para la consola y las pruebas). Un solo controlador los enruta todos
+(`apps/game/src/battle/BattleController.hpp`): el combate co-op que este jugador mira los toma mientras su vista está
+arriba, y si no la pantalla de combate de la propia partida por `BattleOrderPort` (`PlayBattleOrders`, que llama a
+`BattleScreen::orders()`). El menú de
 pausa abre el del compañero con `open_partner_menu`, y este (`ui/partner_menu`) envía `bag_use`, `bag_drop` (el
 número de la ranura), `bag_move` (`"<desde> <hasta>"`), `bag_sort` (el orden, 0 a 2), `partner_praise` y
-`partner_scold`. Lo que dibujan lo publica el juego como ajustes con prefijo `battle.` (y `battle.phase`: `intro`,
+`partner_scold`, todos con ruta en `PartnerMenuController` (`apps/game/src/partner`): `bag_use` va al combate en
+pantalla cuando el `BattleBagPort` de los combates lo toma, y si no a la bolsa del campo. Lo que dibujan lo publica el juego como ajustes con prefijo `battle.` (y `battle.phase`: `intro`,
 `fight`, `victory` o `end`), `partner.` y `bag.`; el contrato está en el [página de packages/screens](../modules/apps/screens.md).
+
+### Comandos compartidos {#shared-commands}
+
+Algunos comandos los contesta la pantalla que preguntó: `dialog_answer` (la caja compartida de sí/no), `open_menu`
+(el botón del menú), `quit` y los comandos de la caja de historia y la de nombres (`story_advance`, `story_choose`,
+`story_cancel`, `naming_write`, `naming_erase`, `naming_accept`). Cada uno tiene un controlador (`apps/game/src/commands/SharedCommands.hpp`) que pregunta
+primero a la pantalla de arriba del `ScreenStack`, si deriva del objetivo del comando (`DialogAnswerTarget`,
+`MenuButtonTarget`, `QuitTarget`, `StoryTarget`), y luego a los objetivos añadidos, en un orden fijo, hasta que uno lo toma. El controlador de la historia les da a sus objetivos pedidos tipados, no el comando: un
+`StoryPress` (avanzar, elegir con su opción, cancelar) y un `NamingAsk` (letras, borrar, aceptar), de
+`apps/game/src/story/commands/StoryCommands.hpp`.
+
+| Comando | Orden tras la pantalla de arriba |
+|---|---|
+| `dialog_answer` | la pregunta de guardar al dormir, las preguntas de la partida (aviso de bloqueo, volver al título, salir), el diálogo de guardado del título |
+| `open_menu` | la condición de andar de la partida (deja el menú cerrado, o prepara la página del jugador), luego la pantalla, que muestra el menú |
+| `quit` | la pregunta "¿guardar antes?" de la partida, luego se cierra la app |
+| `story_*`, `naming_*` | las preguntas del comienzo y su caja de nombres, luego la caja de historia y la de nombres de la partida |
+
+Una pantalla nueva que pregunta algo deriva de `DialogAnswerTarget` y se apila en el `ScreenStack` (o se añade a los
+objetivos); el controlador no cambia. Las pantallas que solo dejan el menú cerrado mientras están abiertas retienen
+`open_menu` en sus propias rutas.
 
 En la consola de depuración (y en los pasos `script` de los autotests), `battle("")` empieza un combate contra el
 primer NPC del mapa que puede luchar, o contra los NPC que se le den (`battle("0,2")`), y `give_item("meat 3")` mete
 objetos en la bolsa. `evolve("species_b")` hace evolucionar al compañero a esa forma como lo hace un guion de mapa
-(`EvolutionAdapter::evolveByScript`). Son ayudas de depuración: el original empieza los combates desde los scripts de los NPC (`script_interp.c`: la operación
+(`EvolutionActions::evolveByScript`). Son ayudas de depuración: el original empieza los combates desde los scripts de los NPC (`script_interp.c`: la operación
 `START_BATTLE`), que ahora corre el intérprete de la historia, y la partida nueva empieza con la bolsa vacía. `use_item("medicine")` usa uno de la bolsa
 con el compañero, y `toilet("")`, `sleep("")`, `save_machine("")` (la máquina de guardado), `gym("hp")` (un curso del gimnasio, solo en su mapa), `scold("")`, `train("trn brain")` y `clock_speed("600")` llaman a los
 comandos de cuidado de la sesión y aceleran el reloj; la lista está en [la guía de la prueba
@@ -615,7 +641,7 @@ cambia y lo que no:
 
 - Un jugador que ya eligió un aspecto lo conserva: el `ui_skin` guardado en `settings.yaml` manda sobre el de los
   paquetes. Solo quien no ha elegido ninguno (sin `ui_skin` guardado) empieza con el original. Lo prueban
-  `apps/game/tests/ui_skin_setting_tests.cpp` (los dos casos) y `packages/engine/ui/tests/skin_switch_tests.cpp`.
+  `apps/game/tests/core/skins/UiSkinSettingTests.cpp` (los dos casos) y `packages/engine/ui/tests/SkinCatalogTests.cpp`.
 - El original necesita las imágenes que extrae `dwx extract` desde la versión 2 del extractor (el paquete
   `ui_original` y las imágenes de la base que agranda). Con un contenido extraído antes, o sin él (los tests sin
   disco), el original no se ofrece y el juego empieza con el moderno, el de reserva, con un aviso en el log.
@@ -637,14 +663,14 @@ igual con todos los aspectos.
 
 **Un aspecto no cambia cómo se navega.** Es una convención, también para los aspectos de los mods: ni sus RCSS ni
 sus RML de reemplazo escriben propiedades `nav-*` (`nav-up`, `nav-down`, `nav-left`, `nav-right`). La navegación
-de una pantalla está en su `structure.rcss`, que es igual con todos los aspectos. Un test (`skin_switch_tests.cpp`)
-recorre los aspectos del paquete `game` y de `tests/mods` y falla si alguno escribe `nav-`. Los ids de los elementos, las clases que usan los scripts, los scripts
+de una pantalla está en su `structure.rcss`, que es igual con todos los aspectos. Un test (`ShippedSkinFilesTests.cpp`)
+recorre los aspectos del paquete `game` y de `packages/testing/mods` y falla si alguno escribe `nav-`. Los ids de los elementos, las clases que usan los scripts, los scripts
 y los ajustes y comandos que leen y envían son el contrato con el juego y no cambian con el aspecto.
 
 La navegación espacial (`nav: auto`) sí lee las cajas del aspecto: RmlUi solo pasa a la derecha a una caja cuyo borde
 izquierdo queda más allá del borde derecho de la actual, e igual hacia el otro lado. Donde las cajas de un aspecto
 pueden solaparse, la pantalla mueve el foco ella misma. La tira de órdenes de la batalla lo hace: izquierda y derecha
-van al icono más cercano cuyo centro queda hacia ese lado en pantalla (`ui/battle/logic.lua`), y pasado el último icono
+van al icono más cercano cuyo centro queda hacia ese lado en pantalla (`ui/battle/`), y pasado el último icono
 sigue la navegación por defecto. Las fichas del aspecto pixel son más anchas que el paso entre dos iconos, y sin esto el
 teclado y el mando no podían salir de la orden señalada, así que no se podía huir de una batalla salvaje
 (`battle_flee_tests.cpp` da Huir con las teclas en todos los aspectos).
@@ -690,7 +716,7 @@ layout:                             # opcional: opciones de maquetación que lee
   `cursor` se pueden escribir sin el prefijo `ui/skins/<id>/` (`theme: [theme]`, `styles: [pause_menu/style]`,
   `cursor: cursor`): `parseSkin` se lo pone delante al leerlos. Una id que ya empieza por `ui/skins/` se queda tal
   cual, así que los aspectos escritos con la ruta absoluta siguen valiendo. Las `sprite_sheets` **no** se relativizan:
-  nombran assets de las capas base. Para crear un aspecto sin partir de cero, `python scripts/new_skin.py fork <id>
+  nombran assets de las capas base. Para crear un aspecto sin partir de cero, `python packages/tooling/new_skin.py fork <id>
   --from <skin>` copia uno existente (`.rcss` y `cursor.png`), reescribe sus rutas y deja una hoja vacía por pantalla
   (`--flatten` disuelve `extends:` en un skin autocontenido). Guía para quien moddea:
   [modding/aspectos](../modding/skins.md).
@@ -698,11 +724,11 @@ layout:                             # opcional: opciones de maquetación que lee
 - **El cursor del ratón lo pone el aspecto.** Con `cursor: <imagen>` (una PNG con alfa recto, no premultiplicado) y
   `cursor_hotspot: [x, y]` (el punto que hace clic, en píxeles desde el rincón superior izquierdo), el motor instala
   esa imagen como **cursor del sistema** mientras el aspecto esté puesto (`SkinCatalog::cursorOf` recorre la cadena
-  `extends:` y gana el más cercano; `apps/game` lo aplica vía `platform::Platform::setColorCursor`). No es una hoja
+  `extends:` y gana el más cercano; `apps/game` lo aplica vía `platform::ColorCursor::set` (`Platform::cursor()`)). No es una hoja
   de RmlUi: es el cursor del propio Windows/macOS/Linux, así que queda siempre arriba, también sobre los menús
   modales y el HUD, sin pelear con el apilado. Si un aspecto no declara `cursor`, la flecha del sistema se queda;
-  cambiar de aspecto la restaura con `clearColorCursor`. Para redibujar la flecha desde el arte propio del aspecto,
-  usa `scripts/make_cursor.py <skin>/cursor.png`.
+  cambiar de aspecto la restaura con `ColorCursor::clear`. Para redibujar la flecha desde el arte propio del aspecto,
+  usa `packages/tooling/make_cursor.py <skin>/cursor.png`.
 
 - **Imágenes suavizadas (`upscale: smooth`).** Una hoja que lo dice se dibuja, con el filtro de texturas
   «reescalado» (`Ui::setSmoothPictures`, que el juego llama al publicar las opciones gráficas), pasada por el mismo
@@ -784,7 +810,7 @@ layout:                             # opcional: opciones de maquetación que lee
   aplica, lo guarda y lo publica. En la consola de depuración, `ui_skin("modern")`.
 - **Un mod que añade un aspecto** trae `ui/skins/<id>/skin.yaml`, sus hojas y el nombre en un archivo de textos
   propio (`localization/<idioma>/<mod>.yaml`): un archivo con el nombre de uno del juego (`ui_skin.yaml`) lo
-  reemplaza entero. El ejemplo mínimo es `tests/mods/ui_skin/test_contrast`, que extiende `modern` y cambia colores
+  reemplaza entero. El ejemplo mínimo es `packages/testing/mods/ui_skin/test_contrast`, que extiende `modern` y cambia colores
   en todas las pantallas.
 - **Un aspecto de un mod no trae scripts:** se cargan su `skin.yaml`, sus RML y sus RCSS, pero sus scripts no. Un
   `<script src>` externo solo se ejecuta si el archivo del script viene de las capas base o remaster, también desde
@@ -893,7 +919,7 @@ deshacer cada regla moderna; una pantalla nueva que use `#panel` necesita esa cl
 ### La página de opciones para el dedo (disposición táctil)
 
 Con la familia del menú táctil (`ui.device() == "gamepad"` y `ui.gamepad_family() == "touch"`) y fuera de la pantalla
-inferior del formato DS (`data-panel`, que dimensiona `screen_fit.lua`), `pause_menu/logic.lua` (`touch_options_layout`,
+inferior del formato DS (`data-panel`, que dimensiona `screen_fit.lua`), `pause_menu/tabs.lua` (`touch_layout`,
 llamada por `refresh_option_hints` al abrir y en cada cambio de dispositivo) pone la clase `touch` en el `#panel` de la
 página de opciones. Las reglas viven una sola vez, en `ui/pause_menu/structure.rcss` (`#scrim #panel.touch.on-options …`,
 dos ids para vencer a los tamaños de los cuatro aspectos; los aspectos conservan colores, marcos y fuentes). Con mando o
@@ -966,7 +992,7 @@ los menús, `ui_skin.devvago`), en Opciones → Interfaz y en la caja del aspect
   las cajas se abren de golpe y la portada no se ensancha); el menú del compañero moderno, pero compacto
   (`pages: compact`) y con las barras de PV y PM de lo que queda (`pool: current`); la página del jugador con las
   pestañas mínimas (`tabs: minimal`) y las medallas en el perfil (`medals: profile`, que coloca las celdas en la caja
-  del perfil desde `pause_menu/logic.lua: refresh_medals`). El combate y lo demás, como el moderno.
+  del perfil desde `pause_menu/player.lua: refresh_medals`). El combate y lo demás, como el moderno.
 - Lo que no volvió: la pestaña «Evoluciones» del menú del compañero, que llevaba al árbol del menú de pausa y volvía.
   Necesitaba un comando y un ajuste propios del juego (`open_evolutions`, `pause_menu.evolutions`), que la API de la
   interfaz quitó en su 0.2.0. Por eso el árbol tiene su pestaña «Árbol» en la tira mínima, entre Jugador y
@@ -1012,7 +1038,7 @@ el color 1 de su CLUT, `0x6B5A`). Cualquier documento puede usarla para otro tex
   columnas vacías tras su tinta (`MaxBlankAfterInk`, como la `i`): la tabla del original da una más a la `j`, la `I` y
   `+ - =`, que se leía como un espacio dentro de la palabra. Las cifras conservan su ancho para que los números cuadren.
 - **Las letras con tilde y los signos que el original no tiene** se componen al cargar la fuente
-  (`src/composed_glyphs.cpp`) con sus propios glifos, en celdas nuevas bajo las del atlas: la letra base con una marca
+  (`src/glyphs/`) con sus propios glifos, en celdas nuevas bajo las del atlas: la letra base con una marca
   (aguda, grave, circunfleja, diéresis, virgulilla, cedilla) de un píxel de grosor centrada sobre su tinta con una fila
   libre en medio (la i pierde el punto); una mayúscula, que llega arriba de la celda, se aprieta fundiendo las filas
   vecinas que menos cambian (los trazos largos primero) para que la marca quepa en la línea; `¡` y `¿` son `!` y `?`
@@ -1055,7 +1081,7 @@ Decisiones del responsable de diseño sobre el nombre del mapa (ver la [ficha de
 
 ### El aspecto `original`
 
-`content/packs/game/ui/skins/original/` extiende el moderno y redibuja cada pantalla con la disposición, los colores
+`packages/content/packs/game/ui/skins/original/` extiende el moderno y redibuja cada pantalla con la disposición, los colores
 y las proporciones del original, nítida a cualquier resolución: un píxel del original son 3dp (sus 240 líneas sobre
 los 720dp de la UI), así que cada medida es un número entero de píxeles por 3. Las primitivas (marcos, barras,
 degradados, rellenos) son RCSS; los iconos y sprites salen de las imágenes que extrae `dwx extract` y agranda su
@@ -1141,12 +1167,12 @@ sigue con su menú de siempre.
 | Modo batalla | Cuadro de título, de mensaje y de Sí/No con «No» enfocado; «No» vuelve al menú y «Sí» abre el versus en línea (una adición: el modo batalla del original son dos jugadores en una consola) | `main_menu.c: renderConfirmVSSlot` |
 | Opciones | La misma página de opciones por pestañas que en partida (Juego, Gráficos, Sonido, Interfaz; Q/E, ←/→, descripción de cada fila), sobre la imagen del título y sin el recuadro del menú; su barra solo tiene «Salir del juego». Volver devuelve al menú con el cursor en OPCIONES ([Desde el título](../modules/apps/game.md#desde-el-título)) | Añadido |
 | Idioma | Caja alta en el centro, con el encabezado «LANGUAGE - IDIOMA» pequeño arriba a la izquierda, una fila por idioma de los paquetes con su bandera y su nombre en su idioma y en mayúsculas (`language.native.<código>`), y «START» / «COMENZAR» abajo en el centro. Sale antes de la pantalla de «Press Start» mientras el jugador no ha elegido idioma (ninguno guardado y sin `--lang`; `asksLanguage`), con el cursor en el actual (el del sistema): un confirmar elige y pasa, con fundido, a «Press Start» (al arrancar el juego, antes a la caja del aspecto, abajo). En OPCIONES el idioma es una fila más de la pestaña Interfaz. Elegir cambia todos los textos al momento y se guarda en los ajustes, así que los arranques siguientes y las vueltas a la portada van directos a «Press Start» | Captura 12 (un remaster) |
-| Aspecto | En los arranques del juego hasta que se elige un aspecto, justo después del idioma y antes de «Press Start»: una caja con el título «Interfaz» («Interface» en inglés), en el idioma recién elegido, y una fila por aspecto que ofrecen los paquetes (la lista y el orden de OPCIONES → Interfaz), su nombre y una pista de una línea (`<clave del nombre>.hint` en `ui_skin.yaml`) en ese idioma. Al elegir el idioma, el fundido a negro lleva a esta caja en vez de a «Press Start» (el menú manda `title_skin_picker` y el juego lo esconde mientras tanto); sin caja de idiomas (un aspecto con el menú moderno o una ruta sin `language_first`) sale nada más empezar la portada. Mover el cursor pone el aspecto al momento sin guardarlo (`ui_skin_preview`); confirmar lo guarda como la fila de OPCIONES (`ui_skin`) y sigue a «Press Start» sin volver a preguntar el idioma (`skin_picker_done`). Sin cancelar. Sale una vez por ejecución, con el cursor en el aspecto de los paquetes, mientras no hay ninguno guardado, `--ui-skin` no nombra uno y hay más de uno; una vez elegido, los arranques siguientes se lo saltan y OPCIONES → Interfaz lo cambia; volver luego a la portada en la misma ejecución no lo pregunta otra vez; nunca en una ejecución sin archivo de ajustes (la del canal de control); un autotest solo si su ruta dice `skin_first: true` (`ui/skin_picker`, `TitleScreen::setAsksSkin`, `asksUiSkin`) | Añadido |
+| Aspecto | En los arranques del juego hasta que se elige un aspecto, justo después del idioma y antes de «Press Start»: una caja con el título «Interfaz» («Interface» en inglés), en el idioma recién elegido, y una fila por aspecto que ofrecen los paquetes (la lista y el orden de OPCIONES → Interfaz), su nombre y una pista de una línea (`<clave del nombre>.hint` en `ui_skin.yaml`) en ese idioma. Al elegir el idioma, el fundido a negro lleva a esta caja en vez de a «Press Start» (el menú manda `title_skin_picker` y el juego lo esconde mientras tanto); sin caja de idiomas (un aspecto con el menú moderno o una ruta sin `language_first`) sale nada más empezar la portada. Mover el cursor pone el aspecto al momento sin guardarlo (`ui_skin_preview`); confirmar lo guarda como la fila de OPCIONES (`ui_skin`) y sigue a «Press Start» sin volver a preguntar el idioma (`skin_picker_done`). Sin cancelar. Sale una vez por ejecución, con el cursor en el aspecto de los paquetes, mientras no hay ninguno guardado, `--ui-skin` no nombra uno y hay más de uno; una vez elegido, los arranques siguientes se lo saltan y OPCIONES → Interfaz lo cambia; volver luego a la portada en la misma ejecución no lo pregunta otra vez; nunca en una ejecución sin archivo de ajustes (la del canal de control); un autotest solo si su ruta dice `skin_first: true` (`ui/skin_picker`, `TitleMenu::setAsksSkin`, `asksUiSkin`) | Añadido |
 
 **Banderas.** Cada idioma nombra la suya con `language.flag.<código>`, el asset id de una imagen, igual en los
 textos de todos los idiomas (como `language.native.<código>`); sin clave, la fila va sin bandera. Las de `en` y `es`
 (`ui/flags/en.png`, `ui/flags/es.png`, 144 × 96, a 72 × 48dp) son dibujo propio, formas planas sin escudos, que
-genera `scripts/art/make_flags.py` (solo la biblioteca estándar de Python). Un idioma nuevo trae su imagen y su clave.
+genera `packages/tooling/art/make_flags.py` (solo la biblioteca estándar de Python). Un idioma nuevo trae su imagen y su clave.
 
 Los sonidos son los del original: mover 2, confirmar 3, cancelar 4 (`ui_sounds.yaml`, `main_menu.c: tickMenuInput`).
 El juego publica `title.boot` (la portada empieza en «Press Start»: al arrancar, tras la película y al volver de una
@@ -1212,10 +1238,10 @@ el griego y el cirílico; el chino, el japonés y el coreano vienen de **cadenas
   que usan los textos del repo. Unos 5,4 MB en total (las fuentes enteras pesan unos 60 MB). Se cargan con la UI como las
   demás; una descarga aparte por idioma ahorraría poco y añadiría una forma de fallar. Un carácter fuera de los
   subconjuntos lo dibuja la siguiente cara de la cadena o, si no hay, ninguna (nunca una caja): la caja de nombres
-  solo acepta caracteres que las fuentes dibujan (`Ui::fontsDraw`). `scripts/art/make_fonts.py` (con `uv run`) las
+  solo acepta caracteres que las fuentes dibujan (`Ui::fontsDraw`). `packages/tooling/art/make_fonts.py` (con `uv run`) las
   rehace desde las fuentes descargadas, y su orden `check`, que corre el trabajo linux de la CI, lista
   cualquier carácter de los textos que ninguna cara cubre.
-- **Cortes de línea.** RmlUi solo corta en los espacios; nuestro port (`tooling/vcpkg-ports/rmlui`, un parche sobre
+- **Cortes de línea.** RmlUi solo corta en los espacios; nuestro port (`vendors/vcpkg-ports/rmlui`, un parche sobre
   6.3) corta también entre caracteres chinos y japoneses, sin dejar la puntuación de cierre (`。` `、` `」`, kana
   pequeños, `ー`) al principio de una línea ni la de apertura (`「` `（`) al final (kinsoku). El coreano sigue cortando
   en los espacios, porque se escribe con ellos. El mismo parche hace que `text-transform: uppercase` y `lowercase`
@@ -1280,8 +1306,8 @@ el inventario aislado del preview; Use continúa sin simularse.
 menú con teclado, con mando y con ratón, comprueba los avisos, el minimapa y sus marcadores, el texto con aspecto original con una fuente de mapa de bits de
 prueba (el cambio de fuente en el momento y los caracteres que faltan), la escala (también en
 alta densidad), los entornos de Lua, el presupuesto compartido, los límites, la falta de memoria y la recarga en
-caliente. `skin_tests`, `skin_switch_tests` e `image_reference_tests` comprueban la lectura de `skin.yaml`, el
-catálogo con el paquete de prueba `tests/mods/ui_skin/test_contrast`, el cambio en vivo en todos los documentos
+caliente. `skin_tests`, `Skin*Tests` e `image_reference_tests` comprueban la lectura de `skin.yaml`, el
+catálogo con el paquete de prueba `packages/testing/mods/ui_skin/test_contrast`, el cambio en vivo en todos los documentos
 (estilo nuevo, foco y estado intactos), el cambio de RML de una pantalla y la vuelta atrás si no carga, las hojas
 de sprites a lo largo de `extends`, la recarga en caliente de una hoja del aspecto, la entrada de los menús, las
 paletas y la KTX2 que responde a un `.png`. `dwe_game_tests` (`apps/game/tests`, que compila los fuentes de los
@@ -1289,7 +1315,7 @@ ajustes del juego) comprueba el orden de arranque de `ui_skin` y que el ajuste s
 
 Recorrer cada pantalla en cada aspecto e idioma tarda minutos en una compilación de depuración, así que ctest reparte
 los casos en ocho fragmentos que corren a la vez (`ui.1` a `ui.8`, `--dwe-shard=<índice>/<total>` en
-`tests/main.cpp`), y `ui.shards` comprueba que entre todos corren cada caso una vez. Las pruebas leen los paquetes del
+`packages/testing/main.cpp`), y `ui.shards` comprueba que entre todos corren cada caso una vez. Las pruebas leen los paquetes del
 árbol de fuentes una vez por ejecución y cada pantalla trabaja sobre una copia que comparte sus bytes.
 
 La demo registra cada pocos segundos lo que cuesta la UI en la CPU por frame (marcadores, layout y grabación de las

@@ -74,7 +74,7 @@ corre si se queda atrás y, si pierde de vista al jugador, sigue su rastro de ce
   - 110–119: warp por la salida `valor - 110` del mapa: va al mapa `targetMap` y aparece en la salida `targetExit`;
   - 120: un script (sección 0x4E2) si el partner tiene el bit 8 de su condición (el baño, **suposición**).
   - En el motor estos tramos (y el bit 0x80 de las casillas que cortan el paso) son datos:
-    `content/packs/game/field/triggers.yaml` (`TriggerBands`, `packages/game/field`). El fichero del paquete `game`
+    `packages/content/packs/game/field/triggers.yaml` (`TriggerBands`, `packages/game/field`). El fichero del paquete `game`
     trae los del original y un test comprueba que cada valor 0–127 significa lo mismo; `dwx`, el minimapa y el mapa del
     mundo siguen leyendo los del original (`core/collision_triggers.hpp`).
   - Con `TAMER_STATE` distinto de 0 la función vuelve antes de mirar ninguna celda (`tamer.c:685`; solo la llama
@@ -196,15 +196,15 @@ corre si se queda atrás y, si pierde de vista al jugador, sigue su rastro de ce
 
 | Original | Motor | Por qué |
 |---|---|---|
-| 20 fps, velocidad de la raíz de la animación | Tick fijo (60 Hz); jugador y compañero dan un paso entero por cada fotograma de 1/20 s (`Field::takeFrames`), con la velocidad media de `field/rules.yaml`, y se dibujan deslizándose por el fotograma (`Field::drawnPose`) | Mismas posiciones que el original en cada fotograma y dibujo suave; las animaciones se escalan con `AnimationIntent::speedScale`. La velocidad es la media: el impulso de la raíz del original cambia algo de un fotograma a otro |
+| 20 fps, velocidad de la raíz de la animación | Tick fijo (60 Hz); jugador y compañero dan un paso entero por cada fotograma de 1/20 s (`Field::takeFrames`), con la velocidad media de `field/rules.yaml`, y se dibujan deslizándose por el fotograma (`FieldTiming::drawnPose`) | Mismas posiciones que el original en cada fotograma y dibujo suave; las animaciones se escalan con `AnimationIntent::speedScale`. La velocidad es la media: el impulso de la raíz del original cambia algo de un fotograma a otro |
 | Rumbo de la cámara redondeado a 45°, ocho direcciones | Igual (`Field::cameraForward`), pero redondea al más cercano también con rumbos negativos; con mando, dirección analógica sobre ese rumbo | La asimetría es un efecto de la división entera; mando analógico |
 | Giro instantáneo, animación a velocidad normal contra la pared | Igual (`turn_speed: 0`) | |
 | Prueba de colisión del paso entero y anulación con `collisionGrace` | Igual: sonda del paso entero en la posición adelantada (`stepCollides`) y `collisionGrace`. El clic para ir sigue usando el paso X y luego Z de `moveOnGrid` | |
-| Desvío de hasta 0x50 hacia una dirección libre al chocar | Igual (`collisionGrace` en `field.cpp`), para el jugador (rejilla, NPC y compañero) y para el compañero contra un NPC | |
+| Desvío de hasta 0x50 hacia una dirección libre al chocar | Igual (`collisionGrace` en `motion/GroundMath.cpp`), para el jugador (rejilla, NPC y compañero) y para el compañero contra un NPC | |
 | El primer fotograma de una animación nueva no avanza | Igual: arrancar, pararse o cambiar de paso gasta un fotograma sin avanzar | Pulsar estando parado empieza el fotograma en ese tick, sin esperar al reloj de 20 fps (menos latencia) |
 | Celdas truncando hacia cero | `floor` | Mismo resultado salvo en bordes exactos; sin depender del signo |
 | Disparador cada fotograma sobre la celda | Las secciones de las casillas de pisar (51–79) se piden cada fotograma, como el original; los warps de la tabla (110–119) y el resto, al entrar en la celda (no mientras se está encima) | Evita warps repetidos aunque un dato cambie |
-| Cambio de mapa: 20 + 20 fotogramas, el jugador anda sin colisión, el reloj y la cámara parados | Igual (`transition` en `field/rules.yaml`, `Field::fadeLevel`; la cámara guarda su foco mientras el jugador sale, en `FieldScene::update`) | |
+| Cambio de mapa: 20 + 20 fotogramas, el jugador anda sin colisión, el reloj y la cámara parados | Igual (`transition` en `field/rules.yaml`, `Field::fadeLevel`; la cámara guarda su foco mientras el jugador sale, en `FieldFeature::update`) | |
 | Fundido restando gris (tono de 7 en 7, texel blanco × tono / 128) y nombre del mapa del fotograma 10 al 20 | Igual (`transition` en `field/rules.yaml`, `Field::fadeLevel` y `Field::mapNameShown`): `render::ScreenFade` resta el gris sobre la escena, por fotogramas del original, y el HUD pone el nombre delante (`map_title_key`, en el idioma del jugador) | El HUD es RmlUi: se dibuja después del fundido para que el nombre quede delante |
 | Nombre del mapa con la fuente de mapa de bits del juego, en gris claro (color 1 de su CLUT) | La fuente es un ajuste del jugador (`text_font`): la de mapa de bits del original, leída de `font/main.png` y `font/main_meta.yaml` del paquete base, o Noto Sans, la de por defecto; en los dos casos, en el gris del original (clase `.original-look`, ver [UI](../architecture/ui.md#aspecto-original)). Lo que la fuente del original no tiene (ñ, á, ¿, ¡...) lo dibuja Noto Sans en la misma línea base | Decisión del responsable de diseño, 2026-10-20 |
 | Sin HUD fijo en el campo: lo que hay en pantalla (personajes, barras de estado de `partner_impl.c: renderStatusBars`, ventanas) va detrás del rectángulo del fundido (capa 1, `fade.c: renderFade`) y se oscurece restándole el mismo gris; solo el nombre va delante (capa 0) | El HUD del motor (minimapa, botón del menú) se desvanece con alfa al ritmo del fundido (`screen_fade`) en vez de restarle el gris | Desviación aprobada: decisión del responsable de diseño, 2026-10-20 |
@@ -219,7 +219,7 @@ corre si se queda atrás y, si pierde de vista al jugador, sigue su rastro de ce
 | Baño (celda 120): con el partner con ganas y sin script, la sección 0x4e2 del mapa lleva al partner al baño | Igual (`app::FieldToilet`): el jugador espera, la cámara va al baño, el partner corre a los dos puntos del baño del mapa, hace `handleToilet` y vuelve al primero | Sin `toilet_walk` en el ruleset o sin puntos de baño en el mapa, lo hace donde está |
 | Dormir, felicitar y regañar: el partner se acerca hasta estar a menos de 2,5 R, los dos se miran, suena un sonido y siguen las animaciones | Igual, con las animaciones del jugador y del partner (`app::PartnerWalkUp`, `app::PraiseScoldCall`, `app::SleepScreen`); felicitar y regañar están en el menú de pausa | |
 | Cámara: sigue solo con la cruceta; ventana de 320 × 240 | Sigue siempre al jugador (también con clic); la ventana es la de la pantalla, de 320 × 240 hacia arriba | Clic para ir; cualquier resolución y proporción |
-| Reloj: un minuto cada 20 fotogramas, desde las 8:00 | Igual (sección `clock` del ruleset, `ruleset::GameClock`; la partida lo avanza solo en los ticks en que `Field::gameTimeRan`); `--time` lo pone a la hora de inicio de `clock` o a la del atardecer o la noche de `time_of_day` | |
+| Reloj: un minuto cada 20 fotogramas, desde las 8:00 | Igual (sección `clock` del ruleset, `ruleset::GameClock`; la partida lo avanza solo en los ticks en que `FieldTiming::gameTimeRan`); `--time` lo pone a la hora de inicio de `clock` o a la del atardecer o la noche de `time_of_day` | |
 | Velocidad del reloj de las opciones | No es una opción del jugador: `--clock-speed <x>` y el comando de desarrollo `clock_speed` la fijan | |
 | Fundido de la hora a escalones de 25 fotogramas, luces al final, parado fuera del campo; el menú de pausa del campo no lo para (`tickDaytimeTransition` solo espera a `GAME_STATE`, que el menú no cambia) | Igual (`render::timeOfDayFadeShown`; horas y luces en `time_of_day` de `field/rules.yaml`): con el menú abierto el reloj se para, pero un fundido ya empezado sigue | |
 | Sin clic | Clic para ir: camino A* por puntos cada media celda (centros, bordes y esquinas), en 8 direcciones, solo por pasos que el jugador anda con la colisión del original aunque vaya 20 unidades desviado, y sin pisar warps que no son el destino | Juego de PC ([ADR 0013](../adr/0013-native-pc-game.md)); el seguidor nunca se queda en un borde. Al empezar sobre las casillas de un warp (al llegar a un mapa sobre una), el camino puede salir por ellas: el warp de la casilla en la que está el jugador no salta hasta que vuelva a pisarla (`Field::keepsOff`), con o sin exploración libre (aceptado por el coordinador, 2026-10-22) |
@@ -230,8 +230,8 @@ corre si se queda atrás y, si pierde de vista al jugador, sigue su rastro de ce
 - `data/maps`: nombres de carga. File City es el nombre 43 y la casa del anciano el 48 **(comprobado)**.
 - `field/script_warps` y `data/new_game_story` del paquete base, que extrae `dwx` (esquemas `script_warps` y
   `new_game_story`).
-- `content/packs/game/field/rules.yaml`, `warps.yaml` (solo `start`) y `triggers.yaml` (los tramos de valores de
-  colisión; esquemas `field_rules`, `field_warps` y `field_triggers` en `content/schemas/`).
+- `packages/content/packs/game/field/rules.yaml`, `warps.yaml` (solo `start`) y `triggers.yaml` (los tramos de valores de
+  colisión; esquemas `field_rules`, `field_warps` y `field_triggers` en `packages/content/schemas/`).
 
 ## El recorrido de la fase 2
 

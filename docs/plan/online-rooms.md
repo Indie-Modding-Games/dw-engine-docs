@@ -33,7 +33,7 @@ below is how things were before.
 | Server | A Cloudflare Worker with one Durable Object per room (`apps/versus-signal`). It forwards WebRTC's offer, answer and candidates and closes the room when both are connected. A room lives for 5 minutes at most; there is no room list and no stored data |
 | Connection | Peer-to-peer WebRTC with libdatachannel ([net](../modules/engine/net.md)): one reliable lane and one without guarantees, Cloudflare STUN, no TURN. The server's certificate is checked (#273) |
 | Match | Lockstep: each machine sends only its inputs and both simulate the same thing. Before starting, the protocol version and a sum of the content (`versusContentHash`) are checked: two players with different content do not play |
-| Client | `VersusFlow` (`apps/game/src/versus_flow.hpp`) is the flow without UI, with an explicit enum of screens (`View`: menu, set up the room, wait, code, pick match and partners, battle, result, error). `VersusScreen` puts it in the `ui/versus` document |
+| Client | `VersusFlow` (`apps/game/src/versus/match/VersusFlow.hpp`) is the flow without UI, with an explicit enum of screens (`View`: menu, set up the room, wait, code, pick match and partners, battle, result, error). `VersusScreen` puts it in the `ui/versus` document |
 | Profile | There is none: each player carries the name and the partners of the save they pick. The versus writes nothing to the save, like the original |
 
 The original's versus was for two controllers on one console; here it is for two machines over the internet with the
@@ -164,7 +164,7 @@ is cached for a few seconds in the Worker; the paid plan (5 USD a month) raises 
 
 - **Nothing changes by default.** "Online versus" keeps "Host a series" and "Join a series". The "Public rooms" and
   "Find match" rows only appear with the **"Public online rooms"** Improvement turned on (off by default, documented
-  in `docs/modules/apps/game.md` like the other Improvements) and if the server says it can do them (`/v1/info`).
+  in `apps/docs/modules/apps/game.md` like the other Improvements) and if the server says it can do them (`/v1/info`).
 - **Same match protocol.** Public rooms only change how the players find each other: the `join` by code, the version
   and content check, the lockstep and the versus rules (the original's) are not touched.
 - **Compatible signaling protocol.** `/v1/host` and `/v1/join/<code>` stay the same; what is new are routes and
@@ -200,7 +200,7 @@ is cached for a few seconds in the Worker; the paid plan (5 USD a month) raises 
    - Refreshed list of compatible rooms, enter with accept, create a public or private room, "Find match"; the privacy
      notice.
    - Closing: test of the flow over the simulated network (list, enter, search with no rooms and create) and captures
-     of the screen; documented in `docs/modules/apps/game.md` as an Improvement.
+     of the screen; documented in `apps/docs/modules/apps/game.md` as an Improvement.
 4. **Local online profile**
    - Nickname, an icon from a fixed list and a record of wins and losses, in the game's settings (not in the save).
    - It is sent to the other player in the versus welcome and to the directory in public rooms; with no nickname, the

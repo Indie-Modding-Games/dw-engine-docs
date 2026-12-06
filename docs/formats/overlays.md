@@ -2,7 +2,7 @@
 
 The 16 `*_REL.BIN` files at the disc root are code and data that the executable loads whole at a fixed address
 when a scene needs them (`utils2.c: loadDynamicLibrary`, which does not look at the file). How they are laid out
-inside comes from the decomp's build (`config/<ver>/<overlay>.yaml` and `overlay.ld`); `formats/exe/overlay.hpp`
+inside comes from the decomp's build (`config/<ver>/<overlay>.yaml` and `overlay.ld`); `formats/src/ExeOverlay.hpp`
 stores it per version, without data. The load addresses are in [Tables](tables.md).
 
 ## Structure
@@ -78,7 +78,7 @@ jukebox one already comes out of the executable (`music`); the swap ones do not 
 
 Four overlays have game tables; `overlay_tables.hpp` reads them with `MemoryImage::fromOverlay` and
 `overlay_yaml.hpp` writes them as YAML, with the ids from the executable's tables for items, maps, techniques and
-Digimon. Each document has its schema in `content/schemas`.
+Digimon. Each document has its schema in `packages/content/schemas`.
 
 | Overlay | Document | Tables |
 |---|---|---|

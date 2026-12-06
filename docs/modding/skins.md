@@ -35,11 +35,11 @@ skin's folder** (`parseSkin` prefixes them with `ui/skins/<id>/`); the full abso
 before this form keep working. The images of the `sprite_sheets` are **not** made relative: they name assets of the
 base layers.
 
-To avoid starting from scratch, `python scripts/new_skin.py fork <id> --from <skin>` copies an existing skin to a new
+To avoid starting from scratch, `python packages/tooling/new_skin.py fork <id> --from <skin>` copies an existing skin to a new
 folder, rewrites its paths and leaves **an empty `style.rcss` sheet for each screen** that the source does not style;
 `--flatten` dissolves the `extends:` chain into a self-contained skin.
 
-The tests' pack [`tests/mods/ui_skin/test_contrast`](../modules/tests/mods.md) is a complete example.
+The tests' pack [`packages/testing/mods/ui_skin/test_contrast`](../modules/tests/mods.md) is a complete example.
 
 ## Layout
 
@@ -92,7 +92,7 @@ menu, `pool: current` in the partner's. The full list of screens and options is 
   the co-op name tags of players standing together stack: the nearest player's keeps its place and each other one is
   lifted over the tags it would cover, 4dp apart.
   `dwe_ui_tests` loads every screen in every skin and language and fails on a text out of its box
-  (`label_fit_tests.cpp`), and checks the busy screens with their longest texts: the shop's rows, the minimap, the
+  (`*LabelFitTests.cpp`), and checks the busy screens with their longest texts: the shop's rows, the minimap, the
   naming box, the co-op name tags, the online room's notice and values, the options' foot, the key prompts
   in the middle of the search's framed bar.
 - **`image-color` tints the decorators too.** RmlUi multiplies an element's image decorators (and its ninepatch) by

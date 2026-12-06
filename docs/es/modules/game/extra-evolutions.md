@@ -45,15 +45,15 @@ enemigo o personaje), así que no hay otro modelo suyo que tomar:
 
 Ninguna puede ser compañero:
 
-- Ninguna evolución convierte al compañero en una especie sin modelo (`Evolution::evolve` rechaza el destino, sea cual
+- Ninguna evolución convierte al compañero en una especie sin modelo (`evolveInto` rechaza el destino, sea cual
   sea el motivo: natural, objeto, especial, guion de evento o paso a Mega) y ninguna tabla lleva a una
   (`EvolutionTables::pathTargets` la deja fuera), tampoco la de un conjunto de reglas o un paquete. El menú de
-  desarrollo no las lista y `evolve` las rechaza (`EvolutionTables::cheatTargets`). La partida original no cambia:
+  desarrollo no las lista y `evolve` las rechaza (`StatReferences::cheatTargets`). La partida original no cambia:
   ninguna tabla del original lleva a WereGarurumon y el Espejo lunar no encuentra una forma una etapa más arriba
   (WereGarurumon no tiene etapa).
 - Un compañero ya guardado como una de ellas (una partida guardada antes de esta guarda) conserva su especie y sus
   estadísticas, pero el campo ya no deja el modelo anterior: él y el retrato del estado dibujan la forma de la que viene su tabla cuyo nombre termina
-  el suyo, si no la primera de ellas con modelo (`EvolutionTables::drawnAs`, `EvolutionAdapter::drawnSpecies`), con el
+  el suyo, si no la primera de ellas con modelo (`EvolutionRoutes::drawnAs`, `EvolutionCatalog::drawnSpecies`), con el
   tamaño y los clips de esa forma, y el registro lo dice (`game: weag has no model of its own; the partner is drawn as
   garu`). WereGarurumon se dibuja como Garurumon. Sus técnicas siguen siendo la lista de relleno. `taka` no tiene tabla
   y se queda con el modelo de compañero del paquete del juego.
@@ -284,10 +284,10 @@ original hasta 5 orígenes y 6 destinos; los caminos de más existen pero no se 
   (`apps/game/tests/partner_clip_battle_tests.cpp`, con `DWE_CONTENT`): cada uno lucha hasta el final, sus clips de
   combate avanzan paso a paso como los del donante y cada técnica se suelta en el mismo fotograma.
 - `an upright body moves forward where it would lean` (`clip_synthesis_tests.cpp`) y `a species drawn at another size
-  fights with its body at that size` (`packages/session/tests/battle_adapter_tests.cpp`).
+  fights with its body at that size` (`packages/session/tests/BattleAdapterRulesTests.cpp`).
 - `a form with no model is no chart's target and is drawn as the form it comes from` (`tables_tests.cpp`), `no
   evolution makes the partner a form with no model` (`specials_tests.cpp`) y `the developer's evolve refuses a form
-  with no model and keeps the partner as it was` (`packages/session/tests/evolution_adapter_tests.cpp`).
+  with no model and keeps the partner as it was` (`packages/session/tests/EvolutionWaysTests.cpp`).
 - `a form only a ruleset's wake-up special leads to gets its cell` (`apps/game/tests/player_chart_tests.cpp`).
 - Ruta `route-all-species.yaml` ([prueba vertical](../../guides/vertical-slice.md)): la opción encendida por defecto,
   el árbol con 121 casillas y `tane` → `otam` → `geco` en el juego. Las rutas del contenido oculto, del paso Mega y de

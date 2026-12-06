@@ -23,7 +23,7 @@ contacto» del ticket #361, que no está implementado. Las tablas de §5 y lo de
 ## 1. Cómo fija la dificultad el original
 
 El original no tiene ajuste de dificultad ni escalado. Cada número de abajo sale del decomp (nombres de funciones) o de
-los rulesets de dwe (`content/packs/game/rules/original/battle.yaml`), que lo portan.
+los rulesets de dwe (`packages/content/packs/game/rules/original/battle.yaml`), que lo portan.
 
 ### 1.1 Enemigos y encuentros
 
@@ -32,7 +32,7 @@ los rulesets de dwe (`content/packs/game/rules/original/battle.yaml`), que lo po
   que llama a `START_BATTLE` → `startBattle` → `handleBattleStart` → `BTL_battleMain`.
 - **Las estadísticas del enemigo salen de la colocación, no de la especie.** HP, MP, Atq, Def, Vel, Int, técnicas, pesos
   de las técnicas (`movesPrio`) y la recompensa de bits son por colocación; solo el objeto que suelta y su probabilidad
-  salen de la tabla de especies. dwe los lee igual (`enemyFromMap` en `packages/game/battle/src/core/combatant.cpp`).
+  salen de la tabla de especies. dwe los lee igual (`enemyFromMap` en `packages/game/battle/src/core/BattleCombatant.cpp`).
 - **La curva es regional, no adaptativa.** Nada escala con el nivel ni el progreso del compañero. Mediana del Atq enemigo
   por región: Bosque Nativo 150, Sabana Engranaje 340, Pueblo Factorial 530, Mt. Infinity 680, Back Dimension 700
   (HP 3400–6100).
@@ -299,8 +299,8 @@ sobrescritura. Los torneos y el versus nunca escalan.
 ## 9. Implementación
 
 **Lo que entró (2026-11-20).** La opción es `coop_difficulty` (pestaña Juego: desactivada, estándar por defecto,
-difícil; guardada como `UserSettings::coopDifficulty`); solo cuenta la del anfitrión. Las tablas viven en las reglas de
-combate (`content/packs/game/rules/original/battle.yaml`, sección `coop_scaling`: `normal` y `fixed` con `hp_percent`,
+difícil; guardada como `OnlineSettings::coopDifficulty`); solo cuenta la del anfitrión. Las tablas viven en las reglas de
+combate (`packages/content/packs/game/rules/original/battle.yaml`, sección `coop_scaling`: `normal` y `fixed` con `hp_percent`,
 `mp_percent`, `offense_percent` y `finisher_fill_percent` por número de compañeros, más `helper_hp_percent` y
 `hard_hp_bonus_percent`), no en un `coop.yaml` nuevo, así que un mod las ajusta con el resto del combate. La función
 pura es `game::battle::coopScalingFactors`; el `CoopBattles` del anfitrión pone el nivel y los ayudantes (jugadores del
@@ -314,7 +314,7 @@ anfitrión a la que sumar), los `overrides` por combate y las opciones de recomp
 
 ### 9.1 Ajuste
 
-- `UserSettings::coopDifficulty` en `apps/game/src/user_settings.hpp` (la propuesta lo llamaba `coopScaling`) con los
+- `OnlineSettings::coopDifficulty` en `apps/game/src/core/settings/UserSettings.hpp` (la propuesta lo llamaba `coopScaling`) con los
   valores `off`, `standard` (el valor por defecto) y `hard` (HP +25 puntos sobre cada tabla). Se muestra en las opciones de
   juego y en la sala. Solo cuenta el valor del anfitrión; los invitados lo ven, y el invitado cuya opción es otra ve las
   dos.
@@ -327,8 +327,9 @@ anfitrión a la que sumar), los `overrides` por combate y las opciones de recomp
 
 ### 9.2 Datos
 
-Una nueva sección de ruleset `content/packs/game/rules/original/coop.yaml` con el esquema
-`content/schemas/ruleset_coop.schema.json`:
+La propuesta era una nueva sección de ruleset `coop.yaml` con esta forma. Lo que llegó es la sección `coop_scaling` de
+`packages/content/packs/game/rules/original/battle.yaml` (esquema `packages/content/schemas/ruleset_battle.schema.json`),
+con las tablas `normal` y `fixed`, `helper_hp_percent` y `hard_hp_bonus_percent`:
 
 ```yaml
 scaling:
@@ -360,13 +361,13 @@ Un mod lo ajusta como cualquier otra sección; `overrides` permite que un pack t
 | Qué | Dónde | Cambio |
 |---|---|---|
 | Factores | `packages/game/battle` | Función pura `coopScaling(const CoopRules&, CoopLevel, int fighters, int helpers, bool fixed)` → `ScalingFactors`; `readCoopRules` |
-| Estadísticas enemigas | `BattleAdapter::start` (`packages/session/src/battle_adapter.cpp`) | Después de construir los enemigos y antes de `Battle::start`: escalar `hp`, `mp` y `off` de `request.enemies`. Un solo sitio cubre los combates del mapa, de la historia y con guion. Los torneos se saltan |
+| Estadísticas enemigas | `BattleAdapter::start` (`packages/session/src/BattleAdapter.cpp`) | Después de construir los enemigos y antes de `Battle::start`: escalar `hp`, `mp` y `off` de `request.enemies`. Un solo sitio cubre los combates del mapa, de la historia y con guion. Los torneos se saltan |
 | Copia sin escalar | `Combatant` (`combatant.hpp`) | `rewardStats`: las estadísticas originales del enemigo, que lee `statGains` en `settleBattle` (`aftermath.cpp`) |
 | Tirada de unión | La tirada de unión de `mapBattleRequest` (`apps/game/src/battle_trigger.cpp`, reglas `joining`) | Sumar `join_roll[N]`; nunca más de `limits.max_enemies` |
 | Remate enemigo | `FinisherRules`, llenado enemigo en el tick del combate | `enemy_fill_percent`, 100 por defecto |
 | Cambio a mitad del combate | `Battle` | `Battle::rescaleEnemies(ScalingFactors)`, conservando la fracción de HP y MP de cada enemigo |
 | Recompensas | `settleBattle`, `BattleAdapter::giveRewards` / `finish` | Resultados por compañero (ver [combate cooperativo](coop-combat.md) §6); bits una vez |
-| Replicación | `BattleFrame` (`packages/game/coop/protocol.hpp`) | Ya lleva el HP y el MP de cada luchador; añadir el HP máximo para que las barras de los invitados sean correctas |
+| Replicación | `BattleFrame` (`packages/protocol/netplay.yaml`) | Ya lleva el HP y el MP de cada luchador; añadir el HP máximo para que las barras de los invitados sean correctas |
 
 Todo corre en el anfitrión: los invitados nunca calculan factores, así que no hay nada que desincronizar.
 
@@ -451,9 +452,9 @@ nada de lo que hay hoy en el juego. La regla cero sigue vigente: con un jugador 
 ### 12.1 Cómo se cuenta `P`
 
 `P` = jugadores con entidad en el campo del mapa actual del anfitrión: el anfitrión más cada invitado en
-`coopPlayerHere` cuyo jugador se añadió con `Field::addPlayerNearHost` (`apps/game/src/coop_world.cpp`,
-`packages/game/field/src/field.cpp`). Los jugadores conectados en otro mapa no cuentan: `coopPlayerHere` ya comprueba el
-mapa y un cambio de mapa pendiente. `P` cuenta domadores, no compañeros Digimon.
+`coopPlayerHere` cuyo jugador se añadió con `GuestPlayers::addNearHost` (`apps/game/src/coop/world/CoopWorld.cpp`,
+`packages/game/field/src/motion/GuestPlayers.cpp`). Los jugadores conectados en otro mapa no cuentan: `coopPlayerHere`
+ya comprueba el mapa y un cambio de mapa pendiente. `P` cuenta domadores, no compañeros Digimon.
 
 A diferencia de §4, `P` no mira si el compañero pelea: un jugador que solo lanza objetos o mira cuenta igual. Esa es la
 gracia de la alternativa, pero también significa que un espectador endurece el combate; §12.6 lista las mitigaciones.
@@ -476,7 +477,7 @@ jugador **adicional**, así que `factor = 1 + 0,2·(P − 1)`.
 | Alcance de contacto con hostiles | 100 | 120 | 140 | 160 |
 
 Ataque, Defensa, Velocidad e Inteligencia se quedan como en la colocación. El +20 % se aplica al **resultado del daño**,
-no al atributo Ataque: `OriginalDamage::damage` (`packages/game/battle/src/original_damage.cpp`) multiplica por el
+no al atributo Ataque: `OriginalDamage::damage` (`packages/game/battle/src/mechanics/strategies/original_damage.cpp`) multiplica por el
 factor a los atacantes enemigos después de la afinidad, el tope de diferencia de ±500 y la varianza, y antes del límite
 1–9999. Escalar el Ataque no daría +20 % de daño: con Atq 340, Def 300, potencia 100 y afinidad 1, el golpe original es
 3,6; Atq ×1,2 da 4,05 (+12,6 %) y Atq ×1,4 da 4,51 (+25,2 %); en el tope de Atq (999) no da nada. Los remates también se
@@ -488,11 +489,11 @@ alcance de contacto solo decide quién inicia el combate. Torneos, arena y versu
 ### 12.3 Más alcance no es más enemigos
 
 `Field::touchNpcs` construye la caja del jugador con `rules_.player.radius` (100 en
-`content/packs/game/field/rules.yaml`) un fotograma por delante, y `FieldNpcs::touchFromPlayer`
-(`packages/game/field/src/npcs.cpp`) informa de **el primer** NPC autohablante que choca. Ampliar la caja hace que el
+`packages/content/packs/game/field/rules.yaml`) un fotograma por delante, y `FieldNpcs::touchFromPlayer`
+(`packages/game/field/src/FieldNpcs.cpp`) informa de **el primer** NPC autohablante que choca. Ampliar la caja hace que el
 anfitrión, o un invitado cerca de un enemigo en el mapa del anfitrión, inicie antes el combate y pueda alcanzar un NPC
 que antes quedaba fuera de rango; no aumenta el número de enemigos del combate. Ese número sale de
-`rollJoiningEnemies` (`packages/game/battle/src/joining.cpp`), que lee `joining.chances` (3×3, más `untypedChance`) y se
+`rollJoiningEnemies` (`packages/game/battle/src/core/BattleJoining.cpp`), que lee `joining.chances` (3×3, más `untypedChance`) y se
 para en `limits.max_enemies` (3).
 
 Para que los combates de varios enemigos sean comunes hay que sumar la bonificación de §12.2 dentro de
@@ -502,9 +503,9 @@ desplaza el lugar donde empieza el combate, no su tamaño.
 
 ### 12.4 Dónde se engancha
 
-- **Datos:** un tercer nivel de `coop_scaling` en `content/packs/game/rules/original/battle.yaml` (por ejemplo
+- **Datos:** un tercer nivel de `coop_scaling` en `packages/content/packs/game/rules/original/battle.yaml` (por ejemplo
   `linear_20`) con `hp_percent`, `damage_percent` y `join_roll` por número de jugadores;
-  `content/packs/game/field/rules.yaml` añade `coop_contact_reach_percent` solo para NPCs hostiles. El nivel actual y el
+  `packages/content/packs/game/field/rules.yaml` añade `coop_contact_reach_percent` solo para NPCs hostiles. El nivel actual y el
   comportamiento en solitario no se tocan.
 - **Combate:** `game::battle::coopScalingFactors` recibe `P` en este modo y devuelve el multiplicador de daño junto al
   de HP; `Battle::start` escala el HP como hoy y el multiplicador de daño va a la estrategia de daño. Las subidas de

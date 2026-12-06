@@ -100,11 +100,11 @@ vuelve a la portada (`script_interp.c: 516-520`, `main.c: main: 3522-3524`).
 | `SaveSummary` (cabecera) | `packages/game/save` | Lo que enseña la lista: domador, especie y mote del partner, mapa. Ver [3.3](#33-las-ranuras) |
 | `SaveSlots` | `packages/game/save` (existe) | Lista, carga, carga de la copia, guarda. Sin cambios de comportamiento |
 | `AppFlow` | `apps/game` (`app_flow.hpp`, plantilla sobre la partida para poder probarla sin ventana) | La máquina de estados de la app: `Title` → `Playing` → `Title`. Crea y destruye la partida en juego; la anterior se va antes de crear la nueva |
-| `PlaySession` | `apps/game` (`play_session.{hpp,cpp}`) | Todo lo que vive lo que dura una partida: `GameSession`, `FieldScene`, la batalla, el menú del partner, el HUD y el panel de ajuste. Se construye entero desde una ranura o desde partida nueva y se destruye entero. La VM de scripts es de la app: sus comandos de partida se encolan en `SessionCommands` y, sin partida, se descartan con un aviso |
+| `PlaySession` | `apps/game` (`play_session.{hpp,cpp}`) | Todo lo que vive lo que dura una partida: `GameSession`, `FieldFeature`, la batalla, el menú del partner, el HUD y el panel de ajuste. Se construye entero desde una ranura o desde partida nueva y se destruye entero. La VM de scripts es de la app: sus comandos de partida se encolan en `SessionCommands` y, sin partida, se descartan con un aviso |
 | `SaveFlow` | `apps/game` (`save_flow.{hpp,cpp}`) | La **ranura de la partida** (la que se eligió al empezar o al continuar, o ninguna) y los guardados del jugador: dormir, máquina, fin del juego. Publica el resultado para la interfaz |
-| Documentos | `content/packs/game/ui/` | `main_menu` (la portada), `save_slots` (lista de ranuras), `dialog` (sí/no y avisos, común), `sleep_menu`, `pause_menu` (con «Dormir» y «Volver a la portada») |
-| Textos | `content/packs/game/localization/{en,es}/` | `save.yaml` (amplía), `main_menu.yaml`, `pause_menu.yaml` |
-| Rutas | `tests/autotest/`, `apps/game/src/autotest.cpp` | Las rutas de guardado ([sección 6](#6-rutas-y-tests)) |
+| Documentos | `packages/content/packs/game/ui/` | `main_menu` (la portada), `save_slots` (lista de ranuras), `dialog` (sí/no y avisos, común), `sleep_menu`, `pause_menu` (con «Dormir» y «Volver a la portada») |
+| Textos | `packages/content/packs/game/localization/{en,es}/` | `save.yaml` (amplía), `main_menu.yaml`, `pause_menu.yaml` |
+| Rutas | `packages/testing/autotest/`, `apps/game/src/autotest/` | Las rutas de guardado ([sección 6](#6-rutas-y-tests)) |
 
 `packages/game/save` sigue sin conocer los sistemas ([regla 4](dependency-rules.md)): el resumen lo rellena la app al guardar.
 La interfaz habla con la app como ya lo hace, con `ui.send` y ajustes publicados (`ui.md`, «Comandos y ajustes»).
@@ -118,7 +118,7 @@ arranque ──► Title ──(Nueva partida / Continuar)──► Playing ─�
 ```
 
 - **Title**: sin partida. La portada se pinta sobre negro, como el original (`ui.md`, tabla del aspecto original). No
-  hay `GameSession` ni `FieldScene`.
+  hay `GameSession` ni `FieldFeature`.
 - **Playing**: una `PlaySession`. Entrar en `Playing` es siempre construir una `PlaySession` nueva; salir es
   destruirla. Así **recargar en mitad de la partida** es salir a `Title` y entrar otra vez: no hace falta un «warp a
   un sitio cualquiera» ni deshacer estado a mano, y lo que haya dejado la partida anterior (scripts en cola, batalla,
@@ -129,8 +129,8 @@ arranque ──► Title ──(Nueva partida / Continuar)──► Playing ─�
 - `--new-game`, `--load`, `--start` y las rutas sin `main_menu: true` entran directas en `Playing`, sin portada.
   Al entrar desde la portada, el tiempo de la carga no cuenta como tiempo de juego (no hay ráfaga de ticks).
 
-**Volver al campo** al cargar: `FieldScene::create` con el mapa y la posición guardados, como ya hace el arranque con
-`--load` (`apps/game/src/game.cpp: runGame`). El partner aparece donde estaba. La recolocación del original cuando el
+**Volver al campo** al cargar: `FieldFeature::create` con el mapa y la posición guardados, como ya hace el arranque con
+`--load` (`apps/game/src/remote/ControlLoads.cpp`, `flow/GameStarts.cpp`). El partner aparece donde estaba. La recolocación del original cuando el
 partner choca con un NPC (`main.c: initializeLoadedMap: 3821-3857`) no se hace.
 
 ### 3.3 Las ranuras
@@ -144,7 +144,7 @@ partner choca con un NPC (`main.c: initializeLoadedMap: 3821-3857`) no se hace.
   carpeta (`PlayStart::withoutSaving`): esa partida no escribe nada, ni guardados ni autoguardados, como avisa su
   pregunta.
 - **Autoguardado y ranura**: el autoguardado **escribe la ranura de la partida**, la misma que los guardados del
-  jugador (`GameSession::writeRequestedAutosave`), con su escritura atómica y la partida anterior en `.bak`. Guardar y
+  jugador (`SessionAutosave::writeRequested`), con su escritura atómica y la partida anterior en `.bak`. Guardar y
   autoguardar son una sola partida: no hay dos ficheros que elegir. Sin ranura (una partida nueva fuera del título) va
   a la primera vacía; nunca escribe sobre otra partida; sin vacías se salta y lo dice el aviso (reglas en
   [save.md](save.md#ranuras-autoguardado-y-copias)). La opción «Autoguardado» (Sí/No, en las opciones del título y
@@ -234,15 +234,15 @@ lista. El original borra el fichero de la tarjeta sin copia (`main_menu.c: tickM
 
 ### 3.6 Dormir
 
-`pause_menu` gana **«Dormir»**, activo solo si `Partner::canSleep()` (el original lo pone en gris igual) y el menú
+`pause_menu` gana **«Dormir»**, activo solo si `PartnerRest::canSleep()` (el original lo pone en gris igual) y el menú
 podría abrirse sobre el campo: sin combate ni fundido (`tamer.c: 517-528`). Al elegirlo, como `partner.c: partnerTickSleep`:
 
 1. Se cierra el menú, el compañero se acerca al jugador y los dos juegan sus animaciones de dormir (`sleep.scene`,
    [módulo game](../modules/apps/game.md#dormir)); después la pantalla funde a negro: `sleep.fade.out_frames` (40)
    frames del original, con la curva
    escalonada de `fade.c` (el paso es `160 / (frames + 1)`, el mismo cálculo que da el 7 del cambio de mapa). En el
-   último frame, `GameSession::fallAsleep` (el reloj salta a la mañana; ya existía). Lo lleva `SleepScreen`
-   (`apps/game/src/sleep_screen.cpp`); el reloj espera, el campo sigue sin el jugador y el menú de pausa no se abre
+   último frame, `SessionActivities::fallAsleep` (el reloj salta a la mañana; ya existía). Lo lleva `SleepScreen`
+   (`apps/game/src/sleep/sleep/`, con `SleepRun` y `SleepField`); el reloj espera, el campo sigue sin el jugador y el menú de pausa no se abre
    encima.
 2. Si la partida tiene ranura, `sleep_menu`: «Dormir» / «Guardar y dormir». Cancelar no hace nada, como el original.
    Sin ranura no sale nada.
@@ -250,7 +250,7 @@ podría abrirse sobre el campo: sin combate ni fundido (`tamer.c: 517-528`). Al 
    (`SaveSlots::list`): si ya no tiene esta partida, pregunta o avisa en vez de escribir encima ([4](#4-errores)). Si
    falla, aviso con el error y vuelta al paso 2. Las preguntas empiezan en «No».
 4. Fundido de entrada de `sleep.fade.in_frames` (40) frames. En el frame `sleep.fade.control_frame` (35) el jugador
-   recupera el control, el reloj sigue y `GameSession::wakeUp` corre las evoluciones especiales del despertar
+   recupera el control, el reloj sigue y `SessionActivities::wakeUp` corre las evoluciones especiales del despertar
    (`SessionSystem::afterWakeUp`): el guardado del paso 3 guarda al partner de antes de evolucionar, como el original.
    Los últimos frames del fundido se dibujan con el jugador ya en marcha y el menú de pausa no se abre hasta que acaba
    (`FADE_PROTECTION`).
@@ -260,7 +260,7 @@ mensaje, como el original; el aviso de autoguardado, si salta, es aparte.
 
 ### 3.7 Máquina de guardado y fin del juego
 
-`SaveMachine` (`apps/game/src/save_machine.cpp`) abre la máquina cuando el guion de la casa del anciano llama a la
+`SaveMachine` (`apps/game/src/save/machine/SaveMachine.cpp`) abre la máquina cuando el guion de la casa del anciano llama a la
 rutina 48 (`StorySceneGlue`; el guion sigue al cerrarse) o con la ayuda de depuración `save_machine("")`. Sus menús
 son los de `main_menu.c: openSaveMachine` y `tickMainMenu` 0x3C a 0x46, en `SaveMachineFlow`
 (`save_machine_flow.{hpp,cpp}`, sin interfaz):
@@ -287,7 +287,7 @@ máquina está abierta. Las cajas son las del original, donde el original las di
 aspectos). Los registrados luchan en el modo versus (`BattleRegistry`). El guardado del fin del
 juego (rutina 54, `gameClearSave`) está hecho: marca la partida terminada (`cleared: true` en la sección `field`,
 el `MAIN_STATE` 2), la guarda con la ciudad de `getFileCityTopMap` como mapa de vuelta y la posición del jugador, y al
-cargarla suena la película ED2 antes del campo (`packages/session/include/dwe/session/game_clear.hpp`, `SaveMachine::openClearSave`); la
+cargarla suena la película ED2 antes del campo (`packages/session/src/SessionGameClear.hpp`, `SaveMachine::openClearSave`); la
 máquina y el menú de dormir vuelven a `MAIN_STATE` 1.
 
 ### 3.8 Guardar, volver a la portada y salir del juego
@@ -301,7 +301,7 @@ juego ([1.6](#16-volver-a-la-portada)). No cambia reglas y quien no la use juega
 [opciones en partida](../modules/apps/game.md#opciones-en-partida)) (en
 el moderno están también en la página principal; en el original, donde la rejilla de iconos se mantiene fiel, es el
 sitio visible). Con `quick_save` → `PlaySession::quickSave` escribe la partida
-en la ranura manual de la aventura (`GameSession::homeSlot`: la que la cargó o la que guardó por última vez) o, en una
+en la ranura manual de la aventura (`SessionSaves::homeSlot`: la que la cargó o la que guardó por última vez) o, en una
 partida nueva que aún no ha guardado, en la primera ranura manual libre; sin ranuras libres, un `dialog` lo avisa
 (`save.slots.full`) y un fallo de escritura también (`save.failed`). Sirve en cualquier momento en que el menú pueda
 abrirse (nunca durante un sueño, un combate o una escena de cuidados, igual que `to_title`), enseña el aviso de
@@ -404,12 +404,12 @@ mismo segundo cuentan como la misma, así que guardar una encima de la otra no p
 
 ## 6. Rutas y tests
 
-**Rutas** (`tests/autotest/`):
+**Rutas** (`packages/testing/autotest/`):
 
 - `route-save-load` empieza una partida nueva en `slot_01` desde la portada, camina hasta la casa del anciano, adelanta el
   reloj y guarda con el comando de depuración; el gate corre después `route-save-load-check`, que carga esa ranura desde la
   misma carpeta de partidas y comprueba el mapa, la posición, el partner, el reloj y la bolsa (`follow_up_routes` en
-  `scripts/gate/route_jobs.sh`). Las dos corren en `en` y `es`.
+  `packages/tooling/gate/route_jobs.sh`). Las dos corren en `en` y `es`.
 - `route-sleep-save` ([3.6](#36-dormir)): una partida nueva, el reloj adelantado hasta que el partner tiene sueño, «Dormir» y «Guardar y dormir».
 - `route-save-actions` ([3.8](#38-guardar-volver-a-la-portada-y-salir-del-juego)): guardado rápido, volver a la portada y salir.
 

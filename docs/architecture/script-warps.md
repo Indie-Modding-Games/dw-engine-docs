@@ -129,7 +129,7 @@ same one that the Lua conversion and the story interpreter use.
 
 ## Format: `field/script_warps` (dwx output, base pack)
 
-Schema `content/schemas/script_warps.schema.json`. One record per path to a map change:
+Schema `packages/content/schemas/script_warps.schema.json`. One record per path to a map change:
 
 ```yaml
 warps:
@@ -227,7 +227,7 @@ dwx script-warps <content folder> [--with <folder>]... [--rules <id>] [-o <file>
   `recursion` and `forget`; the schema already had it optional and the field only uses it in the log). A note says so.
 - **What else is needed.** The NPC sections come from the map documents (`npcs[].script_id`), the map ids
   from `data/maps` and the transport destinations from `rules/<id>/bird_transport` (`destinations`; `--rules`, by
-  default `original`). That ruleset is in the team's pack, so with the player's content `--with content/packs/game`
+  default `original`). That ruleset is in the team's pack, so with the player's content `--with packages/content/packs/game`
   is needed; without the document, the transport is left out and a note says so.
 - **Check and write.** Without `-o` or `--spawns` it compares with the packs' `field/script_warps` and
   `field/npc_spawns` (the latter only when the packs have it) and says the first line that differs (code 1); with `-o`
@@ -255,8 +255,9 @@ dwx script-warps <content folder> [--with <folder>]... [--rules <id>] [-o <file>
 With the American disc's base pack and the team's pack, the Lua gives `field/script_warps` **byte for byte**: the
 1870 records of the 222 modules (`MAPHEAD` and the 221 scripts). Without the line maps the same comes out without the
 `offset` lines. A test with `DWE_CONTENT` (`apps/dwx/tests/script_warps_command_tests.cpp`) checks it; the others
-use synthetic Lua (`packages/formats/tests/lua_reader_tests.cpp`: round trip with and without a line map, an old line
-map, hand-written modules, the story patches and the errors).
+use synthetic Lua (`packages/formats/tests/lua_reader_tests.cpp`: round trip with and without a line map and an old
+line map; `LuaModuleReaderTests.cpp`: hand-written modules and their errors; `LuaPatchReaderTests.cpp`: the story
+patches and theirs).
 
 ## In the engine (part a)
 

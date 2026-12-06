@@ -6,7 +6,7 @@ Herramientas de desarrollo con Dear ImGui: consola con el log y una línea de co
 
 El panel **Tuning** cambia el ruleset con el juego en marcha. Se abre con la casilla `tuning panel` de la ventana Frame,
 con la orden `/tuning` en la consola (las líneas que empiezan por `/` son órdenes del overlay, no Lua) o arrancando el
-juego con `--tuning`. La app le da los paquetes, el `RulesetStore` y el `GameClock` con `DebugUi::attachTuning`.
+juego con `--tuning`. La app le da los paquetes, el `RulesetStore` y el `GameClock` con `DebugUi::tuning().attach`.
 
 - **Ruleset:** elige el ruleset entre los de los paquetes (`RulesetStore::select`) y enseña su revisión. Cada sección es
   un árbol de sus valores: los números y los textos (nombres de estrategia incluidos) se editan en su campo y se
@@ -18,10 +18,10 @@ juego con `--tuning`. La app le da los paquetes, el `RulesetStore` y el `GameClo
 - **Clock:** la hora de juego, en marcha o parado, la velocidad (deslizador y botones 0, 1, 10, 60 y 3600) y el salto a
   una hora como al dormir (`GameClock::jumpTo`).
 - **Systems:** las secciones activas, de qué ruleset viene cada una y su fichero, con la revisión. Un sistema añade su
-  propia pestaña con `DebugUi::addTuningTab({nombre, filas})`: cada fila es un nombre y un valor, o un medidor de 0 a 1.
+  propia pestaña con `DebugUi::tuning().addTab({nombre, filas})`: cada fila es un nombre y un valor, o un medidor de 0 a 1.
 
-La lógica sin widgets está en `src/tuning_model.hpp` (`TuningModel`, `buildTuningTree`, `yamlOfEdit`) y se prueba en
-`tests/tuning_model_tests.cpp`; los widgets, en `src/tuning_panel.cpp`.
+La lógica sin widgets está en `src/tuning/TuningModel.hpp` (`TuningModel`, `buildTuningTree`, `yamlOfEdit`) y se prueba en
+`tests/tuning_model_tests.cpp`; los widgets, en `src/tuning/TuningPanel.cpp`.
 
 ### Prueba manual
 
@@ -34,7 +34,7 @@ La lógica sin widgets está en `src/tuning_model.hpp` (`TuningModel`, `buildTun
 4. Desmarcar `care › quirks › toilet_doubles_poop_interval`: revisión 3.
 5. *What would reloading change?*: lista `care.hunger.window_minutes: 45 -> 90` y la rareza. *Reload from files*: los
    valores vuelven a los del fichero y la revisión sube.
-6. Cambiar `window_minutes` otra vez y *save to file*: `git diff content/packs/game/rules/original/care.yaml` enseña
+6. Cambiar `window_minutes` otra vez y *save to file*: `git diff packages/content/packs/game/rules/original/care.yaml` enseña
    solo esa línea cambiada, con los comentarios intactos. Deshacerlo con `git checkout`.
 7. Pestaña Clock: pulsar `x3600` y ver correr las horas; desmarcar `running` y ver que se para; saltar a las 20:00.
 8. Pestaña Systems: las secciones activas, todas del ruleset `original`, con la revisión actual.
