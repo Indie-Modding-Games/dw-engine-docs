@@ -27,10 +27,14 @@ can no longer eat that one). The poop timers, the toilets, the care mistakes and
   the HUD shows `n/5`.
 - **Scoop**: next to a pile the action key shows «Scoop up» (the player crouches on the pickup clip). With the bag full:
   «The bag is full: find a bin».
-- **Throw**: next to a bin with something in the bag, «Throw away» empties it.
-- **Scoop key**: X (or the pad's d-pad down) does the same from further away: the nearest pile within 260 units
-  (120 for the action key) or, with something in the bag, the nearest bin within 300 (170). The player turns to the
-  pile and crouches; the bag's count pops in the HUD.
+- **Throw**: next to a bin with something in the bag, «Throw away» empties it. The reach is measured from the bin's
+  solid cell and comes from the player's body and longest step, so a player stopped against any side of a bin always has
+  it, a mod's bin included. A pile in reach goes first, unless the bag is full.
+- **Scoop key**: X (or the pad's d-pad down) does what the prompt shows. With no prompt it reaches further: the nearest
+  pile within 260 units (120 for the action key) or, with something in the bag, the nearest bin 100 units past the
+  action key's reach. The player turns to the pile and crouches; the bag's count pops in the HUD.
+- A person the player can talk to, or a cell that answers the action key, goes before a bin; the scoop key still
+  throws.
 - **Field hint**: while the kit is owned and no prompt shows, a small arrow on a ring around the player points to the
   nearest pile on the map or, with the bag full, to the nearest bin. Each skin draws it in its own colours.
 - **Tool slot**: the kit leaves the bag for its own slot on the player page, beside the rods, with its own icon

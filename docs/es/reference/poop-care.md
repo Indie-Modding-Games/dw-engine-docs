@@ -28,10 +28,15 @@ comerse esa). Los tiempos de las cacas, los baños, los errores de cuidado y la 
   cuidador) y el HUD enseña `n/5`.
 - **Recoger**: junto a una caca la tecla de acción dice «Recoger» (el jugador se agacha con el clip de recoger). Con la
   bolsita llena: «La bolsita está llena: busca una caneca».
-- **Tirar**: junto a una caneca con algo en la bolsita, «Tirar» la vacía.
-- **Tecla de recoger**: X (o la cruceta abajo del mando) hace lo mismo desde más lejos: la caca más cercana a 260
-  unidades (120 con la tecla de acción) o, con algo en la bolsita, la caneca más cercana a 300 (170). El jugador se
-  gira hacia la caca y se agacha; la cuenta de la bolsita salta en el HUD.
+- **Tirar**: junto a una caneca con algo en la bolsita, «Tirar» la vacía. El alcance se mide desde la casilla sólida
+  de la caneca y sale del cuerpo del jugador y de su paso más largo: quien se detiene contra cualquier lado de una
+  caneca siempre lo tiene, también con la caneca de un mod. Una caca al alcance va primero, salvo con la bolsita llena.
+- **Tecla de recoger**: X (o la cruceta abajo del mando) hace lo que dice el aviso. Sin aviso llega más lejos: la caca
+  más cercana a 260 unidades (120 con la tecla de acción) o, con algo en la bolsita, la caneca más cercana a 100
+  unidades más que la tecla de acción. El jugador se gira hacia la caca y se agacha; la cuenta de la bolsita salta en
+  el HUD.
+- Una persona con la que se puede hablar, o una casilla que responde a la tecla de acción, va antes que la caneca; la
+  tecla de recoger tira igual.
 - **Pista de campo**: mientras se tiene el kit y no hay aviso, una flechita en un anillo alrededor del jugador apunta a
   la caca más cercana del mapa o, con la bolsita llena, a la caneca más cercana. Cada skin la pinta con sus colores.
 - **Casilla de herramienta**: el kit deja la bolsa por su propia casilla en la página del jugador, junto a las cañas,
