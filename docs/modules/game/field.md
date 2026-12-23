@@ -303,6 +303,11 @@ cells does not lose them.
 [steps](../../formats/maps.md#pushing-a-figure). It does not move it: the app takes the push (`takeAsked`) and moves the
 figure, or in a guest's game asks the host. When it lands it asks for its section as a confirm does.
 
+`FigureRide` (`Field::stage().ride()`) keeps the player on a figure with a
+[seat](../../formats/maps.md#riding-a-figure): `carry` takes him along every tick, also while a script holds the field,
+and `tick` is the field's tick while he rides, with the time, the NPCs and the guests running and nobody walking. Where it
+goes is asked for as a push (`FigurePushes::ask`).
+
 ## Data
 
 - `field/rules` (`packages/content/packs/game/field/rules.yaml`, [schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/field_rules.schema.json)):

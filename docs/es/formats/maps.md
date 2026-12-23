@@ -288,6 +288,30 @@ Con `push` el jugador mueve la figura caminando contra ella medio segundo, con c
 - La sección corre en el juego de quien empujó. Si todos los pasos son múltiplos de una medida, las figuras no salen de
   su cuadrícula.
 
+#### Montar una figura
+
+Con `ride` el jugador puede sentarse en la figura y moverla desde allí. Cuándo lo decide la historia, con
+[`story.ride_figure`](../modding/story.md#figuras), casi siempre en la propia `section` de la figura:
+
+```yaml
+    hop: 250                                  # opcional, se monte o no: se mueve en un arco así de alto
+    ride:
+      seat: {x: 0, y: -348, z: -130}          # desde el pie de la figura: hacia arriba es negativo, y hacia delante también
+      clip: 12                                # opcional; el clip del jugador allí arriba
+      steps: [{x: 625, z: 1250}, {x: -625, z: 1250}]   # adónde puede llevarla, desde donde está
+      mark: my_mod:figure/mark                # se dibuja en cada sitio al que podría ir
+      chosen: my_mod:figure/mark_chosen       # y en el que se elegiría al confirmar
+      section: 161                            # opcional; la sección del script que corre cuando ha llegado
+```
+
+- Las teclas de dirección o el stick eligen un sitio, confirmar va hasta él y cancelar baja al jugador junto a la
+  figura. Si se camina con el ratón, un clic elige el sitio y otro va.
+- Cae donde podría quedar una figura empujada, pero lo que haya por el camino no importa: para pasar por encima de
+  otras se le da `hop`. Las marcas se dibujan sobre el suelo, así que basta un modelo fino.
+- El día sigue corriendo, el compañero espera donde está y el menú del jugador no se abre hasta que baja. En una figura
+  monta un solo jugador a la vez.
+- El paseo termina al cambiar de mapa, y nunca se guarda la partida encima de una figura.
+
 ### Marcas de la entrada
 
 Algunas cosas el original las decide con listas de mapas de su ejecutable, en las que un mapa añadido nunca está. Su

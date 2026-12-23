@@ -393,6 +393,9 @@ como en sus datos. Las órdenes solo cambian el mapa que tiene delante el jugado
 | `story.figure_place(id, x, z)` | La pone allí de golpe; quien estuviera allí se aparta |
 | `story.reset_figures()` | Devuelve todas las figuras del mapa a donde el mapa las tiene |
 | `story.figures_moving()` | Si alguna figura sigue deslizándose. Las órdenes no esperan; `while story.figures_moving() do story.delay(1) end` sí |
+| `story.ride_figure(id)` | Sienta al jugador en una figura [que se puede montar](../formats/maps.md#montar-una-figura). No pasa nada si se está moviendo o si otro jugador está encima |
+| `story.leave_figure()` | Lo baja, junto a ella |
+| `story.riding_figure()` | Si está sentado en alguna. Las otras dos se cumplen al final del tick: se pregunta después de un `story.delay(1)` |
 
 En la partida de un invitado de cooperativo las órdenes se le piden al anfitrión, y la figura se mueve en todas las
 partidas cuando llega su respuesta.

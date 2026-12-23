@@ -386,6 +386,9 @@ its data. The orders change only the map in front of the player:
 | `story.figure_place(id, x, z)` | Puts it there at once; whoever stands there steps aside |
 | `story.reset_figures()` | Puts every figure of the map back where the map has it |
 | `story.figures_moving()` | Whether a figure still slides. The orders do not wait: `while story.figures_moving() do story.delay(1) end` does |
+| `story.ride_figure(id)` | Seats the player on a figure [that can be ridden](../formats/maps.md#riding-a-figure). Nothing happens when it moves or another player is on it |
+| `story.leave_figure()` | Takes him off, beside it |
+| `story.riding_figure()` | Whether he sits on one. The other two are done at the end of the tick: ask after a `story.delay(1)` |
 
 In a co-op guest's game the orders are asked of the host, and the figure moves in every game when the host's answer
 arrives.

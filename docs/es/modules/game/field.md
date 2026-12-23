@@ -321,6 +321,11 @@ puerta que se abre o un script que bloquea celdas no las pierde.
 [pasos](../../formats/maps.md#empujar-una-figura). No la mueve: la aplicación toma el empujón (`takeAsked`) y mueve la
 figura, o en el juego de un invitado se lo pide al anfitrión. Al llegar pide su sección como hace un confirmar.
 
+`FigureRide` (`Field::stage().ride()`) lleva al jugador sobre una figura con
+[asiento](../../formats/maps.md#montar-una-figura): `carry` lo mueve con ella en cada tick, también mientras un script
+retiene el campo, y `tick` es el tick del campo mientras monta, con la hora, los NPC y los invitados en marcha y nadie
+caminando. Adónde va se pide como un empujón (`FigurePushes::ask`).
+
 ## Datos
 
 - `field/rules` (`packages/content/packs/game/field/rules.yaml`, [esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/field_rules.schema.json)):

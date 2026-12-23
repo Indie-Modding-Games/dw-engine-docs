@@ -287,6 +287,30 @@ With `push` the player moves the figure by walking against it for half a second,
 - The section runs in the game of the player who pushed. Several steps that are all multiples of one length keep the
   figures on a grid.
 
+#### Riding a figure
+
+With `ride` the player can sit on the figure and move it from there. The story decides when, with
+[`story.ride_figure`](../modding/story.md#figures), usually in the figure's own `section`:
+
+```yaml
+    hop: 250                                  # optional, with or without a ride: it moves in an arc this high
+    ride:
+      seat: {x: 0, y: -348, z: -130}          # from the figure's foot: up is negative, and so is ahead of it
+      clip: 12                                # optional; the player's clip up there
+      steps: [{x: 625, z: 1250}, {x: -625, z: 1250}]   # where he can take it, from where it stands
+      mark: my_mod:figure/mark                # drawn on every place it could go to
+      chosen: my_mod:figure/mark_chosen       # and on the one a confirm takes it to
+      section: 161                            # optional; the script's section that runs once it has landed
+```
+
+- The direction keys or the stick choose a place, confirm goes there and cancel gets off, beside the figure. With the
+  mouse walking, a click chooses a place and a second one goes there.
+- It lands where a pushed figure could, but what is on the way does not matter: give it a `hop` to pass over others.
+  The marks are drawn on the ground, so a flat model will do.
+- The day goes on, the partner waits where it stands and the player's menu stays shut until he gets off. One player rides
+  a figure at a time.
+- The ride ends when the map changes, and the game is never saved on top of a figure.
+
 ### Entry flags
 
 Some things the original decides with lists of maps in its executable, which an added map is never in. Its entry in
