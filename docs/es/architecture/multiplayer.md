@@ -362,7 +362,7 @@ Un byte de tipo al principio de cada mensaje, en el rango `0x60–0x6F` (el vers
 | `0x63` | `Commands` | no fiable | cliente → host | Un comando cuantizado con secuencia. El buffer acepta solo secuencias nuevas con rollover y lo vuelve neutral tras 250 ms; repetición de las últimas 3 secuencias queda pendiente. |
 | `0x64` | reservado | — | — | Sin mensaje de posición del cliente. |
 | `0x65` | reservado | — | — | Sin mensaje de corrección; se reconcilia con snapshots. |
-| `0x66` | `Snapshot` | no fiable | host → cliente | Tick, ACK de comando y hasta 48 entidades cuantizadas. El capturador incluye a cada jugador y su compañero y después los NPC del mapa (#419). El tamaño se limita a 1200 bytes; el HUD sigue pendiente. |
+| `0x66` | `Snapshot` | no fiable | host → cliente | Tick, ACK de comando y hasta 48 entidades cuantizadas. El capturador incluye a cada jugador y su compañero y después los NPC del mapa (#419), y (versión de protocolo 27) quién monta sus figuras. El tamaño se limita a 1200 bytes; el HUD sigue pendiente. |
 | `0x67` | reservado | — | — | No se requiere ACK para snapshots completos. |
 | `0x68` | `Event` | fiable | host → cliente | Reservado en el protocolo actual; planificado para cambio de mapa, diálogo e inicio/fin de combate. |
 | `0x69` | `Action` | fiable | cliente → host | Reservado; planificado para acciones críticas con id monotónico y secuencia de origen. |
@@ -531,7 +531,7 @@ del protocolo):
 
 | Tipo | Nombre | Canal | Dirección | Contenido |
 |---|---|---|---|---|
-| `0x70` | `PlayerState` | no fiable | cliente → anfitrión | Id del jugador, secuencia (el tick del invitado), la época de corrección que sigue, mapa, posición, orientación, movimiento. Cada 3 ticks. |
+| `0x70` | `PlayerState` | no fiable | cliente → anfitrión | Id del jugador, secuencia (el tick del invitado), la época de corrección que sigue, mapa, posición, orientación, movimiento y (versión de protocolo 27) la figura que monta. Cada 3 ticks. |
 | `0x71` | `PlayerCorrection` | fiable | anfitrión → cliente | Dónde pone el anfitrión a ese jugador: mapa, posición, orientación, la salida en un cambio de mapa y una época nueva. |
 | `0x72` | `Roster` | fiable | anfitrión → cliente | Revisión y, por jugador, id, nombre y especie del compañero. |
 | `0x73` | `PartnerForm` | fiable | cliente → anfitrión | La especie actual del compañero del invitado (protocolo 14, #412). |

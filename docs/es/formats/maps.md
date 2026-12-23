@@ -314,7 +314,7 @@ Con `ride` el jugador puede sentarse en la figura y moverla desde allí. Cuándo
 ```yaml
     hop: 250                                  # opcional, se monte o no: se mueve en un arco así de alto
     ride:
-      seat: {x: 0, y: -348, z: -130}          # desde el pie de la figura: hacia arriba es negativo, y hacia delante también
+      seat: {x: 0, y: -348, z: 130}           # desde el pie de la figura: arriba y delante son negativos, así que esto es detrás
       clip: 12                                # opcional; el clip del jugador allí arriba
       steps: [{x: 625, z: 1250}, {x: -625, z: 1250}]   # adónde puede llevarla, desde donde está
       mark: my_mod:figure/mark                # se dibuja en cada sitio al que podría ir
@@ -327,10 +327,10 @@ Con `ride` el jugador puede sentarse en la figura y moverla desde allí. Cuándo
 - Cae donde podría quedar una figura empujada, pero lo que haya por el camino no importa: para pasar por encima de
   otras se le da `hop`. Las marcas se dibujan sobre el suelo, así que basta un modelo fino.
 - El día sigue corriendo, el compañero espera donde está y el menú del jugador no se abre hasta que baja. En una figura
-  monta un solo jugador a la vez.
-- El paseo termina al cambiar de mapa o al empezar una escena del compañero (hacer caca, dormirse), que lo encuentra en
-  el suelo junto a la figura. Una partida guardada mientras tanto también carga con él allí. Un guion no lo termina: hay
-  que llamar a `story.leave_figure()` antes de un combate o de una caminata.
+  monta un solo jugador a la vez, y nadie más la empuja mientras tanto.
+- El paseo termina al cambiar de mapa, al empezar un combate o una escena del compañero (hacer caca, dormirse), que lo
+  encuentra en el suelo junto a la figura. Una partida guardada mientras tanto también carga con él allí. Un guion no lo
+  termina: hay que llamar a `story.leave_figure()` antes de una caminata.
 
 ### Marcas de la entrada
 

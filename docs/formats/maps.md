@@ -312,7 +312,7 @@ With `ride` the player can sit on the figure and move it from there. The story d
 ```yaml
     hop: 250                                  # optional, with or without a ride: it moves in an arc this high
     ride:
-      seat: {x: 0, y: -348, z: -130}          # from the figure's foot: up is negative, and so is ahead of it
+      seat: {x: 0, y: -348, z: 130}           # from the figure's foot: up and ahead are negative, so this is behind it
       clip: 12                                # optional; the player's clip up there
       steps: [{x: 625, z: 1250}, {x: -625, z: 1250}]   # where he can take it, from where it stands
       mark: my_mod:figure/mark                # drawn on every place it could go to
@@ -325,10 +325,10 @@ With `ride` the player can sit on the figure and move it from there. The story d
 - It lands where a pushed figure could, but what is on the way does not matter: give it a `hop` to pass over others.
   The marks are drawn on the ground, so a flat model will do.
 - The day goes on, the partner waits where it stands and the player's menu stays shut until he gets off. One player rides
-  a figure at a time.
-- The ride ends when the map changes or one of the partner's scenes begins (a pile, falling asleep), which finds him on
-  the ground beside the figure. A game saved meanwhile loads with him there too. A script does not end it: call
-  `story.leave_figure()` before a battle or a walk.
+  a figure at a time, and nobody else pushes it meanwhile.
+- The ride ends when the map changes, a battle starts or one of the partner's scenes begins (a pile, falling asleep),
+  which finds him on the ground beside the figure. A game saved meanwhile loads with him there too. A script does not end
+  it: call `story.leave_figure()` before a walk.
 
 ### Entry flags
 

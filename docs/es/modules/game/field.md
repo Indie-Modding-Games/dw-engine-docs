@@ -328,6 +328,10 @@ figura, o en el juego de un invitado se lo pide al anfitrión. Al llegar pide su
 retiene el campo, y `tick` es el tick del campo mientras monta, con la hora, los NPC y los invitados en marcha y nadie
 caminando. Adónde va se pide como un empujón (`FigurePushes::ask`).
 
+`FigureRiders` (`Field::stage().riders()`) guarda a los demás jugadores de una partida compartida que montan una. Van con
+la figura según la mueve esta partida, estén donde digan sus dueños, y nadie más se sienta en ella ni la empuja. Cómo se
+decide de quién es un asiento está en [cooperativo](../../architecture/coop-free-roam.md).
+
 ## Datos
 
 - `field/rules` (`packages/content/packs/game/field/rules.yaml`, [esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/field_rules.schema.json)):

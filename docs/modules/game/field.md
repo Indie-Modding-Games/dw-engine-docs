@@ -309,6 +309,10 @@ figure, or in a guest's game asks the host. When it lands it asks for its sectio
 and `tick` is the field's tick while he rides, with the time, the NPCs and the guests running and nobody walking. Where it
 goes is asked for as a push (`FigurePushes::ask`).
 
+`FigureRiders` (`Field::stage().riders()`) holds the other players of a shared game who ride one. They go with the figure
+as this game moves it, whatever place their owners report, and nobody here can sit on it or push it. How a seat is settled
+is in [co-op](../../architecture/coop-free-roam.md).
+
 ## Data
 
 - `field/rules` (`packages/content/packs/game/field/rules.yaml`, [schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/field_rules.schema.json)):
