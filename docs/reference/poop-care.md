@@ -38,27 +38,33 @@ can no longer eat that one). The poop timers, the toilets, the care mistakes and
   arrows on both sides.
 - The prompt stands over the pile or bin it is for. The press that scoops or throws does only that: it opens no
   co-op duel menu on the same frame.
-- **Bins**: map objects in `field/trash_bins.yaml` (schema `field_trash_bins.schema.json`), drawn with our own model
-  `props/trash_bin` (made by `packages/tooling/art/make_trash_bin.py`) and solid. Positions are in the original's axes. The rule
-  is one bin per public toilet, right beside it: the bag goes where the partner goes. Each one stands against the
-  toilet's wall, on a free cell that blocks no path or door, with its label toward the camera; never two on one screen
+- **Bins**: map objects in `field/trash_bins.yaml` (schema `field_trash_bins.schema.json`), drawn with our own models
+  and solid. Positions are in the original's axes. The rule is one bin per public toilet, right beside it: the bag goes
+  where the partner goes. Each one stands against the toilet's wall, on a free cell that blocks no path or door, with its label toward the camera; never two on one screen
   and never out of the camera's reach. Areas without a toilet have no bin, and File City has only the one by its
   toilet, on every growth stage.
 
-| Bin | Maps | Position (x, z) | Why there | City |
-|---|---|---|---|---|
-| `city_toilet` | File City, every stage (`twna01`..`twna13`) | −1750, −1850 | Against the right pillar of the town's public toilet, facing the plaza | yes |
-| `native_forest` | `mayo01` | 350, −1350 | Against the toilet hut's right pillar, at the edge of the bushes | |
-| `tropical_jungle` | `trop02` | −1050, 1050 | Against the right wall of the toilet booth, by its front corner | |
-| `mt_panorama` | `miha04a`, `miha04b` | −2650, −550 | Against the right edge of the toilet's deck, clear of the clock in the corner | |
-| `great_canyon` | `gcan09` | −1450, −650 | Against the cliff between the toilet door and the right crate | |
-| `grey_lord_mansion` | `yaka15` | 250, 850 | Against the back wall between the toilet's door and the barrel | |
-| `gear_savanna` | `gias08` | −750, −450 | Beside the «Public poo» building, against the striped fence | |
-| `ancient_dino` | `koda00` | 850, 150 | Against the outhouse trunk, on the side of the path out | |
-| `freezeland` | `frzl03` | 2850, −2250 | Against the front corner of the snowed toilet booth | |
-| `geko_swamp` | `stic02` | 250, 1750 | Against the right wall of the toilet shack | |
+| Bin | Looks like | Maps | Position (x, z) | Why there | City |
+|---|---|---|---|---|---|
+| `city_toilet` | A plastered pillar on a brick foot with a small plank roof | File City, every stage (`twna01`..`twna13`) | −1750, −1850 | Against the right pillar of the town's public toilet, facing the plaza | yes |
+| `native_forest` | A hollow mossy stump with a leaf for a lid and mushrooms | `mayo01` | 350, −1350 | Against the toilet hut's right pillar, at the edge of the bushes | |
+| `tropical_jungle` | A giant pitcher plant, its hood the lid | `trop02` | −1050, 1050 | Against the right wall of the toilet booth, by its front corner | |
+| `mt_panorama` | A ring of field stones with a plank lid slid half open | `miha04a`, `miha04b` | −2650, −550 | Against the right edge of the toilet's deck, clear of the clock in the corner | |
+| `great_canyon` | A clay jar with painted bands and rope around its neck | `gcan09` | −1450, −650 | Against the cliff between the toilet door and the right crate | |
+| `grey_lord_mansion` | An iron urn with brass bands and bat wings for a lid | `yaka15` | 250, 850 | Against the back wall between the toilet's door and the barrel | |
+| `gear_savanna` | A steel drum with a hazard band and a cog for a lid | `gias08` | −750, −450 | Beside the «Public poo» building, against the striped fence | |
+| `ancient_dino` | A broken fossil egg between two ribs and ferns | `koda00` | 850, 150 | Against the outhouse trunk, on the side of the path out | |
+| `freezeland` | Ice bricks in a snow drift with a plank hatch | `frzl03` | 2850, −2250 | Against the front corner of the snowed toilet booth | |
+| `geko_swamp` | A mossy barrel tied with reeds, a lily pad for a lid | `stic02` | 250, 1750 | Against the right wall of the toilet shack | |
 
-A bin is one more line in `bins`: `{id, maps, position: [x, z], facing, city}`.
+Each area has its own bin, `props/trash_bin_<id>`, made of what the place is made of. They all carry the same paw sign,
+so the player knows one anywhere. `packages/tooling/art/trash_bins/make_trash_bins.py` builds the ten with Blender, one
+file per area under `areas/`.
+
+A bin is one more line in `bins`: `{id, maps, position: [x, z], facing, city, model}`. `model` is the asset id of a
+binary glTF in world units (100 = one cell, +Y up, its sign to +Z) that stands on one cell. A bin without `model` gets
+the document's, the plain park bin `props/trash_bin` (`packages/tooling/art/make_trash_bin.py`). A mod changes one area's
+bin by shipping its own `props/trash_bin_<id>.glb`; its own `field/trash_bins.yaml` replaces the whole list.
 
 ## Points and levels
 

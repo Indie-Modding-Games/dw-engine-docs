@@ -249,7 +249,7 @@ Una mejora opcional, activa por defecto (el modo Clásico la apaga). El ajuste `
 `session::PoopCareAdapter`; apagada no dibuja, no retiene y no dice nada, y el juego es el original. `FieldCare`
 (`field_care.hpp`) la lleva en el campo: el aviso de Recoger junto a una caca (con el kit) y el de Tirar junto a una
 caneca (con la bolsita no vacía), el agacharse con el clip de recoger del ruleset, las canecas de `field/trash_bins.yaml`
-dibujadas con `setProps` (modelo `props/trash_bin`) y sólidas en cada entrada al mapa, los vecinos reclutados de File City
+dibujadas con `setProps` (cada una con su modelo) y sólidas en cada entrada al mapa, los vecinos reclutados de File City
 que se cruzan y los ajustes `poop_care.*` del espacio `carer` de la API de interfaz (pantallas `care_hud` y
 `care_achievements`). La recogida de un invitado en cooperativo espera la respuesta del anfitrión
 (`FieldPileShare::scoop`). Las reglas, los mapas de las canecas y los premios están en
