@@ -370,7 +370,7 @@ ticks per second. What is a game rule stays the same in the `original` ruleset; 
 
 | Behavior of the original | Locator | Here |
 |---|---|---|
-| A track is a (source, track) pair: sources 1–0x21; an out-of-range source is ignored; a track beyond those of the source plays 0 | `sound.c: playMusic`, `seqOpen` | Same, with a log warning instead of silence |
+| A track is a (source, track) pair: sources 1–0x21; an out-of-range source is ignored; a track beyond those of the source plays 0 | `sound.c: playMusic`, `seqOpen` | Same, with a log warning, once for each source that does not exist. The original's scripts ask only for 1–28. Test: `a source that does not exist warns once and plays nothing; a stop says nothing` (`session_music_tests.cpp`) |
 | Only one sequence sounds at a time | `sound.c: initializeMusic` | Same (it is what the player sees) |
 | **All changes are abrupt cuts**: stop and start the new one from the beginning. There are no fades or crossfades anywhere | `sound.c: seqStop`, `script_interp.c: playBGM` | Same. A fade would be an optional improvement, off by default (question Q8) |
 | Changing source reads the CD and freezes the game for a moment | `sound.c: loadMusicFont` | It is **not** reproduced (it belongs to the machine): the source loads without stopping the game |

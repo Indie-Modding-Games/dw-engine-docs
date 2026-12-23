@@ -370,7 +370,7 @@ ticks por segundo. Lo que es regla del juego queda igual en el ruleset `original
 
 | Comportamiento del original | Localizador | Aquí |
 |---|---|---|
-| Una pista es un par (fuente, pista): fuentes 1–0x21; una fuente fuera de rango se ignora; una pista más allá de las de la fuente toca la 0 | `sound.c: playMusic`, `seqOpen` | Igual, con un aviso en el log en vez de silencio |
+| Una pista es un par (fuente, pista): fuentes 1–0x21; una fuente fuera de rango se ignora; una pista más allá de las de la fuente toca la 0 | `sound.c: playMusic`, `seqOpen` | Igual, con un aviso en el log, uno por cada fuente que no existe. Los guiones del original solo piden de la 1 a la 28. Prueba: `a source that does not exist warns once and plays nothing; a stop says nothing` (`session_music_tests.cpp`) |
 | Solo suena una secuencia a la vez | `sound.c: initializeMusic` | Igual (es lo que ve el jugador) |
 | **Todos los cambios son cortes secos**: parar y empezar la nueva desde el principio. No hay fundidos ni fundidos cruzados en ningún sitio | `sound.c: seqStop`, `script_interp.c: playBGM` | Igual. Un fundido sería una mejora opcional, desactivada por defecto (pregunta Q8) |
 | Cambiar de fuente lee el CD y congela el juego un momento | `sound.c: loadMusicFont` | **No** se reproduce (es de la máquina): la fuente se carga sin parar el juego |
