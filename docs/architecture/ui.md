@@ -289,6 +289,25 @@ menu button, which the panel already has), `data-fan` while the touch fan is ope
 is shown with the touch buttons the directions are not the menus' (`Ui::setDirectionsFree`): the stick keeps walking
 the partner under a menu, and `DsPanel` shows the DigiBuddy home when no menu is open.
 
+### The safe area
+
+A phone's camera cut-out, its rounded corners and its system bars cover part of the window. The game publishes how far they
+reach in from each side (`safe_area.left`, `safe_area.top`, `safe_area.right`, `safe_area.bottom`, in pixels; 0 on a
+desktop), and any UI may read them. The default backend already moves the HUD: `keepInSafeArea`
+(`packages/engine/ui_rmlui/src/safe_area/`) gives each piece that its style sheet anchors to a side by a length
+(`right: 16dp`) that side's inset as a margin. What follows the picture stays: the pieces past the middle of the window, the
+ones placed by a percentage or by a script, and the layers as large as the window, whose own pieces are looked at one by
+one: a backdrop goes on under the cut-out. A piece with a margin of its own on that side is left alone too (a 0 is none).
+One its sheet slides out of the window by that side gets no inset there, or it would peek in.
+
+The game is played sideways (only a half-open foldable turns, for the DS format: [Android](android.md)), so the cut-out is
+on the left or on the right. A modal screen is taken for a menu in the middle, that it does not reach, and stays. One with
+pieces at the window's edges names the sides it keeps them off: `<body safe-area="left top right bottom">` in the battle,
+the versus and the world map, `safe-area="bottom"` in the title for its "Press Start". A script that fits its screen to the
+window's size asks `screen_fit.room` (`ui/common/screen_fit.lua`), which leaves the side cut-outs out.
+`ScreensSafeAreaTests.cpp` shows every screen of the pack on a wide phone turned either way, in every skin, and fails for
+one that draws under the cut-out.
+
 ## Minimap
 
 `MinimapGrid` is the map's grid with three cell classes: blocked (transparent), walkable and exit.

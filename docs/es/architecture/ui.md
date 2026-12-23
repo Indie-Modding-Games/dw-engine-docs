@@ -333,6 +333,25 @@ cuando el marcador se ha movido; el decorador rehace el abanico solo cuando la v
 (`minimapViewRadius`, `minimapDiscView`, `locateOnDisc`, `minimapHeading`) está en `UiMinimap.hpp`, sin nada del
 HUD, para que otra vista del mapa (un mapa grande) pueda usarlo igual.
 
+### La zona segura
+
+El recorte de la cámara de un teléfono, sus esquinas redondeadas y las barras del sistema tapan parte de la ventana. El juego
+publica cuánto entran por cada lado (`safe_area.left`, `safe_area.top`, `safe_area.right`, `safe_area.bottom`, en píxeles; 0
+en un ordenador), y cualquier interfaz puede leerlo. El backend por defecto ya mueve el HUD: `keepInSafeArea`
+(`packages/engine/ui_rmlui/src/safe_area/`) da a cada pieza que su hoja de estilo ancla a un lado con una longitud
+(`right: 16dp`) la medida de ese lado como margen. Lo que sigue a la imagen se queda: las piezas pasada la mitad de la
+ventana, las puestas con un porcentaje o con un script, y las capas tan grandes como la ventana, cuyas piezas se miran una a
+una: un fondo sigue por debajo del recorte. Una pieza con margen propio en ese lado tampoco se toca (un 0 no cuenta).
+La que su hoja saca de la ventana por ese lado no recibe la medida, o asomaría.
+
+Se juega en horizontal (solo gira un plegable a medio abrir, por el formato DS: [Android](android.md)), así que el recorte
+queda a la izquierda o a la derecha. Una pantalla modal se toma por un menú en el centro, al que no llega, y se queda. La
+que tiene piezas en los bordes de la ventana nombra los lados de los que las aparta:
+`<body safe-area="left top right bottom">` en el combate, el versus y el mapa del mundo, `safe-area="bottom"` en la portada
+por su «Press Start». Un script que ajusta su pantalla al tamaño de la ventana pregunta a `screen_fit.room`
+(`ui/common/screen_fit.lua`), que descuenta los recortes laterales. `ScreensSafeAreaTests.cpp` muestra cada pantalla del
+pack en un teléfono ancho girado a un lado y al otro, con cada apariencia, y falla si una dibuja bajo el recorte.
+
 ### Contrato del HUD
 
 La UI rellena estos ids en cualquier documento que los tenga (constantes en `dwe::ui::hud`, en `ui.hpp`). Un HUD de
