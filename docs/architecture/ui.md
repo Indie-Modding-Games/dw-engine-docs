@@ -202,8 +202,8 @@ masks (`EnableClipMask`) are not implemented: they are only needed to clip trans
   gamepad, with `shape-cross`…) or `family-positions` for a gamepad the game does not know (four dots with the one in the
   position filled). A direction key and a side of the D-pad add `glyph-arrow` and `glyph-arrow-up` (or `-down`, `-left`,
   `-right`), for a skin to draw a plain arrow on its own key. The parts are `.glyph-label` (the name), `.glyph-char` (the character from the original's font
-  for a shape, which the classic skin draws), `.glyph-art` (the shape or position drawn by the engine in white,
-  that of the modern skin, whose font has no ○ □ △) and, with `set_prompt(action, true)`, the three
+  for a shape, for a skin that keeps that font), `.glyph-art` (the shape or position drawn by the engine in white,
+  which every skin shows) and, with `set_prompt(action, true)`, the three
   `.glyph-frame` drawings of the classic skin's animated button. All the art is ours: `glyph_art.hpp` draws in code the
   routes `/glyph/classic/button|cap/<symbol>/<drawing>` (a round 16 x 12 button or a 12-high key in the
   original's style, with its top part sinking one pixel per drawing, and our own 3 x 5 letter) and
