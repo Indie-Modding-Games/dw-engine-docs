@@ -274,6 +274,22 @@ figures:
 - En cooperativo el anfitrión dice dónde están las figuras, para todos
   ([exploración libre](../architecture/coop-free-roam.md)).
 
+#### Un lugar, dos mapas
+
+Un lugar con un mapa de día y otro de noche tiene las mismas figuras en los dos si el segundo dice de quién son:
+
+```yaml
+figures_of: my_mod:hall_day          # en los datos de my_mod:hall_night, en vez de `figures`
+```
+
+- Son las mismas figuras: una que se queda (`stays`) donde se empujó de día está allí de noche, también en la partida
+  guardada y en cooperativo, incluso con un jugador en cada mapa. Sus sitios se guardan con el mapa que las declara.
+- Sus secciones son los números del script del mapa donde está el jugador, así que los dos scripts las necesitan.
+- `dwx validate` pide un mapa del mismo paquete que declare `figures` y no tenga a su vez `figures_of`. El mapa que lo
+  nombra no tiene ninguna propia, tampoco de un parche (parchea el que las declara). Las paredes, las salidas y las celdas
+  de paso de los dos tienen que coincidir en todo sitio al que un empujón o una monta pueda llevar una figura.
+- En el juego, un mapa cuyo `figures_of` no carga no tiene figuras, y sus sitios se conservan.
+
 #### Empujar una figura
 
 Con `push` el jugador mueve la figura caminando contra ella medio segundo, con cualquier mando:

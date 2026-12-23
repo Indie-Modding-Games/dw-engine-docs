@@ -297,7 +297,8 @@ decomp is not clear) or **Gap** (missing).
 one at home or where the `FigureStore` has it, `slideTo` moves one where it `fits`, `put` and `sendHome` ask nobody and
 move the player and the partner aside, and `faced` is the one a confirm talks to, before the cell the player stands on.
 The cells under them are in `SolidCells`, over the map's own collision, so a door that opens or a script that blocks
-cells does not lose them.
+cells does not lose them. Two maps with [the same figures](../../formats/maps.md#one-place-two-maps) have one place in
+the store (`assets::figuresMapOf`).
 
 `FigurePushes` (`Field::stage().pushes()`) watches the player walk against a figure with
 [steps](../../formats/maps.md#pushing-a-figure). It does not move it: the app takes the push (`takeAsked`) and moves the

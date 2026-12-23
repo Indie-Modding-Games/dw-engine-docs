@@ -270,7 +270,10 @@ relocation on the host's map change in free roam, a reset still relocates), `pac
   no two games ever have different ones. The host refuses a place its field has no room for, or one asked before seeing
   the figure's last move. On a map it is not on it only knows that map's live edits: it refuses a point another figure
   took. A guest that loads a map with figures asks where they stand (`MapFiguresAsk`) and gets them as `MapEdits`; the
-  changes of the maps it is not on go to its own `FigureStore` (`apps/game/src/coop/world/CoopFigures.hpp`).
+  changes of the maps it is not on go to its own `FigureStore` (`apps/game/src/coop/world/CoopFigures.hpp`). Two maps
+  with [the same figures](../formats/maps.md#one-place-two-maps) share all of this: every figure edit names the map that
+  declares them, apart from the doors' and the story's, and the question carries the number of the map the guest stands
+  on, so the host keeps their live edits while anyone is on either.
 - **Clock.** The host's own map change no longer stands the shared clock in free roam
   (`SessionWorldClock::setRoamsFree`, `heldByOwnMapChange`): only its scripts do, as a guest's do.
 - **Island map.** `WorldMapPlayer`, `worldMapPlayerMarks` (`apps/game/src/world_map.hpp`) and

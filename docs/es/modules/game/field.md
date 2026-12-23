@@ -315,7 +315,9 @@ decomp no lo deja claro) o **Hueco** (falta).
 una en su sitio o donde la tiene el `FigureStore`, `slideTo` mueve una a donde cabe (`fits`), `put` y `sendHome` no
 preguntan a nadie y apartan al jugador y al compañero, y `faced` es aquella a la que habla un confirmar, antes que la
 celda que pisa el jugador. Las celdas que ocupan están en `SolidCells`, encima de la colisión del mapa, así que una
-puerta que se abre o un script que bloquea celdas no las pierde.
+puerta que se abre o un script que bloquea celdas no las pierde. Dos mapas con
+[las mismas figuras](../../formats/maps.md#un-lugar-dos-mapas) tienen un solo sitio en el almacén
+(`assets::figuresMapOf`).
 
 `FigurePushes` (`Field::stage().pushes()`) mira al jugador caminar contra una figura con
 [pasos](../../formats/maps.md#empujar-una-figura). No la mueve: la aplicación toma el empujón (`takeAsked`) y mueve la

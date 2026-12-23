@@ -291,7 +291,10 @@ reinicio sigue recolocando), `packages/session/tests/StoryAdapterRulesTests.cpp`
   no cabe, o uno pedido antes de ver el último movimiento de la figura. En un mapa donde no está solo conoce sus ediciones
   en vivo: rechaza un punto que tomó otra figura. Un invitado que carga un mapa con figuras pregunta dónde están
   (`MapFiguresAsk`) y las recibe como `MapEdits`; los cambios de los mapas donde no está van a su propio `FigureStore`
-  (`apps/game/src/coop/world/CoopFigures.hpp`).
+  (`apps/game/src/coop/world/CoopFigures.hpp`). Dos mapas con [las mismas figuras](../formats/maps.md#un-lugar-dos-mapas)
+  comparten todo esto: cada edición de una figura nombra el mapa que las declara, aparte de las de las puertas y la
+  historia, y la pregunta lleva el número del mapa donde está el invitado, así que el anfitrión conserva sus ediciones en
+  vivo mientras haya alguien en cualquiera de los dos.
 - **Reloj.** El cambio de mapa del propio anfitrión ya no detiene el reloj compartido en exploración libre
   (`SessionWorldClock::setRoamsFree`, `heldByOwnMapChange`): solo lo hacen sus scripts, como los de un invitado.
 - **Mapa de la isla.** `WorldMapPlayer`, `worldMapPlayerMarks` (`apps/game/src/world_map.hpp`) y

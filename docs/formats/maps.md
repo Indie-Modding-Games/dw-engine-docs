@@ -272,6 +272,22 @@ figures:
   there is a wall or another figure there now, it goes home.
 - In co-op the host says where the figures stand, for everyone ([free roam](../architecture/coop-free-roam.md)).
 
+#### One place, two maps
+
+A place with a map by day and another by night has the same figures on both when the second says whose they are:
+
+```yaml
+figures_of: my_mod:hall_day          # in the data of my_mod:hall_night, in place of `figures`
+```
+
+- They are the same figures: one that `stays` where it was pushed by day is there by night, in the save and in co-op
+  too, also with a player on each map. Their places are kept under the map that declares them.
+- Their sections are the numbers of the script of the map the player is on, so both scripts need them.
+- `dwx validate` wants a map of the same pack that declares `figures` and has no `figures_of` itself. The map that names
+  it has none of its own, not even from a patch (patch the one that declares them). The walls, exits and step cells of
+  both must match wherever a push or a ride can take a figure.
+- In the game, a map whose `figures_of` does not load has no figures, and their places are kept.
+
 #### Pushing a figure
 
 With `push` the player moves the figure by walking against it for half a second, with any device:
