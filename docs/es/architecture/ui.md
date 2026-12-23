@@ -206,7 +206,8 @@ recorte de RmlUi (`EnableClipMask`) no están implementadas: solo hacen falta pa
   cuatro botones frontales, con el estilo de la familia: `family-letters` (sus letras, de `prompt.family.*`: unas
   familias tienen la A abajo y otras a la derecha), `family-shapes` (cruz, círculo, cuadrado y triángulo, el mando del
   original, con `shape-cross`…) o `family-positions` para un mando que el juego no conoce (cuatro puntos con el de la
-  posición relleno). Las partes son `.glyph-label` (el nombre), `.glyph-char` (el carácter de la fuente del original
+  posición relleno). Una flecha del teclado y un lado de la cruceta añaden `glyph-arrow` y `glyph-arrow-up` (o `-down`,
+  `-left`, `-right`), para que el aspecto dibuje una flecha en su propia tecla. Las partes son `.glyph-label` (el nombre), `.glyph-char` (el carácter de la fuente del original
   para una forma, que dibuja el aspecto clásico), `.glyph-art` (la forma o la posición dibujada por el motor en blanco,
   la del aspecto moderno, cuya fuente no tiene ○ □ △) y, con `set_prompt(acción, true)`, los tres dibujos
   `.glyph-frame` del botón animado del aspecto clásico. Todo el arte es nuestro: `glyph_art.hpp` dibuja por código las
