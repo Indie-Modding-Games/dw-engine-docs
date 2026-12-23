@@ -317,6 +317,10 @@ preguntan a nadie y apartan al jugador y al compañero, y `faced` es aquella a l
 celda que pisa el jugador. Las celdas que ocupan están en `SolidCells`, encima de la colisión del mapa, así que una
 puerta que se abre o un script que bloquea celdas no las pierde.
 
+`FigurePushes` (`Field::stage().pushes()`) mira al jugador caminar contra una figura con
+[pasos](../../formats/maps.md#empujar-una-figura). No la mueve: la aplicación toma el empujón (`takeAsked`) y mueve la
+figura, o en el juego de un invitado se lo pide al anfitrión. Al llegar pide su sección como hace un confirmar.
+
 ## Datos
 
 - `field/rules` (`packages/content/packs/game/field/rules.yaml`, [esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/field_rules.schema.json)):

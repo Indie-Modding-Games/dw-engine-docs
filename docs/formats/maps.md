@@ -272,6 +272,21 @@ figures:
   there is a wall or another figure there now, it goes home.
 - In co-op the host says where the figures stand, for everyone ([free roam](../architecture/coop-free-roam.md)).
 
+#### Pushing a figure
+
+With `push` the player moves the figure by walking against it for half a second, with any device:
+
+```yaml
+    push:
+      steps: [{x: 0, z: 625}, {x: 625, z: 0}]   # how far one push takes it; the one he leans along is taken
+      section: 160                              # optional; the script's section that runs once it has landed
+```
+
+- It moves a whole step or not at all. The way must be free of walls, figures and characters.
+- It never lands on an exit or a step cell, nor where it would leave a player without a way to one.
+- The section runs in the game of the player who pushed. Several steps that are all multiples of one length keep the
+  figures on a grid.
+
 ### Entry flags
 
 Some things the original decides with lists of maps in its executable, which an added map is never in. Its entry in

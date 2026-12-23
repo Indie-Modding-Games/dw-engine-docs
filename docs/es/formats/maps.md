@@ -273,6 +273,21 @@ figures:
 - En cooperativo el anfitrión dice dónde están las figuras, para todos
   ([exploración libre](../architecture/coop-free-roam.md)).
 
+#### Empujar una figura
+
+Con `push` el jugador mueve la figura caminando contra ella medio segundo, con cualquier mando:
+
+```yaml
+    push:
+      steps: [{x: 0, z: 625}, {x: 625, z: 0}]   # cuánto avanza de un empujón; se toma el paso hacia el que empuja
+      section: 160                              # opcional; la sección del script que corre cuando ha llegado
+```
+
+- Se mueve un paso entero o nada. El camino tiene que estar libre de paredes, figuras y personajes.
+- Nunca queda sobre una salida o una celda de paso, ni donde dejaría a un jugador sin camino hasta una.
+- La sección corre en el juego de quien empujó. Si todos los pasos son múltiplos de una medida, las figuras no salen de
+  su cuadrícula.
+
 ### Marcas de la entrada
 
 Algunas cosas el original las decide con listas de mapas de su ejecutable, en las que un mapa añadido nunca está. Su

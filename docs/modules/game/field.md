@@ -299,6 +299,10 @@ move the player and the partner aside, and `faced` is the one a confirm talks to
 The cells under them are in `SolidCells`, over the map's own collision, so a door that opens or a script that blocks
 cells does not lose them.
 
+`FigurePushes` (`Field::stage().pushes()`) watches the player walk against a figure with
+[steps](../../formats/maps.md#pushing-a-figure). It does not move it: the app takes the push (`takeAsked`) and moves the
+figure, or in a guest's game asks the host. When it lands it asks for its section as a confirm does.
+
 ## Data
 
 - `field/rules` (`packages/content/packs/game/field/rules.yaml`, [schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/field_rules.schema.json)):
