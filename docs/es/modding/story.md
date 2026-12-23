@@ -26,8 +26,8 @@ página dice cómo se llaman esas funciones y las claves de sus textos, que es l
 > **AÑADIDO (2026-12-12).** Llegan las órdenes del [dialecto extendido](#dialecto-extendido). Con ellas
 > `LuaApiVersion` sube de 1.6.0 a **1.7.0**.
 >
-> **AÑADIDO (2026-12-23).** Llegan las [órdenes de figuras](#figuras). Con ellas `LuaApiVersion` sube de 1.7.0 a
-> **1.8.0**.
+> **AÑADIDO (2026-12-23).** Llegan las [órdenes de figuras](#figuras) y la [vista entera](#vista-entera). Con ellas
+> `LuaApiVersion` sube de 1.7.0 a **1.8.0**.
 
 ## Nombres
 
@@ -399,6 +399,19 @@ como en sus datos. Las órdenes solo cambian el mapa que tiene delante el jugado
 
 En la partida de un invitado de cooperativo las órdenes se le piden al anfitrión, y la figura se mueve en todas las
 partidas cuando llega su respuesta.
+
+### Vista entera
+
+`story.whole_view(true)` aleja la cámara hasta que se ve el mapa entero, en algo más de medio segundo, y
+`story.whole_view(false)` la devuelve al jugador. También vuelve sola al terminar la sección o cambiar de mapa, así que
+siempre se camina con el tamaño de costumbre. Un mapa que ya cabe en la pantalla no cambia.
+
+```lua
+story.whole_view(true)
+story.delay(12)
+story.show_textbox("my_mod.tower.view")
+story.whole_view(false)
+```
 
 ## Lista de residentes de la ciudad
 

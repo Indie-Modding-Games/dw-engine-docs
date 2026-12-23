@@ -25,8 +25,8 @@ functions are named and the keys of their texts, which is what a mod sees and ca
 > **ADDITION (2026-12-12).** The orders of the [extended dialect](#extended-dialect) arrive. With them
 > `LuaApiVersion` goes from 1.6.0 to **1.7.0**.
 >
-> **ADDITION (2026-12-23).** The [figure orders](#figures) arrive. With them `LuaApiVersion` goes from 1.7.0 to
-> **1.8.0**.
+> **ADDITION (2026-12-23).** The [figure orders](#figures) and the [whole view](#whole-view) arrive. With them
+> `LuaApiVersion` goes from 1.7.0 to **1.8.0**.
 
 ## Names
 
@@ -392,6 +392,19 @@ its data. The orders change only the map in front of the player:
 
 In a co-op guest's game the orders are asked of the host, and the figure moves in every game when the host's answer
 arrives.
+
+### Whole view
+
+`story.whole_view(true)` makes the camera back off until the whole map shows, in a little over half a second, and
+`story.whole_view(false)` brings it back to the player. It also comes back by itself when the section ends or the map
+changes, so walking always happens at the usual size. A map that fits on the screen does not change.
+
+```lua
+story.whole_view(true)
+story.delay(12)
+story.show_textbox("my_mod.tower.view")
+story.whole_view(false)
+```
 
 ## City roster
 
