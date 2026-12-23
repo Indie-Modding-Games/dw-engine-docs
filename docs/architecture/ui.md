@@ -510,7 +510,7 @@ stops the time and opens the awards box with the partner's name and `main.partne
 (`partner_impl.c: tickSicknessMechanics`; see `award_notice` in the game).
 
 **Improvement (option): several needs at once.** The `need_bubble_stack` setting (row "Several needs" of the
-options; on by default, stored in the user's settings; it changes no rule)
+developer menu's [more options](../modules/apps/game.md#more-options); on by default, stored in the user's settings; it changes no rule)
 gathers up to five needs in a single balloon, side by side, in a row, with the most urgent on the left; with
 a single need the bubble is the original's, and off the original comes back whole (one at a time, by its
 fixed priority, the two highest taking turns). With all six at once the sixth, the least urgent, waits.

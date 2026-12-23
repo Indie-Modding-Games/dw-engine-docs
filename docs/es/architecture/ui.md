@@ -518,8 +518,8 @@ burst, gap».
 para la hora y abre el cuadro de los premios con el nombre del compañero y `main.partner_impl_is_sick.0000`
 (`partner_impl.c: tickSicknessMechanics`; ver `award_notice` en el juego).
 
-**Mejora (opción): varias necesidades a la vez.** El ajuste `need_bubble_stack` (fila «Varias necesidades», «Several
-needs» en inglés, de las opciones; encendido por defecto, guardado en los ajustes del usuario; no cambia ninguna regla)
+**Mejora (opción): varias necesidades a la vez.** El ajuste `need_bubble_stack` (fila «Varias necesidades» de
+[más opciones](../modules/apps/game.md#mas-opciones) del menú de desarrollo; encendido por defecto, guardado en los ajustes del usuario; no cambia ninguna regla)
 junta en un solo globo hasta cinco necesidades, una al lado de otra, en una fila, y la más urgente a la izquierda; con
 una sola necesidad la burbuja es la del original, y apagado vuelve el original entero (una cada vez, por su prioridad
 fija, turnándose las dos más altas). Con las seis a la vez la sexta, la menos urgente, espera.

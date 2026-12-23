@@ -564,8 +564,7 @@ buy or sell trigger, the money and the copies into RAM; captures `original_*.png
 
 ## Bulk trades
 
-An engine improvement, optional and on by default: the `bulk_trades` setting (row "Bulk trades" of the pause menu
-options, saved in the user settings alongside `smooth_motion` and `save_notice`) lets you make several trades of the same item at once
+An engine improvement, optional and on by default: the `bulk_trades` setting (row "Bulk trades" of the developer menu's [more options](game.md#more-options), saved in the user settings alongside `smooth_motion` and `save_notice`) lets you make several trades of the same item at once
 and open several card packs, instead of going through the dialog once per unit.
 Off, everything goes one at a time like the original. Each unit follows the original's rules to the letter; only
 how many times the dialog is walked through changes.
