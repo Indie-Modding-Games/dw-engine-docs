@@ -40,7 +40,8 @@ can no longer eat that one). The poop timers, the toilets, the care mistakes and
 - **Tool slot**: the kit leaves the bag for its own slot on the player page, beside the rods, with its own icon
   (`icon_image` of `data/items`) and the bag's count under it. With more than four tools the slots page by four with
   arrows on both sides.
-- The prompt stands over the pile or bin it is for. The press that scoops or throws does only that: it opens no
+- The prompt stands over the top of the pile or bin it is for, and hides with the hint while a menu, a page, a dialogue
+  or the pause is open. The press that scoops or throws does only that: it opens no
   co-op duel menu on the same frame.
 - **Bins**: map objects in `field/trash_bins.yaml` (schema `field_trash_bins.schema.json`), drawn with our own models
   and solid. Positions are in the original's axes. The rule is one bin per public toilet, right beside it: the bag goes

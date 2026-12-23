@@ -42,7 +42,8 @@ comerse esa). Los tiempos de las cacas, los baños, los errores de cuidado y la 
 - **Casilla de herramienta**: el kit deja la bolsa por su propia casilla en la página del jugador, junto a las cañas,
   con su propio icono (`icon_image` de `data/items`) y la cuenta de la bolsita debajo. Con más de cuatro herramientas
   las casillas se pasan de cuatro en cuatro con flechas a los dos lados.
-- El aviso sale encima de la caca o la caneca a la que se refiere. La pulsación que recoge o tira solo hace eso: no
+- El aviso sale por encima de la caca o la caneca a la que se refiere, sin taparla, y se esconde con la pista mientras
+  hay abierto un menú, una página, un diálogo o la pausa. La pulsación que recoge o tira solo hace eso: no
   abre el menú de duelo del cooperativo en el mismo fotograma.
 - **Canecas**: objetos de mapa en `field/trash_bins.yaml` (esquema `field_trash_bins.schema.json`), con nuestros
   modelos y sólidas. Las posiciones van en los ejes del original. La regla es una caneca por baño público, justo a su
