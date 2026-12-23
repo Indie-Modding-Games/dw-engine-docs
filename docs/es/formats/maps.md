@@ -294,6 +294,10 @@ npcs_add:                        # NPC enteros, después de los del dato
 objects:
   sprites:   [{index: 0, clut: 3}]
   instances: [{index: 2, flag: 1}]
+  sprites_add:                   # sprites enteros, después de los del dato
+    - {tex_x: 256, tex_y: 0, width: 64, height: 64, position: {x: 450, y: 0, z: -1060}, clut: 20, transparency: 1}
+  instances_add:                 # instancias enteras; `sprite` 0 es el primero de los sprites_add de este parche
+    - {frames: [{sprite: 0, time: 12}, {sprite: -2, time: 12}], x: 480, y: 260, flag: 1}
 collision:
   cells:                         # rectángulos de celdas con un valor crudo
     - {column: 40, row: 50, width: 3, height: 2, value: 128}
@@ -310,6 +314,12 @@ collision:
   pila. Un mod que quita NPC sigue trayendo el `data` del mapa entero (el [mapper](https://github.com/Indie-Modding-Games/dw-mapper/blob/main/docs/es/mapper.md#editar)
   lo guarda así solo). Un NPC añadido aparece como los demás: cuando una sección de la historia lo hace aparecer con
   `story.spawn_npc`.
+- **`sprites_add` e `instances_add`** ponen sprites e instancias enteros (todas las claves de los del dato) después de
+  los del dato. Los fotogramas de una instancia añadida cuentan los sprites desde el primero de los `sprites_add` del
+  mismo parche, así que dos paquetes pueden añadir a un mapa sin conocerse; un sprite que el parche no añade es un
+  error. Los píxeles vienen de las páginas `texture8` o `texture4` que el paquete trae para ese mapa, en una página de
+  VRAM que no use otra entrada. El lugar de una instancia añadida, el que recibe `story.set_obj_visibility`, va después
+  de las del dato y de las de los parches de debajo.
 - **La colisión** se da entera en `collision.grid` (con la forma de la `collision` del dato) o por rectángulos en
   `collision.cells` (columna y fila de la primera celda, `width` y `height` de 1 por defecto, y el valor crudo: 0 libre,
   el bit `0x80` bloqueado, otro un disparador). Los rectángulos se aplican después de la rejilla, en orden. La rejilla

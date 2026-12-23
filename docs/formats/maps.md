@@ -293,6 +293,10 @@ npcs_add:                        # whole NPCs, after the data's
 objects:
   sprites:   [{index: 0, clut: 3}]
   instances: [{index: 2, flag: 1}]
+  sprites_add:                   # whole sprites, after the data's
+    - {tex_x: 256, tex_y: 0, width: 64, height: 64, position: {x: 450, y: 0, z: -1060}, clut: 20, transparency: 1}
+  instances_add:                 # whole instances; `sprite` 0 is the first of this patch's sprites_add
+    - {frames: [{sprite: 0, time: 12}, {sprite: -2, time: 12}], x: 480, y: 260, flag: 1}
 collision:
   cells:                         # rectangles of cells with a raw value
     - {column: 40, row: 50, width: 3, height: 2, value: 128}
@@ -308,6 +312,11 @@ collision:
   are applied; the map holds at most 8 in all. Several patches add in stack order. A mod that removes NPCs still
   brings the whole map `data` (the [mapper](https://github.com/Indie-Modding-Games/dw-mapper/blob/main/docs/mapper.md#edit) saves it that way on its own). An added
   NPC appears like the others: when a story section makes it appear with `story.spawn_npc`.
+- **`sprites_add` and `instances_add`** put whole sprites and instances (all the keys of the data's) after the data's.
+  The frames of an added instance count sprites from the first of the same patch's `sprites_add`, so two packs can add
+  to one map without knowing each other; a sprite the patch does not add is an error. The pixels come from the pack's
+  own `texture8` or `texture4` pages of that map, on a VRAM page no other entry uses. The place of an added instance,
+  the one `story.set_obj_visibility` takes, is after the data's and those of the patches below.
 - **Collision** is given whole in `collision.grid` (with the shape of the data's `collision`) or by rectangles in
   `collision.cells` (column and row of the first cell, `width` and `height` 1 by default, and the raw value: 0 free,
   bit `0x80` blocked, another a trigger). Rectangles are applied after the grid, in order. A patch's grid
