@@ -265,8 +265,9 @@ figures:
     stays: true                      # opcional; está donde se dejó al volver a entrar en el mapa
 ```
 
-- Las celdas bajo una figura paran a todos, y la siguen mientras se desliza. Nadie se mete en su sitio: las
-  [órdenes de figuras](../modding/story.md#figuras) de la historia solo la mueven a donde cabe.
+- Las celdas bajo una figura paran a todos, y la siguen mientras se desliza, junto con el camino que le
+  queda. Las [órdenes de figuras](../modding/story.md#figuras) de la historia solo la mueven a donde cabe; a quien esté en
+  el camino se le pone al lado.
 - **Por defecto una figura vuelve a su sitio cada vez que se carga el mapa**, así que salir y volver a entrar siempre
   empieza el mapa de nuevo. Con `stays` está donde se dejó y la partida lo guarda (sección `figures`), también mientras el
   paquete no está montado. Si allí hay ahora una pared u otra figura, vuelve a su sitio.
@@ -285,7 +286,8 @@ Con `push` el jugador mueve la figura caminando contra ella medio segundo, con c
 
 - Se mueve un paso entero o nada. El camino tiene que estar libre de paredes, figuras y personajes.
 - Nunca queda sobre una salida o una celda de paso, ni donde dejaría a un jugador sin camino hasta una.
-- La sección corre en el juego de quien empujó. Si todos los pasos son múltiplos de una medida, las figuras no salen de
+- La sección corre en el juego de quien empujó, cuando está libre. Si sale antes del mapa no corre, así que un
+  rompecabezas también mira sus figuras al entrar en el mapa. Si todos los pasos son múltiplos de una medida, las figuras no salen de
   su cuadrícula.
 
 #### Montar una figura
@@ -310,7 +312,9 @@ Con `ride` el jugador puede sentarse en la figura y moverla desde allí. Cuándo
   otras se le da `hop`. Las marcas se dibujan sobre el suelo, así que basta un modelo fino.
 - El día sigue corriendo, el compañero espera donde está y el menú del jugador no se abre hasta que baja. En una figura
   monta un solo jugador a la vez.
-- El paseo termina al cambiar de mapa, y nunca se guarda la partida encima de una figura.
+- El paseo termina al cambiar de mapa o al empezar una escena del compañero (hacer caca, dormirse), que lo encuentra en
+  el suelo junto a la figura. Una partida guardada mientras tanto también carga con él allí. Un guion no lo termina: hay
+  que llamar a `story.leave_figure()` antes de un combate o de una caminata.
 
 ### Marcas de la entrada
 

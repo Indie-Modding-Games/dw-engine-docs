@@ -265,8 +265,8 @@ figures:
     stays: true                      # optional; it is where it was left when the map is entered again
 ```
 
-- The cells under a figure stop everyone, and follow it while it slides. Nobody walks into its place: the story's
-  [figure orders](../modding/story.md#figures) move one only to where it fits.
+- The cells under a figure stop everyone, and follow it while it slides, with the way it still has to go. The story's
+  [figure orders](../modding/story.md#figures) move one only to where it fits; whoever stands on its way is put beside it.
 - **By default a figure goes home every time the map loads**, so leaving and coming back always starts a map again.
   With `stays` it is where it was left, and the save keeps it (section `figures`), also while the pack is not mounted. If
   there is a wall or another figure there now, it goes home.
@@ -284,7 +284,8 @@ With `push` the player moves the figure by walking against it for half a second,
 
 - It moves a whole step or not at all. The way must be free of walls, figures and characters.
 - It never lands on an exit or a step cell, nor where it would leave a player without a way to one.
-- The section runs in the game of the player who pushed. Several steps that are all multiples of one length keep the
+- The section runs in the game of the player who pushed, once he is free. If he leaves the map first it does not run, so
+  a puzzle also looks at its figures when the map is entered. Several steps that are all multiples of one length keep the
   figures on a grid.
 
 #### Riding a figure
@@ -309,7 +310,9 @@ With `ride` the player can sit on the figure and move it from there. The story d
   The marks are drawn on the ground, so a flat model will do.
 - The day goes on, the partner waits where it stands and the player's menu stays shut until he gets off. One player rides
   a figure at a time.
-- The ride ends when the map changes, and the game is never saved on top of a figure.
+- The ride ends when the map changes or one of the partner's scenes begins (a pile, falling asleep), which finds him on
+  the ground beside the figure. A game saved meanwhile loads with him there too. A script does not end it: call
+  `story.leave_figure()` before a battle or a walk.
 
 ### Entry flags
 
