@@ -47,7 +47,7 @@ que muestran los avisos.
 | `cancel` | Ctrl izq./der., Retroceso | Clic der. | Este | Volver / cerrar. `Esc` se liberó para `settings` (el menú clásico de pausa del PC); los avisos muestran el Ctrl. |
 | `menu` | Tab | — | Norte | Menú de pausa en campo; **en batalla abre la bolsa**. |
 | `pause` | P | — | Start | Congela el tiempo; la caja de pausa se abre también desde batalla. Se quitó la tecla multimedia «Pausa». |
-| `settings` | Esc, F10 | — | Back | Opciones en partida: abren el menú de pausa directo en su página de opciones, y lo cierran si ya estaba ahí. El aviso bajo la caja de pausa nombra la tecla del dispositivo. |
+| `settings` | Esc, F10 | — | Back | Opciones en partida: abren el menú de pausa directo en su página de opciones, y lo cierran si ya estaba ahí. Durante la pausa de Start la terminan, también donde las opciones están cerradas (un combate). El aviso bajo la caja de pausa nombra las teclas del dispositivo. |
 | `world_map` | M | — | LeftShoulder | Mapa de la isla. Mejora de dwe; sin uso en el original. |
 | `care` | C | — | Cruceta arriba | Menú de cuidados en el campo ([calidad de vida](../guides/quality-of-life.md#menu-de-cuidados)). Mejora de dwe. |
 | `scoop` | **X** | — | Cruceta abajo | Recoge la pila de caca al alcance con el kit, sin abrir el menú de cuidados ([cuidado de la caca](../reference/poop-care.md)). Solo con la opción de limpieza activa y el kit en la bolsa. Mejora de dwe. |
@@ -154,8 +154,9 @@ El PC clásico usa `Esc` para el menú de pausa; aquí `Esc` es la acción `sett
 desde la caja de pausa de Start o desde el campo abre el `pause_menu` directo en su página «Opciones», y lo cierra si ya
 estaba abierto en ella. Para que un pulso no dispare dos acciones a la vez, `cancel` va en el par `Ctrl` (izquierdo y
 derecho, como los dos `Shift` del `walk`); también valen `Retroceso`, el clic derecho y el Este del mando. Los avisos
-`{prompt:cancel}` dibujan la cap «CTRL» en teclado, y la pista de la caja de pausa («Esc Opciones») se muestra también en
-teclado.
+`{prompt:cancel}` dibujan la cap «CTRL» en teclado, y la pista de la caja de pausa («P Continuar  Esc Opciones») se
+muestra también en teclado. En un combate no hay opciones que abrir, así que ahí la pista es «P Continuar» y `Esc` también
+termina la pausa.
 
 Las pantallas que abre la historia (banco de objetos, tiendas, lista de descarte, gramola, intercambios) no tienen página de opciones que abrir, así que ahí `Esc`, `F10` y el Back del mando también salen, como `cancel` (`PlayInputs::leaveWithEscape`).
 

@@ -47,7 +47,7 @@ one the prompts show.
 | `cancel` | Left/Right Ctrl, Backspace | Right click | East | Go back / close. `Esc` was freed for `settings` (the classic PC pause menu); the prompts show Ctrl. |
 | `menu` | Tab | — | North | Pause menu in the field; **in battle it opens the bag**. |
 | `pause` | P | — | Start | Freezes time; the pause box also opens from battle. The "Pause" media key was removed. |
-| `settings` | Esc, F10 | — | Back | In-game options: they open the pause menu directly on its options page, and close it if it was already there. The prompt under the pause box names the device's key. |
+| `settings` | Esc, F10 | — | Back | In-game options: they open the pause menu directly on its options page, and close it if it was already there. During Start's pause they end it, also where the options are shut (a battle). The prompt under the pause box names the device's keys. |
 | `world_map` | M | — | LeftShoulder | Island map. A dwe improvement; unused in the original. |
 | `care` | C | — | D-pad up | Care menu on the field ([quality of life](../guides/quality-of-life.md#care-menu)). A dwe improvement. |
 | `scoop` | **X** | — | D-pad down | Scoops the poop pile in reach with the poop kit, without opening the care menu ([poop care](../reference/poop-care.md)). Only with the poop cleanup option on and the kit in the bag. A dwe improvement. |
@@ -154,8 +154,9 @@ Classic PC uses `Esc` for the pause menu; here `Esc` is the `settings` action �
 the Start pause box or from the field opens `pause_menu` directly on its "Options" page, and closes it if it was
 already open on it. So that one press does not trigger two actions at once, `cancel` is on the `Ctrl` pair (left and
 right, like the two `Shift` keys of `walk`); `Backspace`, the right click and the gamepad's East also work. The
-`{prompt:cancel}` prompts draw the "CTRL" keycap on the keyboard, and the pause box hint ("Esc Options") is shown on
-the keyboard too.
+`{prompt:cancel}` prompts draw the "CTRL" keycap on the keyboard, and the pause box hint ("P Continue  Esc Options") is
+shown on the keyboard too. In a battle there are no options to open, so there the hint is "P Continue" and `Esc` also
+ends the pause.
 
 The screens the story opens (item bank, shops, discard list, jukebox, trades) have no options page to open, so there `Esc`,
 `F10` and the pad's Back also leave, like `cancel` (`PlayInputs::leaveWithEscape`).

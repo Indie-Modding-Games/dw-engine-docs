@@ -2178,8 +2178,9 @@ mapas y los iconos en `core/settings/StyleOptions.hpp`, y lo que está instalado
 `on_show`); Atrás desde ahí vuelve al juego, y con el menú abierto lo cierra. En teclado es `Esc` (o `F10`) — la tecla
 clásica de pausa del PC, liberada de `cancel`, que pasó al `Ctrl` — y en el mando Select/Back. Donde no hay menú de
 pausa (título, películas, entrevista, caja de nombres, gimnasio) o con otro menú abierto no hace nada. Bajo el
-recuadro de pausa se lee la tecla del dispositivo en uso («Esc Opciones» en teclado, «Back Opciones» en mando)
-(`pause_box/logic.lua`).
+recuadro de pausa se leen las teclas del dispositivo en uso («P Continuar  Esc Opciones» en teclado, «Start Continuar
+Back Opciones» en mando) (`pause_box/logic.lua`). Donde las opciones están cerradas bajo la pausa (un combate, un guion,
+otro menú) el recuadro nombra solo la tecla que sigue (su argumento `options`), y `settings` termina la pausa y nada más.
 
 ### Pestañas
 
@@ -2647,8 +2648,10 @@ las opciones, guardado en los ajustes del usuario). El original no tiene ventana
 otras ventanas, música incluida ([audio](../../architecture/audio.md)). Con la opción, cuando la ventana pierde el
 foco (`platform::FocusLost`, el foco perdido de SDL) el siguiente tick abre la caja de pausa de Start como si se
 pulsara P (Start en el mando) (`PauseBox::focusLost`), donde esa pausa está permitida (no en el título, sobre un
-vídeo, una caja de nombre o un fundido). Nunca termina una pausa: al volver, el jugador pulsa P otra vez. Prueba:
-`pause_box_tests.cpp` ("losing the focus…").
+vídeo, una caja de nombre o un fundido). Nunca termina una pausa: al volver, el jugador pulsa P o Esc (Start o Select en
+el mando), que el recuadro nombra. Si el jugador cambia de dispositivo con el juego en pausa, el recuadro nombra las del
+nuevo. Pruebas: `pause_box_tests.cpp` ("losing the focus…", "the options' key ends a pause…") y
+`prompt_glyphs_tests.cpp` ("the pause box always names…").
 
 ## Bits de combate
 

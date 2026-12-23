@@ -2147,8 +2147,9 @@ and icons in `core/settings/StyleOptions.hpp`, and what is installed in `core/se
 `on_show` reads); Back from there returns to the game, and with the menu open it closes it. On the keyboard it is `Esc` (or `F10`) — the
 classic PC pause key, freed from `cancel`, which moved to `Ctrl` — and on the gamepad Select/Back. Where there is no pause
 menu (title, movies, interview, naming box, gym) or with another menu open it does nothing. Under the
-pause box the key of the device in use is read ("Esc Options" on keyboard, "Back Options" on gamepad)
-(`pause_box/logic.lua`).
+pause box the keys of the device in use are read ("P Continue  Esc Options" on keyboard, "Start Continue  Back Options"
+on gamepad) (`pause_box/logic.lua`). Where the options are shut under the pause (a battle, a script, another menu) the
+box names only the key that goes on (its `options` argument), and `settings` ends the pause and does nothing else.
 
 ### Tabs
 
@@ -2607,7 +2608,9 @@ in the user's settings). The original has no window, and dwe goes on behind othe
 ([audio](../../architecture/audio.md)). With the option, when the window loses its focus (`platform::FocusLost`,
 SDL's focus lost) the next tick opens Start's pause box as if P (Start on a pad) were pressed
 (`PauseBox::focusLost`), wherever that pause is allowed (not on the title, over a movie, a naming box or a fade). It
-never ends a pause: coming back, the player presses P again. Test: `pause_box_tests.cpp` ("losing the focus…").
+never ends a pause: coming back, the player presses P or Esc (Start or Select on a pad), which the box names. If the
+player changes device while the game is paused, the box names the new one's. Tests: `pause_box_tests.cpp` ("losing the
+focus…", "the options' key ends a pause…") and `prompt_glyphs_tests.cpp` ("the pause box always names…").
 
 ## Battle bits
 
