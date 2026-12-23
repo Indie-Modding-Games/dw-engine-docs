@@ -247,6 +247,31 @@ exits toward it. `dwx validate` (and `dwe-game --check-content`) gives as an err
 writes all of this at once ([New map](https://github.com/Indie-Modding-Games/dw-mapper/blob/main/docs/mapper.md#new-map)); the step by step is in
 [Adding a new map](../modding/new-maps.md).
 
+### Figures
+
+The optional key `figures` of a map's data puts solid things with a model of their own on it: a crate, a statue, a
+stone to push. They are not NPCs: they have no species, there is no limit of 8, and the original has none (`dwx` never
+writes the key).
+
+```yaml
+figures:
+  - id: crate_a                      # its name on this map, for the story and the saves
+    model: my_mod:figure/crate       # a static .glb, in world units with the origin at its foot
+    position: {x: 312, y: 0, z: 2183}
+    rotation: 2048                   # optional; 4096 is a full turn
+    radius: 160                      # the circle it blocks
+    section: 128                     # optional; the map script's section that runs on confirming in front of it
+    pace: 20                         # optional; map units a frame of the original (20 a second)
+    stays: true                      # optional; it is where it was left when the map is entered again
+```
+
+- The cells under a figure stop everyone, and follow it while it slides. Nobody walks into its place: the story's
+  [figure orders](../modding/story.md#figures) move one only to where it fits.
+- **By default a figure goes home every time the map loads**, so leaving and coming back always starts a map again.
+  With `stays` it is where it was left, and the save keeps it (section `figures`), also while the pack is not mounted. If
+  there is a wall or another figure there now, it goes home.
+- In co-op the host says where the figures stand, for everyone ([free roam](../architecture/coop-free-roam.md)).
+
 ### Entry flags
 
 Some things the original decides with lists of maps in its executable, which an added map is never in. Its entry in
@@ -290,6 +315,8 @@ npcs:                            # by position in the list, from 0
     waypoints: []
 npcs_add:                        # whole NPCs, after the data's
   - {type_id: 1, script_id: 16, position: {x: 0, y: 0, z: 0}, ...}   # all the keys of `npcs`
+figures_add:                     # whole figures, after the data's
+  - {id: crate_a, model: my_mod:figure/crate, position: {x: 312, y: 0, z: 2183}, radius: 160}
 objects:
   sprites:   [{index: 0, clut: 3}]
   instances: [{index: 2, flag: 1}]
@@ -314,6 +341,7 @@ collision:
   are applied; the map holds at most 8 in all. Several patches add in stack order. A mod that removes NPCs still
   brings the whole map `data` (the [mapper](https://github.com/Indie-Modding-Games/dw-mapper/blob/main/docs/mapper.md#edit) saves it that way on its own). An added
   NPC appears like the others: when a story section makes it appear with `story.spawn_npc`.
+- **`figures_add`** puts whole [figures](#figures) after the data's; an `id` the map already has is an error.
 - **`sprites_add` and `instances_add`** put whole sprites and instances (all the keys of the data's) after the data's.
   The frames of an added instance count sprites from the first of the same patch's `sprites_add`, so two packs can add
   to one map without knowing each other; a sprite the patch does not add is an error. The pixels come from the pack's

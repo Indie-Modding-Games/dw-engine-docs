@@ -4,7 +4,7 @@ The original game's event scripts reach the engine as Lua modules that `dwx extr
 ([format](../formats/scripts.md#lua)). Each script command is a call to the `story` table. This page says how those
 functions are named and the keys of their texts, which is what a mod sees and can replace.
 
-> Status: the game publishes `story` in its story VM and `LuaApiVersion` is **1.7.0**: a mod uses it from its entry
+> Status: the game publishes `story` in its story VM and `LuaApiVersion` is **1.8.0**: a mod uses it from its entry
 > script and its events ([Lua API](lua-api.md)), and the triggers and variables hold as many as the ruleset says
 > ([capacity](#capacity)).
 >
@@ -24,6 +24,9 @@ functions are named and the keys of their texts, which is what a mod sees and ca
 >
 > **ADDITION (2026-12-12).** The orders of the [extended dialect](#extended-dialect) arrive. With them
 > `LuaApiVersion` goes from 1.6.0 to **1.7.0**.
+>
+> **ADDITION (2026-12-23).** The [figure orders](#figures) arrive. With them `LuaApiVersion` goes from 1.7.0 to
+> **1.8.0**.
 
 ## Names
 
@@ -371,6 +374,21 @@ end
 A number finds only the original's items; an id finds any item. A script converted from a disc that numbers its own
 items past the original's gets their ids when the converter is given the items' ids by number (`LuaModuleName::items`,
 [format](../formats/scripts.md#extended-dialect)); the numbers it does not name stay numbers.
+
+### Figures
+
+A map's [figures](../formats/maps.md#figures) are named by their `id`, and `x` and `z` are the map's own units, as in
+its data. The orders change only the map in front of the player:
+
+| Function | What it does |
+|---|---|
+| `story.figure_move_to(id, x, z)` | The figure slides there in a straight line at its `pace`. It stays where it is when it does not fit there: a wall, another figure or somebody stands in the way |
+| `story.figure_place(id, x, z)` | Puts it there at once; whoever stands there steps aside |
+| `story.reset_figures()` | Puts every figure of the map back where the map has it |
+| `story.figures_moving()` | Whether a figure still slides. The orders do not wait: `while story.figures_moving() do story.delay(1) end` does |
+
+In a co-op guest's game the orders are asked of the host, and the figure moves in every game when the host's answer
+arrives.
 
 ## City roster
 

@@ -265,6 +265,12 @@ relocation on the host's map change in free roam, a reset still relocates), `pac
   closed rectangle once): a guest that comes to that map gets them (`MapEdits`, in batches), the host's field takes
   them when the host comes to a map the guests stand on, and a map nobody stands on any more is dropped, so it loads
   fresh as in the single game. «Together» keeps no log.
+- **Figures** (protocol 27). A map's [figures](../formats/maps.md#figures) stand where the host says, in «Together» too:
+  a guest's game asks (`WorldEditKind::MapFigure`, `MapFiguresHome`) and moves nothing until the change comes back, so
+  no two games ever have different ones. The host refuses a place its field has no room for, or one asked before seeing
+  the figure's last move. On a map it is not on it only knows that map's live edits: it refuses a point another figure
+  took. A guest that loads a map with figures asks where they stand (`MapFiguresAsk`) and gets them as `MapEdits`; the
+  changes of the maps it is not on go to its own `FigureStore` (`apps/game/src/coop/world/CoopFigures.hpp`).
 - **Clock.** The host's own map change no longer stands the shared clock in free roam
   (`SessionWorldClock::setRoamsFree`, `heldByOwnMapChange`): only its scripts do, as a guest's do.
 - **Island map.** `WorldMapPlayer`, `worldMapPlayerMarks` (`apps/game/src/world_map.hpp`) and

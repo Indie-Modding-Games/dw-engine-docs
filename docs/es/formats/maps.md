@@ -247,6 +247,32 @@ salidas hacia él. `dwx validate` (y `dwe-game --check-content`) da como error u
 escribe todo esto de una vez ([Nuevo mapa](https://github.com/Indie-Modding-Games/dw-mapper/blob/main/docs/es/mapper.md#nuevo-mapa)); el paso a paso está en
 [Añadir un mapa nuevo](../modding/new-maps.md).
 
+### Figuras
+
+La clave opcional `figures` de los datos de un mapa pone en él cosas sólidas con un modelo propio: una caja, una
+estatua, una piedra que empujar. No son NPC: no tienen especie, no hay un límite de 8 y el original no tiene ninguna
+(`dwx` nunca escribe la clave).
+
+```yaml
+figures:
+  - id: crate_a                      # su nombre en este mapa, para la historia y las partidas guardadas
+    model: my_mod:figure/crate       # un .glb estático, en unidades del mundo y con el origen en su pie
+    position: {x: 312, y: 0, z: 2183}
+    rotation: 2048                   # opcional; 4096 es una vuelta entera
+    radius: 160                      # el círculo que bloquea
+    section: 128                     # opcional; la sección del script del mapa que corre al confirmar delante
+    pace: 20                         # opcional; unidades del mapa por fotograma del original (20 por segundo)
+    stays: true                      # opcional; está donde se dejó al volver a entrar en el mapa
+```
+
+- Las celdas bajo una figura paran a todos, y la siguen mientras se desliza. Nadie se mete en su sitio: las
+  [órdenes de figuras](../modding/story.md#figuras) de la historia solo la mueven a donde cabe.
+- **Por defecto una figura vuelve a su sitio cada vez que se carga el mapa**, así que salir y volver a entrar siempre
+  empieza el mapa de nuevo. Con `stays` está donde se dejó y la partida lo guarda (sección `figures`), también mientras el
+  paquete no está montado. Si allí hay ahora una pared u otra figura, vuelve a su sitio.
+- En cooperativo el anfitrión dice dónde están las figuras, para todos
+  ([exploración libre](../architecture/coop-free-roam.md)).
+
 ### Marcas de la entrada
 
 Algunas cosas el original las decide con listas de mapas de su ejecutable, en las que un mapa añadido nunca está. Su
@@ -291,6 +317,8 @@ npcs:                            # por posición en la lista, desde 0
     waypoints: []
 npcs_add:                        # NPC enteros, después de los del dato
   - {type_id: 1, script_id: 16, position: {x: 0, y: 0, z: 0}, ...}   # todas las claves de `npcs`
+figures_add:                     # figuras enteras, después de las del dato
+  - {id: crate_a, model: my_mod:figure/crate, position: {x: 312, y: 0, z: 2183}, radius: 160}
 objects:
   sprites:   [{index: 0, clut: 3}]
   instances: [{index: 2, flag: 1}]
@@ -316,6 +344,7 @@ collision:
   pila. Un mod que quita NPC sigue trayendo el `data` del mapa entero (el [mapper](https://github.com/Indie-Modding-Games/dw-mapper/blob/main/docs/es/mapper.md#editar)
   lo guarda así solo). Un NPC añadido aparece como los demás: cuando una sección de la historia lo hace aparecer con
   `story.spawn_npc`.
+- **`figures_add`** pone [figuras](#figuras) enteras después de las del dato; un `id` que el mapa ya tiene es un error.
 - **`sprites_add` e `instances_add`** ponen sprites e instancias enteros (todas las claves de los del dato) después de
   los del dato. Los fotogramas de una instancia añadida cuentan los sprites desde el primero de los `sprites_add` del
   mismo parche, así que dos paquetes pueden añadir a un mapa sin conocerse; un sprite que el parche no añade es un

@@ -285,6 +285,13 @@ reinicio sigue recolocando), `packages/session/tests/StoryAdapterRulesTests.cpp`
   mapa las recibe (`MapEdits`, por lotes), el campo del anfitrión las toma cuando él llega a un mapa donde hay
   invitados, y un mapa en el que ya no queda nadie se descarta, así que se carga de nuevo como en el juego de uno.
   «Juntos» no guarda registro.
+- **Figuras** (protocolo 27). Las [figuras](../formats/maps.md#figuras) de un mapa están donde dice el anfitrión, también
+  en «Juntos»: la partida de un invitado lo pide (`WorldEditKind::MapFigure`, `MapFiguresHome`) y no mueve nada hasta que
+  el cambio vuelve, así que nunca hay dos partidas con figuras distintas. El anfitrión rechaza un sitio donde en su campo
+  no cabe, o uno pedido antes de ver el último movimiento de la figura. En un mapa donde no está solo conoce sus ediciones
+  en vivo: rechaza un punto que tomó otra figura. Un invitado que carga un mapa con figuras pregunta dónde están
+  (`MapFiguresAsk`) y las recibe como `MapEdits`; los cambios de los mapas donde no está van a su propio `FigureStore`
+  (`apps/game/src/coop/world/CoopFigures.hpp`).
 - **Reloj.** El cambio de mapa del propio anfitrión ya no detiene el reloj compartido en exploración libre
   (`SessionWorldClock::setRoamsFree`, `heldByOwnMapChange`): solo lo hacen sus scripts, como los de un invitado.
 - **Mapa de la isla.** `WorldMapPlayer`, `worldMapPlayerMarks` (`apps/game/src/world_map.hpp`) y
