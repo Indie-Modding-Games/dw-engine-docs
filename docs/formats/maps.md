@@ -297,6 +297,8 @@ objects:
     - {tex_x: 256, tex_y: 0, width: 64, height: 64, position: {x: 450, y: 0, z: -1060}, clut: 20, transparency: 1}
   instances_add:                 # whole instances; `sprite` 0 is the first of this patch's sprites_add
     - {frames: [{sprite: 0, time: 12}, {sprite: -2, time: 12}], x: 480, y: 260, flag: 1}
+door_turns:                      # how the story turns a door of the map's set
+  - {index: 0, movement: hinge, amount: 1056}
 collision:
   cells:                         # rectangles of cells with a raw value
     - {column: 40, row: 50, width: 3, height: 2, value: 128}
@@ -317,6 +319,12 @@ collision:
   to one map without knowing each other; a sprite the patch does not add is an error. The pixels come from the pack's
   own `texture8` or `texture4` pages of that map, on a VRAM page no other entry uses. The place of an added instance,
   the one `story.set_obj_visibility` takes, is after the data's and those of the patches below.
+- **`door_turns`** says how `story.rotate_3d_object` moves a door of the map's set whose model the original never turns
+  (without it, such a door stays still): `index` in the set, `movement` (`hinge` round its own upright axis, `lift`,
+  `slide_x`, `slide_z`) and `amount`, how far a turn toward 1 takes it (4096 is a full turn for a hinge, map units for
+  the rest). It keeps the original's pace. The base's doors need none: each model already has its movement. A turned door
+  is back in its place when the map is entered again, as in the original: a story that leaves it open turns it in the
+  section that runs on entering.
 - **Collision** is given whole in `collision.grid` (with the shape of the data's `collision`) or by rectangles in
   `collision.cells` (column and row of the first cell, `width` and `height` 1 by default, and the raw value: 0 free,
   bit `0x80` blocked, another a trigger). Rectangles are applied after the grid, in order. A patch's grid

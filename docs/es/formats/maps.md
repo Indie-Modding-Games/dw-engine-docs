@@ -298,6 +298,8 @@ objects:
     - {tex_x: 256, tex_y: 0, width: 64, height: 64, position: {x: 450, y: 0, z: -1060}, clut: 20, transparency: 1}
   instances_add:                 # instancias enteras; `sprite` 0 es el primero de los sprites_add de este parche
     - {frames: [{sprite: 0, time: 12}, {sprite: -2, time: 12}], x: 480, y: 260, flag: 1}
+door_turns:                      # cómo gira la historia una puerta del juego de puertas del mapa
+  - {index: 0, movement: hinge, amount: 1056}
 collision:
   cells:                         # rectángulos de celdas con un valor crudo
     - {column: 40, row: 50, width: 3, height: 2, value: 128}
@@ -320,6 +322,12 @@ collision:
   error. Los píxeles vienen de las páginas `texture8` o `texture4` que el paquete trae para ese mapa, en una página de
   VRAM que no use otra entrada. El lugar de una instancia añadida, el que recibe `story.set_obj_visibility`, va después
   de las del dato y de las de los parches de debajo.
+- **`door_turns`** dice cómo mueve `story.rotate_3d_object` una puerta del juego de puertas del mapa cuyo modelo el
+  original no mueve nunca (sin él, esa puerta se queda quieta): `index` en el juego, `movement` (`hinge` sobre su propio
+  eje vertical, `lift`, `slide_x`, `slide_z`) y `amount`, cuánto la lleva un giro hacia 1 (4096 es una vuelta entera en
+  una bisagra; en los demás, unidades del mapa). Lleva el ritmo del original. Las puertas de la base no lo necesitan: cada
+  modelo ya tiene su movimiento. Una puerta girada vuelve a su sitio al entrar otra vez en el mapa, como en el original:
+  una historia que la deja abierta la gira en la sección que corre al entrar.
 - **La colisión** se da entera en `collision.grid` (con la forma de la `collision` del dato) o por rectángulos en
   `collision.cells` (columna y fila de la primera celda, `width` y `height` de 1 por defecto, y el valor crudo: 0 libre,
   el bit `0x80` bloqueado, otro un disparador). Los rectángulos se aplican después de la rejilla, en orden. La rejilla
