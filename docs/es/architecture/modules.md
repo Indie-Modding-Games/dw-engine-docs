@@ -181,6 +181,10 @@ imagen decodificada) sigue siendo del host hasta su release; una llamada que fal
 `UiDesc` que la app pasa a `ui::createUi`, es dueño de ellas y del estado sobre el que corren (`HostState`), y vive
 más que el backend.
 
+Una referencia de imagen es un asset de los packs o `glyph/...`, una tecla o un botón de mando que dibuja el propio
+motor: el backend la arma con el `symbol` de `prompt_glyph` y la carga como cualquier otra imagen (las formas están en
+`UiGlyphArt.hpp`).
+
 El backend llega a las tablas por `ui::UiHost` (`UiHost.hpp`), una vista C++ por tabla que vuelve a convertir los
 valores simples en `Result`, textos y vectores, así que su código se lee como antes:
 
