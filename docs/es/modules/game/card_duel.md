@@ -193,6 +193,16 @@ Efectos de cruz (`KAW_applyCrossEffect`, prioridades `CROSS_EFFECT_ICONS`): 1 pr
 
 `Match` (`CardDuelMatch.hpp`) junta un `Duel` y un `DuelAi`: el jugador decide un lado y la computadora juega el otro. `Match::start` baraja y deja jugar a la computadora hasta la primera decisión del jugador; `Match::play` toma una de las jugadas legales del jugador (`Match::moves`, solo las de su lado, también en la fase de ataque, donde el duelo lista las de ambos) y juega las de la computadora hasta la siguiente decisión del jugador. Cada jugada vuelve como un paso (la jugada, sus eventos y el duelo justo después), para que una pantalla los reproduzca en orden. La computadora saca sus propios números aparte de los del duelo, así que la misma semilla y las mismas jugadas repiten el mismo duelo. `concede` lo da por perdido.
 
+## Armar un mazo
+
+`CardDeck.hpp` dice qué puede llevar un mazo propio del jugador. Los números son datos: `parseCardDeckRules` lee `rules/<id>/card_deck.yaml` (esquema `ruleset_card_deck.schema.json`). `DeckRulebook` los une con el paquete de cartas y las cartas que tiene la partida.
+
+- **¿Sirve para un duelo?** `check(deck)` devuelve lo primero que lo impide (`DeckFault`) con la carta y el número que la pantalla necesita para decirlo: copias que la partida no tiene o que el paquete no trae, más de 4 copias de una carta, cartas de más sobre 30, cartas que faltan, ninguna carta de criatura. Cualquier criatura se puede colocar en el campo desde la mano, sea del nivel que sea, así que basta una.
+- **¿Cabe una más?** `checkAdd(deck, card)` rechaza una copia por encima del límite, por encima de las que se tienen o en un mazo lleno.
+- **Sitios marcados.** Un mazo puede nombrar cartas que la partida vendió o que el paquete no trae. Se quedan en el mazo, `missing(deck, card)` las cuenta y le impiden ir a un duelo hasta que se quiten.
+- **Completar los sitios libres.** `complete(deck)` nunca quita una carta, y el mismo mazo con las mismas cartas da siempre el mismo resultado. Añade de una en una a la clase más lejos de su parte (`auto`: los cuatro niveles, opciones y cartas de evolución). Entre las criaturas sigue los tipos del mazo, o los tipos con las cartas más fuertes que se tienen si aún no hay ninguno, y toma la más fuerte. Las opciones que piden otro tipo y las cartas de evolución que necesitan un plan van al final. Si ya no cabe nada, se queda corto.
+- **Va bien con.** `pairs(deck, card)` da hasta 3 cartas de las que se tienen y por qué: de cuál evoluciona una criatura, a cuál evoluciona y una opción que pide su tipo o sube su ataque más fuerte; para una opción o una carta de evolución, las criaturas a las que sirve. Las que ya están en el mazo van primero.
+
 ## Duelos dentro del juego
 
 El `CardDuelAdapter` de la sesión (`packages/session`) lleva los duelos del dispensador de cartas: la práctica y tres niveles de entrenamiento.

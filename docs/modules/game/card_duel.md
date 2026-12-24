@@ -193,6 +193,16 @@ Cross effects (`KAW_applyCrossEffect`, priorities `CROSS_EFFECT_ICONS`): 1 first
 
 `Match` (`CardDuelMatch.hpp`) puts a `Duel` and a `DuelAi` together: the player decides one side, the computer plays the other. `Match::start` shuffles and lets the computer play up to the player's first decision; `Match::play` takes one of the player's legal moves (`Match::moves`, only that side's, also in the attack phase where the duel lists both) and plays the computer's moves up to the player's next decision. Each move comes back as a beat (the move, its events and the duel right after it), so a screen plays them back in order. The computer draws its own numbers apart from the duel's, so the same seed and moves replay the same match. `concede` ends it lost.
 
+## Building a deck
+
+`CardDeck.hpp` says what a deck of the player's own may hold. The numbers are data: `parseCardDeckRules` reads `rules/<id>/card_deck.yaml` (schema `ruleset_card_deck.schema.json`). `DeckRulebook` joins them with the card pack and the cards a save owns.
+
+- **Can it duel?** `check(deck)` returns the first thing in the way (`DeckFault`) with the card and the number a screen needs to say it: copies the save does not own or the pack does not have, more than 4 copies of a card, cards over 30, cards missing, no creature card. Any creature can be placed on the field from the hand, whatever its level, so one is enough.
+- **Can one more join?** `checkAdd(deck, card)` refuses a copy past the limit, past the ones owned, or in a full deck.
+- **Marked places.** A deck may name cards the save sold or the pack lacks. They stay in the deck, `missing(deck, card)` counts them, and they keep it from a duel until they are taken out.
+- **Filling the free places.** `complete(deck)` never takes a card out, and the same deck and cards always give the same answer. It adds one card at a time to the kind furthest from its share (`auto`: the four levels, options and evolve cards). Among creatures it follows the deck's own types, or the types with the strongest cards owned when the deck has none yet, and takes the strongest. Options that ask for another type, and evolve cards that need a plan, come last. It stops short when nothing else fits.
+- **Goes well with.** `pairs(deck, card)` names up to 3 owned cards and why: what a creature evolves from, what it evolves into and an option that asks for its type or raises its strongest attack; for an option or an evolve card, the creatures it works for. Cards already in the deck come first.
+
 ## Duels in the game
 
 The session's `CardDuelAdapter` (`packages/session`) runs the card dispenser's duels: practice and three training levels.
