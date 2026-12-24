@@ -174,6 +174,9 @@ that fails returns 0 and leaves its message in `last_error`. `caps` says whether
 the skin's cursor. `UiBackendHost` builds the tables from the `UiDesc` the app passes to `ui::createUi`, owns them and
 the state they run on (`HostState`), and outlives the backend.
 
+An image reference is an asset of the packs or `glyph/...`, a key or pad button the engine draws itself: a backend
+builds it from the `symbol` of `prompt_glyph` and loads it like any other image (the forms are in `UiGlyphArt.hpp`).
+
 The backend reaches the tables through `ui::UiHost` (`UiHost.hpp`), one C++ view per table that turns the plain values
 back into `Result`, strings and vectors, so its code reads as before:
 
