@@ -341,8 +341,8 @@ en un ordenador), y cualquier interfaz puede leerlo. El backend por defecto ya m
 (`packages/engine/ui_rmlui/src/safe_area/`) da a cada pieza que su hoja de estilo ancla a un lado con una longitud
 (`right: 16dp`) la medida de ese lado como margen. Lo que sigue a la imagen se queda: las piezas pasada la mitad de la
 ventana, las puestas con un porcentaje o con un script, y las capas tan grandes como la ventana, cuyas piezas se miran una a
-una: un fondo sigue por debajo del recorte. Una pieza con margen propio en ese lado tampoco se toca (un 0 no cuenta).
-La que su hoja saca de la ventana por ese lado no recibe la medida, o asomaría.
+una: un fondo sigue por debajo del recorte. La medida se suma al margen que dé la hoja; la pieza a la que un script pone ese
+margen no se toca (un 0 no cuenta). La que su hoja saca de la ventana por ese lado no recibe la medida, o asomaría.
 
 Se juega en horizontal (solo gira un plegable a medio abrir, por el formato DS: [Android](android.md)), así que el recorte
 queda a la izquierda o a la derecha. Una pantalla modal se toma por un menú en el centro, al que no llega, y se queda. La

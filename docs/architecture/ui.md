@@ -297,8 +297,9 @@ desktop), and any UI may read them. The default backend already moves the HUD: `
 (`packages/engine/ui_rmlui/src/safe_area/`) gives each piece that its style sheet anchors to a side by a length
 (`right: 16dp`) that side's inset as a margin. What follows the picture stays: the pieces past the middle of the window, the
 ones placed by a percentage or by a script, and the layers as large as the window, whose own pieces are looked at one by
-one: a backdrop goes on under the cut-out. A piece with a margin of its own on that side is left alone too (a 0 is none).
-One its sheet slides out of the window by that side gets no inset there, or it would peek in.
+one: a backdrop goes on under the cut-out. The inset adds to the margin the sheet gives; a piece whose script sets that
+margin is left alone (a 0 is none). One its sheet slides out of the window by that side gets no inset there, or it would
+peek in.
 
 The game is played sideways (only a half-open foldable turns, for the DS format: [Android](android.md)), so the cut-out is
 on the left or on the right. A modal screen is taken for a menu in the middle, that it does not reach, and stays. One with
