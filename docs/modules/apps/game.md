@@ -2920,8 +2920,8 @@ the improvement, the cell under the player wins as in the original.
 
 ## Online rooms
 
-"Multiplayer" in the title menu opens the **Multiplayer** hub (`ui/online_hub`): Online versus, Co-op (Search rooms),
-Profile and Back, over a card with the player's online name, icon and versus record. Co-op leads to **Search rooms**
+"Online adventure" in the title menu opens the **Online adventure** hub (`ui/online_hub`): Co-op (Search rooms), Profile
+and Back (the battles between two players have their own entry in the title menu), over a card with the player's online name, icon and versus record. Co-op leads to **Search rooms**
 (`ui/online_rooms`), and from there the **Room** lobby (`ui/online_room`). Every one is its own document, read only
 through the UI API's `online` namespace ([UI API](../../modding/ui-api.md)), with a look of its own in each skin; the
 co-op lobby that lived inside the main menu is now these screens.
@@ -3031,8 +3031,8 @@ two players' trade, two guests included. Tests: `packages/game/coop/tests/trade_
 
 ## Online versus
 
-"Online versus" appears in the title menu (with the modern skin it is its own row;
-with the original, "Battle Mode" asks whether to play it). The original's versus was two gamepads on one console; here it is
+The online versus is "1-on-1 battles" in the title menu, a row of its own in every skin (with the original look it
+asks first, saying what it is and that it is online). The original's versus was two gamepads on one console; here it is
 two machines: each player brings the partners they registered in their game's registration machine, and the battle
 runs on both at once in lockstep ([versus](../game/versus.md), [net](../engine/net.md)). The title
 demo does not change: it uses no network.
