@@ -201,7 +201,7 @@ Cross effects (`KAW_applyCrossEffect`, priorities `CROSS_EFFECT_ICONS`): 1 first
 - **Can one more join?** `checkAdd(deck, card)` refuses a copy past the limit, past the ones owned, or in a full deck.
 - **Marked places.** A deck may name cards the save sold or the pack lacks. They stay in the deck, `missing(deck, card)` counts them, and they keep it from a duel until they are taken out.
 - **Filling the free places.** `complete(deck)` never takes a card out, and the same deck and cards always give the same answer. It adds one card at a time to the kind furthest from its share (`auto`: the four levels, options and evolve cards). Among creatures it follows the deck's own types, or the types with the strongest cards owned when the deck has none yet, and takes the strongest. Options that ask for another type, and evolve cards that need a plan, come last. It stops short when nothing else fits.
-- **Goes well with.** `pairs(deck, card)` names up to 3 owned cards and why: what a creature evolves from, what it evolves into and an option that asks for its type or raises its strongest attack; for an option or an evolve card, the creatures it works for. Cards already in the deck come first.
+- **Goes well with.** `pairs(deck, card)` names up to 3 owned cards and why: what a creature evolves from, what it evolves into and options that ask for its type or raise its strongest attack; for an option or an evolve card, the creatures it works for. Cards already in the deck come first.
 
 ### The decks of a save
 
@@ -223,7 +223,7 @@ The session's `CardDuelAdapter` (`packages/session`) runs the card dispenser's d
 | Rules (`rules/<id>/card_duel.yaml`) | The answer variable, the starter deck the dispenser lends, the practice opponent and its skill, and per training level a range of decks, a skill tier (0 random, 1 errs one time in four, 2 by the deck's styles) and the bits a win pays |
 | Card pack | Read once from the mounted packs (`loadCardDuelData`); without it every duel stays locked |
 | Save section `card_duel` | Per save: the collection (copies per card, at most 99), the deck (30 cards), duels and wins, whether the practice was won and the training wins per level. A save from before the duels reads as no cards |
-| Routine 265 | The engine's own: the operand variable names the mode (0 practice, 1 to 3 training, 4 show the deck). With the card pack it opens the `CardDuel` screen and the script waits; without it the answer is 0 at once |
+| Routine 265 | The engine's own: the operand variable names the mode (0 practice, 1 to 3 training, 4 the deck builder). With the card pack it opens the `CardDuel` screen and the script waits; without it the answer is 0 at once |
 | Answer | Written to the rules' result variable: 0 no card pack, 1 won, 2 lost, 3 left, 4 the deck was shown |
 
 The first duel or deck view lends the starter deck: its 30 cards join the save's collection and become the save's deck. A save whose deck names cards the pack lacks (another disc version) plays the starter deck. A training win pays its level's bits; practice pays nothing.
@@ -284,10 +284,26 @@ A card's own fields are `card` (its id, -1 for none), `kind`, `picture`, `level`
 
 Pictures are the pack's: the illustration `duel/art/full/NNN`, else the disc's `duel/art/large/NNN`, else a plain frame. The rival's deck picks the table, the card back and the portrait in [`duel/seats`](../../formats/card-duel.md#the-table-s-look); without them the table is the engine's own and the card back's emblem stands in for the portrait.
 
+## The deck builder
+
+`CardDeckScreen` (`apps/game/src/card_deck/`) shows a desk of decks (`session::DeckDesk`) on the `card_deck` document. `CardDeckMenu` holds what the player looks at and turns buttons into changes, `DeckCards` sorts and filters, and `CardDeckSettings` publishes all of it as `card_deck.*` ([UI API](../../modding/ui-api.md)). An interface without that document keeps the deck shown card by card.
+
+- **The cards owned**, two rows of five, each with how many the deck has of the ones it may have. The filters are the five types, options and evolve cards, the level and the order (health, strongest attack, level, number); with no type and no option asked for, every card shows.
+- **The deck**, every card whole, with its copies behind it: creatures from the strongest, then options and evolve cards. The columns grow with the number of different cards, so that thirty of them still fit. Under it, the creatures of each level and type and what is missing in words.
+- **The chosen card**, with its points, attacks and text, and up to three cards it goes well with.
+
+Every change is kept at once. A deck may stay unfinished: it cannot be put in use, and one in use that loses a card leaves the duels with its last finished version. A click chooses a card; a second click puts it in or, in the deck, takes it out. The keys are in [the controls](../../architecture/controls.md).
+
+| Opened from | Decks | Cards |
+|---|---|---|
+| The card machine, "My deck" | The save's | The save's collection |
+| A pack just opened ([card_market](card_market.md#the-menu)) | The save's | The save's collection |
+| The hub of the card mode | `card_decks.yaml`, next to the player's settings | Every card of the pack, up to the copies a deck may have |
+
 ## Where duels start
 
-- **Card mode** (`--mode cards`): the `card_duel_hub` screen offers a quick duel (the starter deck against a random training deck), the starter deck and quit. Without the card pack the first two stay off.
-- **Base game**: the Item Shop's card machine (script 219, section 0x33, patched by `story/patches/card_duel_219.lua`) asks "buy a card" or "card duel". The duel menu offers practice, training (easy, normal, hard) and the save's deck through routine 265, and says the answer: won, lost, left, or that the card game's disc is missing.
+- **Card mode** (`--mode cards`): the `card_duel_hub` screen offers a quick duel (the deck in use, the starter one at first, against a random training deck), the deck builder and quit. Without the card pack the first two stay off.
+- **Base game**: the Item Shop's card machine (script 219, section 0x33, patched by `story/patches/card_duel_219.lua`) asks "buy a card" or "card duel". The duel menu offers practice, training (easy, normal, hard) and the save's decks, in the builder, through routine 265, and says the answer: won, lost, left, or that the card game's disc is missing.
 
 ## Not yet
 

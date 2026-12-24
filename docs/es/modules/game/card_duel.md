@@ -201,7 +201,7 @@ Efectos de cruz (`KAW_applyCrossEffect`, prioridades `CROSS_EFFECT_ICONS`): 1 pr
 - **¿Cabe una más?** `checkAdd(deck, card)` rechaza una copia por encima del límite, por encima de las que se tienen o en un mazo lleno.
 - **Sitios marcados.** Un mazo puede nombrar cartas que la partida vendió o que el paquete no trae. Se quedan en el mazo, `missing(deck, card)` las cuenta y le impiden ir a un duelo hasta que se quiten.
 - **Completar los sitios libres.** `complete(deck)` nunca quita una carta, y el mismo mazo con las mismas cartas da siempre el mismo resultado. Añade de una en una a la clase más lejos de su parte (`auto`: los cuatro niveles, opciones y cartas de evolución). Entre las criaturas sigue los tipos del mazo, o los tipos con las cartas más fuertes que se tienen si aún no hay ninguno, y toma la más fuerte. Las opciones que piden otro tipo y las cartas de evolución que necesitan un plan van al final. Si ya no cabe nada, se queda corto.
-- **Va bien con.** `pairs(deck, card)` da hasta 3 cartas de las que se tienen y por qué: de cuál evoluciona una criatura, a cuál evoluciona y una opción que pide su tipo o sube su ataque más fuerte; para una opción o una carta de evolución, las criaturas a las que sirve. Las que ya están en el mazo van primero.
+- **Va bien con.** `pairs(deck, card)` da hasta 3 cartas de las que se tienen y por qué: de cuál evoluciona una criatura, a cuál evoluciona y opciones que piden su tipo o suben su ataque más fuerte; para una opción o una carta de evolución, las criaturas a las que sirve. Las que ya están en el mazo van primero.
 
 ### Los mazos de una partida
 
@@ -223,7 +223,7 @@ El `CardDuelAdapter` de la sesión (`packages/session`) lleva los duelos del dis
 | Reglas (`rules/<id>/card_duel.yaml`) | La variable de respuesta, el mazo inicial que presta el dispensador, el rival de práctica y su nivel, y por nivel de entrenamiento un rango de mazos, un nivel de habilidad (0 al azar, 1 se equivoca una vez de cada cuatro, 2 según los estilos del mazo) y los bits que paga una victoria |
 | Paquete de cartas | Se lee una vez de los paquetes montados (`loadCardDuelData`); sin él todos los duelos siguen bloqueados |
 | Sección de guardado `card_duel` | Por partida: la colección (copias por carta, 99 como máximo), el mazo (30 cartas), duelos y victorias, si se ganó la práctica y las victorias de entrenamiento por nivel. Una partida de antes de los duelos se lee sin cartas |
-| Rutina 265 | Propia del motor: la variable de operando dice el modo (0 práctica, 1 a 3 entrenamiento, 4 ver el mazo). Con el paquete de cartas abre la pantalla `CardDuel` y el guion espera; sin él responde 0 enseguida |
+| Rutina 265 | Propia del motor: la variable de operando dice el modo (0 práctica, 1 a 3 entrenamiento, 4 el constructor de mazos). Con el paquete de cartas abre la pantalla `CardDuel` y el guion espera; sin él responde 0 enseguida |
 | Respuesta | Se escribe en la variable de resultado de las reglas: 0 sin paquete de cartas, 1 ganó, 2 perdió, 3 se fue, 4 se mostró el mazo |
 
 El primer duelo o la primera vista del mazo presta el mazo inicial: sus 30 cartas entran en la colección de la partida y pasan a ser su mazo. Una partida cuyo mazo nombra cartas que el paquete no tiene (otra versión del disco) juega con el mazo inicial. Una victoria de entrenamiento paga los bits de su nivel; la práctica no paga nada.
@@ -284,10 +284,26 @@ Los campos propios de una carta son `card` (su id, -1 si no hay), `kind`, `pictu
 
 Las imágenes son del paquete: la ilustración `duel/art/full/NNN`, si no la del disco `duel/art/large/NNN`, si no un marco simple. El mazo del rival elige la mesa, el dorso y el retrato en [`duel/seats`](../../formats/card-duel.md#el-aspecto-de-la-mesa); sin ellos la mesa es la propia del motor y el emblema del dorso ocupa el sitio del retrato.
 
+## El constructor de mazos
+
+`CardDeckScreen` (`apps/game/src/card_deck/`) muestra una mesa de mazos (`session::DeckDesk`) en el documento `card_deck`. `CardDeckMenu` guarda lo que el jugador está mirando y convierte los botones en cambios, `DeckCards` ordena y filtra, y `CardDeckSettings` lo publica todo como `card_deck.*` ([API de la interfaz](../../modding/ui-api.md)). Una interfaz sin ese documento sigue mostrando el mazo carta por carta.
+
+- **Las cartas que tiene**, en dos filas de cinco, cada una con cuántas lleva el mazo de las que puede llevar. Los filtros son los cinco tipos, opciones y cartas de evolución, el nivel y el orden (vida, mejor ataque, nivel, número); sin pedir ningún tipo ni opción se ven todas.
+- **El mazo**, con cada carta entera y sus copias detrás: las criaturas desde la más fuerte y después opciones y cartas de evolución. Las columnas crecen con el número de cartas distintas, para que quepan también treinta. Debajo, las criaturas de cada nivel y tipo y qué falta, en palabras.
+- **La carta elegida**, con sus puntos, ataques y texto, y hasta tres cartas con las que va bien.
+
+Cada cambio se guarda al momento. Un mazo puede quedarse a medias: no se puede poner en uso, y uno en uso que pierde una carta deja a los duelos con su última versión completa. Un clic elige una carta; otro la mete o, en el mazo, la saca. Las teclas están en [los controles](../../architecture/controls.md).
+
+| Se abre desde | Mazos | Cartas |
+|---|---|---|
+| La máquina de cartas, «Mi mazo» | Los de la partida | La colección de la partida |
+| Un sobre recién abierto ([card_market](card_market.md#el-menú)) | Los de la partida | La colección de la partida |
+| La portada del modo cartas | `card_decks.yaml`, junto a los ajustes del jugador | Todas las del paquete, hasta las copias que admite un mazo |
+
 ## Dónde empiezan los duelos
 
-- **Modo cartas** (`--mode cards`): la pantalla `card_duel_hub` ofrece un duelo rápido (el mazo inicial contra un mazo de entrenamiento al azar), el mazo inicial y salir. Sin el paquete de cartas las dos primeras quedan apagadas.
-- **Juego base**: la máquina de cartas de la Tienda de objetos (guion 219, sección 0x33, parcheada por `story/patches/card_duel_219.lua`) pregunta «comprar una carta» o «duelo de cartas». El menú de duelo ofrece práctica, entrenamiento (fácil, normal, difícil) y el mazo de la partida mediante la rutina 265, y dice la respuesta: ganó, perdió, se fue, o que falta el disco del juego de cartas.
+- **Modo cartas** (`--mode cards`): la pantalla `card_duel_hub` ofrece un duelo rápido (el mazo en uso, al principio el inicial, contra un mazo de entrenamiento al azar), el constructor de mazos y salir. Sin el paquete de cartas las dos primeras quedan apagadas.
+- **Juego base**: la máquina de cartas de la Tienda de objetos (guion 219, sección 0x33, parcheada por `story/patches/card_duel_219.lua`) pregunta «comprar una carta» o «duelo de cartas». El menú de duelo ofrece práctica, entrenamiento (fácil, normal, difícil) y los mazos de la partida, en el constructor, mediante la rutina 265, y dice la respuesta: ganó, perdió, se fue, o que falta el disco del juego de cartas.
 
 ## Pendiente
 
