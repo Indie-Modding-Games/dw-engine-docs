@@ -1689,7 +1689,8 @@ area of its texture, so it comes out cut. dwe draws it from where the word is.
 ## Developer tools
 
 The developer menu (`ui/dev_menu`, `DevMenuScreen`) is hidden: only Ctrl+Shift+F9 pressed together opens it
-(`DeveloperMenuChord`; Ctrl+Shift+F10 would open the options too, as F10 is `settings`), over a game or over the title.
+(`DeveloperMenuChord`; Ctrl+Shift+F10 would open the options too, as F10 is `settings`), over a game or over the title's
+main menu (`TitleMenu::onTop`: not over its slot list, questions, options or online screens, nor "Press Start").
 Cancel (Ctrl) closes it, so typing the chord over the open menu shuts it and F9 does not open it again until Ctrl is let go.
 No player menu names it, links to it or hints at it, and it does not depend on the developer tools. Its first entry,
 "Developer settings", holds the developer switches, which left every player menu (pause, options, title options, new
@@ -1757,7 +1758,8 @@ Tests: `dev_tools_tests.cpp` (which lines the menu accepts and how it publishes 
 the learnable set, once, equipped and saved), `BattleAdapterDiscTests.cpp` (the two starting partners on extracted content),
 `dev_menu_tests.cpp` (the Techniques entry in every skin and language), `partner_set_command_tests.cpp`
 and the route `route-dev-menu.yaml` (F2 and F9 alone open nothing, the combo does; money, an item, the tools off from the
-settings page, and the combo still opens the menu). `dev_tools_tests.cpp` also checks that only the three keys
+settings page, and the combo still opens the menu). `route-dev-menu-title.yaml` and `TitleMenuTests.cpp` cover the
+title. `dev_tools_tests.cpp` also checks that only the three keys
 together open it, and `UserSettingsTests.cpp` the one-time migration.
 
 ### More options

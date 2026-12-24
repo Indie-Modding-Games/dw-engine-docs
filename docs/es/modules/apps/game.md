@@ -1714,7 +1714,8 @@ equivocada de su textura, así que sale cortado. dwe lo dibuja desde donde está
 
 El menú de desarrollo (`ui/dev_menu`, `DevMenuScreen`) está oculto: solo Ctrl+Shift+F9 pulsadas juntas lo abren
 (`DeveloperMenuChord`; Ctrl+Shift+F10 abriría también las opciones, porque F10 es `settings`), sobre una
-partida o sobre la portada. Cancelar (Ctrl) lo cierra, así que la combinación sobre el menú abierto lo cierra y F9 no
+partida o sobre el menú principal de la portada (`TitleMenu::onTop`: no sobre su lista de ranuras, sus preguntas, sus
+opciones ni las pantallas en línea, ni en «Pulsa Start»). Cancelar (Ctrl) lo cierra, así que la combinación sobre el menú abierto lo cierra y F9 no
 lo vuelve a abrir hasta soltar Ctrl. Ningún menú del jugador lo nombra, enlaza ni sugiere, y no depende de las herramientas de
 desarrollo. Su primera entrada, «Ajustes de desarrollo», guarda los interruptores de desarrollo, que salieron de todos
 los menús del jugador (pausa, opciones, opciones de la portada, partida nueva y configuración del aleatorizador):
@@ -1781,7 +1782,8 @@ Pruebas: `dev_tools_tests.cpp` (qué líneas acepta el menú y cómo publica sus
 `BattleAdapterSaveTests.cpp` (`learn_all`: el conjunto aprendible, una vez, equipado y guardado),
 `BattleAdapterDiscTests.cpp` (los dos compañeros iniciales con el contenido extraído), `dev_menu_tests.cpp` (la entrada Técnicas en todos los aspectos e idiomas), `partner_set_command_tests.cpp`
 y la ruta `route-dev-menu.yaml` (F2 y F9 solas no abren nada, la combinación sí; dinero, un objeto, las herramientas
-apagadas desde la página de ajustes, y la combinación sigue abriendo el menú). `dev_tools_tests.cpp` comprueba además
+apagadas desde la página de ajustes, y la combinación sigue abriendo el menú). `route-dev-menu-title.yaml` y
+`TitleMenuTests.cpp` cubren la portada. `dev_tools_tests.cpp` comprueba además
 que solo las tres teclas juntas lo abren, y `UserSettingsTests.cpp` la migración de una sola vez.
 
 ### Más opciones
