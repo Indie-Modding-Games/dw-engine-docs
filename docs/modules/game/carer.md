@@ -17,8 +17,8 @@ maps, and the achievements' counts and rewards (`achievements.rewards`: each ach
 level's: items, gifts, bits and happiness; an unknown achievement id is refused).
 
 `parseTrashBins` reads `field/trash_bins.yaml` (schema `field_trash_bins.schema.json`, key `field_trash_bins` of
-`pack.yaml`): the model and the bins, each with an id, its maps, a position in the original's axes, a facing (0 to
-4095) and whether it is one of File City's (for Clean City).
+`pack.yaml`): the default model and the bins, each with an id, its own model if it has one, its maps, a position in the
+original's axes, a facing (0 to 4095) and whether it is one of File City's (for Clean City).
 
 ## The record
 

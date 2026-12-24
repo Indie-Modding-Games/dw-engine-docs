@@ -247,7 +247,7 @@ An optional improvement, on by default (the Classic mode turns it off). The `poo
 "Recoger cacas" in Spanish, Game tab, saved in the user's settings) turns `session::PoopCareAdapter` on or off; off, it
 draws, holds and says nothing and the game is the original's. `FieldCare` (`field_care.hpp`) runs it on the field: the
 scoop prompt next to a pile (with the kit) and the throw prompt next to a bin (with the bag not empty), the crouch on the
-ruleset's pickup clip, the bins of `field/trash_bins.yaml` drawn with `setProps` (model `props/trash_bin`) and made solid
+ruleset's pickup clip, the bins of `field/trash_bins.yaml` drawn with `setProps` (each with its own model) and made solid
 on each map entry, the recruited File City residents met, and the `poop_care.*` settings of the UI API's `carer`
 namespace (screens `care_hud` and `care_achievements`). A co-op guest's scoop waits for the host's answer
 (`FieldPileShare::scoop`). The rules, the bins' maps and the prizes are in [Poop cleanup](../../reference/poop-care.md);

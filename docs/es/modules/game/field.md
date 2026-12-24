@@ -311,6 +311,27 @@ decomp no lo deja claro) o **Hueco** (falta).
 | El compañero al salir del baño (animación del paseo de cuidado) | `partner.c: tickPartnerToilet`: el subestado 0 arranca la carrera (4) y los subestados 1 y 2 siguen con ella; el 3 arranca la caminata (2) al acabar la animación 10 y `handleToilet`; el 4 llega al punto y suelta el guion con la caminata puesta, y `partnerTickWalking` (estado 1) sigue desde esa animación sin pararse | `CareWalks::walkTo` pone el movimiento en el acto; al llegar a un punto el paso conserva el movimiento; `holdForCare(false)` con el compañero caminando o corriendo sigue en el seguimiento con la animación 2 o 4 en el fotograma al que llegó (`playFrom`); `FieldFeature` no reinicia la animación que ya dibuja cuando el seguimiento la toma | `field_tests`: "a care walk walks from its first frame, and let go on its point the partner walks on" | Igual. Medido (2026-11-01, baño de twna01): en el original, animación 10 → 2 sin pasar por la 0, sigue en 2 al volver al estado 1 en (−2120, −2024) y solo pasa a la 0 al pararse en (−2133, −2178). Antes dwe intercalaba la animación 0 un fotograma tras la 10, otra vez al soltarlo, y después corría (4) 0,25 s antes de caminar; ahora 10 → 2 → 0, parada en (−2123, −2179) |
 | La cámara tras un combate ganado: vuelve sobre el jugador en 10 fotogramas y la sección la espera, así que el campo sigue con el jugador centrado (el jugador corrió hacia atrás en la apertura del combate); un combate fijo (disparador 1) y una huida no la mueven | `script_interp.c:1949`: `SCRIPT_MOVEMENT[10]` tipo 7 a la entidad 0xFD, velocidad 10, `WAIT_FOR_ENTITY` 10; `map.c: tickCameraMoveToEntity`, `tickCameraMovement` | `StoryBattles` (`story_battle.cpp`) pide `startCameraReturn` y espera a `cameraReturned`; la sesión (`story_scenes.cpp`) llena la ranura de la cámara de `ScriptMotion` (`cameraToCharacter`, `cameraMoving`) | a victory goes on once the camera has panned back onto the player; a fixed fight won leaves the camera where it is; the camera's pan to the player starts where the player stands and holds its slot | Igual. Medido en DuckStation en `icsa05` contra Icemon: el jugador corre hacia atrás de (0, 200) a (19, −1100), al borde inferior de la pantalla, y tras las cajas del resultado `tickCameraMoveToEntity` escribe `CAMERA_TARGET` y la cámara se recentra (desplazamiento de dibujo y 307 → 189). Antes del arreglo dwe dejaba la cámara donde la tenía el combate, con el jugador al borde inferior (reporte de un tester, Santuario de Hielo). Visto en dwe tras el arreglo en el mismo sitio (`local/routes-e2/w97-ice-camera/`) |
 
+`Figures` (`Field::stage().figures()`) lleva las [figuras](../../formats/maps.md#figuras) del mapa: `enter` pone cada
+una en su sitio o donde la tiene el `FigureStore`, `slideTo` mueve una a donde cabe (`fits`), `put` y `sendHome` no
+preguntan a nadie y apartan al jugador y al compañero, y `faced` es aquella a la que habla un confirmar, antes que la
+celda que pisa el jugador. Las celdas que ocupan están en `SolidCells`, encima de la colisión del mapa, así que una
+puerta que se abre o un script que bloquea celdas no las pierde. Dos mapas con
+[las mismas figuras](../../formats/maps.md#un-lugar-dos-mapas) tienen un solo sitio en el almacén
+(`assets::figuresMapOf`).
+
+`FigurePushes` (`Field::stage().pushes()`) mira al jugador caminar contra una figura con
+[pasos](../../formats/maps.md#empujar-una-figura). No la mueve: la aplicación toma el empujón (`takeAsked`) y mueve la
+figura, o en el juego de un invitado se lo pide al anfitrión. Al llegar pide su sección como hace un confirmar.
+
+`FigureRide` (`Field::stage().ride()`) lleva al jugador sobre una figura con
+[asiento](../../formats/maps.md#montar-una-figura): `carry` lo mueve con ella en cada tick, también mientras un script
+retiene el campo, y `tick` es el tick del campo mientras monta, con la hora, los NPC y los invitados en marcha y nadie
+caminando. Adónde va se pide como un empujón (`FigurePushes::ask`).
+
+`FigureRiders` (`Field::stage().riders()`) guarda a los demás jugadores de una partida compartida que montan una. Van con
+la figura según la mueve esta partida, estén donde digan sus dueños, y nadie más se sienta en ella ni la empuja. Cómo se
+decide de quién es un asiento está en [cooperativo](../../architecture/coop-free-roam.md).
+
 ## Datos
 
 - `field/rules` (`packages/content/packs/game/field/rules.yaml`, [esquema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/field_rules.schema.json)):

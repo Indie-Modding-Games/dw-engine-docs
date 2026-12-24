@@ -17,8 +17,8 @@ peso, el alcance, las variantes, los regalos diarios y los mapas de los elogios,
 que el de un nivel: objetos, regalos, bits y felicidad; un id de logro desconocido se rechaza).
 
 `parseTrashBins` lee `field/trash_bins.yaml` (esquema `field_trash_bins.schema.json`, clave `field_trash_bins` de
-`pack.yaml`): el modelo y las canecas, cada una con un id, sus mapas, una posición en los ejes del original, una
-orientación (0 a 4095) y si es de File City (para Ciudad limpia).
+`pack.yaml`): el modelo por defecto y las canecas, cada una con un id, su propio modelo si lo tiene, sus mapas, una
+posición en los ejes del original, una orientación (0 a 4095) y si es de File City (para Ciudad limpia).
 
 ## El registro
 

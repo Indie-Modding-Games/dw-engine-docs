@@ -293,6 +293,26 @@ decomp is not clear) or **Gap** (missing).
 | The partner leaving the bathroom (care walk animation) | `partner.c: tickPartnerToilet`: substate 0 starts the run (4) and substates 1 and 2 continue with it; 3 starts the walk (2) when animation 10 ends and `handleToilet`; 4 reaches the point and releases the script with the walk set, and `partnerTickWalking` (state 1) continues from that animation without stopping | `CareWalks::walkTo` sets the movement at once; on reaching a point the step keeps the movement; `holdForCare(false)` with the partner walking or running continues into following with animation 2 or 4 at the frame it reached (`playFrom`); `FieldFeature` does not restart the animation it already draws when following takes it over | `field_tests`: "a care walk walks from its first frame, and let go on its point the partner walks on" | Same. Measured (2026-11-01, twna01 bathroom): in the original, animation 10 → 2 without passing through 0, it stays on 2 when returning to state 1 at (−2120, −2024) and only goes to 0 when stopping at (−2133, −2178). Before, dwe inserted animation 0 one frame after 10, again when releasing it, and then ran (4) for 0.25 s before walking; now 10 → 2 → 0, stopped at (−2123, −2179) |
 | The camera after a battle won: it pans back onto the player in 10 frames and the section waits for it, so the field follows on with the player centred (the player ran back in the battle's opening); a fixed fight (trigger 1) and a flight do not pan | `script_interp.c:1949`: `SCRIPT_MOVEMENT[10]` type 7 to entity 0xFD, speed 10, `WAIT_FOR_ENTITY` 10; `map.c: tickCameraMoveToEntity`, `tickCameraMovement` | `StoryBattles` (`story_battle.cpp`) asks `startCameraReturn` and waits for `cameraReturned`; the session (`story_scenes.cpp`) fills the camera's slot of `ScriptMotion` (`cameraToCharacter`, `cameraMoving`) | a victory goes on once the camera has panned back onto the player; a fixed fight won leaves the camera where it is; the camera's pan to the player starts where the player stands and holds its slot | Same. Measured in DuckStation in `icsa05` against Icemon: the player runs back from (0, 200) to (19, −1100), at the bottom edge of the screen, and after the result boxes `tickCameraMoveToEntity` writes `CAMERA_TARGET` and the camera recentres (drawing offset y 307 → 189). Before the fix dwe left the camera where the battle had it, with the player at the bottom edge (tester report, Ice Sanctuary). Seen in dwe after the fix at the same spot (`local/routes-e2/w97-ice-camera/`) |
 
+`Figures` (`Field::stage().figures()`) keeps the [figures](../../formats/maps.md#figures) of the map: `enter` puts each
+one at home or where the `FigureStore` has it, `slideTo` moves one where it `fits`, `put` and `sendHome` ask nobody and
+move the player and the partner aside, and `faced` is the one a confirm talks to, before the cell the player stands on.
+The cells under them are in `SolidCells`, over the map's own collision, so a door that opens or a script that blocks
+cells does not lose them. Two maps with [the same figures](../../formats/maps.md#one-place-two-maps) have one place in
+the store (`assets::figuresMapOf`).
+
+`FigurePushes` (`Field::stage().pushes()`) watches the player walk against a figure with
+[steps](../../formats/maps.md#pushing-a-figure). It does not move it: the app takes the push (`takeAsked`) and moves the
+figure, or in a guest's game asks the host. When it lands it asks for its section as a confirm does.
+
+`FigureRide` (`Field::stage().ride()`) keeps the player on a figure with a
+[seat](../../formats/maps.md#riding-a-figure): `carry` takes him along every tick, also while a script holds the field,
+and `tick` is the field's tick while he rides, with the time, the NPCs and the guests running and nobody walking. Where it
+goes is asked for as a push (`FigurePushes::ask`).
+
+`FigureRiders` (`Field::stage().riders()`) holds the other players of a shared game who ride one. They go with the figure
+as this game moves it, whatever place their owners report, and nobody here can sit on it or push it. How a seat is settled
+is in [co-op](../../architecture/coop-free-roam.md).
+
 ## Data
 
 - `field/rules` (`packages/content/packs/game/field/rules.yaml`, [schema](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/schemas/field_rules.schema.json)):
