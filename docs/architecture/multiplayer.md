@@ -707,7 +707,7 @@ link is still connecting (`online.member.<n>.arriving`).
 (`GuestFieldIntent`), its states reach the authority under its id, corrections and rosters go only to it, and each
 gets the snapshots with its own command acknowledgement. A guest draws everyone from the snapshots and tags each other
 player (`coop_hud.tag.<n>.*`); the tags and its own partner's need bubble hide while this player's game menu, partner pages or
-a question box are open, the notices that can wait (a player's zone, the training lead) hide with them and come back whole, and the HUD's
+a question box are open, the notices that can wait (a player's zone, the training lead) hide with them and come back whole, one after another in order (a player's newer zone takes the place of the older one), and the HUD's
 notices last their seconds of the game's ticks, not of the window's frames. Every guest's link carries its own battle messages: any guest can start a battle, and
 every free player on that map fights in it ([co-op combat](coop-combat.md) §12). A bridge drops the messages no part of
 the play reads (a lobby's ready, a save's chunks) instead of queueing them, so a peer that keeps sending them grows
