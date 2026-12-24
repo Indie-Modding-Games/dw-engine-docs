@@ -323,7 +323,7 @@ Con `ride` el jugador puede sentarse en la figura y moverla desde allí. Cuándo
 ```
 
 - Las teclas de dirección o el stick eligen un sitio, confirmar va hasta él y cancelar baja al jugador junto a la
-  figura. Si se camina con el ratón, un clic elige el sitio y otro va.
+  figura. Si se camina con el ratón, un clic elige el sitio y otro va. La cámara mira a medio camino del elegido.
 - Cae donde podría quedar una figura empujada, pero lo que haya por el camino no importa: para pasar por encima de
   otras se le da `hop`. Las marcas se dibujan sobre el suelo, así que basta un modelo fino.
 - El día sigue corriendo, el compañero espera donde está y el menú del jugador no se abre hasta que baja. En una figura
