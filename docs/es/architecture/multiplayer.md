@@ -825,7 +825,8 @@ listo y un invitado cuyo enlace aún se está conectando (`online.member.<n>.arr
 propio jugador (`GuestFieldIntent`), sus estados llegan a la autoridad con su id, las correcciones y las listas de
 jugadores le llegan solo a él, y cada uno recibe las instantáneas con el acuse de sus propios comandos. Un invitado
 dibuja a todos desde las instantáneas y pone una etiqueta a cada otro jugador (`coop_hud.tag.<n>.*`); las etiquetas y la burbuja
-de necesidad de su compañero se ocultan mientras el menú del juego o las páginas del compañero de este jugador están abiertos, y los avisos del HUD duran
+de necesidad de su compañero se ocultan mientras el menú del juego, las páginas del compañero o una caja de pregunta de este jugador están abiertos; los avisos que
+pueden esperar (la zona de un jugador, la ventaja del entrenamiento) se ocultan con ellos y vuelven enteros, y los avisos del HUD duran
 sus segundos en ticks del juego, no en fotogramas de la ventana. El enlace de
 cada invitado lleva sus propios mensajes de combate: cualquier invitado puede empezar un combate, y cada jugador libre
 de ese mapa pelea en él ([combate cooperativo](coop-combat.md) §12). Un puente descarta los mensajes que ninguna parte
