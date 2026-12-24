@@ -226,6 +226,14 @@ masks (`EnableClipMask`) are not implemented: they are only needed to clip trans
   `help_prompt` such as `pause_menu.help.world_map`) use it. The pause box's hint sits in its own row
   (`#hint-row`), centred on the box, as wide as the language and the pad's name of the button need. A translation writes
   the marker where English names a button with words (`packages/tooling/translation.sh` does not count it as a tag).
+- **A button's short name:** `set_prompt` leaves what is printed on it (`LS`, `L3`, `ZL`, `@menu`) in
+  `data-prompt-symbol` and adds `glyph-press` when the stick is pushed in, not tilted.
+- **The map's bottom row:** with a gamepad, a button whose name is longer than two letters shows that short name on the
+  skin's own key, and a pushed stick that is not called L3 or R3 carries a down arrow. The row's text shrinks if it
+  still does not fit (`map_bars.fit`). `MapBarFitTests` checks it
+  in every skin, language, gamepad family and window shape.
+- **Page buttons:** "previous", the number and "next" sit on one line (`ui/common/page_line.rcss`) in the shop, the
+  bait and the destination choice. `PagedListFitTests` checks that lists with several pages fit.
 - **Virtual gamepad:** `Platform::attachVirtualGamepad` connects a software gamepad that goes through the same path as a
   real one. The `platform` tests and the demo (`--virtual-gamepad`) use it.
 

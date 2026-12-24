@@ -233,6 +233,14 @@ recorte de RmlUi (`EnableClipMask`) no están implementadas: solo hacen falta pa
   con `help_prompt` como `pause_menu.help.world_map`). La pista de la caja de pausa va en su propia fila
   (`#hint-row`), centrada en la caja y tan ancha como lo pidan el idioma y el nombre del botón del mando. Una traducción escribe
   el marcador donde el inglés nombra un botón con palabras (`packages/tooling/translation.sh` no lo cuenta como etiqueta).
+- **Nombre corto de un botón:** `set_prompt` deja en `data-prompt-symbol` lo que lleva impreso (`LS`, `L3`, `ZL`,
+  `@menu`) y añade `glyph-press` cuando el stick se pulsa en vez de inclinarse.
+- **Fila de abajo del mapa:** con un mando, un botón cuyo nombre pasa de dos letras enseña ese nombre corto en la tecla
+  del aspecto, y un stick pulsado que no se llama L3 o R3 lleva una flecha hacia abajo. La fila baja de letra si aun así
+  no cabe (`map_bars.fit`). `MapBarFitTests` la comprueba en cada
+  apariencia, idioma, familia de mando y forma de ventana.
+- **Botones de página:** «anterior», el número y «siguiente» van en una sola línea (`ui/common/page_line.rcss`) en la
+  tienda, el cebo y la elección de destino. `PagedListFitTests` comprueba que las listas con varias páginas caben.
 - **Mando virtual:** `Platform::attachVirtualGamepad` conecta un mando de software que pasa por el mismo camino que uno
   real. Lo usan los tests de `platform` y la demo (`--virtual-gamepad`).
 
