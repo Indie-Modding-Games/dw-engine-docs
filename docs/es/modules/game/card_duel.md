@@ -203,6 +203,17 @@ Efectos de cruz (`KAW_applyCrossEffect`, prioridades `CROSS_EFFECT_ICONS`): 1 pr
 - **Completar los sitios libres.** `complete(deck)` nunca quita una carta, y el mismo mazo con las mismas cartas da siempre el mismo resultado. Añade de una en una a la clase más lejos de su parte (`auto`: los cuatro niveles, opciones y cartas de evolución). Entre las criaturas sigue los tipos del mazo, o los tipos con las cartas más fuertes que se tienen si aún no hay ninguno, y toma la más fuerte. Las opciones que piden otro tipo y las cartas de evolución que necesitan un plan van al final. Si ya no cabe nada, se queda corto.
 - **Va bien con.** `pairs(deck, card)` da hasta 3 cartas de las que se tienen y por qué: de cuál evoluciona una criatura, a cuál evoluciona y una opción que pide su tipo o sube su ataque más fuerte; para una opción o una carta de evolución, las criaturas a las que sirve. Las que ya están en el mazo van primero.
 
+### Los mazos de una partida
+
+`DeckShelf` (`CardDeckShelf.hpp`) guarda hasta 3 mazos con su nombre y cuál está en uso; el que está en uso no se puede borrar. `packages/session: CardDecks` los guarda en la sección `card_decks`:
+
+| Clave | Significado |
+|---|---|
+| `decks` | `name` (vacío si el jugador no le ha puesto nombre) y `cards`, pares de carta y copias |
+| `in_use` | el mazo en uso, desde 0 |
+
+Las cartas con las que se juegan los duelos siguen en `card_duel`, `deck`: `CardDecks::keep` escribe ahí el mazo en uso cuando sirve para un duelo, y deja las que había mientras no sirve. Una partida anterior a la sección tiene un solo mazo, el de sus duelos, en uso. Un juego anterior a la sección la deja de lado y juega los duelos con ese mismo mazo. Las dos secciones son de la partida propia de un invitado del cooperativo.
+
 ## Duelos dentro del juego
 
 El `CardDuelAdapter` de la sesión (`packages/session`) lleva los duelos del dispensador de cartas: la práctica y tres niveles de entrenamiento.

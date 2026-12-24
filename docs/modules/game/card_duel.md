@@ -203,6 +203,17 @@ Cross effects (`KAW_applyCrossEffect`, priorities `CROSS_EFFECT_ICONS`): 1 first
 - **Filling the free places.** `complete(deck)` never takes a card out, and the same deck and cards always give the same answer. It adds one card at a time to the kind furthest from its share (`auto`: the four levels, options and evolve cards). Among creatures it follows the deck's own types, or the types with the strongest cards owned when the deck has none yet, and takes the strongest. Options that ask for another type, and evolve cards that need a plan, come last. It stops short when nothing else fits.
 - **Goes well with.** `pairs(deck, card)` names up to 3 owned cards and why: what a creature evolves from, what it evolves into and an option that asks for its type or raises its strongest attack; for an option or an evolve card, the creatures it works for. Cards already in the deck come first.
 
+### The decks of a save
+
+`DeckShelf` (`CardDeckShelf.hpp`) keeps up to 3 decks with their names and the one in use; the deck in use cannot be deleted. `packages/session: CardDecks` saves them in the section `card_decks`:
+
+| Key | Meaning |
+|---|---|
+| `decks` | `name` (empty while the player has not named it) and `cards`, pairs of card and copies |
+| `in_use` | the deck in use, from 0 |
+
+The cards the duels play stay in `card_duel`, `deck`: `CardDecks::keep` writes the deck in use there when it can duel, and leaves the ones it had while it cannot. A save from before the section has one deck, the one its duels play, in use. A game from before the section leaves it aside and duels with that same deck. Both sections belong to a co-op guest's own save.
+
 ## Duels in the game
 
 The session's `CardDuelAdapter` (`packages/session`) runs the card dispenser's duels: practice and three training levels.
