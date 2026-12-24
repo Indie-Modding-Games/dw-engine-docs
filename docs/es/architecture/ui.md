@@ -206,9 +206,10 @@ recorte de RmlUi (`EnableClipMask`) no están implementadas: solo hacen falta pa
   cuatro botones frontales, con el estilo de la familia: `family-letters` (sus letras, de `prompt.family.*`: unas
   familias tienen la A abajo y otras a la derecha), `family-shapes` (cruz, círculo, cuadrado y triángulo, el mando del
   original, con `shape-cross`…) o `family-positions` para un mando que el juego no conoce (cuatro puntos con el de la
-  posición relleno). Las partes son `.glyph-label` (el nombre), `.glyph-char` (el carácter de la fuente del original
-  para una forma, que dibuja el aspecto clásico), `.glyph-art` (la forma o la posición dibujada por el motor en blanco,
-  la del aspecto moderno, cuya fuente no tiene ○ □ △) y, con `set_prompt(acción, true)`, los tres dibujos
+  posición relleno). Una flecha del teclado y un lado de la cruceta añaden `glyph-arrow` y `glyph-arrow-up` (o `-down`,
+  `-left`, `-right`), para que el aspecto dibuje una flecha en su propia tecla. Las partes son `.glyph-label` (el nombre), `.glyph-char` (el carácter de la fuente del original
+  para una forma, para un aspecto que conserve esa fuente), `.glyph-art` (la forma o la posición dibujada por el motor en blanco,
+  que enseñan todos los aspectos) y, con `set_prompt(acción, true)`, los tres dibujos
   `.glyph-frame` del botón animado del aspecto clásico. Todo el arte es nuestro: `glyph_art.hpp` dibuja por código las
   rutas `/glyph/classic/button|cap/<símbolo>/<dibujo>` (un botón redondo de 16 x 12 o una tecla de 12 de alto al
   estilo del original, con su parte de arriba hundiéndose un píxel por dibujo, y una letra de 3 x 5 propia) y
@@ -331,6 +332,25 @@ marcadores y lo que muestran: solo los vuelve a buscar cuando se cargan document
 cuando el marcador se ha movido; el decorador rehace el abanico solo cuando la ventana cambia. El cálculo
 (`minimapViewRadius`, `minimapDiscView`, `locateOnDisc`, `minimapHeading`) está en `UiMinimap.hpp`, sin nada del
 HUD, para que otra vista del mapa (un mapa grande) pueda usarlo igual.
+
+### La zona segura
+
+El recorte de la cámara de un teléfono, sus esquinas redondeadas y las barras del sistema tapan parte de la ventana. El juego
+publica cuánto entran por cada lado (`safe_area.left`, `safe_area.top`, `safe_area.right`, `safe_area.bottom`, en píxeles; 0
+en un ordenador), y cualquier interfaz puede leerlo. El backend por defecto ya mueve el HUD: `keepInSafeArea`
+(`packages/engine/ui_rmlui/src/safe_area/`) da a cada pieza que su hoja de estilo ancla a un lado con una longitud
+(`right: 16dp`) la medida de ese lado como margen. Lo que sigue a la imagen se queda: las piezas pasada la mitad de la
+ventana, las puestas con un porcentaje o con un script, y las capas tan grandes como la ventana, cuyas piezas se miran una a
+una: un fondo sigue por debajo del recorte. La medida se suma al margen que dé la hoja; la pieza a la que un script pone ese
+margen no se toca (un 0 no cuenta). La que su hoja saca de la ventana por ese lado no recibe la medida, o asomaría.
+
+Se juega en horizontal (solo gira un plegable a medio abrir, por el formato DS: [Android](android.md)), así que el recorte
+queda a la izquierda o a la derecha. Una pantalla modal se toma por un menú en el centro, al que no llega, y se queda. La
+que tiene piezas en los bordes de la ventana nombra los lados de los que las aparta:
+`<body safe-area="left top right bottom">` en el combate, el versus y el mapa del mundo, `safe-area="bottom"` en la portada
+por su «Press Start». Un script que ajusta su pantalla al tamaño de la ventana pregunta a `screen_fit.room`
+(`ui/common/screen_fit.lua`), que descuenta los recortes laterales. `ScreensSafeAreaTests.cpp` muestra cada pantalla del
+pack en un teléfono ancho girado a un lado y al otro, con cada apariencia, y falla si una dibuja bajo el recorte.
 
 ### Contrato del HUD
 
@@ -476,7 +496,7 @@ aspecto lo dibuje a su manera:
 | clase `area-liked` o `area-disliked` en `#field-status` | Pone `area-liked` con `hud.partner.area` a 1, `area-disliked` con 2, y ninguna con 0 | La cara de la felicidad que alterna con otra en una zona que le gusta o le disgusta al compañero (ver arriba); el moderno no la usa |
 | clase `low` en `#field-meter-<i>` | La pone si el valor está por debajo de la mitad de su rango (`(min + max) / 2`) y la quita si no | El icono de la barra: la cara de la felicidad se pone triste por debajo de 0 y el de la disciplina cambia por debajo de 50 (`partner_impl.c: renderStatusBars`); el moderno no la usa |
 | `#field-partner-bubble` | `left` y `top` en píxeles enteros desde `hud.partner.x` y `hud.partner.y`, con la esquina puesta para que el centro de su borde de abajo cuelgue ahí (redibuja con `hud.partner.revision` y en cada tick mientras se ve); la clase `shown` solo con `hud.partner.visible` y alguna necesidad; y una sola clase de necesidad, `hunger`, `sleep`, `toilet`, `tired`, `injured` o `sick`; una clase de necesidad en cada `#field-partner-bubble-icon-<i>` que la enseña (0 a 4, la más urgente primero por `hud.need.<i>.urgency`; con una sola, el 0); con varias necesidades y `need_bubble_stack`, `stack-2` a `stack-5` en vez de la clase de necesidad de la burbuja, metida en la ventana si se saldría por un lado; y `frame-<n>` (1 a 60), el frame del original en que va la burbuja, con `burst` desde el frame 51; `closing` el momento en que se encoge y se desvanece al irse (sin necesidad, el compañero fuera de la ventana), con lo que enseñaba, y `entering` unos ticks cuando vuelve a mitad de ciclo; con `hud.partner.evolving`, la clase `evolving` en la burbuja y en `#field-partner-bubble-icon-0`, ninguna necesidad ni `stack-<n>`, y `frame-<n>` con el cuadro que da la partida | La burbuja del original sobre el compañero (`bubble.c`). Cuelga del centro de su borde de abajo y se abre y se cierra con la misma escala y el mismo fundido suavizados en todos los aspectos (`ui/hud/structure.rcss`), así que el aspecto solo le da tamaño y dibujo; el moderno no la enseña porque ya tiene el panel de necesidades |
-| `#field-need-bubble` | El globo de los estilos compartidos (`need_bubble_style` distinto de `classic`), mostrado en lugar de `#field-partner-bubble` y colocado igual: `shown`, la clase del estilo (`tidy_pill`, `balloon_chips` o `thought_cloud`), `count-<n>` (1 a 5) y las clases de fotograma del globo clásico; sus casillas `#field-need-bubble-slot-<i>` (`small` después de la primera, salvo en `tidy_pill`) llevan `#field-need-bubble-icon-<i>` con la clase de la necesidad o el aviso, la más urgente primero. Solo lo pinta `ui/hud/need_bubble.rcss`, igual en todos los aspectos |
+| `#field-need-bubble` | El globo de los estilos compartidos (`need_bubble_style` distinto de `classic`), mostrado en lugar de `#field-partner-bubble` y colocado igual: `shown`, la clase del estilo (`tidy_pill`, `balloon_chips` o `thought_cloud`), `count-<n>` (1 a 5) y las clases de fotograma del globo clásico; sus casillas `#field-need-bubble-slot-<i>` (`small` después de la primera, salvo en `tidy_pill`) llevan `#field-need-bubble-icon-<i>` con la clase de la necesidad o el aviso, la más urgente primero, y el dibujo en el que va, `step-<n>` para una necesidad y `sway-<n>` para un aviso (`bubble.lua`: `need_steps`, según el fotograma del globo). Lo pinta `ui/hud/need_bubble.rcss`, igual en todos los aspectos; el moderno, con un solo dibujo por necesidad, solo añade cómo se mueve ese |
 | `#field-gauge-<i>` (en `#field-gauges`) | El id de la necesidad como clase (`hunger`, `toilet`, `tired`), `active` mientras el compañero la tiene, y el ancho de `#field-gauge-<i>-fill` desde `hud.gauge.<i>.fill` (en pips con `bars: pips`); `hidden` en `#field-gauges` con `need_meters` apagado | Los medidores de necesidades. `structure.rcss` oculta `#field-gauges`; el aspecto pixel los muestra como cajas finas a la izquierda de las barras con iconos propios (`nb-field-alerts` en su `skin.yaml`, dibujados por `packages/tooling/art/make_field_alerts.py`) |
 | `#field-danger-<n>` (en `#field-dangers`) | `left` y `top` desde `hud.danger.<n>.x` e `.y`, y la clase `shown` con `.visible` (se redibuja con `field.danger`) | Las marcas de peligro. Cuelgan del centro de su borde inferior y su `.icon` flota (`structure.rcss`); el aspecto pixel dibuja el diablo |
 | `#field-clock-minute-hand` | `transform: rotate(minuto × 6deg)` | La aguja de minutos de `clock.c: renderGameClock`, una vuelta por hora |
@@ -517,8 +537,8 @@ burst, gap».
 para la hora y abre el cuadro de los premios con el nombre del compañero y `main.partner_impl_is_sick.0000`
 (`partner_impl.c: tickSicknessMechanics`; ver `award_notice` en el juego).
 
-**Mejora (opción): varias necesidades a la vez.** El ajuste `need_bubble_stack` (fila «Varias necesidades», «Several
-needs» en inglés, de las opciones; encendido por defecto, guardado en los ajustes del usuario; no cambia ninguna regla)
+**Mejora (opción): varias necesidades a la vez.** El ajuste `need_bubble_stack` (fila «Varias necesidades» de
+[más opciones](../modules/apps/game.md#mas-opciones) del menú de desarrollo; encendido por defecto, guardado en los ajustes del usuario; no cambia ninguna regla)
 junta en un solo globo hasta cinco necesidades, una al lado de otra, en una fila, y la más urgente a la izquierda; con
 una sola necesidad la burbuja es la del original, y apagado vuelve el original entero (una cada vez, por su prioridad
 fija, turnándose las dos más altas). Con las seis a la vez la sexta, la menos urgente, espera.
