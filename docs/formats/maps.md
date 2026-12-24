@@ -321,7 +321,7 @@ With `ride` the player can sit on the figure and move it from there. The story d
 ```
 
 - The direction keys or the stick choose a place, confirm goes there and cancel gets off, beside the figure. With the
-  mouse walking, a click chooses a place and a second one goes there.
+  mouse walking, a click chooses a place and a second one goes there. The camera looks halfway to the chosen one.
 - It lands where a pushed figure could, but what is on the way does not matter: give it a `hop` to pass over others.
   The marks are drawn on the ground, so a flat model will do.
 - The day goes on, the partner waits where it stands and the player's menu stays shut until he gets off. One player rides
