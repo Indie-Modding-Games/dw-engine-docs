@@ -1343,8 +1343,11 @@ notice appears; the player's saves (sleeping, save machine, `save("slot_NN")`) d
 In the title's lists (both skins) only the manual slots appear; "Continue" starts with the cursor on the
 most recent saved game (`save.slots.newest`) and loads it with no further questions (there is no longer a "latest
 autosave" question). The `autosave_NN.yaml` files of earlier versions stay in the list while they are on disk, as
-"Old autosave N" ("CONTINUE OLD N" in the original skin, with "Old autosave N" in the box
+"Autosave N" ("CONTINUE AUTO N" in the original skin, with "Autosave N" in the box
 below): they are loaded and deleted, never written, and on loading them the game continues in the manual slot they name.
+The recovery point of a phone is listed the same way ([save](../../architecture/save.md#slots-autosave-and-backups)): `PhoneSignals`
+(`apps/game/src/loop/`) writes it when `platform::BackgroundWatch` calls, and the console command `app_background` sends the same event on
+a desktop.
 Tests: `the autosave option is published ...` (`save_indicator_tests.cpp`), `the pause menu's autosave row ...`
 (`core/display/GraphicsOptionsTests.cpp`), `over the title the options page keeps its tabs and rows ...`
 (`packages/engine/ui_rmlui/tests/OptionsNavigationTests.cpp`), `continue starts

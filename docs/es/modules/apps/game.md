@@ -1360,8 +1360,11 @@ aviso; los guardados del jugador (dormir, máquina de guardado, `save("slot_NN")
 En las listas del título (las dos pieles) solo están las ranuras manuales; «Continuar» empieza con el cursor en la
 partida guardada más reciente (`save.slots.newest`) y la carga sin más preguntas (ya no hay pregunta de «autoguardado
 más reciente»). Los `autosave_NN.yaml` de versiones anteriores siguen en la lista mientras estén en el disco, como
-«Autoguardado antiguo N» («CONTINUAR ANTIGUO N» en el aspecto original, con «Autoguardado antiguo N» en el cuadro de
+«Autoguardado N» («CONTINUAR AUTO N» en el aspecto original, con «Autoguardado N» en el cuadro de
 abajo): se cargan y se borran, nunca se escriben, y al cargarlos la partida sigue en la ranura manual que nombran.
+El punto de recuperación de un teléfono se lista igual ([save](../../architecture/save.md#ranuras-autoguardado-y-copias)):
+`PhoneSignals` (`apps/game/src/loop/`) lo escribe cuando `platform::BackgroundWatch` llama, y el comando de consola `app_background` manda el mismo
+evento en un ordenador.
 Tests: `the autosave option is published ...` (`save_indicator_tests.cpp`), `the pause menu's autosave row ...`
 (`core/display/GraphicsOptionsTests.cpp`), `over the title the options page keeps its tabs and rows ...`
 (`packages/engine/ui_rmlui/tests/OptionsNavigationTests.cpp`), `continue starts
