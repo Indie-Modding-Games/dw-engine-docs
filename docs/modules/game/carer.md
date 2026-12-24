@@ -53,7 +53,8 @@ random numbers.
   `setProps` and made solid on each map entry, the residents met in File City (the city's NPCs are story copies of the
   species, like `eand` for Andromon, matched to the resident by name), and the `poop_care.*` settings the `carer`
   namespace of the UI API reads (screens `care_hud` and `care_achievements`, the pause menu's Carer entry and the carer
-  bar on the partner page).
+  bar on the partner page). A notice hides while a menu or another screen is open, with its time stopped, and comes
+  back when it closes (`CareToasts::setCovered`).
 - Medals: `MedalsAdapter::attachCarer` feeds the award kind `carer_level` (the carer level, 1 for the first, 0 while
   the cleanup is off); the pack's medal `game:master_carer` (`data/medals.yaml`) asks for level 5 and stays secret
   until then.

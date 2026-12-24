@@ -2838,7 +2838,7 @@ cualquier otra. Prueba: `WalkAsRookieTests.cpp`.
 Un extra opcional para quien hace streams, apagado por defecto: el ajuste `stream_effects` (fila "Efectos de stream"
 de la pestaña Juego de las opciones). Mientras está encendido y se juega una partida, los espectadores de un stream
 votan pequeños efectos para el compañero, o pagan por uno, y el juego muestra la votación en una tira arriba a la
-izquierda (el documento `stream_notice`, con un aspecto en cada skin). El juego no abre ninguna conexión de red ni
+izquierda (el documento `stream_notice`, con un aspecto en cada skin; oculto mientras un menú detiene el juego). El juego no abre ninguna conexión de red ni
 guarda cuentas ni claves: la entrada es el propio bot de chat del streamer (cualquier herramienta que pueda añadir una
 línea a un archivo, con las credenciales del propio streamer).
 

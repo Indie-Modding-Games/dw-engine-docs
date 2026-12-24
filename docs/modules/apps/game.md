@@ -2792,7 +2792,7 @@ other. Test: `WalkAsRookieTests.cpp`.
 An optional extra for streamers, off by default: the `stream_effects` setting (row "Stream effects" of the options'
 Game tab). While it is on and a game is played, the viewers of a stream vote on small effects for the partner, or pay
 for one, and the game shows the vote in a strip at the top left (the `stream_notice` document, with a look in each
-skin). The game opens no network connection and holds no account or key: the streamer's own chat bot (any tool that
+skin; hidden while a menu holds the game). The game opens no network connection and holds no account or key: the streamer's own chat bot (any tool that
 can append a line to a file, logged in with the streamer's own credentials) is the input.
 
 - **Folder.** `stream/` in the game's user data folder (next to `screenshots/`). The game creates `inbox.txt` and
