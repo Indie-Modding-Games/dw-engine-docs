@@ -341,7 +341,7 @@ Some things the original decides with lists of maps in its executable, which an 
 | `mist` | `false` | The map is drawn with the mist, which trigger `0x94` clears, like the misty screens | `renderMist` screens |
 | `arena` | none | The tournament arena (from 0, in the order of `arena.arenas` of the ruleset) a cup on this map is fought in; one out of range is ignored | `second_arena_map` of the ruleset |
 | `climate` | none | The weather area the map belongs to, by the id of an area of `field/weather.yaml` ([weather](../modules/game/weather.md#rules-per-area)) | none |
-| `toilet_points` | none | The map's own toilet: `{x1, z1, x2, z2}`, in the original's axes. The partner runs to the first point and then to the second, where it goes. It is used before the one `toilet` names; the map's collision still needs the toilet trigger (120) on the cells in front | `TOILET_DATA` |
+| `toilet_points` | none | The map's own toilet: `{x1, z1, x2, z2}`, in the original's axes, or a list of them when it has several (the partner takes the nearest to it): `[{x1, z1, x2, z2}, {x1, z1, x2, z2}]`. The partner runs to the first point and then to the second, where it goes. It is used before the one `toilet` names; the map's collision still needs the toilet trigger (120) on the cells in front | `TOILET_DATA` |
 
 ```yaml
 - {id: "example_mod:swamp", filename: "", images_8bpp: 0, images_4bpp: 0, flags: 128, sound_id: 4,
@@ -448,7 +448,15 @@ are not added together: the higher one wins. The mapper saves the doors and toil
 set is shared by other maps, a new one with the map's entry changed.
 
 A toilet has a simpler way: the map's own entry can bring its two points in `toilet_points` ([entry flags](#entry-flags)),
-and then nothing is shared. Any number of mods can each have toilets on their own maps this way.
+and then nothing is shared. A map with several toilets lists them, and the partner goes to the nearest:
+
+```yaml
+toilet_points: {x1: -1400, z1: 900, x2: -1400, z2: 1100}
+# or
+toilet_points: [{x1: -1900, z1: 900, x2: -1900, z2: 1100}, {x1: -1400, z1: 900, x2: -1400, z2: 1100}]
+```
+
+Any number of mods can each have toilets on their own maps this way.
 
 ## How it is drawn
 
