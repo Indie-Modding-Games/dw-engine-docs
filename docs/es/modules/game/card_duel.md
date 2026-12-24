@@ -133,6 +133,14 @@ Acciones (`KAW_applySupportAction`); los tipos impares hasta 37, el 43 y el 50 a
 
 La previsión de la computadora juega la batalla en silencio: se aplican las acciones de registro y las marcas, no las acciones de cartas.
 
+### Lo que dice una carta
+
+El pack solo trae los textos de las cartas en el idioma del original. En los demás el juego escribe el efecto de una carta a partir de sus reglas: `sayEffect` (`CardEffectWords.hpp`) convierte el guion en frases, cada una una clave de `localization/<idioma>/card_effect` con sus números, colores, ataques y niveles, y `cardEffectTexts`, en la app, las junta como `duel_cards.card_text.<carta>`, la clave que las pantallas ya leen. Un texto que el pack sí trae siempre gana.
+
+- Una frase dice una acción entera, así que cada idioma ordena sus palabras a su manera. Lo que les pasa a los dos jugadores, y las cuentas que llevan varias acciones (cambiarse los PV, multiplicar por carta descartada), tienen su propia frase.
+- La condición va delante. La que solo pide que haya las cartas que una acción se lleva no se dice: cuando la acción se lleva cartas del propio jugador es el precio del efecto y va delante en su lugar.
+- Si a una carta le falta una frase en el idioma, o tiene una forma sin frase, la carta no tiene texto en ese idioma y sale entera en inglés: nunca dos idiomas en un mismo texto.
+
 ## Batalla
 
 `KAW_resolveBattle`: se reinician los PV, el daño y las marcas de cada criatura. Los efectos se ejecutan por prioridad, 3, luego 2, luego 1; dentro de una prioridad por orden de casilla: las cartas de opción (primero el jugador del turno), las cartas de criatura jugadas como apoyo y luego los efectos de cruz. Un apoyo anulado no se ejecuta; una carta de evolución jugada como apoyo no hace nada; un efecto de cruz solo funciona con el ataque de cruz. Después:

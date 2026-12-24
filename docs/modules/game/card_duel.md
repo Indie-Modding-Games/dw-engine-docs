@@ -133,6 +133,14 @@ Actions (`KAW_applySupportAction`); odd kinds up to 37, 43 and 50 target the foe
 
 The computer's look-ahead runs the battle quietly: the register actions and flags apply, the card actions do not.
 
+### What a card says
+
+The pack only has the card texts in the original's language. In the others the game writes the effect of a card itself, from its rules: `sayEffect` (`CardEffectWords.hpp`) turns the script into phrases, each a key of `localization/<language>/card_effect` with its numbers, colours, attacks and levels, and `cardEffectTexts` in the app puts them together as `duel_cards.card_text.<card>`, the key the screens already read. A text the pack does have always wins.
+
+- A phrase says a whole action, so each language orders its words its own way. What both players get, and the sums that take several actions (swapping HP, a multiplier per discarded card), have a phrase of their own.
+- A condition goes in front. One that only asks for the cards an action takes is not said: when the action takes the player's own cards it is the price of the effect and goes in front instead.
+- When a card has a phrase the language does not, or a shape no phrase covers, the card has no text in that language and shows whole in English: never two languages in one text.
+
 ## Battle
 
 `KAW_resolveBattle`: each creature's HP, damage and flags reset. The effects run by priority, 3 then 2 then 1; within a priority in slot order: the option cards (turn player first), the creature cards played as support, then the cross effects. A voided support does not run; an evolve card played as support does nothing; a cross effect works only with the cross attack. Then:
