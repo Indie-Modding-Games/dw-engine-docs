@@ -182,6 +182,11 @@ whirl, along the picture is once round, clockwise from the right, and down it is
 funnel is seen, to the rim, whose middle is `centre` and whose size across and down is `radius`; `speed` is in turns a
 second, and a number under 0 turns it the other way.
 
+A fall never repeats: the game cuts its picture into pieces taken from anywhere in it and lays two such layers over each
+other, each at its own pace, with gusts that come when they like. Where it lands the game makes the rest from the shore
+picture of `water`: foam that boils and drifts off, rings, drops and mist. So a fall has to end on that water, or leave
+the map: one that lands on dry ground is an error, and the hours' pictures have to be without painted foam or rings there.
+
 They go with the same clock as the water, and stand still, as painted, when the map's life is turned off. A light
 picture of an hour has to be smooth where the mask is, or the lines painted at that hour stay behind.
 

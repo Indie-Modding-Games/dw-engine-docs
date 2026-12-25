@@ -189,6 +189,11 @@ segundo. En un remolino, a lo largo es una vuelta, en el sentido del reloj desde
 donde se ve el fondo del embudo, hasta el borde, cuyo centro es `centre` y cuyo tamaño a lo ancho y a lo alto es
 `radius`; `speed` va en vueltas por segundo, y un número menor que 0 lo gira al revés.
 
+Una cascada no se repite nunca: el juego corta su imagen en trozos tomados de cualquier parte y pone dos capas así una
+sobre otra, cada una a su paso, con ráfagas que llegan cuando quieren. Donde cae, el juego hace lo demás con la imagen de
+orilla de `water`: espuma que hierve y se aleja, anillos, gotas y bruma. Por eso una cascada tiene que acabar en esa agua,
+o salir del mapa: una que cae en suelo seco es un error, y las imágenes de las horas van sin espuma ni anillos pintados.
+
 Usan el mismo reloj que el agua, y se quedan quietas, como están pintadas, cuando la vida del mapa está apagada. La
 imagen de luz de una hora tiene que ser suave donde está la máscara, o las líneas pintadas a esa hora se quedan atrás.
 
