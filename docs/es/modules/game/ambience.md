@@ -19,6 +19,10 @@ después del último uso. Con el volumen a 0 no se lee, carga ni reproduce nada.
 - **Fuentes**: bucles que nacen en un punto o a lo largo de una línea. El volumen baja con suavidad desde el lugar hasta
   `radius` y el lado sigue la posición del lugar. Suenan a la vez las tres más fuertes donde está el jugador; la que cede
   el turno se apaga antes de que entre la siguiente, y lo conserva frente a una apenas más fuerte.
+- **Olas**: en un [mapa por capas](../../formats/map-layers.md) que dibuja su orilla, cada ola tiene un sonido de
+  su tamaño que empieza con la antelación justa para romper en la arena cuando lo hace la ola de la imagen, desde la
+  orilla más cercana al jugador. El bucle de la orilla (`shore_waves`) calla ahí, y vuelve si el jugador quita el
+  movimiento del mapa.
 - **Animales**: llamadas sueltas, cerca o lejos, de cualquier lado, con 8 a 26 s de silencio entre ellas. Una fuente
   también puede ser un animal, que entonces llama desde su lugar. Cada uno respeta sus horas; la lluvia y la nieve fuerte
   los callan y traen a los de `weather: wet`, y una tormenta los calla a todos.
@@ -35,10 +39,11 @@ nombre repetido se sustituye y sus `regions` se miran primero.
 
 | Clave | Qué tiene |
 |---|---|
-| `sounds` | Un nombre para cada bucle: `file` (sin extensión), `gain` (0 a 1), `wind` (lo que multiplica el volumen con todo el viento). Con `animal` en vez de `file`, un animal que llama desde el lugar |
+| `sounds` | Un nombre para cada bucle: `file` (sin extensión), `gain` (0 a 1), `wind` (lo que multiplica el volumen con todo el viento). `shore_waves: true` es un bucle que no hace falta en un mapa que dibuja sus propias olas. Con `animal` en vez de `file`, un animal que llama desde el lugar |
 | `aliases` | Otros nombres para los mismos sonidos, `alias: nombre` |
 | `beds` | `day`, `dusk` y `night` (el que falte es el del día), `rain`, y los `animals` y `rain_animals` de los mapas que no nombran ninguno |
 | `animals` | `calls` (archivos), `hours` (`day`, `dusk`, `night`), `weather` (`fair` o `wet`), `gain` |
+| `waves` | Los sonidos de las olas dibujadas, de la más pequeña a la mayor: `from` (la fuerza mínima; 1 es la mayor de un mar y las de un lago no llegan a 0,2), `calls`, `to_sand` (segundos desde que empieza el sonido hasta la arena) y `gain`. La lista de un pack sustituye a la de debajo |
 | `regions` | El `bed` y los `animals` de los mapas sin archivo propio: `maps` son ids o prefijos terminados en `*` |
 | `mix` | Los tiempos, partes y límites de todo lo anterior |
 
@@ -89,9 +94,10 @@ empieza en 7 de 10: un fondo suena unos 14 dB por debajo de las canciones y una 
 
 `--audio-capture <archivo.wav>` ([línea de órdenes](../../guides/vertical-slice.md)) escribe la mezcla del juego en un
 archivo en vez de en la tarjeta de sonido, y el registro recibe una línea `[ambience]` cada medio segundo con el lugar
-del jugador en la imagen, la hora, y el volumen y el lado de cada bucle.
+del jugador en la imagen, la hora, el volumen y el lado de cada bucle, cuántas llamadas suenan y el reloj de las olas
+dibujadas.
 
 ## Pruebas
 
-`packages/game/ambience/tests` (fondos, fuentes, animales), `packages/engine/assets/tests/AmbienceTests.cpp` (documentos
+`packages/game/ambience/tests` (fondos, fuentes, olas, animales), `packages/engine/assets/tests/AmbienceTests.cpp` (documentos
 y comprobaciones) y `apps/game/tests/NatureAmbienceTests.cpp` (voces, carga, volumen a cero).

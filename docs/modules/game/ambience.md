@@ -19,6 +19,9 @@ last use. At volume 0 nothing is read, loaded or played.
 - **Sources**: loops born at a point or along a line. The volume falls softly from the place to `radius` and the side
   follows the place's position. The three loudest where the player stands sound at once; one that gives way fades out
   before the next fades in, and it keeps its turn against one hardly louder.
+- **Waves**: on a [layered map](../../formats/map-layers.md) that draws its shore, each wave has a sound of its
+  size that starts early enough to break on the sand when the picture's wave does, from the shore nearest to the player.
+  The loop of the shore (`shore_waves`) is silent there, and comes back if the player stops the map's movement.
 - **Animals**: single calls, near or far, from any side, with 8 to 26 s of silence between them. A source can also be an
   animal, which then calls from its place. Each one keeps its hours; rain and heavy snow silence them and bring the ones
   of `weather: wet`, and a storm silences them all.
@@ -35,10 +38,11 @@ repeats is replaced, and its `regions` are looked at first.
 
 | Key | What it has |
 |---|---|
-| `sounds` | A name for each loop: `file` (without extension), `gain` (0 to 1), `wind` (what multiplies the gain in full wind). With `animal` instead of `file`, an animal that calls from the place |
+| `sounds` | A name for each loop: `file` (without extension), `gain` (0 to 1), `wind` (what multiplies the gain in full wind). `shore_waves: true` is a loop that a map which draws its own waves does not need. With `animal` instead of `file`, an animal that calls from the place |
 | `aliases` | Other names for the same sounds, `alias: name` |
 | `beds` | `day`, `dusk` and `night` (a missing one is the day's), `rain`, and the `animals` and `rain_animals` of the maps that name none |
 | `animals` | `calls` (files), `hours` (`day`, `dusk`, `night`), `weather` (`fair` or `wet`), `gain` |
+| `waves` | The sounds of the drawn waves, from the smallest: `from` (the least strength, 1 is the greatest of a sea and a lake's are under 0.2), `calls`, `to_sand` (seconds from the start of the sound to the sand) and `gain`. A pack's list replaces the one below |
 | `regions` | The `bed` and `animals` of the maps without a file of their own: `maps` are ids or prefixes that end in `*` |
 | `mix` | Times, shares and limits of all the above |
 
@@ -68,9 +72,9 @@ A map without a file and without a region is silent, which is how interiors stay
 ## The original's maps
 
 The game pack gives the original's outdoor maps a bed by region (`regions` of its `field/ambience.yaml`) and a file to
-the 49 with water in their picture. Where the song already has birds and insects (`mayo`, `trop`, `miha` and `trai00`) there is no bed and no animal, only water. The option "Island sounds" (`island_nature`,
-on by default) turns all of it off: those maps then sound as the original's, and only the maps of a pack, whose ids carry
-its name, keep their nature. It is a row of the [classic or retail](../../architecture/game-variants.md) group, and the
+the 49 with water in their picture. Where the song already has birds and insects (`mayo`, `trop`, `miha` and `trai00`)
+there is no bed and no animal, only water. The option "Island sounds" (`island_nature`, on by default) turns all of it
+off: those maps then sound as the original's, and only the maps of a pack, whose ids carry its name, keep their nature. It is a row of the [classic or retail](../../architecture/game-variants.md) group, and the
 Classic mode keeps it off.
 
 `dwx validate` checks every pack: names that no catalog has, sounds without a file, a map that does not exist, and a
@@ -88,9 +92,9 @@ at 7 of 10: a bed sounds some 14 dB under the songs and a waterfall beside the p
 
 `--audio-capture <file.wav>` ([command line](../../guides/vertical-slice.md)) writes the game's mix to a file instead of
 the sound device, and the log gets a line `[ambience]` every half second with the player's place on the picture, the
-hour, and the volume and side of each loop.
+hour, the volume and side of each loop, how many calls are sounding and the clock of the drawn waves.
 
 ## Tests
 
-`packages/game/ambience/tests` (beds, sources, animals), `packages/engine/assets/tests/AmbienceTests.cpp` (documents and
+`packages/game/ambience/tests` (beds, sources, waves, animals), `packages/engine/assets/tests/AmbienceTests.cpp` (documents and
 checks) and `apps/game/tests/NatureAmbienceTests.cpp` (voices, loading, volume at zero).
