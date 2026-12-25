@@ -66,6 +66,10 @@ ambience:
   la posición del jugador. El acercamiento, la pantalla ancha y el tamaño de la ventana no cambian lo que se oye.
 - `bed: none` es un mapa sin fondo, y `animals: []` uno sin animales.
 - `at` es un punto y `line` de dos a ocho puntos: el sonido sale del más cercano de la línea.
+- `object: 7` es una fuente que suena solo mientras se ve el sprite 7 de los objetos del mapa, y `unless: 7` una que suena
+  solo mientras no se ve: una fuente que la historia enciende, una cascada que apaga. El número y el estado son los de las
+  mismas claves de una [pieza de las capas del mapa](../../formats/map-layers.md); una fuente lleva una clave o la otra.
+  El sonido entra y sale en medio segundo, y al entrar al mapa solo empieza lo que la historia deja encendido.
 - `shore` nombra el mapa en cuya costa rompen las olas.
 
 Un mapa sin archivo y sin región queda en silencio, y así se quedan los interiores.
@@ -79,7 +83,7 @@ archivo a los 49 que tienen agua en la imagen. Donde la canción ya trae pájaro
 naturaleza los mapas de un pack, cuyo id lleva su nombre. Es una fila del grupo
 [clásico o retail](../../architecture/game-variants.md), y el modo Clásico la deja apagada.
 
-`dwx validate` revisa todos los packs: nombres que ningún catálogo tiene, sonidos sin archivo, un mapa que no existe y un
+`dwx validate` revisa todos los packs: nombres que ningún catálogo tiene, sonidos sin archivo, un sprite que el mapa no tiene, un mapa que no existe y un
 `picture` con otra forma que el fondo del mapa. En el juego un archivo malo es un aviso y el mapa se queda con el sonido
 de su región.
 

@@ -65,6 +65,10 @@ ambience:
   the player's position to it. Zoom, widescreen and the window's size do not change what is heard.
 - `bed: none` is a map without a bed, and `animals: []` one without animals.
 - `at` is a point and `line` two to eight points: the sound comes from the nearest one of the line.
+- `object: 7` is a source that sounds only while sprite 7 of the map's objects is shown, and `unless: 7` one that sounds
+  only while it is not: a fountain the story turns on, a waterfall it stops. The number and the state are those of the
+  same keys of a [piece of the map's layers](../../formats/map-layers.md); a source has one key or the other. The sound
+  comes and goes in half a second, and on entering the map only what the story leaves on starts.
 - `shore` names the map whose coast the waves break on.
 
 A map without a file and without a region is silent, which is how interiors stay.
@@ -77,7 +81,7 @@ there is no bed and no animal, only water. The option "Island sounds" (`island_n
 off: those maps then sound as the original's, and only the maps of a pack, whose ids carry its name, keep their nature. It is a row of the [classic or retail](../../architecture/game-variants.md) group, and the
 Classic mode keeps it off.
 
-`dwx validate` checks every pack: names that no catalog has, sounds without a file, a map that does not exist, and a
+`dwx validate` checks every pack: names that no catalog has, sounds without a file, a sprite the map does not have, a map that does not exist, and a
 `picture` with another shape than the map's background. In the game a bad file is a warning and the map stays with its
 region's sound.
 
