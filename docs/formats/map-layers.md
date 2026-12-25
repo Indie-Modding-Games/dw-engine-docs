@@ -107,6 +107,20 @@ building that comes with the city's growth, a chest that goes, a lift. `unless` 
 only while that sprite is not, as the ground a building leaves empty. A piece may have both, of two sprites. None changes
 where one can walk.
 
+`jets` are the water of a fountain, which has no picture: the game makes it, and it never repeats.
+
+```yaml
+jets:
+- {from: [360, 287], top: 269, lands: [5, 2.5]}
+- {from: [387, 270], top: 254, lip: [11, 6.5], falls_to: [387, 284], lands: [16, 9.5]}
+```
+
+`from` is the nozzle, `top` the row the water reaches and `lands` the radii of the ring where it comes down, across and
+down. A jet comes down round its nozzle; one with a `lip`, the radii of a bowl's rim, opens over it and comes down on a
+ring round `falls_to`. The rings and the splashes stay there. The water is drawn right in front of its piece, with the
+light of the hour, and is seen when the piece is; its `trigger` turns it on and off. To have something in front of the
+water, make it a second piece, nearer. A map has 16 at most, and none is seen with *Living maps* off.
+
 ## Planes
 
 `far` planes are behind the ground, from the farthest, and are seen where the day picture is transparent. `front` planes

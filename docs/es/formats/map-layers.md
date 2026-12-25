@@ -110,6 +110,21 @@ mueva, con lo que tapa. Un edificio que llega al crecer la ciudad, un cofre que 
 contrario: la pieza se ve solo mientras ese sprite no está, como el suelo que un edificio deja vacío. Una pieza puede
 llevar las dos, de dos sprites. Ninguna cambia por dónde se camina.
 
+`jets` son los chorros de una fuente, que no tienen imagen: los hace el juego, y no se repiten nunca.
+
+```yaml
+jets:
+- {from: [360, 287], top: 269, lands: [5, 2.5]}
+- {from: [387, 270], top: 254, lip: [11, 6.5], falls_to: [387, 284], lands: [16, 9.5]}
+```
+
+`from` es la boquilla, `top` la fila hasta la que sube el agua y `lands` los radios del anillo donde cae, a lo ancho y a
+lo alto. Un chorro cae alrededor de su boquilla; uno con `lip`, los radios del borde de un tazón, se abre por encima de
+él y cae en un anillo alrededor de `falls_to`. Las ondas y las salpicaduras se quedan ahí. El agua se dibuja justo
+delante de su pieza, con la luz de la hora, y se ve cuando se ve la pieza; su `trigger` la abre y la cierra. Para poner
+algo delante del agua, que sea otra pieza, más cercana. Un mapa tiene 16 como mucho, y ninguno se ve con *Mapas con vida*
+apagado.
+
 ## Planos
 
 Los planos `far` van detrás del suelo, desde el más lejano, y se ven donde la imagen de día es transparente. Los `front`
