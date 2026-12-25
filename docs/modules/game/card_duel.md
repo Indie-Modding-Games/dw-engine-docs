@@ -4,7 +4,7 @@ The card duel's rules (`dwe::game::card_duel`, `game` layer): the cards, decks a
 
 ## Pack data
 
-`loadCardDuelData(vfs)` reads three documents of the card pack and returns nothing when the pack has no `duel/cards`. Names, attack names and card texts live in the pack's `text/<language>/duel_cards` (keys `card_name.NNNN`, `card_attack_0.NNNN` to `card_attack_2.NNNN`, `card_text.NNNN`), like every base pack's text, and are never read by the rules. A condition's `compare` byte reads whole: a value past the six comparisons (one card holds 255) never holds, as on the disc.
+`loadCardDuelData(vfs)` reads three documents of the card pack and returns nothing when the pack has no `duel/cards`. Names, attack names and card texts live in the pack's `text/<language>/duel_cards` (keys `card_name.NNNN`, `card_attack_0.NNNN` to `card_attack_2.NNNN`, `card_text.NNNN`), like every base pack's text, and are never read by the rules. A condition's `compare` byte reads whole.
 
 ### `duel/cards.yaml`
 
@@ -105,6 +105,8 @@ Every evolve card resets the stat penalty. An evolve card none of whose rules ca
 
 A support effect (`KAW_runSupportEffect`) runs its actions only when every condition holds: `(v0 op0 v1 op1 v2) compare (v3 op2 v4 op3 v5)`. An action's value is `(v2 op1 v1) op0 v0`. Operations (`KAW_calcSupportValue`): `+` and `*` cap at 9990, `-` floors at 0, `/` gives 0 when either side is 0, else the quotient rounded down to tens and at least 10. Compares (`KAW_compareSupportValues`): `<`, `<=`, `>`, `>=`, `!=`, `==`.
 
+One card's compare byte was left unset (255), and in the original its condition never holds, so the card does nothing although its text says what it is for. Here 255 is read as `==` (`EffectCompare::Unset`) and the card works. Any other byte past the six never holds.
+
 Operand sources (`KAW_getSupportOperand`), own is the card's player: 0 constant, 1/2 specialty, 3/4 HP before the battle, 5 to 10 circle, triangle and cross damage, 11/12 each attack (for the attack-each actions), 13/14 level, 15/16 evolve depth (1 with three creatures, 0 with two whose bottom is not first level, else -1), 17/18 the attack used, 19 the foe's support kind (0 creature, 1 option, -1 none), 20 whether the card's player defends, 21/22 hand count, 23/24 point cards, 25 own discard pile empty, 26 the register, 27/28 deck count.
 
 Actions (`KAW_applySupportAction`); odd kinds up to 37, 43 and 50 target the foe:
@@ -135,11 +137,13 @@ The computer's look-ahead runs the battle quietly: the register actions and flag
 
 ### What a card says
 
-The pack only has the card texts in the original's language. In the others the game writes the effect of a card itself, from its rules: `sayEffect` (`CardEffectWords.hpp`) turns the script into phrases, each a key of `localization/<language>/card_effect` with its numbers, colours, attacks and levels, and `cardEffectTexts` in the app puts them together as `duel_cards.card_text.<card>`, the key the screens already read. A text the pack does have always wins.
+The pack only has the card texts in the original's language. In the others the game writes the effect of a card itself, from its rules: `sayEffect` (`CardEffectWords.hpp`) turns the script into phrases, each a key of `localization/<language>/card_effect` with its numbers, colours, attacks and levels, and `cardEffectTexts` in the app puts them together as `duel_cards.card_text.<card>`, the key the screens already read. A text the pack does have wins, except the English of the cards in `duel/texts.yaml`.
 
-- A phrase says a whole action, so each language orders its words its own way. What both players get, and the sums that take several actions (swapping HP, a multiplier per discarded card), have a phrase of their own.
-- A condition goes in front. One that only asks for the cards an action takes is not said: when the action takes the player's own cards it is the price of the effect and goes in front instead.
-- An evolve card has one phrase, by its rule. Armor down has none: its rule changes nothing yet (see Not yet), and a text would promise what the game does not do.
+`duel/texts.yaml`, in the game's own pack, lists in `own_english` the cards whose English text on the disc says something else than their effect does: the effect script is the same as the disc's, byte by byte, so the text is what is wrong. Those are written by the game in English too. A pack over it can bring its own list.
+
+- A phrase says a whole action, so each language orders its words its own way. What both players get, and the sums that take several actions (swapping HP, a multiplier per discarded card), have a phrase of their own. So do the cards the rival discards and the player draws, to say who draws.
+- A condition goes in front. One that only asks for the cards an action takes is not said: when the action takes the player's own cards it is the price of the effect and goes in front instead. One on the rival's cards is said when the effect does more than take them, since without them none of it happens.
+- An evolve card has one phrase, by its rule. The one of armor down says what it does today: the card goes and the battle starts, with the same creature (see Not yet).
 - When a card has a phrase the language does not, or a shape no phrase covers, the card has no text in that language and shows whole in English: never two languages in one text.
 
 ## Battle

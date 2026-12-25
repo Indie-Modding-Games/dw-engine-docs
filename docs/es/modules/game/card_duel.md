@@ -4,7 +4,7 @@ Las reglas del duelo de cartas (`dwe::game::card_duel`, capa `game`): las cartas
 
 ## Datos del paquete
 
-`loadCardDuelData(vfs)` lee tres documentos del paquete de cartas y no devuelve nada cuando el paquete no tiene `duel/cards`. Los nombres, los nombres de ataque y los textos de las cartas viven en `text/<idioma>/duel_cards` del paquete (claves `card_name.NNNN`, `card_attack_0.NNNN` a `card_attack_2.NNNN`, `card_text.NNNN`), como el texto de todo paquete base, y las reglas nunca los leen. El byte `compare` de una condición se lee entero: un valor fuera de las seis comparaciones (una carta tiene 255) nunca se cumple, como en el disco.
+`loadCardDuelData(vfs)` lee tres documentos del paquete de cartas y no devuelve nada cuando el paquete no tiene `duel/cards`. Los nombres, los nombres de ataque y los textos de las cartas viven en `text/<idioma>/duel_cards` del paquete (claves `card_name.NNNN`, `card_attack_0.NNNN` a `card_attack_2.NNNN`, `card_text.NNNN`), como el texto de todo paquete base, y las reglas nunca los leen. El byte `compare` de una condición se lee entero.
 
 ### `duel/cards.yaml`
 
@@ -105,6 +105,8 @@ Toda carta de evolución vuelve 0 la penalización. Una carta de evolución con 
 
 Un efecto de apoyo (`KAW_runSupportEffect`) ejecuta sus acciones solo cuando se cumplen todas las condiciones: `(v0 op0 v1 op1 v2) compare (v3 op2 v4 op3 v5)`. El valor de una acción es `(v2 op1 v1) op0 v0`. Operaciones (`KAW_calcSupportValue`): `+` y `*` con tope de 9990, `-` con piso en 0, `/` da 0 si un lado es 0 y si no el cociente redondeado hacia abajo a decenas y al menos 10. Comparaciones (`KAW_compareSupportValues`): `<`, `<=`, `>`, `>=`, `!=`, `==`.
 
+Una carta tiene ese byte sin poner (255), y en el original su condición nunca se cumple: la carta no hace nada aunque su texto diga para qué sirve. Aquí 255 se lee como `==` (`EffectCompare::Unset`) y la carta funciona. Cualquier otro byte fuera de los seis nunca se cumple.
+
 Orígenes de operando (`KAW_getSupportOperand`), propio es el jugador de la carta: 0 constante, 1/2 especialidad, 3/4 PV antes de la batalla, 5 a 10 daño de círculo, triángulo y cruz, 11/12 cada ataque (para las acciones sobre todos los ataques), 13/14 nivel, 15/16 profundidad de evolución (1 con tres criaturas, 0 con dos cuya base no es de primer nivel, si no -1), 17/18 el ataque usado, 19 el tipo de apoyo del rival (0 criatura, 1 opción, -1 ninguno), 20 si el jugador de la carta defiende, 21/22 cartas en la mano, 23/24 cartas de puntos, 25 pila de descarte propia vacía, 26 el registro, 27/28 cartas en el mazo.
 
 Acciones (`KAW_applySupportAction`); los tipos impares hasta 37, el 43 y el 50 apuntan al rival:
@@ -135,11 +137,13 @@ La previsión de la computadora juega la batalla en silencio: se aplican las acc
 
 ### Lo que dice una carta
 
-El pack solo trae los textos de las cartas en el idioma del original. En los demás el juego escribe el efecto de una carta a partir de sus reglas: `sayEffect` (`CardEffectWords.hpp`) convierte el guion en frases, cada una una clave de `localization/<idioma>/card_effect` con sus números, colores, ataques y niveles, y `cardEffectTexts`, en la app, las junta como `duel_cards.card_text.<carta>`, la clave que las pantallas ya leen. Un texto que el pack sí trae siempre gana.
+El pack solo trae los textos de las cartas en el idioma del original. En los demás el juego escribe el efecto de una carta a partir de sus reglas: `sayEffect` (`CardEffectWords.hpp`) convierte el guion en frases, cada una una clave de `localization/<idioma>/card_effect` con sus números, colores, ataques y niveles, y `cardEffectTexts`, en la app, las junta como `duel_cards.card_text.<carta>`, la clave que las pantallas ya leen. Un texto que el pack sí trae gana, menos el inglés de las cartas de `duel/texts.yaml`.
 
-- Una frase dice una acción entera, así que cada idioma ordena sus palabras a su manera. Lo que les pasa a los dos jugadores, y las cuentas que llevan varias acciones (cambiarse los PV, multiplicar por carta descartada), tienen su propia frase.
-- La condición va delante. La que solo pide que haya las cartas que una acción se lleva no se dice: cuando la acción se lleva cartas del propio jugador es el precio del efecto y va delante en su lugar.
-- Una carta de evolución tiene una sola frase, según su regla. La de quitar la armadura no tiene: su regla todavía no cambia nada (ver Pendiente), y un texto prometería lo que el juego no hace.
+`duel/texts.yaml`, en el pack propio del juego, enumera en `own_english` las cartas cuyo texto en inglés del disco dice otra cosa de lo que hace su efecto: el guion del efecto es igual al del disco, byte por byte, así que lo que está mal es el texto. Esas las escribe el juego también en inglés. Un pack por encima puede traer su propia lista.
+
+- Una frase dice una acción entera, así que cada idioma ordena sus palabras a su manera. Lo que les pasa a los dos jugadores, y las cuentas que llevan varias acciones (cambiarse los PV, multiplicar por carta descartada), tienen su propia frase. También las cartas que el rival descarta y el jugador roba, para decir quién roba.
+- La condición va delante. La que solo pide que haya las cartas que una acción se lleva no se dice: cuando la acción se lleva cartas del propio jugador es el precio del efecto y va delante en su lugar. La que mira las cartas del rival se dice cuando el efecto hace algo más que quitárselas, porque sin ellas no pasa nada de lo demás.
+- Una carta de evolución tiene una sola frase, según su regla. La de quitar la armadura dice lo que hace hoy: la carta se va y empieza la batalla, con la misma criatura (ver Pendiente).
 - Si a una carta le falta una frase en el idioma, o tiene una forma sin frase, la carta no tiene texto en ese idioma y sale entera en inglés: nunca dos idiomas en un mismo texto.
 
 ## Batalla
