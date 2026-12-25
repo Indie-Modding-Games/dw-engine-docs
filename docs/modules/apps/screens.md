@@ -105,7 +105,7 @@ puts it on the partner's node 1 as it looked when it appeared. `BattleScreen` pu
 
 ### Damage numbers
 
-`DamageNumbers` are the numbers that jump off the fighters (`entity_text.c`): a queue per fighter of up to 8, each number fixed where their feet were when it was added and moved frame by frame at the battle's pace (see the row in [battle.md](../game/battle.md#parity-with-the-original)). `BattleScreen` adds those of each frame and takes a step; after the victory they keep going on their own. `settingsOf(numbers)` gives the settings the document reads, which redraws with `battle.damage.revision`:
+`DamageNumbers` are the numbers that jump off the fighters (`entity_text.c`): a queue per fighter of up to 8, each number at its fighter's feet (`follow` takes it there on every tick) and moved frame by frame at the battle's pace (see the row in [battle.md](../game/battle.md#parity-with-the-original)). `BattleScreen` adds those of each frame and takes a step; after the victory they keep going on their own. `settingsOf(numbers)` gives the settings the document reads, which redraws with `battle.damage.revision`:
 
 | Setting | Value | What it is |
 |---|---|---|
