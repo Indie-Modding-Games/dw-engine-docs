@@ -134,5 +134,33 @@ In `shore`, red is how far the shore line is, `(units + 6) / 14`, more in the wa
 and the depth in the water, up to 3; blue is how far along the shore the pixel is, up to `along`; alpha is where the
 water is seen. Everybody in a room sees the same waves: they come out of the seed and the shared clock.
 
+## Flows
+
+`flows` moves the painted water that is not flat: a fall that slides down, a whirl that turns. The hours' pictures keep
+that water painted, still; with it, the game draws it again over them, moving. A map has 16 at most.
+
+```yaml
+flows:
+  mask: flows
+  falls:
+  - {picture: fall_1, box: [236, 144, 70, 114], speed: 100}
+  whirls:
+  - {picture: whirl_1, centre: [695, 494], radius: [80, 65], eye: [694, 508], speed: 0.125}
+```
+
+`mask` is a picture of the map's shape, lossless with exact colours: red is where the water is seen, with soft edges and
+nothing where something stands in front of it, and green is how light it is there, 128 for as light as its picture. A
+fall or a whirl with nothing in the mask is an error.
+
+Each picture is the water alone, unrolled so that its right edge goes on at its left one, because along it is the way
+the water goes. For a fall, that is down, and down the picture is across the fall, from left to right; `length` is how
+many pixels of the fall it covers, the height of its `box` when left out, and `speed` is in pixels a second. For a
+whirl, along the picture is once round, clockwise from the right, and down it is from the `eye`, where the bottom of the
+funnel is seen, to the rim, whose middle is `centre` and whose size across and down is `radius`; `speed` is in turns a
+second, and a number under 0 turns it the other way.
+
+They go with the same clock as the water, and stand still, as painted, when the map's life is turned off. A light
+picture of an hour has to be smooth where the mask is, or the lines painted at that hour stay behind.
+
 Schema: `packages/content/schemas/map_layers.schema.json`. Reader: `parseMapLayers` and `loadMapLayers` in
 `packages/engine/assets`.

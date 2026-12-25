@@ -138,5 +138,34 @@ es la subida en tierra, hasta 6, y la profundidad en el agua, hasta 3; el azul e
 píxel, hasta `along`; la transparencia es dónde se ve el agua. Todos en una sala ven las mismas olas: salen de `seed` y
 del reloj común.
 
+## Agua que corre
+
+`flows` mueve el agua pintada que no es plana: una cascada que baja, un remolino que gira. Las imágenes de cada hora
+conservan esa agua pintada y quieta; con esto, el juego la dibuja otra vez encima, en movimiento. Un mapa tiene 16 como
+mucho.
+
+```yaml
+flows:
+  mask: flows
+  falls:
+  - {picture: fall_1, box: [236, 144, 70, 114], speed: 100}
+  whirls:
+  - {picture: whirl_1, centre: [695, 494], radius: [80, 65], eye: [694, 508], speed: 0.125}
+```
+
+`mask` es una imagen con la forma del mapa, sin pérdida y con colores exactos: el rojo es dónde se ve el agua, con bordes
+suaves y nada donde algo está delante, y el verde es cuánta luz tiene ahí, 128 si es la de su imagen. Una cascada o un
+remolino sin nada en la máscara es un error.
+
+Cada imagen es solo el agua, desenrollada de modo que su borde derecho sigue en el izquierdo, porque a lo largo es hacia
+donde va el agua. En una cascada eso es hacia abajo, y hacia abajo en la imagen es a lo ancho de la cascada, de izquierda
+a derecha; `length` es cuántos píxeles de la cascada cubre, la altura de su `box` si se omite, y `speed` va en píxeles por
+segundo. En un remolino, a lo largo es una vuelta, en el sentido del reloj desde la derecha, y hacia abajo es desde `eye`,
+donde se ve el fondo del embudo, hasta el borde, cuyo centro es `centre` y cuyo tamaño a lo ancho y a lo alto es
+`radius`; `speed` va en vueltas por segundo, y un número menor que 0 lo gira al revés.
+
+Usan el mismo reloj que el agua, y se quedan quietas, como están pintadas, cuando la vida del mapa está apagada. La
+imagen de luz de una hora tiene que ser suave donde está la máscara, o las líneas pintadas a esa hora se quedan atrás.
+
 Esquema: `packages/content/schemas/map_layers.schema.json`. Lector: `parseMapLayers` y `loadMapLayers` en
 `packages/engine/assets`.
