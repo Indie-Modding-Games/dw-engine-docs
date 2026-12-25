@@ -476,12 +476,12 @@ is there.
 the happiness icon with another face: while `PLAYTIME_FRAMES % 10 < 5`, 5 out of every 10 frames, it draws the face that
 is 11 pixels to the left in SYSTEM_W if it likes it and 11 to the right if not (`partner_impl.c: renderStatusBars`);
 the other 5 frames, the usual one. The script puts the class `area-liked` or `area-disliked` on `#field-status` according to
-`hud.partner.area`, and the original-look skin alternates the face with a 0.5 s animation: the other face the first half
-and the usual one the second.
+`hud.partner.area`, and the original-look skin alternates the face with a 2 s animation: the other face for a second
+and the usual one for the next. The original's four swaps a second read as a flicker, so ours are slower.
 
-**Known visible difference: the blink's phase.** The animation starts when the class is set (on entering the
-zone or when the face changes), not on the beat of the original's game frame counter (`PLAYTIME_FRAMES`): the rhythm
-is the same, but the phase may be shifted by up to 0.25 s. The contract does not publish that counter because publishing it
+**Known visible difference: the blink's rhythm.** The animation starts when the class is set (on entering the
+zone or when the face changes), not on the beat of the original's game frame counter (`PLAYTIME_FRAMES`), and it
+is slower than the original's. The contract does not publish that counter because publishing it
 would force redrawing the field status 20 times per second (see the original-look skin's table of choices).
 
 **The shared view.** All the game's skins draw the field status with the same document
@@ -1254,7 +1254,7 @@ positions inside an element go in %.
 | The enemies' bars go in a column at the top center | Battle does not publish where each enemy is on the screen |
 | The end's gains say "+n" instead of the blue arrow; "Continue" closes the third box | The original advances with a button with nothing on screen |
 | The HUD's menu button, while the field runs (in battles, scenes and menus it is hidden, like the other HUD panels); the menus' button prompts | The game is also used with keyboard and mouse; battle does not carry them, like the original |
-| The happiness face's blink starts when the partner enters a zone it likes or dislikes (or when the face changes), not on the beat of the original's game time counter (`PLAYTIME_FRAMES % 10`): the rhythm is the same, 5 frames and 5 frames, but the phase may be shifted up to 0.25 s | The skin's animation (RCSS) starts when the class is set; the contract does not publish the frame counter, and publishing it every frame would force redrawing the field status 20 times per second |
+| The happiness face's blink starts when the partner enters a zone it likes or dislikes (or when the face changes), not on the beat of the original's game time counter (`PLAYTIME_FRAMES % 10`), and it swaps once a second instead of every 5 frames (0.25 s) | The original's rhythm reads as a flicker. The skin's animation (RCSS) starts when the class is set; the contract does not publish the frame counter, and publishing it every frame would force redrawing the field status 20 times per second |
 | The bubble does not do its 12-unit up-and-down sway | The contract publishes where the bubble sits and its frame, not the sway |
 
 #### The classic look

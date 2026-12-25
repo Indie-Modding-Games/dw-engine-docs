@@ -485,12 +485,12 @@ está.
 el icono de la felicidad con otra cara: mientras `PLAYTIME_FRAMES % 10 < 5`, 5 de cada 10 frames, dibuja la cara que
 está 11 píxeles a la izquierda en SYSTEM_W si le gusta y 11 a la derecha si no (`partner_impl.c: renderStatusBars`);
 los otros 5 frames, la de siempre. El script pone en `#field-status` la clase `area-liked` o `area-disliked` según
-`hud.partner.area`, y el aspecto original alterna la cara con una animación de 0,5 s: la otra cara la primera mitad
-y la de siempre la segunda.
+`hud.partner.area`, y el aspecto original alterna la cara con una animación de 2 s: la otra cara durante un segundo
+y la de siempre durante el siguiente. Los cuatro cambios por segundo del original se ven como un titileo, por eso van más lentos.
 
-**Diferencia visible conocida: la fase del parpadeo.** La animación empieza cuando se pone la clase (al entrar en la
-zona o al cambiar la cara), no al compás del contador de frames de juego del original (`PLAYTIME_FRAMES`): el ritmo
-es el mismo, pero la fase puede ir desplazada hasta 0,25 s. El contrato no publica ese contador porque publicarlo
+**Diferencia visible conocida: el ritmo del parpadeo.** La animación empieza cuando se pone la clase (al entrar en la
+zona o al cambiar la cara), no al compás del contador de frames de juego del original (`PLAYTIME_FRAMES`), y es
+más lento que el del original. El contrato no publica ese contador porque publicarlo
 obligaría a redibujar el estado del campo 20 veces por segundo (ver la tabla de elecciones del aspecto original).
 
 **La vista compartida.** Todos los aspectos del juego dibujan el estado del campo con el mismo documento
@@ -1269,7 +1269,7 @@ las posiciones dentro de un elemento van en %.
 | Las barras de los enemigos van en columna arriba en el centro | El combate no publica dónde está cada enemigo en la pantalla |
 | Las ganancias del final dicen «+n» en vez de la flecha azul; «Continuar» cierra el tercer cuadro | El original avanza con un botón sin nada en pantalla |
 | El botón del menú del HUD, mientras el campo corre (en combates, escenas y menús se esconde, como los demás paneles del HUD); los avisos de botones de los menús | El juego también se usa con teclado y ratón; el combate no los lleva, como el original |
-| El parpadeo de la cara de la felicidad empieza cuando el compañero entra en una zona que le gusta o le disgusta (o cuando cambia la cara), no al compás del contador de tiempo de juego del original (`PLAYTIME_FRAMES % 10`): el ritmo es el mismo, 5 frames y 5 frames, pero la fase puede ir hasta 0,25 s desplazada | La animación del aspecto (RCSS) empieza al ponerse la clase; el contrato no publica el contador de frames, y publicarlo cada frame obligaría a redibujar el estado del campo 20 veces por segundo |
+| El parpadeo de la cara de la felicidad empieza cuando el compañero entra en una zona que le gusta o le disgusta (o cuando cambia la cara), no al compás del contador de tiempo de juego del original (`PLAYTIME_FRAMES % 10`), y cambia una vez por segundo en lugar de cada 5 frames (0,25 s) | El ritmo del original se ve como un titileo. La animación del aspecto (RCSS) empieza al ponerse la clase; el contrato no publica el contador de frames, y publicarlo cada frame obligaría a redibujar el estado del campo 20 veces por segundo |
 | La burbuja no hace su vaivén de 12 unidades arriba y abajo | El contrato publica dónde se asienta la burbuja y su frame, no el vaivén |
 
 #### El aspecto clásico
