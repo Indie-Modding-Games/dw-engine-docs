@@ -139,6 +139,7 @@ The pack only has the card texts in the original's language. In the others the g
 
 - A phrase says a whole action, so each language orders its words its own way. What both players get, and the sums that take several actions (swapping HP, a multiplier per discarded card), have a phrase of their own.
 - A condition goes in front. One that only asks for the cards an action takes is not said: when the action takes the player's own cards it is the price of the effect and goes in front instead.
+- An evolve card has one phrase, by its rule. Armor down has none: its rule changes nothing yet (see Not yet), and a text would promise what the game does not do.
 - When a card has a phrase the language does not, or a shape no phrase covers, the card has no text in that language and shows whole in English: never two languages in one text.
 
 ## Battle

@@ -139,6 +139,7 @@ El pack solo trae los textos de las cartas en el idioma del original. En los dem
 
 - Una frase dice una acción entera, así que cada idioma ordena sus palabras a su manera. Lo que les pasa a los dos jugadores, y las cuentas que llevan varias acciones (cambiarse los PV, multiplicar por carta descartada), tienen su propia frase.
 - La condición va delante. La que solo pide que haya las cartas que una acción se lleva no se dice: cuando la acción se lleva cartas del propio jugador es el precio del efecto y va delante en su lugar.
+- Una carta de evolución tiene una sola frase, según su regla. La de quitar la armadura no tiene: su regla todavía no cambia nada (ver Pendiente), y un texto prometería lo que el juego no hace.
 - Si a una carta le falta una frase en el idioma, o tiene una forma sin frase, la carta no tiene texto en ese idioma y sale entera en inglés: nunca dos idiomas en un mismo texto.
 
 ## Batalla
