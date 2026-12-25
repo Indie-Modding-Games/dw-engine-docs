@@ -194,6 +194,10 @@ sobre otra, cada una a su paso, con ráfagas que llegan cuando quieren. Donde ca
 orilla de `water`: espuma que hierve y se aleja, anillos, gotas y bruma. Por eso una cascada tiene que acabar en esa agua,
 o salir del mapa: una que cae en suelo seco es un error, y las imágenes de las horas van sin espuma ni anillos pintados.
 
+Una cascada o un remolino lleva `object` y `unless` como una pieza, y se ve solo mientras lo digan: un manantial que
+empieza a correr, un molino que vuelve a girar. Se queda donde está pintado. Las piezas se dibujan encima, así que las
+imágenes de las horas llevan el agua, y una pieza con `unless` y el mismo número la tapa con lo que hay sin ella.
+
 Usan el mismo reloj que el agua, y se quedan quietas, como están pintadas, cuando la vida del mapa está apagada. La
 imagen de luz de una hora tiene que ser suave donde está la máscara, o las líneas pintadas a esa hora se quedan atrás.
 

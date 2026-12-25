@@ -187,6 +187,10 @@ other, each at its own pace, with gusts that come when they like. Where it lands
 picture of `water`: foam that boils and drifts off, rings, drops and mist. So a fall has to end on that water, or leave
 the map: one that lands on dry ground is an error, and the hours' pictures have to be without painted foam or rings there.
 
+A fall or a whirl takes `object` and `unless` as a piece does, and shows only while they say so: a spring that starts to
+run, a mill that turns again. It stays where it is painted. Pieces are drawn over it, so the hours' pictures keep the
+water, and a piece with `unless` and the same number covers it with what is there without it.
+
 They go with the same clock as the water, and stand still, as painted, when the map's life is turned off. A light
 picture of an hour has to be smooth where the mask is, or the lines painted at that hour stay behind.
 
