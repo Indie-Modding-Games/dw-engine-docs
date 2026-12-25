@@ -57,7 +57,7 @@ as on any other map.
 When every other hour is a `relight`, the light follows the clock little by little while the living maps are on: the
 dusk's light rises in the hour before it starts and is whole an hour after, the night's too, and the dawn goes through
 the dusk's, cool at first and golden at the end. Nights are a little lighter or darker with the moon, which has a cycle
-of 16 days, and lies on open water at `water.glint`, or where the water is widest. Shadows of clouds drift over the
+of 16 days that starts full, and is seen on the open water nearest to the player. Shadows of clouds drift over the
 ground by day, the way the first `far` plane that repeats and drifts goes, but not over see-through ground, nor under a
 covered sky. The rules of the game go on turning at the hours they always did. The shadows that are painted do not turn.
 Where a number may be given per hour (`strength`, `opacity`), an hour that is not named goes on as the one before it.

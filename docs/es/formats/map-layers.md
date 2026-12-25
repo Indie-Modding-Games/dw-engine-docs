@@ -58,9 +58,10 @@ siguiente como en cualquier otro mapa.
 Cuando todas las demás horas son `relight`, la luz sigue al reloj poco a poco mientras los mapas con vida estén
 encendidos: la luz del atardecer sube en la hora anterior a su comienzo y está completa una hora después, la de la noche
 también, y el amanecer pasa por la del atardecer, fría al principio y dorada al final. Las noches son algo más claras u
-oscuras según la luna, que tiene un ciclo de 16 días y se ve en el agua abierta, en `water.glint` o donde el agua es más
-ancha. De día pasan sombras de nubes por el suelo, hacia donde va el primer plano de `far` que se repite y se mueve, pero
-no sobre el suelo transparente ni con el cielo cubierto. Las reglas del juego siguen cambiando a las horas de siempre.
+oscuras según la luna, que tiene un ciclo de 16 días que empieza en luna llena y se ve en el agua abierta más cercana al
+jugador. De día pasan sombras de nubes por el suelo, hacia donde va el primer plano de `far` que se repite y se mueve,
+pero no sobre el suelo transparente ni con el cielo cubierto. Las reglas del juego siguen cambiando a las horas de
+siempre.
 Las sombras pintadas no giran.
 Donde se puede dar un número por hora (`strength`, `opacity`), la hora que no se nombra sigue como la anterior.
 
