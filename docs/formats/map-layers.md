@@ -106,5 +106,27 @@ A plane is in its place when the camera is at the map's middle, so it has to be 
 
 `fireflies`, `dust` and `leaves`, up to 200 in a `box`, at the `hours` listed or at every one.
 
+## Water
+
+`water` is the map's living water: waves, a light net on the bottom, rings and glints. Its lengths are units of half a
+character (175 of the world's), its places are background pixels.
+
+| Key | What it is | Left out |
+|---|---|---|
+| `shore` | The picture of the shore, lossless with exact colours | needed |
+| `kind` | `sea`: waves that come in and break, drawn over `bed`; `lake`: small waves; `river`: carried by `flow`; `still` | needed |
+| `level` | The surface's height over the floor | needed |
+| `along` | The length of the shore where blue is full | needed |
+| `bed` | The map without its water, one picture or one per hour | only a `sea` needs it |
+| `flow` | Pixels a second, `[x, y]` | `[0, 0]` |
+| `stands` | What stands in the water, `[x, y, radius]` | none |
+| `calm` | Stretches of shore the waves do not reach, `[x0, y0, x1, y1]` | none |
+| `glint` | Where the light of the sun or the moon lies, `[x, y]` | nowhere |
+| `seed` | Another number, other waves | 1 |
+
+In `shore`, red is how far the shore line is, `(units + 6) / 14`, more in the water; green is the climb on land, up to 6,
+and the depth in the water, up to 3; blue is how far along the shore the pixel is, up to `along`; alpha is where the
+water is seen. Everybody in a room sees the same waves: they come out of the seed and the shared clock.
+
 Schema: `packages/content/schemas/map_layers.schema.json`. Reader: `parseMapLayers` and `loadMapLayers` in
 `packages/engine/assets`.

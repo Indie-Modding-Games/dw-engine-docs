@@ -109,5 +109,28 @@ Un plano está en su sitio cuando la cámara está en el centro del mapa, así q
 `fireflies` (luciérnagas), `dust` (polvo) y `leaves` (hojas), hasta 200 en una caja (`box`), a las horas de `hours` o a
 todas.
 
+## Agua
+
+`water` es el agua viva del mapa: olas, red de luz en el fondo, anillos y destellos. Sus medidas son unidades de medio
+personaje (175 del mundo) y sus sitios, píxeles del fondo.
+
+| Clave | Qué es | Si falta |
+|---|---|---|
+| `shore` | La imagen de la orilla, sin pérdida y con colores exactos | hace falta |
+| `kind` | `sea` (mar): olas que llegan y rompen, dibujadas sobre `bed`; `lake` (lago): olas pequeñas; `river` (río): las lleva `flow`; `still` (quieta) | hace falta |
+| `level` | La altura de la superficie sobre el suelo | hace falta |
+| `along` | El largo de orilla donde el azul está lleno | hace falta |
+| `bed` | El mapa sin su agua, una imagen o una por hora | solo lo necesita `sea` |
+| `flow` | Píxeles por segundo, `[x, y]` | `[0, 0]` |
+| `stands` | Lo que está de pie en el agua, `[x, y, radio]` | nada |
+| `calm` | Tramos de orilla adonde no llegan las olas, `[x0, y0, x1, y1]` | ninguno |
+| `glint` | Dónde cae la luz del sol o de la luna, `[x, y]` | en ningún sitio |
+| `seed` | Otro número, otras olas | 1 |
+
+En `shore`, el rojo es a qué distancia está la línea de la orilla, `(unidades + 6) / 14`, más dentro del agua; el verde
+es la subida en tierra, hasta 6, y la profundidad en el agua, hasta 3; el azul es en qué punto de la orilla está el
+píxel, hasta `along`; la transparencia es dónde se ve el agua. Todos en una sala ven las mismas olas: salen de `seed` y
+del reloj común.
+
 Esquema: `packages/content/schemas/map_layers.schema.json`. Lector: `parseMapLayers` y `loadMapLayers` en
 `packages/engine/assets`.
