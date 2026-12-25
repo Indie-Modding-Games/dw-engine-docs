@@ -62,6 +62,7 @@ finished: true
 - Un mapa puede decir otra cosa con `finished_picture` en su entrada de [data/maps](../formats/maps.md#entry-flags).
 - Las dos cosas piden `api: "1.9"` o posterior en `pack.yaml`, para que un juego más viejo deje fuera el paquete y diga
   por qué. El juego rechaza `finished: true` sin eso.
+- Un mapa también puede traer su imagen [en capas](../formats/map-layers.md), con piezas que se mueven, lámparas y planos.
 
 ## Ids de asset
 
