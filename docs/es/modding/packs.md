@@ -58,6 +58,7 @@ finished: true
   apagados en esos mapas. Las opciones del jugador no cambian y siguen valiendo en los demás mapas.
 - Lo que no es la imagen se queda: la luz de los personajes a cada hora y sus sombras, la lluvia, la nieve y los
   pétalos.
+- Ahí las sombras oscurecen el suelo en proporción, y un suelo oscuro conserva su detalle debajo.
 - Un mapa puede decir otra cosa con `finished_picture` en su entrada de [data/maps](../formats/maps.md#entry-flags).
 - Las dos cosas piden `api: "1.9"` o posterior en `pack.yaml`, para que un juego más viejo deje fuera el paquete y diga
   por qué. El juego rechaza `finished: true` sin eso.

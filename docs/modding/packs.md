@@ -55,6 +55,7 @@ finished: true
   point lights, the season's and the weather's colors, the upscaler) stay off on those maps. The player's options do
   not change, and they still count on every other map.
 - What is not the picture stays: the characters' light at each hour and their shadows, rain, snow and petals.
+- The shadows darken the floor in proportion there, so a dark floor keeps its detail under them.
 - One map can say otherwise with `finished_picture` in its entry of [data/maps](../formats/maps.md#entry-flags).
 - Either needs `api: "1.9"` or later in `pack.yaml`, so that an older game leaves the pack out and says why. The game
   refuses `finished: true` without it.
