@@ -44,6 +44,24 @@ schemas:                   # qué esquema sigue cada YAML nuevo del paquete (ver
 - **`schemas`.** Las reglas de todos los paquetes valen para todos: un YAML que sustituye uno del juego ya tiene su
   esquema. Solo hace falta declarar los tipos de documento nuevos.
 
+## Imágenes terminadas
+
+Un paquete cuyos fondos de mapa son imágenes terminadas, con su propia luz y sus colores para cada hora del día, lo dice
+una vez en `data/map_pictures.yaml`:
+
+```yaml
+finished: true
+```
+
+- El juego las muestra tal como se dibujaron: los retoques hechos para las imágenes pequeñas del original (colores
+  vivos, el tinte de la hora y las luces puntuales, los colores de la estación y del clima, el reescalado) quedan
+  apagados en esos mapas. Las opciones del jugador no cambian y siguen valiendo en los demás mapas.
+- Lo que no es la imagen se queda: la luz de los personajes a cada hora y sus sombras, la lluvia, la nieve y los
+  pétalos.
+- Un mapa puede decir otra cosa con `finished_picture` en su entrada de [data/maps](../formats/maps.md#entry-flags).
+- Las dos cosas piden `api: "1.9"` o posterior en `pack.yaml`, para que un juego más viejo deje fuera el paquete y diga
+  por qué. El juego rechaza `finished: true` sin eso.
+
 ## Ids de asset
 
 - El id de un fichero es su ruta dentro del paquete sin la extensión: `ui/hud/style.rcss` es `ui/hud/style`.

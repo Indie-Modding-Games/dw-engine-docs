@@ -341,6 +341,7 @@ Some things the original decides with lists of maps in its executable, which an 
 | `mist` | `false` | The map is drawn with the mist, which trigger `0x94` clears, like the misty screens | `renderMist` screens |
 | `arena` | none | The tournament arena (from 0, in the order of `arena.arenas` of the ruleset) a cup on this map is fought in; one out of range is ignored | `second_arena_map` of the ruleset |
 | `climate` | none | The weather area the map belongs to, by the id of an area of `field/weather.yaml` ([weather](../modules/game/weather.md#rules-per-area)) | none |
+| `finished_picture` | what its pack says | The map's background is a finished picture, shown as drawn ([`map_pictures`](../modding/packs.md#finished-pictures)); `false` leaves the game's looks on over it | none |
 | `toilet_points` | none | The map's own toilet: `{x1, z1, x2, z2}`, in the original's axes, or a list of them when it has several (the partner takes the nearest to it): `[{x1, z1, x2, z2}, {x1, z1, x2, z2}]`. The partner runs to the first point and then to the second, where it goes. It is used before the one `toilet` names; the map's collision still needs the toilet trigger (120) on the cells in front | `TOILET_DATA` |
 
 ```yaml
