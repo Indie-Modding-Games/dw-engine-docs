@@ -2972,8 +2972,8 @@ la mejora, la casilla bajo el jugador gana como en el original.
 
 ## Salas en línea
 
-«Multijugador» en el menú del título abre el menú **Multijugador** (`ui/online_hub`): Versus en línea, Cooperativo
-(Buscar salas), Perfil y Volver, sobre una ficha con el nombre en línea, el icono y el récord de versus del jugador.
+«Aventura en línea» en el menú del título abre el menú **Aventura en línea** (`ui/online_hub`): Cooperativo (Buscar
+salas), Perfil y Volver (los combates entre dos jugadores tienen su propia entrada en el menú del título), sobre una ficha con el nombre en línea, el icono y el récord de versus del jugador.
 Cooperativo lleva a **Buscar salas** (`ui/online_rooms`) y desde ahí a la **Sala** (`ui/online_room`). Cada una es un
 documento propio que solo lee por el espacio `online` de la API de la interfaz
 ([API de la interfaz](../../modding/ui-api.md)), con un aspecto propio en cada skin; el lobby cooperativo que vivía
@@ -3091,8 +3091,8 @@ cada enlace, así que el anfitrión lleva el intercambio de dos jugadores cuales
 
 ## Versus en línea
 
-«Versus en línea» («Online versus» en inglés) sale en el menú del título (con el aspecto moderno es su propia fila;
-con el original, «Modo batalla» pregunta si jugarlo). El versus del original era de dos mandos en una consola; aquí es
+El versus en línea es «Combates 1 contra 1» («1-on-1 battles» en inglés) en el menú del título, una fila propia en
+todos los aspectos (con el original pregunta antes, diciendo qué es y que es en línea). El versus del original era de dos mandos en una consola; aquí es
 de dos máquinas: cada jugador trae los compañeros que registró en la máquina de registro de su partida, y el combate
 corre en las dos a la vez en lockstep ([versus](../game/versus.md), [net](../engine/net.md)). La demostración del
 título no cambia: no usa red.

@@ -8,7 +8,7 @@ decisión de arquitectura está en el [ADR 0024](../adr/0024-co-op-with-authorit
 
 ## 0. Propósito y alcance
 
-La portada ofrece **Multijugador** y, dentro, el cooperativo: buscar salas, crear una o unirse con el código. Usa
+La portada ofrece **Aventura en línea** y, dentro, el cooperativo: buscar salas, crear una o unirse con el código. Usa
 WebRTC y es distinto del versus en línea.
 
 **Propósito:** que un segundo jugador se conecte por internet a la partida de otro y jueguen juntos en el mismo mundo:

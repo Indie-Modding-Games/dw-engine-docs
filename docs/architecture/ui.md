@@ -208,7 +208,7 @@ masks (`EnableClipMask`) are not implemented: they are only needed to clip trans
   routes `/glyph/classic/button|cap/<symbol>/<drawing>` (a round 16 x 12 button or a 12-high key in the
   original's style, with its top part sinking one pixel per drawing, and our own 3 x 5 letter) and
   `/glyph/modern/<symbol>` (64 x 64, smoothed: the four shapes, the four positions and the arrows `@left`,
-  `@right`, `@up` and `@down`), never manufacturers' logos. A classic cap shows what the player's hardware prints:
+  `@right`, `@up` and `@down`, and the marks `@menu`, `@view` and `@home`), never manufacturers' logos. A classic cap shows what the player's hardware prints:
   a keyboard's short names come from the texts (`prompt.cap.*`: `STRG` and `ENTF` in German, `SUPR` in Spanish, or a
   drawn mark such as `@shift`), and a pad's Start, Back and Home show its own marks (`@menu`, `@view`, `@home`,
   `OPTIONS`, `L3`…), the same in every language; a mouse button is drawn (`@mouse_left`). Test `every language draws
@@ -226,6 +226,14 @@ masks (`EnableClipMask`) are not implemented: they are only needed to clip trans
   `help_prompt` such as `pause_menu.help.world_map`) use it. The pause box's hint sits in its own row
   (`#hint-row`), centred on the box, as wide as the language and the pad's name of the button need. A translation writes
   the marker where English names a button with words (`packages/tooling/translation.sh` does not count it as a tag).
+- **A button's short name:** `set_prompt` leaves what is printed on it (`LS`, `L3`, `ZL`, `@menu`) in
+  `data-prompt-symbol` and adds `glyph-press` when the stick is pushed in, not tilted.
+- **The map's bottom row:** with a gamepad, a button whose name is longer than two letters shows that short name on the
+  skin's own key, and a pushed stick that is not called L3 or R3 carries a down arrow. The row's text shrinks if it
+  still does not fit (`map_bars.fit`). `MapBarFitTests` checks it
+  in every skin, language, gamepad family and window shape.
+- **Page buttons:** "previous", the number and "next" sit on one line (`ui/common/page_line.rcss`) in the shop, the
+  bait and the destination choice. `PagedListFitTests` checks that lists with several pages fit.
 - **Virtual gamepad:** `Platform::attachVirtualGamepad` connects a software gamepad that goes through the same path as a
   real one. The `platform` tests and the demo (`--virtual-gamepad`) use it.
 
@@ -1281,7 +1289,7 @@ keeps its usual menu.
 | "Press Start" | TITLE256 down to row 206 (without the copyright line) over black, and the line in green, centered on the original's, which blinks 30 out of 60 frames; after pressing it alternates every frame until black. 40-frame fade from black on entering and to black on leaving. Start, confirm or a click continue | `main.c: runLandingScreen`, `main.c: renderPressStartToContinue`, `fade.c` |
 | Menu | NEW GAME, CONTINUE GAME, DELETE GAME, BATTLE MODE, OPTIONS in the box at (72, 50) over TITLE2. Continue and delete grayed out without games: the cursor stops on them and confirming does nothing. The cursor does not wrap; the menu remembers the entry on return | `main_menu.c: renderInitialMenu`, `main_menu.c: tickMainMenu`, `main_menu.c: tickMenuInput` |
 | Lists | "CONTINUE/DELETE SLOT n" and any old autosaves that remain, one row per slot, in the box at (60, 50) ([save-and-load.md](save-and-load.md#35-continue)) | `main_menu.c: renderSelectCardSlot` |
-| Battle mode | Title box, message box and Yes/No box with "No" focused; "No" returns to the menu and "Yes" opens the online versus (an addition: the original's battle mode is two players on one console) | `main_menu.c: renderConfirmVSSlot` |
+| 1-on-1 battles (the original's BATTLE MODE) | Title box, message box and Yes/No box with "No" focused; "No" returns to the menu and "Yes" opens the online versus (an addition: the original's battle mode is two players on one console) | `main_menu.c: renderConfirmVSSlot` |
 | Options | The same tabbed options page as in game (Game, Graphics, Sound, Interface; Q/E, ←/→, description of each row), over the title image and without the menu's box; its bar only has "Quit game". Back returns to the menu with the cursor on OPTIONS ([From the title](../modules/apps/game.md#from-the-title)) | Added |
 | Language | Tall box in the center, with the small "LANGUAGE - IDIOMA" heading at the top left, one row per pack language with its flag and its name in its language and in uppercase (`language.native.<code>`), and "START" / "COMENZAR" at the bottom center. It appears before the "Press Start" screen until the player has chosen a language (none saved and no `--lang`; `asksLanguage`), with the cursor on the current one (the system's): a confirm chooses and goes on, with a fade, to "Press Start" (when starting the game, first to the skin box, below). In OPTIONS the language is one more row of the Interface tab. Choosing changes all texts on the spot and is saved in the settings, so later startups and returns to the title go straight to "Press Start" | Capture 12 (a remaster) |
 | Skin | At the game's startups until a skin is chosen, right after the language and before "Press Start": a box with the title "Interface" ("Interfaz" in Spanish), in the language just chosen, and one row per skin that the packs offer (the list and order of OPTIONS → Interface), its name and a one-line hint (`<name key>.hint` in `ui_skin.yaml`) in that language. When the language is chosen, the fade to black leads to this box instead of to "Press Start" (the menu sends `title_skin_picker` and the game hides it meanwhile); without a language box (a skin with the modern menu or a route without `language_first`) it appears as soon as the title screen starts. Moving the cursor sets the skin on the spot without saving it (`ui_skin_preview`); confirming saves it like the OPTIONS row (`ui_skin`) and goes on to "Press Start" without asking the language again (`skin_picker_done`). No cancel. It appears once per run, with the cursor on the packs' skin, while none is saved, `--ui-skin` does not name one and there is more than one; once chosen, later startups skip it and OPTIONS → Interface changes it; going back to the title screen later in the same run does not ask again; never in a run without a settings file (the control channel's); an autotest only if its route says `skin_first: true` (`ui/skin_picker`, `TitleMenu::setAsksSkin`, `asksUiSkin`) | Added |
