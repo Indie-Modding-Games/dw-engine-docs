@@ -243,5 +243,20 @@ imágenes de las horas llevan el agua, y una pieza con `unless` y el mismo núme
 Usan el mismo reloj que el agua, y se quedan quietas, como están pintadas, cuando la vida del mapa está apagada. La
 imagen de luz de una hora tiene que ser suave donde está la máscara, o las líneas pintadas a esa hora se quedan atrás.
 
+## Corriente
+
+```yaml
+current: {picture: current}
+```
+
+`current` arrastra la propia pintura del suelo, despacio: lava, barro, cualquier cosa espesa con costra. Su imagen tiene la
+forma del mapa, sin pérdida y con colores exactos: el rojo es cuánto va hacia la derecha y el verde cuánto va hacia abajo,
+128 si está quieta y 4 más por cada píxel de fondo por segundo, y el azul es dónde se ve, con bordes suaves y nada donde
+algo está delante. La velocidad tiene que bajar a nada en las orillas, para que ninguna roca se vaya con ella, y no pasar de
+10 píxeles por segundo. Lo que está caliente se aviva y se apaga por el camino.
+
+No es para el agua, que es `water` con `flow`: esa tiene sus olas, su luz y sus orillas. Un mapa puede tener las dos, pero
+nunca en el mismo sitio. Con la vida del mapa apagada se queda quieta, como está pintada.
+
 Esquema: `packages/content/schemas/map_layers.schema.json`. Lector: `parseMapLayers` y `loadMapLayers` en
 `packages/engine/assets`.

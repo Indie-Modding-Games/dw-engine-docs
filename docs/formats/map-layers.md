@@ -231,5 +231,20 @@ water, and a piece with `unless` and the same number covers it with what is ther
 They go with the same clock as the water, and stand still, as painted, when the map's life is turned off. A light
 picture of an hour has to be smooth where the mask is, or the lines painted at that hour stay behind.
 
+## Current
+
+```yaml
+current: {picture: current}
+```
+
+`current` carries the painting of the ground itself, slowly: lava, mud, anything thick with a crust on it. Its picture has
+the map's shape, lossless with exact colours: red is how fast it goes to the right and green how fast it goes down, 128
+for still and 4 more for each background pixel a second, and blue is where it is seen, with soft edges and nothing where
+something stands in it. Let the speed fall to nothing at the banks, so that no rock goes along, and keep it under 10 pixels
+a second. The parts of it that are hot get brighter and duller on their way.
+
+It is not for water, which is `water` with a `flow`: that has waves, light and shores of its own. A map may have both, but
+never in the same place. With the map's life turned off it stands still, as painted.
+
 Schema: `packages/content/schemas/map_layers.schema.json`. Reader: `parseMapLayers` and `loadMapLayers` in
 `packages/engine/assets`.
