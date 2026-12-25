@@ -74,6 +74,11 @@ when their level is not 1, so a lamp at rest is the finished picture itself. `fl
 0 to 1, and `speed` how many times a second. A map has four at most: lamps that never change apart go in one.
 `on: false` leaves them out; with `trigger`, they are lit while that trigger of the story is set.
 
+With `apart: true` the hours' pictures are without those lamps, and the game adds them whole, `strength` times: thin
+glowing lines stay sharp over a small light picture, and a lamp that is off takes nothing away. Give a `strength` of 0 to
+the hours it is off in. They burn, steady, with the map's life turned off too. `dwx validate` warns of one that can never
+be lit.
+
 ## Pieces
 
 `box` is where the piece is and `from` its top left corner in the sheet, whose pixels are the day picture's; without
@@ -97,8 +102,10 @@ Three keys make a piece react. With `trigger` it moves only while that trigger o
 stop when it is not: a valve in the map's `story.lua` sets the trigger, and the wheel turns and its lamps light up. With
 `shy`, in pixels, a player that comes nearer than that sends it as far away and out of sight, and it is back a while after
 they leave: fish, birds, crabs. With `object`, the place of a sprite in the map's `objects.instances`, the piece stands for
-that sprite and is shown only while the game would show it: a building that comes with the city's growth, a chest that
-goes. None changes where one can walk.
+that sprite: it is shown only while the game would show it, and goes where a script moves it, with what it covers. A
+building that comes with the city's growth, a chest that goes, a lift. `unless` is the other way round: the piece is shown
+only while that sprite is not, as the ground a building leaves empty. A piece may have both, of two sprites. None changes
+where one can walk.
 
 ## Planes
 

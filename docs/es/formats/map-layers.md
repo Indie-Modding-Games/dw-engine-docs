@@ -77,6 +77,11 @@ aparta el nivel, de 0 a 1, y `speed` cuántas veces por segundo. Un mapa lleva c
 cambian por separado van en uno. `on: false` las deja apagadas; con `trigger`, están encendidas mientras ese disparador de
 la historia esté puesto.
 
+Con `apart: true` las imágenes de las horas van sin esas lámparas y el juego las suma enteras, `strength` veces: las líneas
+finas que brillan siguen nítidas sobre una imagen de luz pequeña, y una lámpara apagada no quita nada. Pon `strength` 0 en
+las horas en que está apagada. Arden, quietas, también con la vida del mapa apagada. `dwx validate` avisa de una que nunca
+se puede encender.
+
 ## Piezas
 
 `box` es dónde está la pieza y `from` su esquina superior izquierda en la lámina, cuyos píxeles son los de la imagen de
@@ -100,8 +105,10 @@ Tres claves hacen que una pieza reaccione. Con `trigger` solo se mueve mientras 
 y si no, frena hasta pararse: una válvula en el `story.lua` del mapa pone el disparador, y la rueda gira y sus lámparas se
 encienden. Con `shy`, en píxeles, un jugador que se acerca más que eso la manda igual de lejos y fuera de la vista, y
 vuelve un rato después de que se vaya: peces, pájaros, cangrejos. Con `object`, el puesto de un sprite en los
-`objects.instances` del mapa, la pieza hace de ese sprite y se ve solo cuando el juego lo enseñaría: un edificio que llega
-al crecer la ciudad, un cofre que desaparece. Ninguna cambia por dónde se camina.
+`objects.instances` del mapa, la pieza hace de ese sprite: se ve solo cuando el juego lo enseñaría y va adonde un guion lo
+mueva, con lo que tapa. Un edificio que llega al crecer la ciudad, un cofre que desaparece, un ascensor. `unless` es lo
+contrario: la pieza se ve solo mientras ese sprite no está, como el suelo que un edificio deja vacío. Una pieza puede
+llevar las dos, de dos sprites. Ninguna cambia por dónde se camina.
 
 ## Planos
 
