@@ -97,7 +97,8 @@ On a renewed map everybody takes the light of the ground they stand on: the hour
 lamps as lit as they are shown, read in cells of 8 pixels. It is bluer and darker away from the lamps, warm near them
 and there a little brighter than by day, and never so dark that a face is lost; by day nothing changes. Once the day is
 over, what lay in the shade is taken as lit like most of the map. A pack has nothing to write for it. A map without layers
-that has a finished picture for each hour works the same. In a battle the models keep the original's light.
+that has a finished picture for each hour works the same. In a battle they keep that light, a little
+brighter in the dark, so that attacks read well.
 
 ## Pieces
 
