@@ -2317,19 +2317,20 @@ propia. Las rutas y las pruebas eligen pestaña con `show_tab(document, "<pesta�
 Mejora opcional (no cambia ninguna regla): el original **no tiene ninguna opción de sonido**. Su menú del título solo
 tiene «NEW GAME», «CONTINUE GAME», «DELETE GAME» y «BATTLE MODE» (`main_menu.c`: `TITLE_MENU_ITEMS`), y el volumen
 general se fija una vez al máximo al cargar el sonido (`sound.c`: `initializeMusic`, `SsSetMVol(127, 127)`); el juego no llama nunca a
-las funciones de estéreo/mono de la biblioteca de sonido. dwe añade dos filas a la pestaña «Sonido» de las opciones
+las funciones de estéreo/mono de la biblioteca de sonido. dwe añade tres filas a la pestaña «Sonido» de las opciones
 en partida (`ui/common/game_options.lua`), «Volumen de música» y «Volumen de efectos» («Music volume», «Effects
-volume»), de 0 (silencio) a 10 (el nivel del original, por defecto).
+volume»), de 0 (silencio) a 10 (el nivel del original, por defecto), y «Volumen de naturaleza» («Nature volume»), los mismos
+pasos para el [ambiente de los mapas](../game/ambience.md), 7 por defecto; a 0 no se toca ni se carga nada de él.
 
 | Dónde se cambia | Teclado | Mando |
 |---|---|---|
-| En partida (aspecto moderno) | Tab, «Opciones», E hasta «Sonido», filas «Volumen de música» / «Volumen de efectos»; ←/→ bajan o suben un paso | Botón norte, «Opciones», R1 hasta «Sonido», las mismas filas; izquierda/derecha |
+| En partida (aspecto moderno) | Tab, «Opciones», E hasta «Sonido», filas «Volumen de música» / «Volumen de efectos» / «Volumen de naturaleza»; ←/→ bajan o suben un paso | Botón norte, «Opciones», R1 hasta «Sonido», las mismas filas; izquierda/derecha |
 | En partida (aspecto original) | Tab, «Jugador», Tab, «Opciones», E hasta «Sonido», las mismas filas | Botón norte, «Jugador», botón norte, «Opciones», R1 hasta «Sonido», las mismas filas |
 
 ← se para en 0 y → en 10 (las flechas ‹ › de la fila hacen lo mismo con el ratón); confirmar (Espacio, Enter o el clic
-en la fila) sube un paso y desde 10 vuelve a 0. La fila envía la orden `music_volume` / `effects_volume` (un número);
-`VolumeChanger` (`core/settings/VolumeSetting.hpp`) la redondea y la limita a 0–10, la aplica al momento a los controles `Music` y
-`Effects` de `audio::Audio` (`setVolume`; el mezclador hace una rampa corta, sin saltos), publica el paso y lo guarda en
+en la fila) sube un paso y desde 10 vuelve a 0. La fila envía la orden `music_volume` / `effects_volume` / `nature_volume` (un número);
+`VolumeChanger` (`core/settings/VolumeSetting.hpp`) la redondea y la limita a 0–10, la aplica al momento a los controles `Music`,
+`Effects` y `Nature` de `audio::Audio` (`setVolume`; el mezclador hace una rampa corta, sin saltos), publica el paso y lo guarda en
 los ajustes del usuario (`music_volume: 7`). Al arrancar, `Game` aplica los pasos guardados antes de que suene nada.
 La ganancia de un paso es su fracción al cuadrado (`volumeGain`: 10 → 1, 5 → 0,25, unos −12 dB; 1 → 0,01), para que
 los pasos suenen repartidos en vez de apiñarse arriba. El control `Master` se queda en 1.
