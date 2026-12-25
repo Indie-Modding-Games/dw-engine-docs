@@ -2318,6 +2318,7 @@ same with either off.
 | What | Original | dwe | Test | Status |
 |---|---|---|---|---|
 | Living maps | Only the palette and the animated layers move | Row "Living maps": pieces, lamps and water of a map in layers | `MapLayersOptionsTests.cpp`; `MapLayeredMotionTests.cpp` | Improvement (option) |
+| Light through the day | The palette changes in a second when dusk, night and day begin | With "Living maps" on, a map in layers that relights follows the clock little by little: dawn, dusk, lamps one by one, the moon and its reflection, shadows of clouds (`MapDayLight`, `TimeOfDayLight::followDaylight`); the time of day of the rules turns when it did | `MapDayLightTests.cpp` | Improvement (option) |
 | Depth as the camera moves | Does not exist | Row "Depth as the camera moves" | `MapLayersOptionsTests.cpp`; `MapLayeredMotionTests.cpp` | Improvement (option) |
 
 ## Shadows, light and vivid colors

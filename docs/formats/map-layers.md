@@ -51,7 +51,15 @@ picture less what moves and what hangs in front of it. Each other hour is one of
 Without `hours`, the ground is the backgrounds the map is drawn with anyway: what lies over it (cover, pieces, planes,
 water) is added to them.
 
-A map with only `day` looks the same at every hour. The hours fade into each other as on any other map.
+A map with only `day` looks the same at every hour. With a whole `picture` for some hour, the hours fade into each other
+as on any other map.
+
+When every other hour is a `relight`, the light follows the clock little by little while the living maps are on: the
+dusk's light rises in the hour before it starts and is whole an hour after, the night's too, and the dawn goes through
+the dusk's, cool at first and golden at the end. Nights are a little lighter or darker with the moon, which has a cycle
+of 16 days, and lies on open water at `water.glint`, or where the water is widest. Shadows of clouds drift over the
+ground by day, the way the first `far` plane that repeats and drifts goes, but not over see-through ground, nor under a
+covered sky. The rules of the game go on turning at the hours they always did. The shadows that are painted do not turn.
 Where a number may be given per hour (`strength`, `opacity`), an hour that is not named goes on as the one before it.
 
 ## Cover
@@ -73,6 +81,10 @@ The hours' pictures have the lamps lit, `strength` times the picture at each hou
 when their level is not 1, so a lamp at rest is the finished picture itself. `flicker` is how far the level strays, from
 0 to 1, and `speed` how many times a second. A map has four at most: lamps that never change apart go in one.
 `on: false` leaves them out; with `trigger`, they are lit while that trigger of the story is set.
+
+Where the light follows the clock, a group that is at least a tenth stronger at night than by day is put out at dawn and
+lit in the evening, one lamp after another: the game finds the lamps in the picture, small bright spots, and gives each
+its moment. Any other group burns the whole day, as a river of lava or a crystal does.
 
 With `apart: true` the hours' pictures are without those lamps, and the game adds them whole, `strength` times: thin
 glowing lines stay sharp over a small light picture, and a lamp that is off takes nothing away. Give a `strength` of 0 to

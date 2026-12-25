@@ -52,7 +52,16 @@ lo que se mueve y lo que cuelga por delante. Cada una de las otras horas es de u
 Sin `hours`, el suelo son los fondos con los que el mapa se dibuja de todos modos: lo que va encima (lo que tapa, las
 piezas, los planos, el agua) se añade a ellos.
 
-Un mapa con solo `day` se ve igual a todas las horas. Una hora se funde en la siguiente como en cualquier otro mapa.
+Un mapa con solo `day` se ve igual a todas las horas. Con una `picture` entera para alguna hora, una hora se funde en la
+siguiente como en cualquier otro mapa.
+
+Cuando todas las demás horas son `relight`, la luz sigue al reloj poco a poco mientras los mapas con vida estén
+encendidos: la luz del atardecer sube en la hora anterior a su comienzo y está completa una hora después, la de la noche
+también, y el amanecer pasa por la del atardecer, fría al principio y dorada al final. Las noches son algo más claras u
+oscuras según la luna, que tiene un ciclo de 16 días y se ve en el agua abierta, en `water.glint` o donde el agua es más
+ancha. De día pasan sombras de nubes por el suelo, hacia donde va el primer plano de `far` que se repite y se mueve, pero
+no sobre el suelo transparente ni con el cielo cubierto. Las reglas del juego siguen cambiando a las horas de siempre.
+Las sombras pintadas no giran.
 Donde se puede dar un número por hora (`strength`, `opacity`), la hora que no se nombra sigue como la anterior.
 
 ## Lo que tapa
@@ -76,6 +85,10 @@ diferencia cuando su nivel no es 1, así que una lámpara en reposo es la propia
 aparta el nivel, de 0 a 1, y `speed` cuántas veces por segundo. Un mapa lleva cuatro como mucho: las lámparas que nunca
 cambian por separado van en uno. `on: false` las deja apagadas; con `trigger`, están encendidas mientras ese disparador de
 la historia esté puesto.
+
+Donde la luz sigue al reloj, un grupo que de noche es al menos una décima más fuerte que de día se apaga al amanecer y se
+enciende al atardecer, una lámpara tras otra: el juego encuentra las lámparas en la imagen, manchas pequeñas y claras, y da
+a cada una su momento. Cualquier otro grupo arde todo el día, como un río de lava o un cristal.
 
 Con `apart: true` las imágenes de las horas van sin esas lámparas y el juego las suma enteras, `strength` veces: las líneas
 finas que brillan siguen nítidas sobre una imagen de luz pequeña, y una lámpara apagada no quita nada. Pon `strength` 0 en
