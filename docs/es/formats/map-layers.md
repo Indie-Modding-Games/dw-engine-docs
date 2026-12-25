@@ -165,7 +165,7 @@ del reloj común.
 
 ## Agua que corre
 
-`flows` mueve el agua pintada que no es plana: una cascada que baja, un remolino que gira. Las imágenes de cada hora
+`flows` mueve el agua que no es plana: una cascada que baja, un remolino que gira. Las imágenes de cada hora
 conservan esa agua pintada y quieta; con esto, el juego la dibuja otra vez encima, en movimiento. Un mapa tiene 16 como
 mucho.
 
@@ -175,19 +175,23 @@ flows:
   falls:
   - {picture: fall_1, box: [236, 144, 70, 114], speed: 100}
   whirls:
-  - {picture: whirl_1, centre: [695, 494], radius: [80, 65], eye: [694, 508], speed: 0.125}
+  - {centre: [695, 494], radius: [80, 65], eye: [694, 508], speed: 0.07}
 ```
 
 `mask` es una imagen con la forma del mapa, sin pérdida y con colores exactos: el rojo es dónde se ve el agua, con bordes
-suaves y nada donde algo está delante, y el verde es cuánta luz tiene ahí, 128 si es la de su imagen. Una cascada o un
+suaves y nada donde algo está delante, y el verde es cuánta luz tiene ahí una cascada, 128 si es la de su imagen. Una cascada o un
 remolino sin nada en la máscara es un error.
 
-Cada imagen es solo el agua, desenrollada de modo que su borde derecho sigue en el izquierdo, porque a lo largo es hacia
-donde va el agua. En una cascada eso es hacia abajo, y hacia abajo en la imagen es a lo ancho de la cascada, de izquierda
+La imagen de una cascada es solo su agua, desenrollada de modo que su borde derecho sigue en el izquierdo, porque a lo
+largo es hacia donde va el agua, hacia abajo, y hacia abajo en la imagen es a lo ancho de la cascada, de izquierda
 a derecha; `length` es cuántos píxeles de la cascada cubre, la altura de su `box` si se omite, y `speed` va en píxeles por
-segundo. En un remolino, a lo largo es una vuelta, en el sentido del reloj desde la derecha, y hacia abajo es desde `eye`,
-donde se ve el fondo del embudo, hasta el borde, cuyo centro es `centre` y cuyo tamaño a lo ancho y a lo alto es
-`radius`; `speed` va en vueltas por segundo, y un número menor que 0 lo gira al revés.
+segundo.
+
+Un remolino no tiene imagen. Las imágenes de las horas llevan su agua quieta y lisa, sin espiral pintada, y el juego hace
+con ella el embudo, la espuma y los brillos, así que tienen sus colores, sus sombras y sus lámparas. `centre` es el centro
+del borde, `radius` su tamaño a lo ancho y a lo alto, y `eye` donde se ve el fondo del embudo. `speed` va en vueltas por
+segundo en el borde, 0.25 como mucho, y un número menor que 0 lo gira al revés; cerca del fondo el agua va unas tres
+veces más rápido.
 
 Una cascada no se repite nunca: el juego corta su imagen en trozos tomados de cualquier parte y pone dos capas así una
 sobre otra, cada una a su paso, con ráfagas que llegan cuando quieren. Donde cae, el juego hace lo demás con la imagen de

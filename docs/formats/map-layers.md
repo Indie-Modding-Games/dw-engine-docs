@@ -159,7 +159,7 @@ water is seen. Everybody in a room sees the same waves: they come out of the see
 
 ## Flows
 
-`flows` moves the painted water that is not flat: a fall that slides down, a whirl that turns. The hours' pictures keep
+`flows` moves the water that is not flat: a fall that slides down, a whirl that turns. The hours' pictures keep
 that water painted, still; with it, the game draws it again over them, moving. A map has 16 at most.
 
 ```yaml
@@ -168,19 +168,22 @@ flows:
   falls:
   - {picture: fall_1, box: [236, 144, 70, 114], speed: 100}
   whirls:
-  - {picture: whirl_1, centre: [695, 494], radius: [80, 65], eye: [694, 508], speed: 0.125}
+  - {centre: [695, 494], radius: [80, 65], eye: [694, 508], speed: 0.07}
 ```
 
 `mask` is a picture of the map's shape, lossless with exact colours: red is where the water is seen, with soft edges and
-nothing where something stands in front of it, and green is how light it is there, 128 for as light as its picture. A
+nothing where something stands in front of it, and green is how light a fall is there, 128 for as light as its picture. A
 fall or a whirl with nothing in the mask is an error.
 
-Each picture is the water alone, unrolled so that its right edge goes on at its left one, because along it is the way
-the water goes. For a fall, that is down, and down the picture is across the fall, from left to right; `length` is how
-many pixels of the fall it covers, the height of its `box` when left out, and `speed` is in pixels a second. For a
-whirl, along the picture is once round, clockwise from the right, and down it is from the `eye`, where the bottom of the
-funnel is seen, to the rim, whose middle is `centre` and whose size across and down is `radius`; `speed` is in turns a
-second, and a number under 0 turns it the other way.
+The picture of a fall is its water alone, unrolled so that its right edge goes on at its left one, because along it is
+the way the water goes, down, and down the picture is across the fall, from left to right; `length` is how
+many pixels of the fall it covers, the height of its `box` when left out, and `speed` is in pixels a second.
+
+A whirl has no picture. The hours' pictures keep its water still and plain, without a painted spiral, and the game makes
+the funnel, the foam and the glints from it, so they have its colours, its shadows and its lamps. `centre` is the middle
+of the rim, `radius` its size across and down, and `eye` where the bottom of the funnel is seen. `speed` is in turns a
+second at the rim, 0.25 at most, and a number under 0 turns it the other way; near the eye the water goes about three
+times as fast.
 
 A fall never repeats: the game cuts its picture into pieces taken from anywhere in it and lays two such layers over each
 other, each at its own pace, with gusts that come when they like. Where it lands the game makes the rest from the shore
