@@ -65,6 +65,7 @@ What a group of lamps adds to the ground in linear light, `linear(with them) - l
 The hours' pictures have the lamps lit, `strength` times the picture at each hour; the game adds only the difference
 when their level is not 1, so a lamp at rest is the finished picture itself. `flicker` is how far the level strays, from
 0 to 1, and `speed` how many times a second. A map has four at most: lamps that never change apart go in one.
+`on: false` leaves them out; with `trigger`, they are lit while that trigger of the story is set.
 
 ## Pieces
 
@@ -83,6 +84,11 @@ out from the camera. A piece with one picture gets the hour's light of the place
 | `turn` | shows the frames of the sheet, side by side to the right | | `frames`, 2 to 64 |
 
 `speed` is times a second and `phase`, from 0 to 1, where in the move it starts.
+
+Two keys make a piece react. With `trigger` it moves only while that trigger of the story is set, and slows down to a
+stop when it is not: a valve in the map's `story.lua` sets the trigger, and the wheel turns and its lamps light up. With
+`shy`, in pixels, a player that comes nearer than that sends it as far away and out of sight, and it is back a while after
+they leave: fish, birds, crabs. Neither changes where one can walk.
 
 ## Planes
 

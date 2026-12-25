@@ -66,7 +66,8 @@ Lo que un grupo de lámparas añade al suelo en luz lineal, `lineal(con ellas) -
 imágenes de las horas llevan las lámparas encendidas, `strength` veces la imagen a cada hora; el juego solo suma la
 diferencia cuando su nivel no es 1, así que una lámpara en reposo es la propia imagen terminada. `flicker` es cuánto se
 aparta el nivel, de 0 a 1, y `speed` cuántas veces por segundo. Un mapa lleva cuatro como mucho: las lámparas que nunca
-cambian por separado van en uno.
+cambian por separado van en uno. `on: false` las deja apagadas; con `trigger`, están encendidas mientras ese disparador de
+la historia esté puesto.
 
 ## Piezas
 
@@ -85,6 +86,11 @@ la calcula con la cámara. Una pieza con una sola imagen recibe la luz de la hor
 | `turn` | pasa los fotogramas de la lámina, uno al lado del otro hacia la derecha | | `frames`, de 2 a 64 |
 
 `speed` es veces por segundo y `phase`, de 0 a 1, en qué punto del movimiento empieza.
+
+Dos claves hacen que una pieza reaccione. Con `trigger` solo se mueve mientras ese disparador de la historia esté puesto,
+y si no, frena hasta pararse: una válvula en el `story.lua` del mapa pone el disparador, y la rueda gira y sus lámparas se
+encienden. Con `shy`, en píxeles, un jugador que se acerca más que eso la manda igual de lejos y fuera de la vista, y
+vuelve un rato después de que se vaya: peces, pájaros, cangrejos. Ninguna cambia por dónde se camina.
 
 ## Planos
 
