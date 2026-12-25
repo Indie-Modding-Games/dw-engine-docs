@@ -96,6 +96,15 @@ finas que brillan siguen nítidas sobre una imagen de luz pequeña, y una lámpa
 las horas en que está apagada. Arden, quietas, también con la vida del mapa apagada. `dwx validate` avisa de una que nunca
 se puede encender.
 
+### La luz sobre los personajes
+
+En un mapa renovado todos toman la luz del suelo que pisan: el dibujo de la hora en ese punto entre el del día, con las
+lámparas tan encendidas como se ven, leído en celdas de 8 píxeles. Es más azul y oscura lejos de las lámparas, cálida
+cerca de ellas, y nunca tan oscura que se pierda una cara; de día no cambia nada. Pasado el día,
+lo que estaba a la sombra se toma tan claro como la mayor parte del mapa. Un paquete no tiene que escribir nada.
+Un mapa sin capas que tenga un dibujo terminado para cada hora funciona igual. En un combate los modelos conservan la luz
+del original.
+
 ## Piezas
 
 `box` es dónde está la pieza y `from` su esquina superior izquierda en la lámina, cuyos píxeles son los de la imagen de

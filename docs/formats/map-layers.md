@@ -91,6 +91,14 @@ glowing lines stay sharp over a small light picture, and a lamp that is off take
 the hours it is off in. They burn, steady, with the map's life turned off too. `dwx validate` warns of one that can never
 be lit.
 
+### The light on the characters
+
+On a renewed map everybody takes the light of the ground they stand on: the hour's picture there over the day's, with the
+lamps as lit as they are shown, read in cells of 8 pixels. It is bluer and darker away from the lamps, warm near them,
+and never so dark that a face is lost; by day nothing changes. Once the day is over, what lay in the shade is taken as
+lit like most of the map. A pack has nothing to write for it. A map without layers
+that has a finished picture for each hour works the same. In a battle the models keep the original's light.
+
 ## Pieces
 
 `box` is where the piece is and `from` its top left corner in the sheet, whose pixels are the day picture's; without
