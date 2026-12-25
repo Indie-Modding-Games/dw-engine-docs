@@ -1,0 +1,107 @@
+# Map layers
+
+A pack's map can bring its finished picture in layers instead of one background: the ground at each time of day, what
+the characters walk behind, the pieces that move, the lamps' light, and the planes behind and in front. A map without
+a `layers.yaml` works as always, and a pack may have both kinds.
+
+```
+map/<pack>/<map>/data.yaml              the map, as always
+map/<pack>/<map>/background_day.png     its reduced picture, 255 colors
+map/<pack>/<map>/layers.yaml            the layers
+map/<pack>/<map>/layers/<name>.webp     their pictures (.png is read too)
+```
+
+- `background_dusk.png` and `background_night.png` are not needed. The reduced picture is what an older game shows, and
+  what the game falls back to, with a warning in the log, when the layers cannot be read.
+- Names are lower case letters, digits and `_`, without folder or extension.
+- Every place and length is in **background pixels**, 128 to a tile, from the map's top left corner.
+- `dwx validate` reads the file, decodes its pictures and says which one is missing or does not fit.
+- A layered map is a [finished picture](../modding/packs.md#finished-pictures): it is shown as drawn.
+
+```yaml
+hours:
+  day: {picture: day}
+  dusk: {relight: dusk, top: 1.00}
+  night: {relight: night, top: 1.23}
+cover: {picture: cover, near: 1500, far: 5200}
+lights:
+- {id: lamps, picture: lamps, strength: {day: 1, night: 1.32}, flicker: 0.05, speed: 0.7}
+pieces:
+- {picture: pieces, box: [120, 300, 64, 80], from: [0, 0], depth: 2210, move: swing, pivot: [152, 302], amount: 2.5}
+- {picture: pieces, box: [400, 520, 90, 60], from: [64, 0], foot: [445, 578], move: sway, pivot: [445, 578], amount: 3}
+far:
+- {picture: sky, factor: 0.1, drift: [2, 0], repeat: true}
+front:
+- {picture: mist, factor: 1.2, opacity: {day: 0.6, night: 1}, breathe: 0.15}
+points:
+- {kind: fireflies, box: [100, 200, 500, 300], count: 24, hours: [night]}
+```
+
+## Hours
+
+The day picture is one to four times the map's size; twice is what the game's own maps use. The ground is the finished
+picture less what moves and what hangs in front of it. Each other hour is one of two:
+
+- `relight` and `top`: a small light picture of the same shape, half the day's size or less. For each channel of the
+  stored values, from 0 to 1, `hour = clamp((day + 0.08) * top * light² - 0.08)`, the light spread with plain bilinear
+  filtering and squared after. `top` goes from 1 to 6.
+- `picture`: a whole picture as large as the day's, for the maps where the small one falls short.
+
+A map with only `day` looks the same at every hour. The hours fade into each other as on any other map.
+
+## Cover
+
+What a character can walk behind, one picture for every hour, one to four times the map's size and lossless: alpha is
+how much it covers, with soft edges if it wants them, and red is its view depth, 0 at `near` and 255 at `far`. The game
+draws the ground's own pixels again over the character, so the picture has no colors of its own. The 32-pixel squares
+that hold nothing are not drawn. Save it with the colors under the transparent pixels kept (`exact` in libwebp).
+
+## Lights
+
+What a group of lamps adds to the ground in linear light, `linear(with them) - linear(without them)`, stored as sRGB.
+The hours' pictures have the lamps lit, `strength` times the picture at each hour; the game adds only the difference
+when their level is not 1, so a lamp at rest is the finished picture itself. `flicker` is how far the level strays, from
+0 to 1, and `speed` how many times a second. A map has four at most: lamps that never change apart go in one.
+
+## Pieces
+
+`box` is where the piece is and `from` its top left corner in the sheet, whose pixels are the day picture's; without
+`from` the sheet lies over the map. `depth` is its view depth; `foot`, the pixel where it touches the floor, works it
+out from the camera. A piece with one picture gets the hour's light of the place where it rests.
+
+| `move` | What it does | `amount` | Needs |
+|---|---|---|---|
+| `still` | nothing | | |
+| `swing` | turns to and fro round `pivot` | degrees | `pivot` |
+| `sway` | bends from `pivot`, which stays | pixels at the tip | `pivot` |
+| `spin` | turns round `pivot` for ever | | `pivot` |
+| `bob` | goes up and down | pixels | |
+| `drift` | goes and comes back | pixels, `[x, y]` | |
+| `turn` | shows the frames of the sheet, side by side to the right | | `frames`, 2 to 64 |
+
+`speed` is times a second and `phase`, from 0 to 1, where in the move it starts.
+
+## Planes
+
+`far` planes are behind the ground, from the farthest, and are seen where the day picture is transparent. `front` planes
+go over the characters.
+
+| Key | What it is | Left out |
+|---|---|---|
+| `factor` | How much it slides for a pixel of the ground: under 1 is farther, over 1 nearer | 1 |
+| `scale` | Its pixels per background pixel | the day picture's |
+| `offset` | How far from the map's center it hangs, `[x, y]` | `[0, 0]` |
+| `drift` | Pixels a second, `[x, y]` | `[0, 0]` |
+| `repeat` | Whether it goes on sideways | `false` |
+| `opacity` | From 0 to 1, one number or one per hour | 1 |
+| `breathe` | How much of its opacity comes and goes | 0 |
+
+A plane is in its place when the camera is at the map's middle, so it has to be larger than the map by
+`(map - screen) * |1 - factor|`.
+
+## Points
+
+`fireflies`, `dust` and `leaves`, up to 200 in a `box`, at the `hours` listed or at every one.
+
+Schema: `packages/content/schemas/map_layers.schema.json`. Reader: `parseMapLayers` and `loadMapLayers` in
+`packages/engine/assets`.

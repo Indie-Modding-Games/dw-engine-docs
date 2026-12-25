@@ -59,6 +59,7 @@ finished: true
 - One map can say otherwise with `finished_picture` in its entry of [data/maps](../formats/maps.md#entry-flags).
 - Either needs `api: "1.9"` or later in `pack.yaml`, so that an older game leaves the pack out and says why. The game
   refuses `finished: true` without it.
+- A map can also bring its picture [in layers](../formats/map-layers.md), with moving pieces, lamps and planes.
 
 ## Asset ids
 
