@@ -73,7 +73,8 @@ la historia esté puesto.
 
 `box` es dónde está la pieza y `from` su esquina superior izquierda en la lámina, cuyos píxeles son los de la imagen de
 día; sin `from`, la lámina va encima del mapa. `depth` es su profundidad de vista; `foot`, el píxel donde toca el suelo,
-la calcula con la cámara. Una pieza con una sola imagen recibe la luz de la hora en el sitio donde descansa.
+la calcula con la cámara. Una pieza con una sola imagen recibe la luz de la hora en el sitio donde descansa. Un mapa
+tiene 64 piezas en movimiento como mucho; las `still` no cuentan.
 
 | `move` | Qué hace | `amount` | Necesita |
 |---|---|---|---|

@@ -71,7 +71,8 @@ when their level is not 1, so a lamp at rest is the finished picture itself. `fl
 
 `box` is where the piece is and `from` its top left corner in the sheet, whose pixels are the day picture's; without
 `from` the sheet lies over the map. `depth` is its view depth; `foot`, the pixel where it touches the floor, works it
-out from the camera. A piece with one picture gets the hour's light of the place where it rests.
+out from the camera. A piece with one picture gets the hour's light of the place where it rests. A map has 64 moving
+pieces at most; the `still` ones do not count.
 
 | `move` | What it does | `amount` | Needs |
 |---|---|---|---|
