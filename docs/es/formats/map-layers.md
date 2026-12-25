@@ -94,7 +94,7 @@ van por encima de los personajes.
 | Clave | Qué es | Si falta |
 |---|---|---|
 | `factor` | Cuánto se desliza por cada píxel del suelo: menos de 1 está más lejos y más de 1 más cerca | 1 |
-| `scale` | Sus píxeles por píxel del fondo | los de la imagen de día |
+| `scale` | Sus píxeles por píxel del fondo | los que la tienden sobre el mapa si tiene su forma, y si no, los de la imagen de día |
 | `offset` | A qué distancia del centro del mapa está, `[x, y]` | `[0, 0]` |
 | `drift` | Píxeles por segundo, `[x, y]` | `[0, 0]` |
 | `repeat` | Si continúa hacia los lados | `false` |

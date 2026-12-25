@@ -92,7 +92,7 @@ go over the characters.
 | Key | What it is | Left out |
 |---|---|---|
 | `factor` | How much it slides for a pixel of the ground: under 1 is farther, over 1 nearer | 1 |
-| `scale` | Its pixels per background pixel | the day picture's |
+| `scale` | Its pixels per background pixel | what lays it over the map when it has the map's shape, else the day picture's |
 | `offset` | How far from the map's center it hangs, `[x, y]` | `[0, 0]` |
 | `drift` | Pixels a second, `[x, y]` | `[0, 0]` |
 | `repeat` | Whether it goes on sideways | `false` |
