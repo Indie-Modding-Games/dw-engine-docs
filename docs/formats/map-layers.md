@@ -42,11 +42,14 @@ points:
 The day picture is one to four times the map's size; twice is what the game's own maps use. The ground is the finished
 picture less what moves and what hangs in front of it. Each other hour is one of two:
 
-- `relight` and `top`: a small light picture of the same shape, half the day's size or less. For each channel of the
-  stored values, from 0 to 1, `hour = clamp((day + 0.08) * top * light² - 0.08)`, the light spread with plain bilinear
+- `relight` and `top`: a light picture of the same shape, up to the day's size. Half of it is enough for most maps; the day's
+  own size keeps the edges of its shadows from showing on plain snow, sand or floors. For each channel of the stored values, from 0 to 1, `hour = clamp((day + 0.08) * top * light² - 0.08)`, the light spread with plain bilinear
   filtering and squared after. `top` goes from 1 to 6.
 - `picture`: a whole picture as large as the day's, for the maps where the small one falls short. The pieces and planes
   that have no picture of that hour still need its light, so `relight` and `top` go beside it.
+
+Without `hours`, the ground is the backgrounds the map is drawn with anyway: what lies over it (cover, pieces, planes,
+water) is added to them.
 
 A map with only `day` looks the same at every hour. The hours fade into each other as on any other map.
 Where a number may be given per hour (`strength`, `opacity`), an hour that is not named goes on as the one before it.
@@ -58,6 +61,10 @@ how much it covers, with soft edges if it wants them, and red is its view depth,
 draws the ground's own pixels again over the character, so the picture has no colors of its own. The 32-pixel squares
 that hold nothing are not drawn. Save it with the colors under the transparent pixels kept (`exact` in libwebp). It
 never hides a piece, only characters: a piece's sheet has just what is seen of it.
+
+A map with a cover no longer draws the sprites of its `objects`, which were cut from the old picture. `keeps: [4, 23]`
+draws those all the same, by their place in `objects.instances`: a door that opens, a lift. They go on being hidden,
+moved and turned by the game as before.
 
 ## Lights
 
@@ -86,10 +93,12 @@ pieces at most; the `still` ones do not count.
 
 `speed` is times a second and `phase`, from 0 to 1, where in the move it starts.
 
-Two keys make a piece react. With `trigger` it moves only while that trigger of the story is set, and slows down to a
+Three keys make a piece react. With `trigger` it moves only while that trigger of the story is set, and slows down to a
 stop when it is not: a valve in the map's `story.lua` sets the trigger, and the wheel turns and its lamps light up. With
 `shy`, in pixels, a player that comes nearer than that sends it as far away and out of sight, and it is back a while after
-they leave: fish, birds, crabs. Neither changes where one can walk.
+they leave: fish, birds, crabs. With `object`, the place of a sprite in the map's `objects.instances`, the piece stands for
+that sprite and is shown only while the game would show it: a building that comes with the city's growth, a chest that
+goes. None changes where one can walk.
 
 ## Planes
 
@@ -103,26 +112,26 @@ go over the characters.
 | `offset` | How far from the map's center it hangs, `[x, y]` | `[0, 0]` |
 | `drift` | Pixels a second, `[x, y]` | `[0, 0]` |
 | `repeat` | Whether it goes on sideways | `false` |
+| `horizon` | The background row where a flat sheet of clouds meets the distance; the nearer a row is to it, the slower it drifts | the plane goes in one piece |
 | `opacity` | From 0 to 1, one number or one per hour | 1 |
 | `breathe` | How much of its opacity comes and goes | 0 |
 
 A plane is in its place when the camera is at the map's middle, so it has to be larger than the map by
 `(map - screen) * |1 - factor|`.
 
+A ceiling of clouds, or a sea of them seen from above, is one flat sheet: its near part goes by faster than its far one.
+With `horizon` each row has the full `drift` at the picture's row farthest from the horizon and none at the horizon,
+which lies outside the picture. The picture is that sheet unrolled: a row at half the speed is stored twice as wide, from
+the middle of the picture outwards. Such a plane repeats and drifts only sideways.
+
 ## Points
 
 `fireflies`, `dust` and `leaves`, up to 200 in a `box`, at the `hours` listed or at every one.
-| `horizon` | The background row where a flat sheet of clouds meets the distance; the nearer a row is to it, the slower it drifts | the plane goes in one piece |
 
 ## Water
 
 `water` is the map's living water: waves, a light net on the bottom, rings and glints. Its lengths are units of half a
 character (175 of the world's), its places are background pixels.
-
-A ceiling of clouds, or a sea of them seen from above, is one flat sheet: its near part goes by faster than its far one.
-With `horizon` each row has the full `drift` at the picture's row farthest from the horizon and none at the horizon,
-which lies outside the picture. The picture is that sheet unrolled: a row at half the speed is stored twice as wide, from
-the middle of the picture outwards. Such a plane repeats and drifts only sideways.
 
 | Key | What it is | Left out |
 |---|---|---|

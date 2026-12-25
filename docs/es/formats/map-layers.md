@@ -42,11 +42,15 @@ points:
 La imagen de día mide de una a cuatro veces el mapa; los mapas propios usan dos. El suelo es la imagen terminada menos
 lo que se mueve y lo que cuelga por delante. Cada una de las otras horas es de una de estas dos formas:
 
-- `relight` y `top`: una imagen de luz pequeña con la misma forma, la mitad de la de día o menos. En cada canal de los
+- `relight` y `top`: una imagen de luz con la misma forma, como mucho del tamaño de la de día. La mitad basta en casi todos los
+  mapas; con el tamaño de la de día no se marcan los bordes de sus sombras en nieve, arena o suelos lisos. En cada canal de los
   valores guardados, de 0 a 1, `hora = clamp((día + 0.08) * top * luz² - 0.08)`, con la luz repartida con filtro
   bilineal y elevada al cuadrado después. `top` va de 1 a 6.
 - `picture`: una imagen entera del tamaño de la de día, para los mapas donde la pequeña se queda corta. Las
   piezas y los planos sin imagen de esa hora siguen necesitando su luz: `relight` y `top` van a su lado.
+
+Sin `hours`, el suelo son los fondos con los que el mapa se dibuja de todos modos: lo que va encima (lo que tapa, las
+piezas, los planos, el agua) se añade a ellos.
 
 Un mapa con solo `day` se ve igual a todas las horas. Una hora se funde en la siguiente como en cualquier otro mapa.
 Donde se puede dar un número por hora (`strength`, `opacity`), la hora que no se nombra sigue como la anterior.
@@ -59,6 +63,10 @@ pérdida: el alfa es cuánto tapa, con bordes suaves si quiere, y el rojo su pro
 Los cuadros de 32 píxeles sin nada no se dibujan. Hay que guardarla conservando el color bajo los píxeles
 transparentes (`exact` en libwebp). Nunca tapa una pieza, solo a los personajes: la lámina de una pieza lleva solo lo
 que se ve de ella.
+
+Un mapa con `cover` ya no dibuja los sprites de sus `objects`, que estaban recortados de la imagen vieja. `keeps: [4, 23]`
+dibuja esos de todos modos, por su puesto en `objects.instances`: una puerta que se abre, un ascensor. El juego los sigue
+escondiendo, moviendo y animando como antes.
 
 ## Luces
 
@@ -88,10 +96,12 @@ tiene 64 piezas en movimiento como mucho; las `still` no cuentan.
 
 `speed` es veces por segundo y `phase`, de 0 a 1, en qué punto del movimiento empieza.
 
-Dos claves hacen que una pieza reaccione. Con `trigger` solo se mueve mientras ese disparador de la historia esté puesto,
+Tres claves hacen que una pieza reaccione. Con `trigger` solo se mueve mientras ese disparador de la historia esté puesto,
 y si no, frena hasta pararse: una válvula en el `story.lua` del mapa pone el disparador, y la rueda gira y sus lámparas se
 encienden. Con `shy`, en píxeles, un jugador que se acerca más que eso la manda igual de lejos y fuera de la vista, y
-vuelve un rato después de que se vaya: peces, pájaros, cangrejos. Ninguna cambia por dónde se camina.
+vuelve un rato después de que se vaya: peces, pájaros, cangrejos. Con `object`, el puesto de un sprite en los
+`objects.instances` del mapa, la pieza hace de ese sprite y se ve solo cuando el juego lo enseñaría: un edificio que llega
+al crecer la ciudad, un cofre que desaparece. Ninguna cambia por dónde se camina.
 
 ## Planos
 
@@ -105,28 +115,28 @@ van por encima de los personajes.
 | `offset` | A qué distancia del centro del mapa está, `[x, y]` | `[0, 0]` |
 | `drift` | Píxeles por segundo, `[x, y]` | `[0, 0]` |
 | `repeat` | Si continúa hacia los lados | `false` |
+| `horizon` | La fila del fondo donde una capa plana de nubes se junta con la lejanía; cuanto más cerca está una fila, más despacio se desplaza | el plano va de una pieza |
 | `opacity` | De 0 a 1, un número o uno por hora | 1 |
 | `breathe` | Cuánta de su opacidad va y viene | 0 |
 
 Un plano está en su sitio cuando la cámara está en el centro del mapa, así que tiene que ser más grande que el mapa en
 `(mapa - pantalla) * |1 - factor|`.
 
-## Puntos
-
-`fireflies` (luciérnagas), `dust` (polvo) y `leaves` (hojas), hasta 200 en una caja (`box`), a las horas de `hours` o a
-todas.
-| `horizon` | La fila del fondo donde una capa plana de nubes se junta con la lejanía; cuanto más cerca está una fila, más despacio se desplaza | el plano va de una pieza |
-
-## Agua
-
-`water` es el agua viva del mapa: olas, red de luz en el fondo, anillos y destellos. Sus medidas son unidades de medio
-personaje (175 del mundo) y sus sitios, píxeles del fondo.
-
 Un techo de nubes, o un mar de ellas visto desde arriba, es una sola capa plana: lo cercano pasa más rápido que lo
 lejano. Con `horizon` cada fila lleva el `drift` completo en la fila de la imagen más lejana al horizonte y nada en el
 horizonte, que queda fuera de la imagen. La imagen es esa capa desenrollada: una fila que va a la mitad de velocidad se
 guarda el doble de ancha, desde el centro de la imagen hacia los lados. Un plano así se repite y solo se desplaza hacia
 los lados.
+
+## Puntos
+
+`fireflies` (luciérnagas), `dust` (polvo) y `leaves` (hojas), hasta 200 en una caja (`box`), a las horas de `hours` o a
+todas.
+
+## Agua
+
+`water` es el agua viva del mapa: olas, red de luz en el fondo, anillos y destellos. Sus medidas son unidades de medio
+personaje (175 del mundo) y sus sitios, píxeles del fondo.
 
 | Clave | Qué es | Si falta |
 |---|---|---|
