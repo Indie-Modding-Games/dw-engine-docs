@@ -100,8 +100,8 @@ se puede encender.
 
 En un mapa renovado todos toman la luz del suelo que pisan: el dibujo de la hora en ese punto entre el del día, con las
 lámparas tan encendidas como se ven, leído en celdas de 8 píxeles. Es más azul y oscura lejos de las lámparas, cálida
-cerca de ellas, y nunca tan oscura que se pierda una cara; de día no cambia nada. Pasado el día,
-lo que estaba a la sombra se toma tan claro como la mayor parte del mapa. Un paquete no tiene que escribir nada.
+cerca de ellas y ahí un poco más clara que de día, y nunca tan oscura que se pierda una cara; de día no cambia nada. Pasado
+el día, lo que estaba a la sombra se toma tan claro como la mayor parte del mapa. Un paquete no tiene que escribir nada.
 Un mapa sin capas que tenga un dibujo terminado para cada hora funciona igual. En un combate los modelos conservan la luz
 del original.
 
