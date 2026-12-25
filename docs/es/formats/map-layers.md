@@ -115,11 +115,18 @@ Un plano está en su sitio cuando la cámara está en el centro del mapa, así q
 
 `fireflies` (luciérnagas), `dust` (polvo) y `leaves` (hojas), hasta 200 en una caja (`box`), a las horas de `hours` o a
 todas.
+| `horizon` | La fila del fondo donde una capa plana de nubes se junta con la lejanía; cuanto más cerca está una fila, más despacio se desplaza | el plano va de una pieza |
 
 ## Agua
 
 `water` es el agua viva del mapa: olas, red de luz en el fondo, anillos y destellos. Sus medidas son unidades de medio
 personaje (175 del mundo) y sus sitios, píxeles del fondo.
+
+Un techo de nubes, o un mar de ellas visto desde arriba, es una sola capa plana: lo cercano pasa más rápido que lo
+lejano. Con `horizon` cada fila lleva el `drift` completo en la fila de la imagen más lejana al horizonte y nada en el
+horizonte, que queda fuera de la imagen. La imagen es esa capa desenrollada: una fila que va a la mitad de velocidad se
+guarda el doble de ancha, desde el centro de la imagen hacia los lados. Un plano así se repite y solo se desplaza hacia
+los lados.
 
 | Clave | Qué es | Si falta |
 |---|---|---|

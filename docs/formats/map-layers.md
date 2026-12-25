@@ -112,11 +112,17 @@ A plane is in its place when the camera is at the map's middle, so it has to be 
 ## Points
 
 `fireflies`, `dust` and `leaves`, up to 200 in a `box`, at the `hours` listed or at every one.
+| `horizon` | The background row where a flat sheet of clouds meets the distance; the nearer a row is to it, the slower it drifts | the plane goes in one piece |
 
 ## Water
 
 `water` is the map's living water: waves, a light net on the bottom, rings and glints. Its lengths are units of half a
 character (175 of the world's), its places are background pixels.
+
+A ceiling of clouds, or a sea of them seen from above, is one flat sheet: its near part goes by faster than its far one.
+With `horizon` each row has the full `drift` at the picture's row farthest from the horizon and none at the horizon,
+which lies outside the picture. The picture is that sheet unrolled: a row at half the speed is stored twice as wide, from
+the middle of the picture outwards. Such a plane repeats and drifts only sideways.
 
 | Key | What it is | Left out |
 |---|---|---|
