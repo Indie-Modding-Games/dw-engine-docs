@@ -45,9 +45,11 @@ lo que se mueve y lo que cuelga por delante. Cada una de las otras horas es de u
 - `relight` y `top`: una imagen de luz pequeña con la misma forma, la mitad de la de día o menos. En cada canal de los
   valores guardados, de 0 a 1, `hora = clamp((día + 0.08) * top * luz² - 0.08)`, con la luz repartida con filtro
   bilineal y elevada al cuadrado después. `top` va de 1 a 6.
-- `picture`: una imagen entera del tamaño de la de día, para los mapas donde la pequeña se queda corta.
+- `picture`: una imagen entera del tamaño de la de día, para los mapas donde la pequeña se queda corta. Las
+  piezas y los planos sin imagen de esa hora siguen necesitando su luz: `relight` y `top` van a su lado.
 
 Un mapa con solo `day` se ve igual a todas las horas. Una hora se funde en la siguiente como en cualquier otro mapa.
+Donde se puede dar un número por hora (`strength`, `opacity`), la hora que no se nombra sigue como la anterior.
 
 ## Lo que tapa
 
@@ -55,7 +57,8 @@ Un mapa con solo `day` se ve igual a todas las horas. Una hora se funde en la si
 pérdida: el alfa es cuánto tapa, con bordes suaves si quiere, y el rojo su profundidad de vista, 0 en `near` y 255 en
 `far`. El juego vuelve a dibujar los píxeles del propio suelo sobre el personaje, así que la imagen no lleva colores.
 Los cuadros de 32 píxeles sin nada no se dibujan. Hay que guardarla conservando el color bajo los píxeles
-transparentes (`exact` en libwebp).
+transparentes (`exact` en libwebp). Nunca tapa una pieza, solo a los personajes: la lámina de una pieza lleva solo lo
+que se ve de ella.
 
 ## Luces
 

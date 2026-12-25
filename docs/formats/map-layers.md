@@ -45,16 +45,19 @@ picture less what moves and what hangs in front of it. Each other hour is one of
 - `relight` and `top`: a small light picture of the same shape, half the day's size or less. For each channel of the
   stored values, from 0 to 1, `hour = clamp((day + 0.08) * top * light² - 0.08)`, the light spread with plain bilinear
   filtering and squared after. `top` goes from 1 to 6.
-- `picture`: a whole picture as large as the day's, for the maps where the small one falls short.
+- `picture`: a whole picture as large as the day's, for the maps where the small one falls short. The pieces and planes
+  that have no picture of that hour still need its light, so `relight` and `top` go beside it.
 
 A map with only `day` looks the same at every hour. The hours fade into each other as on any other map.
+Where a number may be given per hour (`strength`, `opacity`), an hour that is not named goes on as the one before it.
 
 ## Cover
 
 What a character can walk behind, one picture for every hour, one to four times the map's size and lossless: alpha is
 how much it covers, with soft edges if it wants them, and red is its view depth, 0 at `near` and 255 at `far`. The game
 draws the ground's own pixels again over the character, so the picture has no colors of its own. The 32-pixel squares
-that hold nothing are not drawn. Save it with the colors under the transparent pixels kept (`exact` in libwebp).
+that hold nothing are not drawn. Save it with the colors under the transparent pixels kept (`exact` in libwebp). It
+never hides a piece, only characters: a piece's sheet has just what is seen of it.
 
 ## Lights
 
