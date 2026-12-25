@@ -65,6 +65,15 @@ ambience:
 
 Un mapa sin archivo y sin región queda en silencio, y así se quedan los interiores.
 
+## Los mapas del original
+
+El pack del juego da a los mapas de exterior del original un fondo por región (`regions` de su `field/ambience.yaml`) y un
+archivo a los 49 que tienen agua en la imagen. Donde la canción ya trae pájaros e insectos (`mayo`, `trop`, `miha` y
+`trai00`) no hay fondo ni animales, solo agua. La opción «Sonidos de la isla»
+(`island_nature`, activa por defecto) apaga todo esto: esos mapas suenan entonces como en el original, y solo conservan su
+naturaleza los mapas de un pack, cuyo id lleva su nombre. Es una fila del grupo
+[clásico o retail](../../architecture/game-variants.md), y el modo Clásico la deja apagada.
+
 `dwx validate` revisa todos los packs: nombres que ningún catálogo tiene, sonidos sin archivo, un mapa que no existe y un
 `picture` con otra forma que el fondo del mapa. En el juego un archivo malo es un aviso y el mapa se queda con el sonido
 de su región.

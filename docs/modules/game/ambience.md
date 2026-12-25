@@ -65,6 +65,14 @@ ambience:
 
 A map without a file and without a region is silent, which is how interiors stay.
 
+## The original's maps
+
+The game pack gives the original's outdoor maps a bed by region (`regions` of its `field/ambience.yaml`) and a file to
+the 49 with water in their picture. Where the song already has birds and insects (`mayo`, `trop`, `miha` and `trai00`) there is no bed and no animal, only water. The option "Island sounds" (`island_nature`,
+on by default) turns all of it off: those maps then sound as the original's, and only the maps of a pack, whose ids carry
+its name, keep their nature. It is a row of the [classic or retail](../../architecture/game-variants.md) group, and the
+Classic mode keeps it off.
+
 `dwx validate` checks every pack: names that no catalog has, sounds without a file, a map that does not exist, and a
 `picture` with another shape than the map's background. In the game a bad file is a warning and the map stays with its
 region's sound.
