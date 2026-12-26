@@ -708,6 +708,7 @@ son (b) y no están aquí: son `data/fishing`, que `dwx` extrae del overlay FISH
 | `timing.combat_area_width` | 280 | a | Número de la lógica del original (map.c: entityCheckCollision, 0x118), no datos del disco. |
 | `timing.combat_area_height` | 200 | a | Número de la lógica del original (map.c: entityCheckCollision, 0xc8), no datos del disco. |
 | `timing.combat_area_corner_height` | 200 | a | Número de la lógica del original (map.c: entityCheckCombatArea), no datos del disco. |
+| `timing.unseen_return_step` | 40 | a | Número propio, no está en el original. |
 | `timing.retreat_step` | 50 | a | Paso por fotograma de la carrera del domador al empezar el combate, medido en el original (battle_setup.c: BTL_handleBattleIntro, animación 3), no datos del disco. |
 | `timing.retreat_radius` | 100 | a | Radio del domador en la prueba del área (DIGIMON_DATA[0].radius), número de la lógica, no datos del disco. |
 | `timing.retreat_trail_area_width` | 310 | a | Número de la lógica del original (battle_setup.c: BTL_handleBattleIntro, 0x136), no datos del disco. |

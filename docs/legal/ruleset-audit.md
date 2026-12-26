@@ -708,6 +708,7 @@ The fishing tables (the fish classes, `FISH_BITE_CHANCE`, `FISH_BAIT_CHANCES`, t
 | `timing.combat_area_width` | 280 | a | Number from the original's logic (map.c: entityCheckCollision, 0x118), not disc data. |
 | `timing.combat_area_height` | 200 | a | Number from the original's logic (map.c: entityCheckCollision, 0xc8), not disc data. |
 | `timing.combat_area_corner_height` | 200 | a | Number from the original's logic (map.c: entityCheckCombatArea), not disc data. |
+| `timing.unseen_return_step` | 40 | a | Our own number, not in the original. |
 | `timing.retreat_step` | 50 | a | Per-frame step of the tamer's run when the battle starts, measured in the original (battle_setup.c: BTL_handleBattleIntro, animation 3), not disc data. |
 | `timing.retreat_radius` | 100 | a | The tamer's radius in the area test (DIGIMON_DATA[0].radius), a logic number, not disc data. |
 | `timing.retreat_trail_area_width` | 310 | a | Number from the original's logic (battle_setup.c: BTL_handleBattleIntro, 0x136), not disc data. |

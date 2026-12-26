@@ -19,7 +19,7 @@ offer it.
 | Starter | The first partner is a random Rookie | `GameSession::startNewGame` |
 | Wild enemies | Each listed wild enemy is a random species of its stage | `randomizeMapEnemies`, `SpeciesModels::attachMapNpcs` |
 | Field items | Items lying on the ground or in chests | `FieldItemsAdapter::spawnItem`, `spawnChest` |
-| Drops | Each species drops one random item instead of its table's | `randomizeDrops` in `BattleAdapter.cpp` |
+| Drops | Each enemy drops a random item instead of its table's, another one every battle | `randomizeDrops` in `BattleAdapter.cpp` |
 
 The presets are **Off** (everything off) and **Chaos** (every option on and a 100% learning chance: every technique
 seen in battle is learned). On a preset the screen's description line says what the run has now: Chaos lists
@@ -80,8 +80,8 @@ it.
 
 ### Drops
 
-Each species with a drop item drops the same random item, keyed by species alone; the chance stays the table's and
-the roll is the same.
+Each enemy whose species has a drop item gets a random one as the battle starts, rolled anew every time: a species has no
+item of its own in a run, so the seed does not tell what it will be. The chance stays the table's.
 
 ## Seeds and run codes
 

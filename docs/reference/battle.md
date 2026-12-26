@@ -144,6 +144,9 @@ charge mode is random, or cautious if it is off screen.
 - Pauses: 40 frames after each attack and 80 if it cannot afford any technique **(verified)**.
 - Ranged techniques look for their range distance; if they do not reach it in 80 frames, they fire anyway
   (`BTL_tickRangedAttack`) **(verified)**.
+- Nobody fights out of the picture (an engine improvement, not in the original): a step too short to move a pixel and
+  the sideways part of a clip count as leaving the area too, and a fighter the screen shows nothing of comes back
+  toward the nearest one in view (`timing.unseen_return_step`, 40 units per frame).
 - Each step is tested before taking it (`entityCheckCollision`, which `BTL_tickFighterAction` calls every frame): it
   does not leave the combat area (a rectangle of 280 x 200 pixels around the center of the screen, tested with two
   corners of the fighter's box, one on the ground and another 200 units up), does not enter a map cell with bit 0x80
