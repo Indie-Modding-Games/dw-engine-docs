@@ -37,7 +37,8 @@ schemas:                   # which schema each new YAML in the pack follows (see
 - **`species/`.** A folder at the pack's root is no asset: each `species/<author>.<name>/` in it is a species folder
   that the game loads while the pack is mounted ([expansions](expansions.md#species-inside)).
 - **`style`.** The pack holds the renewed look the player's option of that name turns on, never what replaces the
-  game's: `map_art`, the backgrounds or layers of whole maps and, in `style/map_art/classic.png` and `retail.png`, the two
+  game's: `map_art`, the backgrounds or layers of whole maps, the models of
+  their props and doors, and, in `style/map_art/classic.png` and `retail.png`, the two
   pictures the options page shows ([an art style as a pack](../architecture/game-variants.md#an-art-style-as-a-pack)).
 - **`schemas`.** The rules of all packs apply to all: a YAML that replaces one of the game's already has its schema.
   Only the new document types need to be declared.

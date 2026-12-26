@@ -204,11 +204,15 @@ los de la base (`map/<id>/background_day.png` y sus versiones de atardecer y noc
   su carpeta `layers`. Solo se dibujan con este estilo; el aspecto del original conserva su fondo y sus sprites. Un mapa
   al que la base da una sola luz sigue el reloj mientras sus capas traigan otras horas; el clima y las reglas siguen
   yendo por la base.
+- También puede traer modelos con los ids de la base (`model/<folders>/<name>.glb`) para los objetos y las puertas. Un
+  mapa que se dibuja renovado los enseña, movidos por los mismos huesos; un mapa que conserva el aspecto del original
+  enseña los de la base. Si un modelo no carga se queda el de la base, y el log dice por qué.
 - Una imagen de un pack normal o del jugador ([imágenes propias](../guides/custom-images.md)) va por encima de los dos
   estilos.
 - La elección se lee al entrar en un mapa: el que está en pantalla conserva su aspecto hasta que el jugador sale.
 - Las imágenes escaladas que el juego guarda en disco se nombran por su contenido, así que cada estilo tiene las suyas.
-- `dwx validate` comprueba que un pack así solo tenga fondos y capas, que cada mapa tenga todos los momentos del día que
+- `dwx validate` comprueba que un pack así solo tenga fondos, capas y modelos, que cada modelo cargue y sea el de uno
+  de la base, que cada mapa tenga todos los momentos del día que
   tiene la base y que midan lo de la base por un mismo número entero: una colisión, una salida o un evento es un error.
   También enumera los sprites con movimiento u ocultos que cada `cover` deja fuera.
 
