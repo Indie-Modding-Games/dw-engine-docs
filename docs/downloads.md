@@ -1,7 +1,7 @@
 # Downloads
 
 **To play, go to [project-folder.com](https://project-folder.com/):** it says which file is yours and how to start.
-This page is the plain list. Every link gives you the newest stable version.
+This page is the plain list. Every link gives you the newest version.
 
 ## The launcher
 

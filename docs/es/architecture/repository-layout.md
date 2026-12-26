@@ -72,8 +72,8 @@ dw-engine/
 ├─ .devcontainer/           imágenes Docker de desarrollo: Clang, libc++, CMake y vcpkg (ADR 0015);
 │                           y la de Wine
 ├─ .github/
-│  ├─ workflows/            ci.yml (comprobaciones de los pull requests), release.yml (versión de prueba en cada
-│  │                        fusión), promote.yml (versión estable),
+│  ├─ workflows/            ci.yml (comprobaciones de los pull requests), release.yml (una versión en cada
+│  │                        fusión), intel-mac.yml (a mano),
 │  │                        platform-check.yml
 │  ├─ actions/              pasos compartidos de los flujos
 │  ├─ CONTRIBUTING.md       enlace a la página de contribuir de este sitio

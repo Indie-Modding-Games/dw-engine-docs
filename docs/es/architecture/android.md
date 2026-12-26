@@ -220,8 +220,7 @@ los paquetes del teléfono (`android-aarch64` en `game-manifest.json`); el paque
 dw-android.
 Los APK salen de la release `v<versión del launcher>` de dw-launcher: plan reutiliza los APK firmados de la release
 anterior o los baja, y solo el trabajo publish tiene el keystore: firma otra vez con la clave de release los APK
-bajados (`sign_apks.sh`, `apksigner`) y después los firma para la release como los demás archivos. Promoverla a la
-release estable los conserva. Siguen siendo compilaciones de depuración (el tipo `debug` de
+bajados (`sign_apks.sh`, `apksigner`) y después los firma para la release como los demás archivos. Siguen siendo compilaciones de depuración (el tipo `debug` de
 Gradle, depurable) con otra firma: el tipo `release` activa R8, que necesitaría reglas para conservar el Java al que SDL y el
 juego llaman por JNI y una prueba en un teléfono.
 

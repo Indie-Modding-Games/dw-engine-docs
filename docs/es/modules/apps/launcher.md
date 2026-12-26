@@ -13,11 +13,11 @@ través de la pasarela de la beta.
 
 ## Publicar una versión
 
-Nadie elige versiones ni lanza flujos para una versión de prueba: cada cambio que entra en `main` (un pull request
-fusionado) se compila y se publica solo como **prerelease**, el canal «Pruebas». Un pull request junta un lote de
-funciones y arreglos, así que cada versión de prueba es un lote
-([Flujo de trabajo](../../contributing.md#flujo-de-trabajo)). Una versión de prueba ya probada se convierte en la
-**estable** a mano, sin compilar nada otra vez. Las piezas:
+Nadie elige versiones ni lanza flujos: cada cambio que entra en `main` (un pull request fusionado) se compila y se
+publica solo, y **lo reciben todos los jugadores**. Hay un solo canal, sin etapa de prueba, así que lo que entra en
+`main` tiene que venir ya probado. Un pull request junta un lote de funciones y arreglos, así que cada versión es un
+lote ([Flujo de trabajo](../../contributing.md#flujo-de-trabajo)). Una versión mala se
+[retira a mano](#retirar-una-versión). Las piezas:
 `packages/tooling/package_release.sh --platform <ordenador> --out <carpeta del repositorio>` compila el paquete (o
 toma uno con `--tarball`), lo firma y lo añade a `game-manifest.json` (uno por versión, con todos los ordenadores);
 `--platform android-aarch64 --packs-from <el paquete de Linux>` construye, firma y añade los paquetes del móvil del
@@ -37,12 +37,10 @@ La versión del juego es **Major.Minor.Patch.Commit**: `1.2.3.1450` es Major 1, 
 | **Patch** | Nada nuevo, solo mejora lo que había: errores, equilibrio, velocidad, textos, arte retocado | |
 | **Commit** | Solo, con cada pull request fusionado en `main` | Nunca vuelve a 0 |
 
-- **Se compara con la última versión estable y sube una sola vez.** El primer pull request después de una estable sube el
-  número de lo que trae; los siguientes de ese tipo o menores no lo tocan. Si antes de la próxima estable llega algo mayor,
-  sube ese número y los de su derecha vuelven a 0 (1.0.1 → 1.1.0).
+- **Se compara con la versión anterior.** Un pull request sube el número de lo más grande que trae, y los de su derecha
+  vuelven a 0 (1.0.1 → 1.1.0).
 - **Manda el cambio más grande.** Un mapa nuevo y diez arreglos son un Minor.
-- **La documentación, los tests, la CI y las reorganizaciones de código no suben nada.** Tampoco pasar una versión de
-  prueba a estable: es la misma compilación con el mismo número.
+- **La documentación, los tests, la CI y las reorganizaciones de código no suben nada.**
 - **Antes del lanzamiento se queda en 0.9.0** y solo crece Commit. El lanzamiento, con todo lo que está en marcha terminado
   y probado, es la 1.0.0.
 - **Jugar en línea pide el mismo Major.Minor.Patch** y el mismo contenido en los dos lados; Commit puede ser
@@ -52,14 +50,11 @@ La versión del juego es **Major.Minor.Patch.Commit**: `1.2.3.1450` es Major 1, 
 - Las etiquetas, los archivos y los manifiestos la escriben para el versionado semántico, `0.9.0-preview.1210` antes de la
   1.0.0 y `1.0.0-release.1310` desde ella, con una `v` en la etiqueta. El lanzador muestra `0.9.0.1210`. Las versiones
   hasta `0.1.0-beta.1201` son de antes de estas reglas.
-- Los programas no llevan dentro el canal: la versión estable es la misma prerelease ya probada, con los mismos
-  archivos, firmas y manifiestos. Por eso un jugador del canal «Pruebas» no vuelve a descargar nada cuando esa versión
-  pasa a estable, y uno del canal «Estable» recibe exactamente lo que se probó.
 - El lanzador tiene su propia versión, que se fija en dw-launcher. dw-engine distribuye la que nombra
   `packages/tooling/package/launcher-version`. Un lanzador instalado solo se actualiza a una versión
   **mayor** que la suya, así que una versión cuyo lanzador no cambió no trae actualización del lanzador.
 
-### Versión de prueba: cada fusión en `main`
+### Una versión por cada fusión en `main`
 
 `.github/workflows/release.yml` corre en cada push a `main` que toque algo más que documentación, tests o la CI
 (`paths-ignore`), y también a mano (*Actions → Release → Run workflow*). Cada fusión tiene su propia ejecución: una
@@ -91,8 +86,7 @@ Lo que hace `release.yml`, en orden:
    - **Paquetes del juego.** Busca la ejecución de `ci.yml` de la cola de fusión con paquetes del árbol de `main`
      cuyos trabajos `package` terminaron bien (`packages/tooling/ci/packages.py plan`). Esos paquetes se
      **promueven**, y los ordenadores sin paquete se **compilan**. La versión lleva Linux, Windows y macOS Apple
-     silicon; el Mac Intel solo en una compilación completa y al promover la versión a estable
-     ([Versión estable](#versión-estable-promover-una-prerelease)).
+     silicon; el Mac Intel solo en una compilación completa o [a mano](#el-paquete-de-mac-intel).
    - **Lanzador**, según `launcher-version`: `launcher=reuse` cuando la versión anterior de dw-engine ya tiene todos
      los archivos firmados del lanzador de esa versión, compilados con los valores de esta ejecución (pasarela, clave
      pública, clave de la beta, enlaces); los archivos salen otra vez con las firmas que ya tenían, así que los
@@ -113,7 +107,7 @@ Lo que hace `release.yml`, en orden:
    Linux) y `latest.json` como antes;
    comprueba cada firma, los tamaños, los ordenadores, el commit y que ningún paquete lleve datos del disco; escribe
    las notas (los títulos de los pull requests desde la versión anterior); crea la versión como borrador, sube los
-   archivos, luego `latest.json` y `game-manifest.json`, y solo entonces la publica como prerelease. Un lanzador nunca
+   archivos, luego `latest.json` y `game-manifest.json`, y solo entonces la publica como la última del repositorio. Un lanzador nunca
    ve una versión a medio subir (la pasarela no enseña borradores); el borrador de una ejecución cancelada lo borra la
    siguiente. Si falta Linux o Windows, no se publica nada; *Re-run failed jobs* repite solo lo que falló.
 4. **Unir**: `publish-mac` añade los Mac (`packages/tooling/ci/join_release.sh`), cada uno cuando termina su
@@ -167,29 +161,23 @@ cambia cuando dw-android y luego dw-launcher publican una versión nueva.
 
 `packages/tooling/release_local.sh --tag <vX.Y.Z-...>` compila aquí los paquetes del juego de Linux y Windows, baja de
 dw-launcher el lanzador de `launcher-version`, lo firma todo con la clave de las versiones (un programa `tauri` en el
-`PATH`, o `DWE_TAURI_CLI`) y lo comprueba como el trabajo de publicación; `--upload` lo sube a una prerelease en
+`PATH`, o `DWE_TAURI_CLI`) y lo comprueba como el trabajo de publicación; `--upload` lo sube a una versión en
 borrador para revisarla y publicarla a mano. `--help` lista las opciones.
 
-### Versión estable: promover una prerelease
+### Retirar una versión
 
-Cuando una versión de prueba está probada: *Actions → Promote → Run workflow* con su etiqueta
-(`.github/workflows/promote.yml`). En un par de minutos, más la compilación del Mac Intel cuando falta:
+Una versión que sale mal se marca como **Set as a pre-release** en su página de GitHub (o
+`gh release edit <etiqueta> --prerelease`). Los lanzadores nunca ofrecen una prerelease: desde su siguiente búsqueda
+ofrecen la versión más nueva que no lo es, y `releases/latest` de GitHub también vuelve a ella. Quien ya instaló la mala
+se queda con ella hasta que salga una más nueva, o vuelve a la anterior con **Volver atrás** en el lanzador. El arreglo
+es un pull request más a `main`, cuya versión llega a todos.
 
-1. Comprueba que es una prerelease publicada, más nueva que la estable actual, con Linux, Windows, macOS Apple
-   silicon y Android dentro (si falta un ordenador, primero vuelve a correr los trabajos fallidos de su ejecución de
-   `Release`).
-2. Si no tiene paquete para Mac Intel (las fusiones no lo compilan), lo compila desde el commit de la versión y lo
-   añade a la versión como se unen los Mac a una versión de prueba (`join_release.sh`), unos 15–25 min; el paquete
-   universal de macOS del lanzador ya sirve a los Mac Intel. Así toda versión estable tiene todos los ordenadores.
-3. Descarga sus archivos y comprueba, como haría un lanzador, cada firma, `game-manifest.json` y las URL de
-   `latest.json`.
-4. La marca como versión normal y como la última del repositorio (`releases/latest`), le pone el título
-   `<etiqueta> (estable)` y notas con los cambios desde la estable anterior.
+### El paquete de Mac Intel
 
-Aparte del paquete de Mac Intel no compila ni firma nada: los archivos, las firmas y los manifiestos son los mismos
-que se probaron. Un probador con un Mac Intel en «Pruebas» recibe versiones nuevas de las compilaciones completas y de
-las estables. Un arreglo
-urgente sigue el mismo camino: un pull request a `main`, su versión de prueba, y promoverla.
+Las fusiones no lo compilan, así que un Mac Intel se queda en la versión más nueva que lo tiene. *Actions → Intel Mac →
+Run workflow* (`.github/workflows/intel-mac.yml`) lo añade a la versión más nueva, o a la de la etiqueta que se le dé:
+lo compila desde el commit de la versión y lo une como los otros Mac (`join_release.sh`), en unos 15–25 min. No vuelve a
+compilar ni a firmar nada de lo ya publicado. El paquete universal de macOS del lanzador ya sirve a los Mac Intel.
 
 ### Cachés de la CI
 

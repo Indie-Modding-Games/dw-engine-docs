@@ -1,7 +1,7 @@
 # Descargas
 
 **Para jugar, entra en [project-folder.com](https://project-folder.com/):** te dice cuál es tu archivo y cómo empezar.
-Esta página es la lista a secas. Cada enlace te da siempre la última versión estable.
+Esta página es la lista a secas. Cada enlace te da siempre la última versión.
 
 ## El launcher
 

@@ -12,7 +12,7 @@
   es siempre *squash*: un commit por pull request, con el título del pull request como mensaje (escríbelo como un
   commit). La rama se borra sola al fusionar.
 - **Un pull request es un lote.** Cada pull request junta varias funciones y arreglos ya probados, no uno por arreglo
-  pequeño: cada fusión publica una versión de prueba, así que un pull request es una versión. Dentro de la rama los
+  pequeño: cada fusión publica una versión que llega a todos los jugadores, así que un pull request es una versión. Dentro de la rama los
   commits pueden ser tantos como haga falta; la descripción del pull request lista lo que trae.
 - **Comprobaciones** (`.github/workflows/ci.yml`). `main` exige una sola comprobación, `checks`, que pasa cuando cada
   trabajo de abajo pasó o no tenía nada que hacer, y los pull requests entran por la **cola de fusión** (merge queue) de
@@ -43,9 +43,9 @@
   compila las pruebas sin correrlas, así que los datos de los packs nunca lo arrancan. El formato y el lint siguen
   mirando todo el pull request, y `full-ci` lo repite todo.
   El juego para Mac Intel nunca se compila para un pull request ni en la cola de fusión: solo en las compilaciones
-  completas (a mano y cada lunes) y cuando una prerelease se promueve a estable
+  completas (a mano y cada lunes) y con el flujo **Intel Mac**, a mano
   ([Publicar una versión](modules/apps/launcher.md#publicar-una-versión)). El launcher igual se actualiza en los Mac
-  Intel desde cada prerelease (el paquete de macOS es universal) y se queda en el juego más nuevo que tiene paquete Intel.
+  Intel desde cada versión (el paquete de macOS es universal) y se queda en el juego más nuevo que tiene paquete Intel.
 - **Partes de las pruebas.** `linux` compila una vez y `linux-test` corre las pruebas en seis máquinas a la vez.
   `packages/tooling/ci/test_shards.py` reparte las pruebas en las partes según los segundos que tardó cada una en un
   runner (`packages/tooling/ci/test_timings.json`), las más largas primero, y comprueba que cada prueba corre una sola
@@ -61,8 +61,8 @@
   espera cinco minutos y vuelve a lanzar sus trabajos fallidos, hasta dos veces
   (`packages/tooling/ci/rerun_unstarted.py`). Una publicación que falló solo porque ese trabajo dejó un ordenador sin
   archivos cuenta como parte de lo mismo; cualquier otro fallo nunca se repite.
-- **Versiones:** cada fusión en `main` publica sola una versión de prueba (canal «Pruebas» del lanzador); una ya
-  probada se promueve a estable a mano, con los mismos archivos. Un arreglo urgente sigue el mismo camino. Detalles en
+- **Versiones:** cada fusión en `main` publica sola una versión y la reciben todos los jugadores: no hay canal de
+  prueba. Una mala se retira a mano y el arreglo sale por el mismo camino. Detalles en
   [Publicar una versión](modules/apps/launcher.md#publicar-una-versión).
 - **Commits:** [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), `tipo(ámbito): qué cambia` (ver
   [convenciones de commits](conventions/commits.md)).

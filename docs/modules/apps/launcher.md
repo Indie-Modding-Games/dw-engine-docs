@@ -11,10 +11,10 @@ and installed launchers read both, the game and their own update, from those rel
 
 ## Publishing a release
 
-Nobody picks versions or starts workflows for a test release: every change that lands in `main` (a merged pull
-request) is built and published on its own as a **prerelease**, the "Testing" channel. A pull request brings together
-a batch of features and fixes, so each test release is a batch ([Workflow](../../contributing.md#workflow)). A test
-release that has been tried becomes the **stable** one by hand, without building anything again. The pieces:
+Nobody picks versions or starts workflows: every change that lands in `main` (a merged pull request) is built and
+published on its own, and **every player gets it**. There is one channel, with no trial stage, so what goes into `main`
+has to be tried already. A pull request brings together a batch of features and fixes, so each release is a batch
+([Workflow](../../contributing.md#workflow)). A bad release is [withdrawn by hand](#withdrawing-a-release). The pieces:
 `packages/tooling/package_release.sh --platform <computer> --out <repository folder>` builds the package (or takes one
 with `--tarball`), signs it and adds it to `game-manifest.json` (one per version, with all the computers);
 `--platform android-aarch64 --packs-from <the Linux package>` builds, signs and adds the phone's packs the same way
@@ -33,12 +33,10 @@ The game's version is **Major.Minor.Patch.Commit**: `1.2.3.1450` is Major 1, Min
 | **Patch** | Nothing new, only what was there made better: bugs, balance, speed, texts, retouched art | |
 | **Commit** | Alone, with each pull request merged into `main` | Never goes back to 0 |
 
-- **It is compared with the last stable version, and goes up once.** The first pull request after a stable version raises
-  the number of what it brings; the next ones of that kind or smaller leave it alone. If something bigger arrives before
-  the next stable version, that number goes up instead and the ones to its right go back to 0 (1.0.1 → 1.1.0).
+- **It is compared with the previous release.** A pull request raises the number of the biggest thing it brings, and the
+  numbers to its right go back to 0 (1.0.1 → 1.1.0).
 - **The biggest change decides.** A new map and ten fixes are a Minor.
-- **Documentation, tests, CI and refactors raise nothing.** Neither does promoting a test version to stable: it is the
-  same build with the same number.
+- **Documentation, tests, CI and refactors raise nothing.**
 - **Before the launch it stays at 0.9.0** and only Commit grows. The launch, with everything in progress finished and
   tried, is 1.0.0.
 - **Online play needs the same Major.Minor.Patch** and the same content on both
@@ -48,14 +46,11 @@ The game's version is **Major.Minor.Patch.Commit**: `1.2.3.1450` is Major 1, Min
 - Tags, files and manifests spell it for semantic versioning, `0.9.0-preview.1210` before 1.0.0 and
   `1.0.0-release.1310` from it on, with a `v` in the tag. The launcher shows `0.9.0.1210`. Versions up to
   `0.1.0-beta.1201` are from before these rules.
-- The programs do not carry the channel inside: the stable version is the same prerelease already tried, with the same
-  files, signatures and manifests. That is why a player on the "Testing" channel does not download anything again when
-  that version becomes stable, and one on the "Stable" channel receives exactly what was tried.
 - The launcher has its own version, set in dw-launcher. dw-engine ships the one named in
   `packages/tooling/package/launcher-version`. An installed launcher only updates to a version
   **greater** than its own, so a release whose launcher version did not change brings no launcher update.
 
-### Test release: every merge into `main`
+### A release for every merge into `main`
 
 `.github/workflows/release.yml` runs on every push to `main` that touches more than documentation, tests or CI
 (`paths-ignore`), and also by hand (*Actions → Release → Run workflow*). Every merge gets its own run: a newer merge
@@ -87,7 +82,7 @@ What `release.yml` does, in order:
    - **Game packages.** It looks for the merge queue's `ci.yml` run with packages of `main`'s tree whose `package`
      jobs finished successfully (`packages/tooling/ci/packages.py plan`). Those packages are **promoted**, and the
      computers without one are **built**. The release ships Linux, Windows and Apple silicon macOS; the Intel Mac only
-     in a full build and when the release is promoted to stable ([Stable version](#stable-version-promoting-a-prerelease)).
+     in a full build or [by hand](#the-intel-mac-package).
    - **Launcher**, from `launcher-version`: `launcher=reuse` when the previous dw-engine release already has all the
      signed launcher files of that version, built with this run's values (gateway, public key, beta key, links); the
      files go out again with the signatures they already had, so installed launchers see nothing new. Otherwise
@@ -107,7 +102,7 @@ What `release.yml` does, in order:
    package) and `latest.json` as before; checks each signature, the sizes, the
    computers, the commit and that no package carries disc data; writes the notes (the titles of the pull requests
    since the previous version); creates the release as a draft, uploads the files, then `latest.json` and
-   `game-manifest.json`, and only then publishes it as a prerelease. A launcher never sees a half-uploaded release
+   `game-manifest.json`, and only then publishes it as the repository's latest. A launcher never sees a half-uploaded release
    (the gateway does not show drafts); the draft of a canceled run is deleted by the next one. If Linux or Windows is
    missing, nothing is published; *Re-run failed jobs* repeats only what failed.
 4. **Join**: `publish-mac` adds the Macs (`packages/tooling/ci/join_release.sh`), each when its build is done, one
@@ -159,27 +154,23 @@ dw-launcher publish a new release.
 
 `packages/tooling/release_local.sh --tag <vX.Y.Z-...>` builds the Linux and Windows game packages here, fetches the
 launcher of `launcher-version` from dw-launcher, signs everything with the release key (a `tauri` program on the
-`PATH`, or `DWE_TAURI_CLI`) and checks it as the publish job does; `--upload` puts it in a draft prerelease to review
+`PATH`, or `DWE_TAURI_CLI`) and checks it as the publish job does; `--upload` puts it in a draft release to review
 and publish by hand. `--help` lists the options.
 
-### Stable version: promoting a prerelease
+### Withdrawing a release
 
-When a test release has been tried: *Actions → Promote → Run workflow* with its tag
-(`.github/workflows/promote.yml`). In a couple of minutes, plus the Intel Mac build when it is missing:
+A release that turns out bad is marked **Set as a pre-release** on its GitHub page (or
+`gh release edit <tag> --prerelease`). Launchers never offer a prerelease, so from their next check they offer the
+newest release that is not one, and GitHub's `releases/latest` goes back to it too. Whoever installed the bad one keeps
+it until a newer one comes out, or goes back with **Rollback** in the launcher. The fix is one more pull request to
+`main`, whose release reaches everybody.
 
-1. It checks that it is a published prerelease, newer than the current stable one, with Linux, Windows, Apple
-   silicon macOS and Android in it (if a computer is missing, re-run the failed jobs of its `Release` run first).
-2. If it has no Intel Mac package (merges do not build it), it builds it from the release's commit and adds it to
-   the release the way the Macs join a test release (`join_release.sh`), about 15–25 min; the launcher's universal
-   macOS bundle already serves Intel Macs. So every stable release has every computer.
-3. It downloads its files and checks, as a launcher would, each signature, `game-manifest.json` and the URLs of
-   `latest.json`.
-4. It marks it as a normal release and as the repository's latest (`releases/latest`), gives it the title
-   `<tag> (estable)` and notes with the changes since the previous stable one.
+### The Intel Mac package
 
-Apart from the Intel Mac package it builds and signs nothing: the files, signatures and manifests are the same ones
-that were tried. A tester with an Intel Mac on "Testing" gets new versions from the full builds and the stable ones. An
-urgent fix follows the same path: a pull request to `main`, its test release, and promoting it.
+The merges do not build it, so an Intel Mac stays on the newest release that has one. *Actions → Intel Mac → Run
+workflow* (`.github/workflows/intel-mac.yml`) adds it to the newest release, or to the one of the tag given: it builds
+it from the release's commit and joins it the way the other Macs join (`join_release.sh`), in about 15–25 min. Nothing
+already published is built or signed again. The launcher's universal macOS bundle already serves Intel Macs.
 
 ### CI caches
 

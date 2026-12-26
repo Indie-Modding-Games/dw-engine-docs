@@ -305,7 +305,7 @@ save, not a build target, a launcher setting or an install-time choice
   rulesets are additional data, not a second copy of the base pack. A mod ships its `modes/<id>/mode.yaml` and its
   rulesets in its own pack.
 - **Install and update:** the [launcher](../modules/apps/launcher.md#publishing-a-release) publishes one artifact for
-  every merge into `main` (Testing) and promotes the tested one to Stable. Both variants are updated together; they
+  every merge into `main` for every player. Both variants are updated together; they
   have no independent version numbers. Pack `version` and `dependencies`, together with `dwx validate`, keep a mod's
   ruleset and the manifest that uses it in step.
 - **Visual identity:** the new-game list names and describes each variant, the slot list shows the variant from the

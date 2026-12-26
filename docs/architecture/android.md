@@ -212,8 +212,7 @@ Every release (`release.yml`, [Publishing a release](../modules/apps/launcher.md
 phone's packs (`android-aarch64` in `game-manifest.json`); the game bundle is published by dw-android's releases.
 The APKs come from dw-launcher's release `v<launcher version>`: plan either reuses the previous release's signed APKs
 or fetches them, and only the publish job holds the keystore: it signs fetched APKs again with the release key
-(`sign_apks.sh`, `apksigner`) and then signs them for the release like the other files. Promoting a release to
-stable keeps them. They stay debug builds (Gradle's
+(`sign_apks.sh`, `apksigner`) and then signs them for the release like the other files. They stay debug builds (Gradle's
 `debug` type, debuggable) with another signature: the `release` type turns on R8, which would need keep rules for the
 Java that SDL and the game call through JNI and a test on a phone.
 

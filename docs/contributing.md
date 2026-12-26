@@ -12,7 +12,7 @@
   merge is always a *squash*: one commit per pull request, with the pull request title as the message (write it like
   a commit). The branch is deleted automatically on merge.
 - **A pull request is a batch.** Each pull request groups several functions and fixes that are already tested, not one
-  per small fix: every merge publishes a test release, so one pull request is one release. Inside the branch there can
+  per small fix: every merge publishes a release that reaches every player, so one pull request is one release. Inside the branch there can
   be as many commits as needed; the pull request description lists what it brings.
 - **Checks** (`.github/workflows/ci.yml`). `main` requires a single check, `checks`, which passes when every job
   below passed or had nothing to do, and pull requests go in through GitHub's **merge queue**: it squashes the pull
@@ -42,9 +42,9 @@
   running them, so the packs' data never starts it. The format and lint still look at the whole pull request, and
   `full-ci` repeats everything.
   The Intel Mac game is never built for a pull request or in the merge queue: only in the full builds (by hand and
-  every Monday) and when a prerelease is promoted to stable
+  every Monday) and with the **Intel Mac** workflow, by hand
   ([Publishing a release](modules/apps/launcher.md#publishing-a-release)). The launcher still updates on Intel Macs from
-  every prerelease (the macOS bundle is universal) and keeps the newest game that has an Intel package.
+  every release (the macOS bundle is universal) and keeps the newest game that has an Intel package.
 - **Test parts.** `linux` builds once and `linux-test` runs the tests on six machines at once.
   `packages/tooling/ci/test_shards.py` deals the tests into the parts by the seconds each took on a runner
   (`packages/tooling/ci/test_timings.json`), longest first, and checks that every test runs exactly once. A long test
@@ -58,9 +58,9 @@
   acquired (the annotation "The job was not acquired by Runner", common on macOS), `rerun.yml` waits five minutes and
   re-runs its failed jobs, up to two times (`packages/tooling/ci/rerun_unstarted.py`). A publish that failed only
   because such a job left a computer missing counts as part of it; any other failure is never re-run.
-- **Releases:** every merge into `main` publishes a test release on its own (the launcher's "Testing" channel); one that
-  has already been tested is promoted to stable by hand, with the same files. An urgent fix follows the same path.
-  Details in [Publishing a release](modules/apps/launcher.md#publishing-a-release).
+- **Releases:** every merge into `main` publishes a release on its own and every player gets it: there is no trial
+  channel. A bad one is withdrawn by hand and the fix goes out the same way. Details in
+  [Publishing a release](modules/apps/launcher.md#publishing-a-release).
 - **Commits:** [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), `type(scope): what changes` (see
   [commit conventions](conventions/commits.md)).
 

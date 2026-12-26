@@ -33,7 +33,7 @@ features:
     details: Concrete tasks, from the self-test routes and the training check to translation.
     link: /guides/vertical-slice
   - title: Releases and beta
-    details: A test version for every merge that changes code, the stable one promoted by hand, and the launcher with its two channels.
+    details: A release for every merge that changes code, and the launcher that brings it to every player.
     link: /modules/apps/launcher#publishing-a-release
 ---
 
@@ -52,7 +52,7 @@ To get started: [Run the game](getting-started/play.md) · [Extensions and files
 | Programming | [Set up the environment](getting-started/setup.md) · [Repository structure](architecture/repository-layout.md) · [Dependency rules](architecture/dependency-rules.md) · [Modules](modules/index.md) · [Original formats and `dwx`](architecture/formats.md) · [Packs and the virtual file system](architecture/vfs.md) · [High definition](architecture/high-definition.md) · [World space](architecture/world-space.md) · [Compatibility with the team's tools](architecture/external-tools.md) · [JSON Schema](architecture/json-schema.md) · [Code conventions](conventions/code.md) · [Render](architecture/render.md) · [Models and animation](architecture/models.md) · [Rulesets](architecture/rulesets.md) · [Game variants](architecture/game-variants.md) · [Saved games](architecture/save.md) · [Controls](architecture/controls.md) |
 | Art and audio | [Asset pipeline](architecture/assets-pipeline.md) · [Audio in the engine](architecture/audio.md) · [High definition](architecture/high-definition.md) · [Team tools](architecture/external-tools.md) · [Packs](architecture/vfs.md) · [Legal policy for assets](legal/assets.md) |
 | Design and script | [Design cycle](conventions/design-cycle.md) · [Training minigames proposal](architecture/training-minigames.md) · [Reference sheets](reference/index.md) ([care](reference/care.md), [evolution](reference/evolution.md), [battle](reference/battle.md)) · [Overview](architecture/overview.md) · [Asset pipeline](architecture/assets-pipeline.md) |
-| Testing the beta and publishing | [Launcher](modules/apps/launcher.md) ([channels](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/docs/launcher.md#update-channel), [publishing a version](modules/apps/launcher.md#publishing-a-release)) · [Beta gateway](modules/services/beta-gateway.md) · [Beta for Linux](guides/beta-linux.md) · [Beta for Windows and macOS](guides/beta-windows-macos.md) · [Custom images](guides/custom-images.md) |
+| Testing the beta and publishing | [Launcher](modules/apps/launcher.md) ([the channel](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/docs/launcher.md#one-channel), [publishing a version](modules/apps/launcher.md#publishing-a-release)) · [Beta gateway](modules/services/beta-gateway.md) · [Beta for Linux](guides/beta-linux.md) · [Beta for Windows and macOS](guides/beta-windows-macos.md) · [Custom images](guides/custom-images.md) |
 | Anyone who wants to propose a big change | [How ADRs work](adr/index.md) |
 
 ## How it is organized

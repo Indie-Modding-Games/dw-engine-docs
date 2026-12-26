@@ -26,13 +26,12 @@ This document is the summary with the status of the day. The designs that are ag
 - **Port coverage:** 1391 of the 1456 original functions that have to be ported are ported and 5 are half done.
   The 60 that are missing belong to versus and the title demo, of phase 5 ([coverage](reference/port-coverage.md)).
 - **Phase 5 started.** Online versus and in the Arena, the game modes and the mod hooks are already in `main`.
-- **Preview through the launcher.** Every merge into `main` that changes code publishes a test version
-  ([how versions are numbered](modules/apps/launcher.md#the-versions), "Testing" channel of the launcher, with the beta key going through the
-  [gateway](modules/services/beta-gateway.md)). The first stable release, `v0.1.0-beta.1082`, was promoted on 2026-11-17 ("Stable" channel). Packages for Linux,
+- **Preview through the launcher.** Every merge into `main` that changes code publishes a version
+  ([how versions are numbered](modules/apps/launcher.md#the-versions), which the launcher brings to every player, with the beta key going through the
+  [gateway](modules/services/beta-gateway.md)). The first stable release, `v0.1.0-beta.1082`, came out on 2026-11-17. Packages for Linux,
   Windows and macOS ([launcher](modules/apps/launcher.md), [beta for Linux](guides/beta-linux.md),
   [beta for Windows and macOS](guides/beta-windows-macos.md)). The first round of testers started on 2026-11-06.
-- **Next:** phase 5. Fixes to the original game keep going out as test versions and are promoted to stable
-  when they are ready ([gaps the player will notice](reference/port-coverage.md#gaps-the-player-will-notice)).
+- **Next:** phase 5. Fixes to the original game keep going out with each version ([gaps the player will notice](reference/port-coverage.md#gaps-the-player-will-notice)).
 
 ## Phase 0 — Base
 

@@ -318,7 +318,7 @@ cada partida, no un objetivo de compilación, un ajuste del launcher ni una elec
   rulesets extra del Modo Folder son datos adicionales, no una segunda copia del pack base. Un mod lleva su
   `modes/<id>/mode.yaml` y sus rulesets en su propio pack.
 - **Instalación y actualización:** el [launcher](../modules/apps/launcher.md#publicar-una-versión) publica un artefacto
-  por cada fusión en `main` (Testing) y promueve el probado a Stable. Ambas variantes se actualizan juntas y no tienen
+  por cada fusión en `main` para todos los jugadores. Ambas variantes se actualizan juntas y no tienen
   números de versión independientes. La `version` y las `dependencies` del pack, junto con `dwx validate`, mantienen
   coordinados el ruleset de un mod y el manifiesto que lo usa.
 - **Identidad visual:** la lista de partida nueva nombra y describe cada variante, la lista de ranuras muestra la
