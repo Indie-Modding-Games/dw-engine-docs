@@ -42,11 +42,11 @@ async function get(url, headers = {}) {
   }
 }
 
-// One commit for every page, so a merge in the middle of the run cannot mix two versions.
-function commitOf(ref) {
+// GitHub's API, not raw.githubusercontent.com: that one turns the Actions runners away with a 503 for minutes at a time.
+function api(path, accept) {
   const token = process.env.GITHUB_TOKEN;
-  return get(`https://api.github.com/repos/${source.repository}/commits/${ref}`, {
-    accept: "application/vnd.github.sha",
+  return get(`https://api.github.com/repos/${source.repository}/${path}`, {
+    accept,
     ...(token ? { authorization: `Bearer ${token}` } : {}),
   });
 }
@@ -55,9 +55,10 @@ async function pageReader() {
   if (options.engine) {
     return { commit: "local", read: (page) => readFile(join(options.engine, source.folder, page), "utf8") };
   }
-  const commit = (await commitOf(options.ref)).trim();
-  const root = `https://raw.githubusercontent.com/${source.repository}/${commit}/${source.folder}`;
-  return { commit, read: (page) => get(`${root}/${page}`) };
+  // One commit for every page, so a merge in the middle of the run cannot mix two versions.
+  const commit = (await api(`commits/${options.ref}`, "application/vnd.github.sha")).trim();
+  const root = `contents/${source.folder}`;
+  return { commit, read: (page) => api(`${root}/${page}?ref=${commit}`, "application/vnd.github.raw+json") };
 }
 
 async function publishedHash(url) {
