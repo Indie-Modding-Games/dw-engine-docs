@@ -15,6 +15,7 @@ Las tiendas de cartas por sobres (`dwe::game::card_market`, capa `game`): qué t
 | `shelf` | cuántos sobres tiene una tienda como mucho (`size`), de todos los tipos juntos, y cuántos más llegan cada día del juego (`per_day`). Sin ella las tiendas nunca se quedan sin sobres |
 | `spares` | las copias que usa un mazo (`keep`) y lo que da cada una de más, en bits o puntos |
 | `exchange` | los puntos que cuesta una carta elegida. Un conjunto con `exchange: false` no da ninguna |
+| `collectors` | los personajes de la historia que también aceptan cartas de duelo, por el número de su guion (`id`): las cartas que piden (`takes`), los `bits` o la carta (`card`) que dan y los días (`days`) que tardan en aceptar más. Sin `bits` ni `card` el premio lo da el guion; sin `days` nunca esperan |
 | `history` | cuántos de los últimos sobres recuerda una partida |
 | `album` | los pasos de la colección: un `set`, o un número (`count`) de cartas distintas, y el premio |
 
@@ -44,6 +45,22 @@ El original da tres cartas por 500 bits, cada una tirada por su cuenta, así que
 ## El canje
 
 Una tienda con `exchange` no tiene expositor: se abre en las cartas que faltan de la colección y da la que se mira de cerca por los puntos de las copias que sobran (`MarketCounter::exchange`). Es la tienda de puntos de mérito: su encargado pregunta si se quieren puntos de mérito o cartas de duelo (`story/patches/card_market_135.lua`). Es el único sitio para las cartas del conjunto `story`, que no salen en ningún sobre.
+
+## Los coleccionistas
+
+Tres personajes de la historia piden cartas del original: los guiones 121 (bits), 138 (un objeto) y 159 (otra carta). Mientras las tiendas venden sobres también aceptan cartas de duelo (`story/patches/card_market_121.lua`, `_138.lua`, `_159.lua`), y si se llevan de las dos clases preguntan cuál. Las cartas de siempre funcionan igual, y con la opción apagada, o sin el pack de cartas, sus guiones son los del original.
+
+`session::MarketCollectors` dice qué se puede entregar (`CollectorOffer`, rutina 268) y hace el cambio (rutina 269); la variable de operando lleva el coleccionista y luego la respuesta. Solo toma copias de sobra: nunca la última, ni una del mazo que más copias tiene de esa carta, esté en uso o no. Si el jugador necesita las que tiene, el coleccionista lo dice.
+
+| Coleccionista | Pide | Da | Espera |
+|---|---|---|---|
+| 121 | 18 | 1500 bits | un día |
+| 138 | 166, 167 y 115 | el objeto del guion | una semana |
+| 159 | 154, porque el conjunto no tiene carta del que pide | 150, de la misma rareza | ninguna |
+
+Las esperas están porque los cambios dejan ganancia. Con las copias de unos 1,2 sobres salen los 25 puntos que cuesta la carta 18, unos 370 bits, y 121 paga 1500; las tres de 138 cuestan unos 610 y su objeto se vende por unos 5000. El cambio de 159 no gana nada.
+
+En las líneas de los coleccionistas `{collector_takes:<id>}` y `{collector_gives:<id>}` son los nombres de las cartas de las reglas (`CollectorText`), tal como los muestra la carta en el idioma del jugador. En cooperativo un invitado entrega sus propias cartas y espera sus propios días.
 
 ## Los estantes
 
@@ -77,6 +94,7 @@ La sección `card_market`. Las copias están en `card_duel`. Una partida anterio
 | `free_packs` | `pack` y `count` de los sobres ganados sin abrir |
 | `duel_packs` | `pack` y `count` de los sobres ya dados por duelos ganados; una partida sin la clave no ha recibido ninguno |
 | `shelves` | `[tienda, sobres]` que quedan en las tiendas que no están llenas; una partida sin ella las tiene todas llenas |
+| `collectors` | `[coleccionista, días]` que faltan para que un coleccionista acepte más cartas; no está si ninguno espera |
 | `points` | por copias entregadas |
 | `steps` | los pasos ya dados |
 | `shiny_choices` | las rarezas de las cartas brillantes por elegir |
