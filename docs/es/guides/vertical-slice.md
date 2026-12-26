@@ -55,7 +55,8 @@ El juego empieza donde dice `field/warps` del paquete `game` (`start`: `twna01`,
 
 Las vistas de desarrollo siguen disponibles: `--test-scene`, `--map <id>`, `--model-viewer`, `--ui-demo`,
 `--check-content <carpeta>` y `--dump-signs <mapa>[,<mapa>...] --shots <carpeta>` (las imágenes de un mapa con rejilla
-para escribir los [carteles](signs.md)).
+para escribir los [carteles](signs.md)). El test `game.test-scene` arranca la primera, sin pantalla y con el driver
+Vulkan por software, hasta que ha dibujado un fotograma.
 
 ### Controles
 

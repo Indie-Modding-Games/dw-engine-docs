@@ -65,6 +65,9 @@ cambia nada. Si ninguna funciona, el juego sale con el código 114, que el lanza
 arranca aquí» ([lanzador](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/docs/es/launcher.md#requisitos-del-equipo)). `--check-system` sigue la misma cadena e imprime
 `floor=1.2` cuando solo pasó el mínimo compatible.
 
+Los dos eligen la GPU con `selectRendererGpu`, que da por ausente una función de la que el driver no dice nada: el
+emulador de Android 13 no conoce las funciones de Vulkan 1.3 y no responde por ellas, aunque declara Vulkan 1.3.
+
 `chooseVulkanPath` y `nextVulkanAttempt` son funciones puras (versiones y bits de características de entrada, ruta de
 salida) con sus tests en `tests/vulkan_path_test.cpp`. `Device::vulkanPath` dice cuál corre, y el informe gráfico la añade a la línea del
 controlador. `NativeHandles::apiVersion` y VMA reciben la versión de la ruta.
@@ -73,8 +76,9 @@ controlador. `NativeHandles::apiVersion` y VMA reciben la versión de la ruta.
 
 **Informe gráfico** (`gpu_report.hpp`). Un registro de todo el proceso con la GPU, su driver, la actividad en curso y
 las últimas 12 llamadas a Vulkan (`gpuCheck`). Una llamada que falla lo escribe en el log, y los manejadores de cierre
-del juego lo imprimen en stderr cuando el juego muere por una excepción no atrapada o una señal fatal. Dos rastros
-opcionales se activan cuando la GPU los tiene, casi sin coste, y el log dice cuáles (`gpu report: device fault details
+del juego lo imprimen en stderr cuando el juego muere por una excepción no atrapada o una señal fatal. Después pasan la
+señal, entera, al manejador que había antes, así que el volcado de Android sigue diciendo la dirección del fallo. Dos
+rastros opcionales se activan cuando la GPU los tiene, casi sin coste, y el log dice cuáles (`gpu report: device fault details
 on, GPU markers off`):
 
 - `VK_EXT_device_fault`: cuando se pierde el dispositivo, se añaden al informe la descripción del driver, los rangos de

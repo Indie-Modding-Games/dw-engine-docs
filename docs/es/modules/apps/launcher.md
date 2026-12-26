@@ -56,7 +56,7 @@ La versión del juego es **Major.Minor.Patch.Commit**: `1.2.3.1450` es Major 1, 
   archivos, firmas y manifiestos. Por eso un jugador del canal «Pruebas» no vuelve a descargar nada cuando esa versión
   pasa a estable, y uno del canal «Estable» recibe exactamente lo que se probó.
 - El lanzador tiene su propia versión, que se fija en dw-launcher. dw-engine distribuye la que nombra
-  `packages/tooling/package/launcher-version` (hoy `0.1.28`). Un lanzador instalado solo se actualiza a una versión
+  `packages/tooling/package/launcher-version`. Un lanzador instalado solo se actualiza a una versión
   **mayor** que la suya, así que una versión cuyo lanzador no cambió no trae actualización del lanzador.
 
 ### Versión de prueba: cada fusión en `main`

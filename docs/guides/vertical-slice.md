@@ -55,7 +55,8 @@ The game starts where `field/warps` in the `game` pack says (`start`: `twna01`, 
 
 The development views are still available: `--test-scene`, `--map <id>`, `--model-viewer`, `--ui-demo`,
 `--check-content <folder>` and `--dump-signs <map>[,<map>...] --shots <folder>` (the images of a map with a grid for
-writing the [signs](signs.md)).
+writing the [signs](signs.md)). The test `game.test-scene` starts the first one, without a display and on the software
+Vulkan driver, until it has drawn a frame.
 
 ### Controls
 

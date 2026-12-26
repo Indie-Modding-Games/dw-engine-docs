@@ -52,7 +52,7 @@ The game's version is **Major.Minor.Patch.Commit**: `1.2.3.1450` is Major 1, Min
   files, signatures and manifests. That is why a player on the "Testing" channel does not download anything again when
   that version becomes stable, and one on the "Stable" channel receives exactly what was tried.
 - The launcher has its own version, set in dw-launcher. dw-engine ships the one named in
-  `packages/tooling/package/launcher-version` (today `0.1.28`). An installed launcher only updates to a version
+  `packages/tooling/package/launcher-version`. An installed launcher only updates to a version
   **greater** than its own, so a release whose launcher version did not change brings no launcher update.
 
 ### Test release: every merge into `main`

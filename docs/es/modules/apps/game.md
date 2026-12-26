@@ -2744,7 +2744,7 @@ en inglés, pestaña Juego de las opciones del menú de pausa y del título, gua
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
 | Espera antes del combate | `battle_setup.c: BTL_handleBattleIntro`: 20 fotogramas de marcas de enfado y luego el rótulo, que dura 200 fotogramas o dos más desde que el domador llega a su sitio, a 20 por segundo (medido, ver [battle](../game/battle.md)): de 1,1 a 11 segundos sin poder dar órdenes | Igual sin la opción | — | Igual |
-| Con la opción | — | En un combate del campo (no en las copas, que guardan su apertura) la apertura se salta el mismo fotograma en que empezaría (`BattleScreen::skipIntro`): la tira de órdenes se abre, el domador se queda donde estaba en su postura de combate con su camino guardado intacto (una huida corre por él como siempre), suena el estallido y el combate empieza. El combate en sí es el del original | en vivo | Mejora (opción) |
+| Con la opción | — | En un combate del campo (no en las copas, que guardan su apertura) la apertura se salta el mismo fotograma en que empezaría (`BattleScreen::skipIntro`): la tira de órdenes se abre, el domador se queda donde estaba en su postura de combate con su camino guardado intacto (una huida corre por él como siempre), suena el estallido y el combate empieza. El combate en sí es el del original | en vivo, `BattleOpeningTests` (el HUD se ve tras el salto) | Mejora (opción) |
 
 ## Dificultad
 

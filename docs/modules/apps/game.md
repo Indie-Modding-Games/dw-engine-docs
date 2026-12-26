@@ -2702,7 +2702,7 @@ in the Game tab of the pause menu's options and the title's, saved in the user's
 | What | Original | dwe | Test | Status |
 |---|---|---|---|---|
 | Wait before battle | `battle_setup.c: BTL_handleBattleIntro`: 20 frames of anger marks and then the banner, which lasts 200 frames or two more from when the tamer reaches their place, at 20 per second (measured, see [battle](../game/battle.md)): from 1.1 to 11 seconds with no way to give orders | Same without the option | — | Same |
-| With the option | — | In a field battle (not in cups, which keep their opening) the opening is skipped on the same frame it would start (`BattleScreen::skipIntro`): the command strip opens, the tamer stays where they were in their battle stance with their saved path intact (a flee runs along it as always), the burst sounds and the battle starts. The battle itself is the original's | live | Improvement (option) |
+| With the option | — | In a field battle (not in cups, which keep their opening) the opening is skipped on the same frame it would start (`BattleScreen::skipIntro`): the command strip opens, the tamer stays where they were in their battle stance with their saved path intact (a flee runs along it as always), the burst sounds and the battle starts. The battle itself is the original's | live, `BattleOpeningTests` (the HUD shows after the skip) | Improvement (option) |
 
 ## Difficulty
 
