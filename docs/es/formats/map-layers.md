@@ -258,5 +258,15 @@ algo está delante. La velocidad tiene que bajar a nada en las orillas, para que
 No es para el agua, que es `water` con `flow`: esa tiene sus olas, su luz y sus orillas. Un mapa puede tener las dos, pero
 nunca en el mismo sitio. Con la vida del mapa apagada se queda quieta, como está pintada.
 
+## Pétalos y hojas
+
+```yaml
+falling: 0
+```
+
+En primavera caen pétalos y en otoño hojas, en todos los mapas de una zona de clima con estaciones. `falling` es cuántos
+caen en este mapa, de 0, ninguno, a 1, que es lo que vale si no está: en un cañón o una fábrica no hay árboles de donde
+salgan. Los colores de la estación y el tiempo se quedan igual.
+
 Esquema: `packages/content/schemas/map_layers.schema.json`. Lector: `parseMapLayers` y `loadMapLayers` en
 `packages/engine/assets`.

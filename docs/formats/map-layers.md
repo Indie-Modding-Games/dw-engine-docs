@@ -247,5 +247,15 @@ a second. The parts of it that are hot get brighter and duller on their way.
 It is not for water, which is `water` with a `flow`: that has waves, light and shores of its own. A map may have both, but
 never in the same place. With the map's life turned off it stands still, as painted.
 
+## Petals and leaves
+
+```yaml
+falling: 0
+```
+
+In spring petals fall and in autumn leaves, on every map of a climate area with seasons. `falling` is how much of them this
+map takes, from 0 for none to 1, which it is when it is not there: a canyon or a factory has no trees for them to come
+from. The colours of the season and the weather stay as they are.
+
 Schema: `packages/content/schemas/map_layers.schema.json`. Reader: `parseMapLayers` and `loadMapLayers` in
 `packages/engine/assets`.
