@@ -37,6 +37,11 @@
   porción de las pruebas `ui` (`packages.py ui-tests`). Los pull requests y la cola de fusión compilan en lotes unity
   (`DWE_UNITY`), la noche cada fuente por separado; ninguna ejecución guarda caché del compilador, porque con las
   cabeceras precompiladas ccache no guarda nada.
+  Una subida nueva repite solo lo que puede afectar: las pruebas, `windows` y `perf` comparan cada uno los archivos con
+  los de su última pasada en verde en el mismo pull request (`packages/tooling/ci/since_green.py`, artefactos
+  `ci-green-<job>-<pull request>`), así que un cambio en un texto o un documento no vuelve a compilar Windows. `windows`
+  compila las pruebas sin correrlas, así que los datos de los packs nunca lo arrancan. El formato y el lint siguen
+  mirando todo el pull request, y `full-ci` lo repite todo.
   El juego para Mac Intel nunca se compila para un pull request ni en la cola de fusión: solo en las compilaciones
   completas (a mano y cada lunes) y cuando una prerelease se promueve a estable
   ([Publicar una versión](modules/apps/launcher.md#publicar-una-versión)). El launcher igual se actualiza en los Mac

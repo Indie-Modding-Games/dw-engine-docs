@@ -36,6 +36,11 @@
   cannot alter what a screen shows runs only the first slice of the `ui` tests (`packages.py ui-tests`). Pull requests
   and the merge queue compile in unity batches (`DWE_UNITY`), the night each source on its own; no run keeps a compiler
   cache, since ccache caches nothing with the precompiled headers.
+  A new push repeats only what it can affect: the tests, `windows` and `perf` each compare the files with the ones they
+  last passed with in the same pull request (`packages/tooling/ci/since_green.py`, artifacts `ci-green-<job>-<pull
+  request>`), so a change to a text or a document does not compile Windows again. `windows` compiles the tests without
+  running them, so the packs' data never starts it. The format and lint still look at the whole pull request, and
+  `full-ci` repeats everything.
   The Intel Mac game is never built for a pull request or in the merge queue: only in the full builds (by hand and
   every Monday) and when a prerelease is promoted to stable
   ([Publishing a release](modules/apps/launcher.md#publishing-a-release)). The launcher still updates on Intel Macs from
