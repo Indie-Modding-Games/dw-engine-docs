@@ -1,7 +1,7 @@
 name: Site
 
 # Builds the site and checks its links on every pull request, and publishes it to
-# https://indie-modding-games.github.io/dw-engine-docs/ on every push to main.
+# https://docs.project-folder.com/ on every push to main.
 #
 # Some pages are written by dw-engine's tests and generators (tools/engine-pages.json). Every build reads them from
 # dw-engine's main, and the scheduled run publishes again only when one of them changed since the last time.
@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  DOCS_BASE: /dw-engine-docs/
+  DOCS_URL: https://docs.project-folder.com/
 
 jobs:
   build:
@@ -42,7 +42,7 @@ jobs:
         id: engine
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: node tools/engine-pages.mjs --published "https://indie-modding-games.github.io${DOCS_BASE}engine-pages.json"
+        run: node tools/engine-pages.mjs --published "${DOCS_URL}engine-pages.json"
 
       - name: Decide whether there is something to publish
         id: publish

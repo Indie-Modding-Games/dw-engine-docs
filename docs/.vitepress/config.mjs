@@ -8,7 +8,7 @@ const docsUrl = "https://github.com/Indie-Modding-Games/dw-engine-docs";
 // The pages dw-engine writes (tools/engine-pages.mjs brings them): they are edited there.
 const enginePages = JSON.parse(readFileSync(join(docsRoot, "..", "tools", "engine-pages.json"), "utf8"));
 const indexPage = "index.md";
-// The path the site is served under: "/" locally; the workflow sets the repository's.
+// The path the site is served under: "/", at its own address (docs.project-folder.com) and locally.
 const sitePath = process.env.DOCS_BASE || "/";
 
 // The site in two languages: English at the root, Spanish under es/ (the same file names in both).
