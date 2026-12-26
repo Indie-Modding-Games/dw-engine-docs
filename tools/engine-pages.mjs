@@ -8,12 +8,14 @@
 import { createHash } from "node:crypto";
 import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
 const toolsFolder = dirname(fileURLToPath(import.meta.url));
 const docsFolder = join(toolsFolder, "..", "docs");
 const requestTimeout = 30_000;
+const attempts = 5;
 
 const { values: options } = parseArgs({
   options: {
@@ -25,11 +27,19 @@ const { values: options } = parseArgs({
 const source = JSON.parse(await readFile(join(toolsFolder, "engine-pages.json"), "utf8"));
 
 async function get(url, headers = {}) {
-  const answer = await fetch(url, { headers, signal: AbortSignal.timeout(requestTimeout) });
-  if (!answer.ok) {
-    throw new Error(`${url} answered ${answer.status}`);
+  for (let attempt = 1; ; attempt++) {
+    const answer = await fetch(url, { headers, signal: AbortSignal.timeout(requestTimeout) }).catch((error) => error);
+    if (answer.ok) {
+      return answer.text();
+    }
+    const problem = answer.status ? `answered ${answer.status}` : answer.message;
+    const passing = !answer.status || answer.status === 429 || answer.status >= 500;
+    if (!passing || attempt === attempts) {
+      throw new Error(`${url} ${problem}`);
+    }
+    console.log(`${url} ${problem}, trying again`);
+    await wait(attempt * 2_000);
   }
-  return answer.text();
 }
 
 // One commit for every page, so a merge in the middle of the run cannot mix two versions.
