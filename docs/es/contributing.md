@@ -79,7 +79,9 @@
 - sube la versión cuando lo que trae lo pide ([Las versiones](modules/apps/launcher.md#las-versiones));
 - trae tests del comportamiento que cambia;
 - **actualiza la documentación** si cambia la arquitectura, una API, un formato o una regla: un segundo pull request en
-  [dw-engine-docs](https://github.com/Indie-Modding-Games/dw-engine-docs), enlazado desde este y fusionado justo después;
+  [dw-engine-docs](https://github.com/Indie-Modding-Games/dw-engine-docs), enlazado desde este y fusionado justo después.
+  Las tablas de la [API de Lua](modding/lua-api.md) y la [API de interfaz](modding/ui-api.md) siguen al motor solas, pero un
+  evento nuevo de Lua necesita su fila escrita allí; sin ella el sitio deja de publicarse;
 - trae un ADR si toma una decisión de arquitectura (ver [cómo funcionan los ADR](adr/index.md));
 - no añade ningún asset original ([política legal](legal/assets.md)).
 

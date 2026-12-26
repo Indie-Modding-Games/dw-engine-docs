@@ -13,8 +13,7 @@ dw-engine/
 ├─ apps/                    what runs (modules/apps/)
 │  ├─ game/                 dwe-game, the game executable
 │  ├─ dwx/                  extract · validate · cook · pack · export-images · evolution-guide · upscale
-│  ├─ sim/                  dwe-sim: balance simulations without graphics
-│  └─ docs/                 the few pages the engine's tests and generators write, and features.yaml
+│  └─ sim/                  dwe-sim: balance simulations without graphics
 ├─ packages/                our own libraries and data, grouped by layer
 │  ├─ engine/               engine modules (modules/engine/)
 │  │  ├─ core/              Result, log, YAML, JSON Schema, math

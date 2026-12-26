@@ -13,8 +13,7 @@ dw-engine/
 ├─ apps/                    lo que se ejecuta (modules/apps/)
 │  ├─ game/                 dwe-game, el ejecutable del juego
 │  ├─ dwx/                  extract · validate · cook · pack · export-images · evolution-guide · upscale
-│  ├─ sim/                  dwe-sim: simulaciones de balance sin gráficos
-│  └─ docs/                 las pocas páginas que escriben los tests y generadores del motor, y features.yaml
+│  └─ sim/                  dwe-sim: simulaciones de balance sin gráficos
 ├─ packages/                librerías, agrupadas por capa
 │  ├─ engine/               módulos del motor (modules/engine/)
 │  │  ├─ core/              Result, log, YAML, JSON Schema, matemáticas

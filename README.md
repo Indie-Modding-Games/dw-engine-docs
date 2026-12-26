@@ -21,11 +21,20 @@ site.
 Change both languages at once. If the change goes with code in dw-engine, link the two pull requests and merge this one
 right after the other.
 
-## Pages that come from the engine
+## Tables that come from the engine
 
-The Lua API, the interface API, the port coverage and the extra species animations are written by dw-engine's own tests
-and generators, so they are edited there. `tools/engine-pages.json` lists them; the site picks up their changes within the
-hour.
+The reference tables of the Lua API and the interface API are made from two lists that dw-engine keeps next to its code
+and checks with its own tests. `tools/engine-lists.mjs` reads them from dw-engine's `main` on every build, so nobody
+copies them here, and a change there is on the site within the hour. The text around the tables is ordinary text of this
+repository.
+
+- A new event of the Lua API needs a row in `docs/modding/lua-api.md` and in the Spanish page: without it the build stops
+  and names the event, and the site stays as it was.
+- The Spanish texts of the interface API are in `tools/lists/ui-api.es.json`. What has none yet is shown in English.
+- `npm run engine -- --engine ../dw-engine` reads a checkout of yours, to see a change before it is merged.
+
+The port coverage and the extra species animations are written by scripts of dw-engine that take this repository's folder:
+`python3 packages/tooling/port_coverage.py --docs ../dw-engine-docs/docs`. Run them and commit the result here.
 
 ## License
 

@@ -5,8 +5,6 @@ import { fileURLToPath } from "node:url";
 const docsRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const engineUrl = "https://github.com/Indie-Modding-Games/dw-engine";
 const docsUrl = "https://github.com/Indie-Modding-Games/dw-engine-docs";
-// The pages dw-engine writes (tools/engine-pages.mjs brings them): they are edited there.
-const enginePages = JSON.parse(readFileSync(join(docsRoot, "..", "tools", "engine-pages.json"), "utf8"));
 const indexPage = "index.md";
 // The path the site is served under: "/", at its own address (docs.project-folder.com) and locally.
 const sitePath = process.env.DOCS_BASE || "/";
@@ -239,10 +237,7 @@ export default {
   cacheDir: "../build/cache",
   cleanUrls: true,
   transformPageData(page) {
-    const file = page.relativePath;
-    page.editUrl = enginePages.pages.includes(file)
-      ? `${engineUrl}/edit/main/${enginePages.folder}/${file}`
-      : `${docsUrl}/edit/main/docs/${file}`;
+    page.editUrl = `${docsUrl}/edit/main/docs/${page.relativePath}`;
   },
   // Mermaid is one large chunk, loaded only by the pages with a diagram.
   vite: { build: { chunkSizeWarningLimit: 4096 } },

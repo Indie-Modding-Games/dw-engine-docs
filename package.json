@@ -7,10 +7,11 @@
     "node": "24.22.1"
   },
   "scripts": {
-    "engine": "node tools/engine-pages.mjs",
+    "engine": "node tools/engine-lists.mjs",
     "dev": "npm run engine && vitepress dev docs",
     "build": "vitepress build docs",
-    "links": "node tools/check-links.mjs"
+    "links": "node tools/check-links.mjs",
+    "test": "node --test 'tools/**/*.test.mjs'"
   },
   "dependencies": {
     "mermaid": "12.2.0",

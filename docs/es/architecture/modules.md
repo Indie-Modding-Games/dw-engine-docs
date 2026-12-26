@@ -69,8 +69,7 @@ moverse.
 
 ## Carpetas {#folders}
 
-La raíz del repositorio tiene tres carpetas (D15): `apps/` para todo lo que se ejecuta o se despliega (más `apps/docs`, las
-páginas que el motor escribe para este sitio), `packages/` para las librerías y los datos (`packages/content` separa la librería C++ de
+La raíz del repositorio tiene tres carpetas (D15): `apps/` para todo lo que se ejecuta o se despliega, `packages/` para las librerías y los datos (`packages/content` separa la librería C++ de
 `src/` de sus datos, `packages/testing` guarda el soporte de los tests y `packages/tooling` el build y el CI) y
 `vendors/` para el código de terceros. Fuera de ellas en la raíz solo van archivos de configuración; cualquier otra
 cosa hace fallar el lint.
@@ -376,7 +375,7 @@ cuenta el límite «tests que pasan sin comprobar nada».
 
 ## Mapa de features {#feature-map}
 
-`apps/docs/features.yaml` lista cada feature a la que llega el jugador, el módulo dueño, cómo llegar a ella y los tests que
+`packages/tooling/ci/features.yaml` lista cada feature a la que llega el jugador, el módulo dueño, cómo llegar a ella y los tests que
 la prueban. Un pull request que agrega o cambia una feature actualiza su entrada y muestra la evidencia que nombra.
 
 ```yaml

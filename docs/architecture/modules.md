@@ -68,8 +68,7 @@ it as they move.
 
 ## Folders
 
-The repository's root has three folders (D15): `apps/` for everything that runs or deploys (plus `apps/docs`, the pages
-the engine writes for this site), `packages/` for the libraries and the data (`packages/content` keeps the C++ library in `src/` apart from
+The repository's root has three folders (D15): `apps/` for everything that runs or deploys, `packages/` for the libraries and the data (`packages/content` keeps the C++ library in `src/` apart from
 its data, `packages/testing` the test support and `packages/tooling` the build and the CI) and `vendors/` for
 third-party code. Besides them only configuration files sit at the root; anything else fails the lint.
 
@@ -363,7 +362,7 @@ anything" counts.
 
 ## Feature map
 
-`apps/docs/features.yaml` lists each feature the player reaches, the module that owns it, how to reach it and the tests that
+`packages/tooling/ci/features.yaml` lists each feature the player reaches, the module that owns it, how to reach it and the tests that
 prove it. A pull request that adds or changes a feature updates its entry and shows the evidence it names.
 
 ```yaml

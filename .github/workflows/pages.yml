@@ -3,8 +3,8 @@ name: Site
 # Builds the site and checks its links on every pull request, and publishes it to
 # https://docs.project-folder.com/ on every push to main.
 #
-# Some pages are written by dw-engine's tests and generators (tools/engine-pages.json). Every build reads them from
-# dw-engine's main, and the scheduled run publishes again only when one of them changed since the last time.
+# The tables of the Lua API and the interface API come from lists in dw-engine (tools/engine-lists.mjs). Every build
+# reads them from its main, and the scheduled run publishes again only when one of them changed since the last time.
 on:
   push:
     branches: [main]
@@ -38,11 +38,14 @@ jobs:
           node-version-file: package.json
           cache: npm
 
-      - name: Bring dw-engine's pages
+      - name: Read dw-engine's lists
         id: engine
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: node tools/engine-pages.mjs --published "${DOCS_URL}engine-pages.json"
+        run: node tools/engine-lists.mjs --published "${DOCS_URL}engine-lists.json"
+
+      - name: Test the tools
+        run: npm test
 
       - name: Decide whether there is something to publish
         id: publish

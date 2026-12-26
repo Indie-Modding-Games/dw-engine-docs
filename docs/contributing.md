@@ -76,7 +76,9 @@
 - it raises the version when what it brings asks for it ([The versions](modules/apps/launcher.md#the-versions));
 - it brings tests for the behavior it changes;
 - it **updates the documentation** if an architecture, an API, a format or a rule changes: a second pull request in
-  [dw-engine-docs](https://github.com/Indie-Modding-Games/dw-engine-docs), linked from this one and merged right after it;
+  [dw-engine-docs](https://github.com/Indie-Modding-Games/dw-engine-docs), linked from this one and merged right after it.
+  The tables of the [Lua API](modding/lua-api.md) and the [interface API](modding/ui-api.md) follow the engine by themselves,
+  but a new Lua event needs its row written there, or the site stops being published;
 - it brings an ADR if it makes an architecture decision (see [how ADRs work](adr/index.md));
 - it adds no original asset ([legal policy](legal/assets.md)).
 

@@ -1,13 +1,6 @@
 node_modules/
 /build/
 
-# Written by tools/engine-pages.mjs on every build; dw-engine owns them (tools/engine-pages.json)
-/docs/public/engine-pages.json
-/docs/modding/ui-api.md
-/docs/modding/lua-api.md
-/docs/reference/port-coverage.md
-/docs/modules/content/extra-species-animations.md
-/docs/es/modding/ui-api.md
-/docs/es/modding/lua-api.md
-/docs/es/reference/port-coverage.md
-/docs/es/modules/content/extra-species-animations.md
+# The tables tools/engine-lists.mjs writes on every build
+/docs/.vitepress/lists/
+/docs/public/engine-lists.json
