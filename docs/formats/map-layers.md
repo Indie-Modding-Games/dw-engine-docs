@@ -117,7 +117,8 @@ pieces at most; the `still` ones do not count.
 | `drift` | goes and comes back | pixels, `[x, y]` | |
 | `turn` | shows the frames of the sheet, side by side to the right | | `frames`, 2 to 64 |
 
-`speed` is times a second and `phase`, from 0 to 1, where in the move it starts.
+`speed` is times a second and `phase`, from 0 to 1, where in the move it starts. A `turn` of many or wide frames can have
+them in rows, with `columns`, how many go in one: some phones take no picture more than 4096 pixels wide.
 
 Three keys make a piece react. With `trigger` it moves only while that trigger of the story is set, and slows down to a
 stop when it is not: a valve in the map's `story.lua` sets the trigger, and the wheel turns and its lamps light up. With
@@ -144,6 +145,13 @@ water, make it a second piece, nearer. A map has 16 at most, and none is seen wi
 
 With `lava: true` it is lava: heavy and slow, it comes in heaves, is bright by itself at any hour and gets darker as it
 falls, and lights the ground where it lands.
+
+A `turn` whose frames are the directions something can look, clockwise, may carry `faces`, a name: a weathercock, a
+sign, a telescope. A [story patch](../modding/story.md#pieces-that-face-a-place) says how many degrees that name faces,
+counted from the first frame, and the piece turns to it the short way in about a second and a half, goes a little too
+far and comes back. It waits until it has been in view for a second, so that the player sees it turn. On another map
+with the same name, or later on the same one, it turns from where it was last seen. While there is nothing to face it
+goes round at its `speed`. It shows one direction at a time, never a mix of two, so it takes 32 frames to look smooth.
 
 ## Planes
 
