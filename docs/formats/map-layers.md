@@ -142,6 +142,9 @@ ring round `falls_to`. The rings and the splashes stay there. The water is drawn
 light of the hour, and is seen when the piece is; its `trigger` turns it on and off. To have something in front of the
 water, make it a second piece, nearer. A map has 16 at most, and none is seen with *Living maps* off.
 
+With `lava: true` it is lava: heavy and slow, it comes in heaves, is bright by itself at any hour and gets darker as it
+falls, and lights the ground where it lands.
+
 ## Planes
 
 `far` planes are behind the ground, from the farthest, and are seen where the day picture is transparent. `front` planes

@@ -148,6 +148,9 @@ delante de su pieza, con la luz de la hora, y se ve cuando se ve la pieza; su `t
 algo delante del agua, que sea otra pieza, más cercana. Un mapa tiene 16 como mucho, y ninguno se ve con *Mapas con vida*
 apagado.
 
+Con `lava: true` es lava: pesada y lenta, sale a empujones, brilla por sí misma a cualquier hora, se oscurece al caer y
+alumbra el suelo donde cae.
+
 ## Planos
 
 Los planos `far` van detrás del suelo, desde el más lejano, y se ven donde la imagen de día es transparente. Los `front`
