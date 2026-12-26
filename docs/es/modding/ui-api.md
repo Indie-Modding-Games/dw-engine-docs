@@ -137,6 +137,7 @@ puede moverse entre versiones del juego.
 
 | Versión | Cambios |
 |---|---|
+| 0.69.0 | Las especies que le faltan a otro jugador: en la sala en línea `online.current.species`, `online.current.start_anyway`, los campos `species`, `start_anyway` y `start_key` de `online.room()` y el aviso `species_gap`; en el versus el ajuste `versus.error_species` y el campo `species` de `versus.error()` |
 | 0.68.0 | La opción `nature_volume` (0 a 10, 7 por defecto): el volumen del [ambiente de los mapas](../modules/game/ambience.md), e `island_nature` (activa por defecto): si los mapas del original también lo tienen |
 | 0.67.0 | Las opciones `living_maps` y `camera_depth`: lo que se mueve en los mapas dibujados por capas y su profundidad al mover la cámara |
 | 0.66.0 | El constructor de mazos de los duelos de cartas: la pantalla `card_deck` con sus ajustes (`card_deck.*`) y su orden `card_deck_action`. La tienda de sobres pone una carta en el mazo: `card_market.deck`, `card_market.card.<n>.in_deck`, la acción `deck` y el aviso `in_deck` |

@@ -248,8 +248,8 @@ rest of the pieces.
 ### 5.3 Joining a game
 
 1. The host opens a room: a 4-letter code through the signaling Worker, same as versus.
-2. The client enters with the code. Handshake with `Identity`: if the game version or the content does not match, it is cut
-   off with a clear reason.
+2. The client enters with the code. Handshake with `Identity`: if the game version or the base's content does not match,
+   it is cut off with a clear reason. Installed species are compared apart (§5.11).
 3. The host waits for the next **safe point** (field free, `savesWait` with no blocks). Meanwhile, the client sees
    "Waiting for the host…".
 4. The host sends its `SaveFile` over the reliable channel, plus the map and the current positions.
@@ -797,6 +797,39 @@ Tests: `packages/protocol/tests/codec/CoopCheckTests.cpp` (fields round trip), `
 (admission through real `CoopLink`s),
 `apps/game/tests/coop/connection/` (join at 2→3, drop and rejoin by key, no seat back without the key, taking a seat over, a closed game, the grace
 window), `packages/engine/net/tests/signal_tests.cpp` and the game-in-progress tests of [dw-signal](https://github.com/Indie-Modding-Games/dw-signal) (`test/`).
+
+### 5.11 Installed species
+
+Players with different species packs can play together (protocol 28). The rows a species pack adds stay out of
+`contentHash`; each one has a print of its own instead (`session::onlineContentOf`: its rows, finisher, effects,
+animations and model). The base's rules are still in the hash, and a difference there is refused as before. Species files
+are never sent.
+
+Only the species in play are compared (`game::coop::SpeciesDesk`): each player's partner and the wild ones on the host's
+map.
+
+| Type | Name | Direction | Fields |
+|---|---|---|---|
+| `0xD6` | `SpeciesBrought` | client → host → all | A species in play: whose, id, name, level and print. |
+| `0xD7` | `SpeciesAnswer` | client → host | This game lacks that species, or has another version of it. |
+| `0xD8` | `SpeciesGaps` | host → all | Every species in play that some game lacks, sent when that changes. |
+
+- **In the room.** The host's first press of Start shows which species are missing and starts nothing; the button then
+  says that another press starts anyway. The warning comes back if the list changes. The host's own partner is known
+  only when it picks its save, so a gap there is told once in the game.
+- **In the game** nobody is dropped. Whoever lacks a species sees a stand-in: the first of the original's species of the
+  same stage, the same for everybody. The notice comes once per species.
+- **Battles.** A partner with a gap fights apart: its player's battles run on its own machine, and it stays out of the
+  others'. What it beats on the host's map is told to the host with `NpcsGone`. Friendly duels with it are refused.
+- **Back together.** When the partner becomes a species everybody has, by evolving or being reborn, it joins the shared
+  battles again without reconnecting. A player who comes back, or a co-op save that is loaded, is compared again.
+- **Wild ones.** Only a mod's maps or rules can bring an installed species as a wild one. The guests see the stand-in, and
+  the randomizer leaves installed species out of its wild pools in a co-op game.
+
+An older game is refused at the handshake with the protocol mismatch.
+
+Tests: `packages/game/coop/tests/SpeciesTests.cpp`, `packages/session/tests/OnlineContentTests.cpp` and
+`apps/game/tests/CoopSpeciesTests.cpp`.
 
 ## 6. Game decisions
 

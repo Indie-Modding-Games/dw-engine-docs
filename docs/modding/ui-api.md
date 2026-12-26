@@ -137,6 +137,7 @@ between game versions.
 
 | Version | Changes |
 |---|---|
+| 0.69.0 | Species that another player lacks: in the online room `online.current.species`, `online.current.start_anyway`, the fields `species`, `start_anyway` and `start_key` of `online.room()` and the notice `species_gap`; in versus the setting `versus.error_species` and the field `species` of `versus.error()` |
 | 0.68.0 | The option `nature_volume` (0 to 10, 7 by default): the volume of the [ambience of the maps](../modules/game/ambience.md), and `island_nature` (on by default): whether the original's maps have it too |
 | 0.67.0 | The options `living_maps` and `camera_depth`: what moves on the maps drawn in layers, and their depth as the camera moves |
 | 0.66.0 | The deck builder of the card duels: the screen `card_deck` with its settings (`card_deck.*`) and its command `card_deck_action`. The pack shop puts a card in the deck: `card_market.deck`, `card_market.card.<n>.in_deck`, the action `deck` and the note `in_deck` |

@@ -75,7 +75,7 @@ How a Mega works (rules in `rules/original/evolution.yaml`, `mega`; design in
 - **On the chart** it goes to the Mega box, right of the Ultimate one, and its stage is shown as "Mega" (each
   language's name for it).
 - **Saves and co-op.** A save keeps the partner's species id, nothing more, so old saves load as they were and a
-  removed Mega falls back like any species (see below). The co-op catalog hash covers it like any species file.
+  removed Mega falls back like any species (see below). Online it is compared like any installed species.
 - **Launcher.** The Species tab shows the level with its name: "Level 6 · Mega".
 
 ## Eggs
@@ -137,8 +137,8 @@ Other packs add files to a base species' folder: a translation its `text/<lang>.
 When the engine's packs open, the folders are joined in memory into the tables the systems read (`data/digimon`,
 `data/raise`, `data/evolution`, `data/evolution_chart` and the names, `species.digimon_names.<id>`), as a generated
 `species` pack. The game keeps that cooked catalog in `<data>/cache/species/<hash>/`, keyed by the hash of every
-species file, and reads it from there while nothing changes. The same hash goes in the co-op hello: a host refuses a
-guest with another catalog.
+species file, and reads it from there while nothing changes. Online, players may have different species
+installed: only the ones in play are compared ([installed species](../architecture/multiplayer.md#511-installed-species)).
 
 The disc's numbers only stay where the original's data still uses them (map characters, story variables, old story
 scripts). `species::OriginalIndex` is the one map between a number and an id. Story scripts name species by id:

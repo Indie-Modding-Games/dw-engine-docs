@@ -32,7 +32,7 @@ sus secretos de TURN, ver el [servidor](https://github.com/Indie-Modding-Games/d
 | Emparejar | Por código de sala: el anfitrión crea la serie y recibe un código de cuatro caracteres; el invitado lo escribe ([versus-signal](../modules/services/versus-signal.md)) |
 | Servidor | Un Worker de Cloudflare con un Durable Object por sala ([dw-signal](https://github.com/Indie-Modding-Games/dw-signal)). Reenvía la oferta, la respuesta y los candidatos de WebRTC y cierra la sala cuando los dos están conectados. Una sala vive como mucho 5 minutos; no hay lista de salas ni datos guardados |
 | Conexión | WebRTC de par a par con libdatachannel ([net](../modules/engine/net.md)): un carril fiable y otro sin garantías, STUN de Cloudflare, sin TURN. El certificado del servidor se comprueba (#273) |
-| Partida | Lockstep: cada máquina manda solo sus entradas y las dos simulan lo mismo. Antes de empezar se comprueban la versión del protocolo y una suma del contenido (`versusContentHash`): dos jugadores con distinto contenido no juegan |
+| Partida | Lockstep: cada máquina manda solo sus entradas y las dos simulan lo mismo. Antes de empezar se comprueban la versión del protocolo y una suma del contenido (`onlineContentOf`): dos jugadores con reglas distintas no juegan |
 | Cliente | `VersusFlow` (`apps/game/src/versus/match/VersusFlow.hpp`) es el flujo sin UI, con un enum explícito de pantallas (`View`: menú, preparar la sala, esperar, código, elegir partida y compañeros, combate, resultado, error). `VersusScreen` lo pone en el documento `ui/versus` |
 | Perfil | No hay: cada jugador lleva su nombre y sus compañeros de la partida que elige. El versus no escribe nada en la partida, como el original |
 

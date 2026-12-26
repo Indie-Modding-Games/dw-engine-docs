@@ -32,7 +32,7 @@ below is how things were before.
 | Matchmaking | By room code: the host creates the series and gets a four-character code; the guest types it ([versus-signal](../modules/services/versus-signal.md)) |
 | Server | A Cloudflare Worker with one Durable Object per room ([dw-signal](https://github.com/Indie-Modding-Games/dw-signal)). It forwards WebRTC's offer, answer and candidates and closes the room when both are connected. A room lives for 5 minutes at most; there is no room list and no stored data |
 | Connection | Peer-to-peer WebRTC with libdatachannel ([net](../modules/engine/net.md)): one reliable lane and one without guarantees, Cloudflare STUN, no TURN. The server's certificate is checked (#273) |
-| Match | Lockstep: each machine sends only its inputs and both simulate the same thing. Before starting, the protocol version and a sum of the content (`versusContentHash`) are checked: two players with different content do not play |
+| Match | Lockstep: each machine sends only its inputs and both simulate the same thing. Before starting, the protocol version and a sum of the content (`onlineContentOf`) are checked: two players with different rules do not play |
 | Client | `VersusFlow` (`apps/game/src/versus/match/VersusFlow.hpp`) is the flow without UI, with an explicit enum of screens (`View`: menu, set up the room, wait, code, pick match and partners, battle, result, error). `VersusScreen` puts it in the `ui/versus` document |
 | Profile | There is none: each player carries the name and the partners of the save they pick. The versus writes nothing to the save, like the original |
 

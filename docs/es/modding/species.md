@@ -78,8 +78,8 @@ Cómo funciona un Mega (reglas en `rules/original/evolution.yaml`, `mega`; dise�
 - **En el árbol** va a la caja Mega, a la derecha de la de Ultra, y su etapa se muestra como "Mega" (o su nombre en
   cada idioma: "Supremo" en español).
 - **Partidas y cooperativo.** Una partida guarda solo el id de la especie del compañero, así las partidas viejas cargan
-  igual y un Mega quitado cae como cualquier especie (ver abajo). El hash del catálogo del cooperativo lo cubre como a
-  cualquier archivo de especie.
+  igual y un Mega quitado cae como cualquier especie (ver abajo). En línea se compara como
+  cualquier especie instalada.
 - **Launcher.** La pestaña Especies muestra el nivel con su nombre: "Nivel 6 · Supremo".
 
 ## Huevos
@@ -145,8 +145,9 @@ de fuego).
 Al abrir los paquetes del motor, las carpetas se juntan en memoria en las tablas que leen los sistemas
 (`data/digimon`, `data/raise`, `data/evolution`, `data/evolution_chart` y los nombres, `species.digimon_names.<id>`),
 como un paquete generado `species`. El juego guarda ese catálogo cocinado en `<data>/cache/species/<hash>/`, con el
-hash de todos los archivos de especie como clave, y lo lee de ahí mientras nada cambie. El mismo hash va en el saludo
-del cooperativo: un anfitrión rechaza a un invitado con otro catálogo.
+hash de todos los archivos de especie como clave, y lo lee de ahí mientras nada cambie. En línea cada
+jugador puede tener instaladas especies distintas: solo se comparan las que están en juego
+([especies instaladas](../architecture/multiplayer.md#511-especies-instaladas)).
 
 Los números del disco solo quedan donde los datos del original aún los usan (personajes de mapa, variables de
 historia, scripts de historia antiguos). `species::OriginalIndex` es el único mapa entre un número y un id. Los

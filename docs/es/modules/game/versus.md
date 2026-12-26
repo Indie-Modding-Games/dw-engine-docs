@@ -10,12 +10,14 @@ el juego ([game](../apps/game.md), «Versus en línea»).
 0. Los dos se conectan por WebRTC: el anfitrión crea una sala en el servidor de señalización y enseña su código de
    cuatro caracteres, el invitado lo escribe y los dos abren una conexión directa ([net](../engine/net.md),
    [dw-signal](https://github.com/Indie-Modding-Games/dw-signal)).
-1. El invitado manda `Hello` con su identidad: versión del protocolo (2), versión de dwe y la suma del contenido.
+1. El invitado manda `Hello` con su identidad: versión del protocolo (4), versión de dwe y la suma del contenido.
 2. El anfitrión la compara con la suya. Si algo difiere responde `Leave` con el motivo (versión, protocolo o
    contenido) y los dos lo enseñan; si no, `Welcome` con la serie: número de combates, arena, semilla y retraso de
    entrada (3 frames, 150 ms).
 3. Cada lado manda su `Lineup`: un registro por combate (nombre, especie, PV, PM, ataque, defensa, velocidad,
-   inteligencia, disciplina y tres técnicas), tal como lo guarda la máquina de registro.
+   inteligencia, disciplina y tres técnicas), tal como lo guarda la máquina de registro, y la huella de
+   cada especie instalada que haya entre ellos. Si al otro lado le falta una especie, o tiene otra versión, se termina
+   antes del primer combate y los dos dicen cuál es.
 4. Cada combate corre en las dos máquinas a la vez con `net::Lockstep`: solo viajan las órdenes de los jugadores. Con
    la misma semilla, los mismos registros y las mismas órdenes las dos simulaciones son iguales; la suma por tick lo
    comprueba y una diferencia para la serie como desincronización.
@@ -28,7 +30,8 @@ el juego ([game](../apps/game.md), «Versus en línea»).
 entradas del lockstep por el que no tiene garantías (cada 50 ms y en cada entrada nueva repite las que el otro no ha
 confirmado, hasta que el combate acaba). Sus fases son `Connecting`, `Lineups`, `Playing`, `BetweenRounds`, `Finished`
 y `Failed`; el fallo dice por qué: los del protocolo (`NoAnswer`, `Silence`, `Left`, `ProtocolMismatch`,
-`VersionMismatch`, `ContentMismatch`, `BadLineup`, `Desync`, `Damaged`) y los de la conexión, que vienen de
+`VersionMismatch`, `ContentMismatch`, `BadLineup`, `Desync`, `Damaged`,
+`SpeciesMissingHere`, `SpeciesMissingThere`, `SpeciesDiffers`) y los de la conexión, que vienen de
 `net::PeerFailure` (`NoServer`, `ServerUnreachable`, `WrongCode`, `RoomFull`, `TimedOut`, `NoRoute`, `Disconnected`).
 Tiempos (`LinkTimeouts`): 10 s esperando la respuesta del anfitrión desde que la conexión abre y 8 s de silencio una
 vez hablan.
@@ -47,9 +50,14 @@ una partida (para probar uno). Nada de esto va en la partida guardada.
 
 ## La suma del contenido
 
-`session::versusContentHash` es un SHA-1 sobre el id, la versión y la cadena del ruleset, el YAML de cada sección y
+`session::onlineContentOf` da un SHA-1 sobre el id, la versión y la cadena del ruleset, el YAML de cada sección y
 los bytes de cada tabla. Si los dos jugadores no tienen el mismo contenido (otro disco extraído, otro mod, otra
 versión de las reglas), el anfitrión lo rechaza antes de empezar: nada del contenido viaja, solo la suma.
+
+Las filas de las especies instaladas quedan fuera, y cada especie tiene su propia huella (sus filas, su remate, sus
+efectos, sus animaciones y su modelo). Solo se comparan las especies de las alineaciones, así que dos jugadores con packs
+de especies distintos pueden jugar. Antes del protocolo 4 cualquier especie instalada cambiaba la suma; un juego anterior
+se rechaza por su protocolo.
 
 ## Riesgos
 

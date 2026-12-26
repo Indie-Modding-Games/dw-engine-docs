@@ -308,8 +308,8 @@ las paredes (`Field::touchesOwnPartner`, `Field::playerTouchesSomeone`).
 ### 5.3 Unirse a una partida
 
 1. El host abre sala: código de 4 letras por el Worker de señalización, igual que el versus.
-2. El cliente entra con el código. Saludo cooperativo con campos equivalentes a `Identity`: si la versión del juego o el contenido no coinciden, se corta
-   con un motivo claro.
+2. El cliente entra con el código. Saludo cooperativo con campos equivalentes a `Identity`: si la versión del juego o el contenido de la base no
+   coinciden, se corta con un motivo claro. Las especies instaladas se comparan aparte (§5.11).
 3. El host espera al siguiente **punto seguro**: campo libre, sin script, diálogo, combate, transición ni fundido;
    `savesWait` no debe indicar bloqueos. El `JoinState` incluirá un snapshot inicial completo de entidades dinámicas
    (posición, rumbo y animación actuales), así que el estado pasajero de NPCs que el cliente necesita dibujar no se
@@ -923,6 +923,40 @@ Pruebas: `packages/protocol/tests/codec/CoopCheckTests.cpp` (ida y vuelta de los
 `apps/game/tests/coop/connection/` (entrar de 2 a 3, caer y volver por clave, sin plaza de vuelta sin la clave, recuperar una plaza aún abierta, una partida cerrada,
 la ventana de gracia), `packages/engine/net/tests/signal_tests.cpp` y las pruebas de partidas en curso de
 [dw-signal](https://github.com/Indie-Modding-Games/dw-signal) (`test/`).
+
+### 5.11 Especies instaladas
+
+Jugadores con packs de especies distintos pueden jugar juntos (protocolo 28). Las filas que añade un pack de especie
+quedan fuera de `contentHash`; cada una tiene su propia huella (`session::onlineContentOf`: sus filas, su remate, sus
+efectos, sus animaciones y su modelo). Las reglas de la base siguen en la suma, y una diferencia ahí se rechaza como
+antes. Los archivos de una especie nunca se envían.
+
+Solo se comparan las especies en juego (`game::coop::SpeciesDesk`): el compañero de cada jugador y las salvajes del mapa
+del anfitrión.
+
+| Tipo | Nombre | Dirección | Campos |
+|---|---|---|---|
+| `0xD6` | `SpeciesBrought` | cliente → anfitrión → todos | Una especie en juego: de quién, id, nombre, nivel y huella. |
+| `0xD7` | `SpeciesAnswer` | cliente → anfitrión | A este juego le falta esa especie, o tiene otra versión. |
+| `0xD8` | `SpeciesGaps` | anfitrión → todos | Todas las especies en juego que le faltan a alguien; se manda cuando cambia. |
+
+- **En la sala.** La primera vez que el anfitrión pulsa Empezar se enseña qué especies faltan y no empieza nada; el botón
+  dice entonces que otra pulsación empieza igual. El aviso vuelve si la lista cambia. El compañero del propio anfitrión
+  solo se conoce cuando elige su partida, así que una falta ahí se avisa una vez ya en el juego.
+- **En la partida** no se expulsa a nadie. A quien le falta una especie ve un sustituto: la primera especie del original de
+  la misma etapa, igual para todos. El aviso sale una vez por especie.
+- **Combates.** Un compañero con una falta combate aparte: los combates de su jugador corren en su máquina, y no entra en
+  los de los demás. Lo que vence en el mapa del anfitrión se le dice con `NpcsGone`. Los duelos amistosos con él se
+  rechazan.
+- **Otra vez juntos.** Cuando el compañero pasa a una especie que todos tienen, al evolucionar o renacer, vuelve a los
+  combates compartidos sin reconectar. Quien vuelve a la partida, o una partida cooperativa cargada, se compara de nuevo.
+- **Salvajes.** Solo los mapas o las reglas de un mod pueden traer una especie instalada como salvaje. Los invitados ven
+  el sustituto, y el randomizador deja las especies instaladas fuera de sus salvajes en una partida cooperativa.
+
+Un juego anterior se rechaza en el saludo por la versión del protocolo.
+
+Pruebas: `packages/game/coop/tests/SpeciesTests.cpp`, `packages/session/tests/OnlineContentTests.cpp` y
+`apps/game/tests/CoopSpeciesTests.cpp`.
 
 ## 6. Decisiones de juego
 
