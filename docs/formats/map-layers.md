@@ -59,7 +59,8 @@ dusk's light rises in the hour before it starts and is whole an hour after, the 
 the dusk's, cool at first and golden at the end. Nights are a little lighter or darker with the moon, which has a cycle
 of 16 days that starts full, and is seen on the open water nearest to the player. Shadows of clouds drift over the
 ground by day, the way the first `far` plane that repeats and drifts goes, but not over see-through ground, nor under a
-covered sky. The rules of the game go on turning at the hours they always did. The shadows that are painted do not turn.
+covered sky. The fog of the game's own foggy maps is grey by day and dark blue at night; a pack has nothing
+to write for it. The rules of the game go on turning at the hours they always did. The shadows that are painted do not turn.
 Where a number may be given per hour (`strength`, `opacity`), an hour that is not named goes on as the one before it.
 
 ## Cover
@@ -77,7 +78,8 @@ moved and turned by the game as before.
 ## Lights
 
 What a group of lamps adds to the ground in linear light, `linear(with them) - linear(without them)`, stored as sRGB.
-The hours' pictures have the lamps lit, `strength` times the picture at each hour; the game adds only the difference
+`id` is the group's name, by which `dwx validate`
+speaks of it. The hours' pictures have the lamps lit, `strength` times the picture at each hour; the game adds only the difference
 when their level is not 1, so a lamp at rest is the finished picture itself. `flicker` is how far the level strays, from
 0 to 1, and `speed` how many times a second. A map has four at most: lamps that never change apart go in one.
 `on: false` leaves them out; with `trigger`, they are lit while that trigger of the story is set.
@@ -96,8 +98,9 @@ be lit.
 On a renewed map everybody takes the light of the ground they stand on: the hour's picture there over the day's, with the
 lamps as lit as they are shown, read in cells of 8 pixels. It is bluer and darker away from the lamps, warm near them
 and there a little brighter than by day, and never so dark that a face is lost; by day nothing changes. Once the day is
-over, what lay in the shade is taken as lit like most of the map. A pack has nothing to write for it. A map without layers
-that has a finished picture for each hour works the same. In a battle they keep that light, a little
+over, what lay in the shade is taken as lit like most of the map. Their colours also fade a little in a dim light, as a
+pure yellow or red would otherwise stay as vivid as by day. A pack has nothing to write for it. A map without layers that
+has a finished picture for each hour works the same. In a battle they keep that light, a little
 brighter in the dark, so that attacks read well.
 
 ## Pieces
@@ -105,7 +108,7 @@ brighter in the dark, so that attacks read well.
 `box` is where the piece is and `from` its top left corner in the sheet, whose pixels are the day picture's; without
 `from` the sheet lies over the map. `depth` is its view depth; `foot`, the pixel where it touches the floor, works it
 out from the camera. A piece with one picture gets the hour's light of the place where it rests. A map has 64 moving
-pieces at most; the `still` ones do not count.
+pieces at most at each hour; the `still` ones do not count.
 
 | `move` | What it does | `amount` | Needs |
 |---|---|---|---|
@@ -115,10 +118,15 @@ pieces at most; the `still` ones do not count.
 | `spin` | turns round `pivot` for ever | | `pivot` |
 | `bob` | goes up and down | pixels | |
 | `drift` | goes and comes back | pixels, `[x, y]` | |
-| `turn` | shows the frames of the sheet, side by side to the right | | `frames`, 2 to 64 |
+| `turn` | shows the frames of the sheet, side by side to the right | pixels it travels in a round, `[x, y]` | `frames`, 2 to 64 |
 
-`speed` is times a second and `phase`, from 0 to 1, where in the move it starts. A `turn` of many or wide frames can have
+`speed` is times a second and `phase`, from 0 to 1, where in the move it starts. Without `amount` or `speed` a piece moves
+a little and slowly, and a `turn` stays in its place. A `turn` of many or wide frames can have
 them in rows, with `columns`, how many go in one: some phones take no picture more than 4096 pixels wide.
+
+`scale` is how many pixels of its sheet go in one of the background, from 0.25 to 4, for a piece whose sheet is smaller
+than the ground's: a soft glow or a shadow looks the same at `scale: 1` or `0.5` and takes 4 or 16 times less memory than
+at 2. `box` and `from` stay in background pixels.
 
 Three keys make a piece react. With `trigger` it moves only while that trigger of the story is set, and slows down to a
 stop when it is not: a valve in the map's `story.lua` sets the trigger, and the wheel turns and its lamps light up. With
@@ -153,6 +161,27 @@ far and comes back. It waits until it has been in view for a second, so that the
 with the same name, or later on the same one, it turns from where it was last seen. While there is nothing to face it
 goes round at its `speed`. It shows one direction at a time, never a mix of two, so it takes 32 frames to look smooth.
 
+### Pieces that come and go
+
+```yaml
+pieces:
+- {picture: bats, box: [300, 90, 48, 32], from: [0, 0], depth: 900, scale: 1, hours: [dusk, night], move: turn,
+   frames: 24, columns: 8, speed: 0.25, amount: [240, -60], roam: [80, 40], rest: [6, 18]}
+- {picture: sign, box: [520, 210, 64, 24], from: [0, 0], depth: 1400, scale: 0.5, hours: [night], glow: true}
+```
+
+`hours` lists when a piece is there: `day`, `dusk`, `night`, or all of them when left out. It fades in and out as the
+hours do. `glow: true` is for what has its own light, a lit sign, a firefly, a pair of eyes: the hour does not darken it.
+
+A `turn` can also leave and come back. It plays its frames once, going `amount` pixels on its way, and then is out of sight
+for a while. `rest` is that while in seconds, from and to, up to 600: another moment between the two each time.
+`roam` is the width and height of the area round its place where each round starts, so that it does not always pass by the
+same spot. `rest` and `roam` need `move: turn` and a `speed` over 0; leave the first and the last frame empty, or it pops
+in and out. The bats above cross the sky in four seconds, somewhere else each time, with 6 to 18 seconds between.
+
+With *Living maps* off, a piece with a `rest` is not drawn, nor one that moves and is there only at some hours. The
+pictures of every hour are in memory all the time, so keep the sheets small: a soft glow does with `scale: 0.5`.
+
 ## Planes
 
 `far` planes are behind the ground, from the farthest, and are seen where the day picture is transparent. `front` planes
@@ -180,6 +209,21 @@ the middle of the picture outwards. Such a plane repeats and drifts only sideway
 ## Points
 
 `fireflies`, `dust` and `leaves`, up to 200 in a `box`, at the `hours` listed or at every one.
+
+## Falling grit
+
+```yaml
+grit:
+  - {from: [412, 233], falls: 120, width: 6, kind: sand}
+  - {from: [120, 340], falls: 90, kind: pebbles}
+```
+
+Now and then a little sand or two or three small stones come loose from a rock, up to six places in a map. `from` is where
+they start and `falls` how far down the picture they go, 8 to 400 px; both ends have to be inside the picture. `width` is
+the width of the sand's thread, 1 to 40 px. Sand pours for about two seconds and thins out before the end; the stones
+bounce once and fade. Between two falls pass 10 to 25 seconds, different every time and at every place. The colour comes
+from the rock it falls past, so it follows the hour. It is drawn just before that rock: the characters, and whatever stands
+well in front, hide it.
 
 ## Water
 

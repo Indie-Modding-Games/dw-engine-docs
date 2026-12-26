@@ -56,6 +56,7 @@ Por ejemplo, `map/twna01/data.yaml` es un documento y `map/twna01/background_day
 | `.rml` | Estructura de menús y HUD de RmlUi. Se parece a HTML, pero pertenece al sistema de UI del motor. |
 | `.rcss` | Estilos de RmlUi: geometría, colores, tipografía y estados. Su compatibilidad no es idéntica a la del CSS de un navegador. |
 | `.png` | Texturas, fondos, iconos o atlas de fuentes. Un PNG indexado puede necesitar `*_meta.yaml`. |
+| `.webp` | Imágenes de la interfaz (cartas, mesas, retratos) y las capas de un mapa. Pesa menos que un PNG; no admite paletas. |
 | `.ttf` | Fuente tipográfica cargada mediante FreeType. La fuente clásica usa su propio atlas y métricas extraídos localmente. |
 | `.sf2` | Banco SoundFont con instrumentos y muestras para sintetizar música. |
 | `.mid` | Secuencia MIDI: notas y eventos; necesita los instrumentos correspondientes para sonar. |

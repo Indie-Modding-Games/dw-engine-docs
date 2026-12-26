@@ -71,7 +71,7 @@ Lo propio de este proyecto:
 - Las medidas, en `dp` (un dp es un píxel a 720 líneas; la UI escala sola con la ventana y la opción del jugador).
 - Las rutas son relativas al documento (`href="../common/base.rcss"`) o a la raíz de los paquetes
   (`/ui/skins/modern/theme.rcss`). Las imágenes se piden sin depender de la extensión (`.png` encuentra la `.ktx2`
-  de un remaster) y con `?palette=N` usan otra paleta de una imagen indexada.
+  o la `.webp` de un remaster) y con `?palette=N` usan otra paleta de una imagen indexada.
 - Un elemento se puede elegir con teclado y mando si tiene `tab-index: auto; focus: auto; nav: auto;` (los `button`
   ya lo tienen en `base.rcss`). `nav-up: #id` y compañía fijan a dónde va cada dirección, por ejemplo para dar la
   vuelta en una lista. El estilo del elemento elegido es `:focus`; el ratón también mueve el foco.

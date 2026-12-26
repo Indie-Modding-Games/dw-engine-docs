@@ -612,6 +612,11 @@ on changing maps.
   mistThisFrame`): trigger 0x94 leaves it at 8 / 12, colorless, and only the back layer remains; in the sewer both
   use palette 0 and trigger 0x155 removes the fog. Between two frames of the original the layers follow the camera
   so as not to shake against the background; in a wider window the fog reaches its edges and not the bars.
+  On a map with a finished picture the same image is softened once (`softMist`) and read smoothly, and grey fog by day is
+  laid with `ScenePrimBlend::Screen` in place of B + F, a little warm, so a bright ground does not burn to white.
+  At night it is a dark blue and added at less strength, so the night stays darker than the day and what is in it can
+  still be seen (`mistShare`, `NightAir`); a coloured smoke like the
+  sewer's (`mistGrey`) is added as always.
 
 | Fog | Original (measured 2026-11-03, mist01 and mist05) | dwe | Status |
 |---|---|---|---|

@@ -622,6 +622,11 @@ cambiar de mapa.
   mistThisFrame`): el disparador 0x94 la deja en 8 / 12, sin color, y solo queda la capa de atrás; en la cloaca las dos
   usan la paleta 0 y el disparador 0x155 quita la niebla. Entre dos cuadros del original las capas siguen a la cámara
   para no temblar contra el fondo; en una ventana más ancha la niebla llega a sus bordes y no a las barras.
+  En un mapa con dibujo terminado la misma imagen se suaviza una vez (`softMist`) y se lee sin puntos, y la niebla gris
+  de día se pone con `ScenePrimBlend::Screen` en vez de B + F, un poco cálida, así un suelo claro no se quema a
+  blanco. De noche es azul oscura y se suma con menos fuerza, para que la noche quede más oscura que el día y se siga
+  viendo lo que hay dentro (`mistShare`, `NightAir`); un humo de
+  color como el de la cloaca (`mistGrey`) se suma como siempre.
 
 | Niebla | Original (medido 2026-11-03, mist01 y mist05) | dwe | Estado |
 |---|---|---|---|

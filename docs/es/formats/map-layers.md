@@ -60,8 +60,9 @@ encendidos: la luz del atardecer sube en la hora anterior a su comienzo y está 
 también, y el amanecer pasa por la del atardecer, fría al principio y dorada al final. Las noches son algo más claras u
 oscuras según la luna, que tiene un ciclo de 16 días que empieza en luna llena y se ve en el agua abierta más cercana al
 jugador. De día pasan sombras de nubes por el suelo, hacia donde va el primer plano de `far` que se repite y se mueve,
-pero no sobre el suelo transparente ni con el cielo cubierto. Las reglas del juego siguen cambiando a las horas de
-siempre.
+pero no sobre el suelo transparente ni con el cielo cubierto. La niebla de
+los mapas del juego que la tienen es gris de día y azul oscura de noche; un pack no tiene que escribir nada para ello.
+Las reglas del juego siguen cambiando a las horas de siempre.
 Las sombras pintadas no giran.
 Donde se puede dar un número por hora (`strength`, `opacity`), la hora que no se nombra sigue como la anterior.
 
@@ -80,8 +81,8 @@ escondiendo, moviendo y animando como antes.
 
 ## Luces
 
-Lo que un grupo de lámparas añade al suelo en luz lineal, `lineal(con ellas) - lineal(sin ellas)`, guardado en sRGB. Las
-imágenes de las horas llevan las lámparas encendidas, `strength` veces la imagen a cada hora; el juego solo suma la
+Lo que un grupo de lámparas añade al suelo en luz lineal, `lineal(con ellas) - lineal(sin ellas)`, guardado en sRGB.
+`id` es el nombre del grupo, con el que `dwx validate` habla de él. Las imágenes de las horas llevan las lámparas encendidas, `strength` veces la imagen a cada hora; el juego solo suma la
 diferencia cuando su nivel no es 1, así que una lámpara en reposo es la propia imagen terminada. `flicker` es cuánto se
 aparta el nivel, de 0 a 1, y `speed` cuántas veces por segundo. Un mapa lleva cuatro como mucho: las lámparas que nunca
 cambian por separado van en uno. `on: false` las deja apagadas; con `trigger`, están encendidas mientras ese disparador de
@@ -101,16 +102,17 @@ se puede encender.
 En un mapa renovado todos toman la luz del suelo que pisan: el dibujo de la hora en ese punto entre el del día, con las
 lámparas tan encendidas como se ven, leído en celdas de 8 píxeles. Es más azul y oscura lejos de las lámparas, cálida
 cerca de ellas y ahí un poco más clara que de día, y nunca tan oscura que se pierda una cara; de día no cambia nada. Pasado
-el día, lo que estaba a la sombra se toma tan claro como la mayor parte del mapa. Un paquete no tiene que escribir nada.
-Un mapa sin capas que tenga un dibujo terminado para cada hora funciona igual. En un combate conservan esa luz, algo más
-clara en lo oscuro para que los ataques se lean bien.
+el día, lo que estaba a la sombra se toma tan claro como la mayor parte del mapa. Con poca luz sus colores también se
+apagan un poco, porque un amarillo o un rojo puros se verían tan vivos como de día. Un paquete no tiene que escribir
+nada. Un mapa sin capas que tenga un dibujo terminado para cada hora funciona igual. En un combate conservan esa luz,
+algo más clara en lo oscuro para que los ataques se lean bien.
 
 ## Piezas
 
 `box` es dónde está la pieza y `from` su esquina superior izquierda en la lámina, cuyos píxeles son los de la imagen de
 día; sin `from`, la lámina va encima del mapa. `depth` es su profundidad de vista; `foot`, el píxel donde toca el suelo,
 la calcula con la cámara. Una pieza con una sola imagen recibe la luz de la hora en el sitio donde descansa. Un mapa
-tiene 64 piezas en movimiento como mucho; las `still` no cuentan.
+tiene 64 piezas en movimiento como mucho a cada hora; las `still` no cuentan.
 
 | `move` | Qué hace | `amount` | Necesita |
 |---|---|---|---|
@@ -120,11 +122,15 @@ tiene 64 piezas en movimiento como mucho; las `still` no cuentan.
 | `spin` | gira sin parar sobre `pivot` | | `pivot` |
 | `bob` | sube y baja | píxeles | |
 | `drift` | va y vuelve | píxeles, `[x, y]` | |
-| `turn` | pasa los fotogramas de la lámina, uno al lado del otro hacia la derecha | | `frames`, de 2 a 64 |
+| `turn` | pasa los fotogramas de la lámina, uno al lado del otro hacia la derecha | píxeles que avanza en una vuelta, `[x, y]` | `frames`, de 2 a 64 |
 
-`speed` es veces por segundo y `phase`, de 0 a 1, en qué punto del movimiento empieza. Un `turn` de muchos fotogramas, o
-anchos, puede llevarlos en filas, con `columns`, cuántos van en cada una: algunos teléfonos no aceptan imágenes de más de
+`speed` es veces por segundo y `phase`, de 0 a 1, en qué punto del movimiento empieza. Sin `amount` o sin
+`speed` la pieza se mueve poco y despacio, y un `turn` se queda en su sitio. Un `turn` de muchos fotogramas, o anchos, puede llevarlos en filas, con `columns`, cuántos van en cada una: algunos teléfonos no aceptan imágenes de más de
 4096 píxeles de ancho.
+
+`scale` es cuántos píxeles de su lámina van en uno del fondo, de 0.25 a 4, para una pieza con la lámina más pequeña que la
+del suelo: un brillo suave o una sombra se ven igual con `scale: 1` o `0.5` y ocupan 4 o 16 veces menos memoria que con 2.
+`box` y `from` siguen en píxeles del fondo.
 
 Tres claves hacen que una pieza reaccione. Con `trigger` solo se mueve mientras ese disparador de la historia esté puesto,
 y si no, frena hasta pararse: una válvula en el `story.lua` del mapa pone el disparador, y la rueda gira y sus lámparas se
@@ -161,6 +167,30 @@ vuelve. Espera a llevar un segundo a la vista, para que se la vea girar. En otro
 en el mismo, gira desde donde se la vio por última vez. Mientras no haya nada que mirar da vueltas a su `speed`. Enseña
 una sola dirección cada vez, nunca una mezcla de dos, así que hacen falta 32 fotogramas para que se vea suave.
 
+### Piezas que vienen y se van
+
+```yaml
+pieces:
+- {picture: bats, box: [300, 90, 48, 32], from: [0, 0], depth: 900, scale: 1, hours: [dusk, night], move: turn,
+   frames: 24, columns: 8, speed: 0.25, amount: [240, -60], roam: [80, 40], rest: [6, 18]}
+- {picture: sign, box: [520, 210, 64, 24], from: [0, 0], depth: 1400, scale: 0.5, hours: [night], glow: true}
+```
+
+`hours` dice cuándo está una pieza: `day`, `dusk`, `night`, o siempre si falta. Aparece y se va poco a poco, como cambian
+las horas. `glow: true` es para lo que tiene luz propia, un letrero encendido, una luciérnaga, un par de ojos: la hora no
+lo oscurece.
+
+Un `turn` también puede irse y volver. Pasa sus fotogramas una vez, avanza `amount` píxeles por el camino y luego falta un
+rato. `rest` es ese rato en segundos, desde y hasta, 600 como mucho: cada vez otro momento entre los dos. `roam` es el
+ancho y el alto de la zona alrededor de su sitio donde empieza cada vuelta, para que no pase siempre por el mismo lugar.
+`rest` y `roam` piden `move: turn` y una `speed` mayor que 0; deja vacíos el primer fotograma y el último, o aparecerá y
+desaparecerá de golpe. Los murciélagos de arriba cruzan el cielo en cuatro segundos, cada vez por otro lado, con entre 6 y
+18 segundos de pausa.
+
+Con *Mapas con vida* apagado no se dibuja una pieza con `rest`, ni una que se mueve y solo está a ciertas horas. Las
+imágenes de todas las horas están siempre en memoria, así que haz las láminas pequeñas: a un brillo suave le basta
+`scale: 0.5`.
+
 ## Planos
 
 Los planos `far` van detrás del suelo, desde el más lejano, y se ven donde la imagen de día es transparente. Los `front`
@@ -190,6 +220,21 @@ los lados.
 
 `fireflies` (luciérnagas), `dust` (polvo) y `leaves` (hojas), hasta 200 en una caja (`box`), a las horas de `hours` o a
 todas.
+
+## Arenilla que cae
+
+```yaml
+grit:
+  - {from: [412, 233], falls: 120, width: 6, kind: sand}
+  - {from: [120, 340], falls: 90, kind: pebbles}
+```
+
+De vez en cuando se suelta un poco de arena (`sand`) o dos o tres piedritas (`pebbles`) de una roca, hasta en seis
+sitios por mapa. `from` es donde empiezan y `falls` cuánto bajan en la imagen, de 8 a 400 px; los dos extremos tienen que
+quedar dentro de la imagen. `width` es el ancho del hilo de arena, de 1 a 40 px. La arena cae unos dos segundos y se
+aclara antes del final; las piedritas rebotan una vez y se desvanecen. Entre una caída y la siguiente pasan de 10 a 25
+segundos, distintos cada vez y en cada sitio. El color sale de la roca por la que baja, así que sigue la hora. Se
+dibuja justo delante de esa roca: la tapan los personajes y lo que esté bastante más cerca.
 
 ## Agua
 

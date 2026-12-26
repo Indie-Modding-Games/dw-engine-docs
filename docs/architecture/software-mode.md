@@ -21,13 +21,17 @@ run. Everything stays an option the player can change.
 At start the game picks a quality level from the threads lavapipe draws with (`LP_NUM_THREADS` when it is set, else
 the machine's): 2 or fewer start at 0, up to 4 at 1, up to 8 at 2, more at 3. Each level sets:
 
-| Level | Render scale | Shadows | Model textures | Enhanced lighting, vivid colors | Weather |
-|---|---|---|---|---|---|
-| 0 | 50 % | Off | Pixels | Off | Off |
-| 1 | 75 % | Off | Pixels | Off | Off |
-| 2 | 100 % | Round | Pixels | Off | Off |
-| 3 | 100 % | Round | Smooth | Off | On |
-| 4 | 100 % | Sun | Smooth | On | On |
+| Level | Render scale | Shadows | Model textures | Enhanced lighting, vivid colors | Weather | Moving ground of the maps in layers |
+|---|---|---|---|---|---|---|
+| 0 | 50 % | Off | Pixels | Off | Off | Off |
+| 1 | 75 % | Off | Pixels | Off | Off | Off |
+| 2 | 100 % | Round | Pixels | Off | Off | On |
+| 3 | 100 % | Round | Smooth | Off | On | On |
+| 4 | 100 % | Sun | Smooth | On | On | On |
+
+The last column is what costs most on [maps drawn in layers](../formats/map-layers.md): with it off the water, falls,
+lava, falling grit, flickering lamps and far clouds rest and the ground is drawn once; the pieces still move. It is
+not written to `living_maps`, and a player who chose that option keeps what it says.
 
 At every level antialiasing is off, scenery quality is smooth (the upscaler is not run) and the frame limit is 30.
 "Automatic quality" starts on.
@@ -50,8 +54,8 @@ is on screen (no movie, no load), and only on the automatic options:
   by 8 %, and **two** levels when it is 75 % over (a slow machine reaches a playable level in one window).
 - **Up** one level when the 90th percentile leaves 40 % of the budget unused.
 - **Hysteresis.** After a change the first 2 s are not counted, and a level the tuner had to leave becomes the
-  ceiling for the rest of the run, so it never swings between two levels. Between the two thresholds nothing
-  changes.
+  ceiling for as long as the player stays on the map, so it never swings between two levels. Another map lifts the
+  ceiling by one (`enterMap`), because maps do not cost the same. Between the two thresholds nothing changes.
 
 The option "Automatic quality" (`auto_quality`) turns it on or off; it is on by default only in software mode.
 

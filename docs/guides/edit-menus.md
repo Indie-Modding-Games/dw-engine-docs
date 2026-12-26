@@ -72,7 +72,7 @@ What is specific to this project:
   option).
 - Paths are relative to the document (`href="../common/base.rcss"`) or to the root of the packs
   (`/ui/skins/modern/theme.rcss`). Images are requested without depending on the extension (`.png` finds the `.ktx2`
-  of a remaster) and with `?palette=N` they use another palette of an indexed image.
+  or `.webp` of a remaster) and with `?palette=N` they use another palette of an indexed image.
 - An element can be selected with the keyboard and the controller if it has `tab-index: auto; focus: auto; nav: auto;`
   (`button`s already have it in `base.rcss`). `nav-up: #id` and friends set where each direction goes, for example to
   wrap around in a list. The selected element's style is `:focus`; the mouse also moves the focus.
