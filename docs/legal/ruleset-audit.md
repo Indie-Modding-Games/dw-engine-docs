@@ -962,7 +962,7 @@ EVL_REL and BTL_REL. A version that is not located fails with a clear error, as 
      `battleStatsGainsAndDrops`;
    - decisions D1, D2, D5, D6 and D7.
 
-   It lives in `formats/exe` next to `constant_switch`, with its page in `apps/docs/modules/` and its tests.
+   It lives in `formats/exe` next to `constant_switch`, with its page in `docs/modules/` and its tests.
 
 ### 2. Format in the base pack
 

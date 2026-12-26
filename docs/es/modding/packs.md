@@ -59,7 +59,7 @@ finished: true
 - Lo que no es la imagen se queda: la luz de los personajes a cada hora y sus sombras, la lluvia, la nieve y los
   pétalos.
 - Ahí las sombras oscurecen el suelo en proporción, y un suelo oscuro conserva su detalle debajo.
-- Un mapa puede decir otra cosa con `finished_picture` en su entrada de [data/maps](../formats/maps.md#entry-flags).
+- Un mapa puede decir otra cosa con `finished_picture` en su entrada de [data/maps](../formats/maps.md#marcas-de-la-entrada).
 - Las dos cosas piden `api: "1.9"` o posterior en `pack.yaml`, para que un juego más viejo deje fuera el paquete y diga
   por qué. El juego rechaza `finished: true` sin eso.
 - Un mapa también puede traer su imagen [en capas](../formats/map-layers.md), con piezas que se mueven, lámparas y planos.
@@ -72,7 +72,7 @@ finished: true
 - **Sustituir:** un fichero con el mismo id que uno de un paquete de debajo lo reemplaza entero, aunque cambie la
   extensión. **Añadir:** un id nuevo simplemente se suma.
 - Excepciones: los parches de mapa (`map/<id>/patch`) y los parches de historia se aplican encima en vez de
-  sustituir ([mapas](../formats/maps.md#parches), [historia](story.md#parches-por-seccion)), y las tablas de
+  sustituir ([mapas](../formats/maps.md#parches), [historia](story.md#parches-por-sección)), y las tablas de
   contenido se componen por entradas (abajo).
 
 ## Ids de contenido

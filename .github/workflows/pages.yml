@@ -1,0 +1,83 @@
+name: Site
+
+# Builds the site and checks its links on every pull request, and publishes it to
+# https://indie-modding-games.github.io/dw-engine-docs/ on every push to main.
+#
+# Some pages are written by dw-engine's tests and generators (tools/engine-pages.json). Every build reads them from
+# dw-engine's main, and the scheduled run publishes again only when one of them changed since the last time.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DOCS_BASE: /dw-engine-docs/
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      publish: ${{ steps.publish.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+          cache: npm
+
+      - name: Bring dw-engine's pages
+        id: engine
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/engine-pages.mjs --published "https://indie-modding-games.github.io${DOCS_BASE}engine-pages.json"
+
+      - name: Decide whether there is something to publish
+        id: publish
+        env:
+          EVENT: ${{ github.event_name }}
+          CHANGED: ${{ steps.engine.outputs.changed }}
+        run: |
+          publish=true
+          if [ "$EVENT" = pull_request ]; then publish=false; fi
+          if [ "$EVENT" = schedule ] && [ "$CHANGED" != true ]; then publish=false; fi
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+
+      - name: Build the site and check its links
+        if: github.event_name != 'schedule' || steps.publish.outputs.publish == 'true'
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          npm run links
+
+      - if: steps.publish.outputs.publish == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/site
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

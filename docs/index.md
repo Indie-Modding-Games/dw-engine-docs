@@ -10,6 +10,9 @@ hero:
       text: Set up the environment
       link: /getting-started/setup
     - theme: alt
+      text: Downloads
+      link: /downloads
+    - theme: alt
       text: Overview
       link: /architecture/overview
     - theme: alt
@@ -69,15 +72,19 @@ Also: `conventions/` (team rules: [code](conventions/code.md), [commits](convent
 
 ## Rules
 
-- All documentation lives in `apps/docs/` and makes up this site (VitePress). Each module has its page in
+- The documentation has its own repository, [dw-engine-docs](https://github.com/Indie-Modding-Games/dw-engine-docs): the pages in its `docs/` folder make
+  up this site (VitePress). Each module has its page in
   [`modules/`](modules/index.md); the README next to its code is short and links to it. The tools that are not part of
   the engine live in their own repositories, with their own documentation: [dw-mapper](https://github.com/Indie-Modding-Games/dw-mapper), [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher),
   [dw-signal](https://github.com/Indie-Modding-Games/dw-signal) and [dw-studio](https://github.com/Indie-Modding-Games/dw-studio) (archived).
-- Markdown, one idea per section and short sentences, in English. `apps/docs/es/` has the Spanish translation, with the same
+- Markdown, one idea per section and short sentences, in English. `docs/es/` has the Spanish translation, with the same
   file names and headings.
 - Diagrams are written in [Mermaid](https://mermaid.js.org/), as text: the site and GitHub render them and they are reviewed
   in PRs.
 - An accepted ADR is not rewritten: it is replaced with a new one.
-- `packages/tooling/dev.sh docs` builds the site and fails on a broken link; `packages/tooling/dev.sh check-full` runs it, and a pull
-  request that changes `apps/docs/` builds it too (without publishing it). `packages/tooling/dev.sh docs-dev` serves it locally while
-  you write.
+- `npm run dev` serves the site while you write, and `npm run build` with `npm run links` builds it and fails on a broken
+  link; every pull request of the docs repository runs both.
+- Four pages are written by the engine's own tests and generators and are edited in dw-engine, not here:
+  [Lua API](modding/lua-api.md), [interface API](modding/ui-api.md), [port coverage](reference/port-coverage.md) and
+  [extra species animations](modules/content/extra-species-animations.md). The site brings them in by itself.
+- `local/…` in a page names a capture or a trace kept outside the repositories, because it comes from the original disc.

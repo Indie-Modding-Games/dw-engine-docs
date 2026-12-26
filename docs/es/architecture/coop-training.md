@@ -28,7 +28,7 @@ Un minuto de juego es un segundo real (20 frames por segundo), así que una hora
 que entrena diez sesiones seguidas adelanta el mundo diez horas en unos pocos minutos reales; es el ritmo del original,
 y a solas está bien.
 
-El resto de una sesión, según el [módulo gym](../modules/game/gym.md) y la [ficha de cuidados](../reference/care.md#training):
+El resto de una sesión, según el [módulo gym](../modules/game/gym.md) y la [ficha de cuidados](../reference/care.md#entrenamiento):
 
 - **Inicio.** Un curso empieza en la casilla de confirmar del gimnasio: el script ofrece Empezar, Explicar o Salir,
   luego Normal o Intento extra, pone las variables 254 (el curso) y 246 (la ruleta) y llama a la rutina 7 (script 108

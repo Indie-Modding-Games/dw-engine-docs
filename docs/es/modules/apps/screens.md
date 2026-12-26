@@ -569,7 +569,7 @@ la 3).
 
 ## Cambios en lote
 
-Mejora del motor, opcional y encendida por defecto: el ajuste `bulk_trades` (fila «Cambios en lote» de [más opciones](game.md#mas-opciones) del menú de desarrollo, guardado en los ajustes del usuario como `smooth_motion` y `save_notice`) deja hacer de una vez
+Mejora del motor, opcional y encendida por defecto: el ajuste `bulk_trades` (fila «Cambios en lote» de [más opciones](game.md#más-opciones) del menú de desarrollo, guardado en los ajustes del usuario como `smooth_motion` y `save_notice`) deja hacer de una vez
 varios trueques del mismo objeto y abrir varios sobres de cartas, en vez de abrir el diálogo una vez por unidad.
 Apagado, todo va de uno en uno como el original. Cada unidad sigue las reglas del original al pie de la letra; solo
 cambia cuántas veces se recorre el diálogo.

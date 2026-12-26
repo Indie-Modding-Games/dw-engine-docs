@@ -50,7 +50,7 @@ lists the package in its `DEPS`:
 error: packages/game/battle/src/core/Battle.cpp:3 includes packages/game/field/src/motion/Bodies.hpp
   A module only uses what another exports: its include/ folder, or the root of its src/ once it is flat; its
   subsystem folders are its own. Ask field for what you need through an exported header, and list field in the DEPS
-  of battle. See apps/docs/architecture/modules.md#exports
+  of battle. See docs/architecture/modules.md#exports
 ```
 
 - Never include another package's subsystem folders, its `src/` or its `tests/` from production code.
@@ -68,8 +68,8 @@ it as they move.
 
 ## Folders
 
-The repository's root has three folders (D15): `apps/` for everything that runs or deploys (the documentation site is
-`apps/docs`), `packages/` for the libraries and the data (`packages/content` keeps the C++ library in `src/` apart from
+The repository's root has three folders (D15): `apps/` for everything that runs or deploys (plus `apps/docs`, the pages
+the engine writes for this site), `packages/` for the libraries and the data (`packages/content` keeps the C++ library in `src/` apart from
 its data, `packages/testing` the test support and `packages/tooling` the build and the CI) and `vendors/` for
 third-party code. Besides them only configuration files sit at the root; anything else fails the lint.
 

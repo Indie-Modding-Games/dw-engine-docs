@@ -21,18 +21,18 @@
 
   | Cuándo | Qué corre |
   |---|---|
-  | Pull request en borrador | `linux`: formato y lint de los archivos cambiados y la compilación debug (avisos como errores) de los paquetes a los que llega el cambio; `linux-test (1..6)`: sus pruebas, en seis partes en seis máquinas; `launcher` y `mapper` cuando cambiaron |
-  | Pull request listo para revisión | lo mismo, más `windows` (la compilación cruzada con clang-cl, pruebas compiladas pero no ejecutadas), `launcher-version`, `launcher (windows)` y `release-dry-run` cuando cambian el lanzador o los scripts de publicación, y `perf` cuando el cambio toca lo que mide o lleva la etiqueta `perf` |
-  | Cola de fusión | `package (<ordenador>)`: los paquetes del juego de la versión para Linux y Windows (la fusión publica esos mismos archivos); macOS nunca retrasa una fusión, y `platform-check.yml` lo comprueba a mano, y `launcher-version`. `linux` y `linux-test` vuelven a correr sobre el commit aplastado solo si ninguna ejecución del pull request pasó ese mismo árbol (main se movió desde entonces); `windows` solo si no se compila el paquete de Windows |
-  | Cada noche (y a mano) | todo sobre `main`: todas las pruebas, `perf` y las comprobaciones del lanzador y del editor de mapas |
-  | Cada lunes | `platform-check.yml` (clang-tidy, el sitio de documentación, las pruebas en un Windows real) y la compilación completa de `release.yml` sin publicar, Mac Intel incluido |
+  | Pull request en borrador | `linux`: formato y lint de los archivos cambiados y la compilación debug (avisos como errores) de los paquetes a los que llega el cambio; `linux-test (1..6)`: sus pruebas, en seis partes en seis máquinas |
+  | Pull request listo para revisión | lo mismo, más `windows` (la compilación cruzada con clang-cl, pruebas compiladas pero no ejecutadas), `release-scripts` y `release-dry-run` cuando cambian los scripts de publicación, y `perf` cuando el cambio toca lo que mide o lleva la etiqueta `perf` |
+  | Cola de fusión | `package (<ordenador>)`: los paquetes del juego de la versión para Linux y Windows (la fusión publica esos mismos archivos); macOS nunca retrasa una fusión, y `platform-check.yml` lo comprueba a mano. `linux` y `linux-test` vuelven a correr sobre el commit aplastado solo si ninguna ejecución del pull request pasó ese mismo árbol (main se movió desde entonces); `windows` solo si no se compila el paquete de Windows |
+  | Cada noche (y a mano) | todo sobre `main`: todas las pruebas y `perf` |
+  | Cada lunes | `platform-check.yml` (clang-tidy, las pruebas en un Windows real) y la compilación completa de `release.yml` sin publicar, Mac Intel incluido |
 
   Un pull request que solo toca documentación no compila nada: sus trabajos salen como omitidos, lo que cuenta como
   aprobado. `linux` y `windows` compilan y prueban solo los paquetes que toca el cambio y los que dependen de ellos
   (`packages/tooling/packages.py affected`); todo cuando toca una entrada global (la compilación, la cadena de
   herramientas, `packages/testing/`), `ci.yml` o los scripts que compilan y reparten sus pruebas, o lleva la etiqueta
   `full-ci`. Un cambio solo en los scripts de publicación y empaquetado corre solo sus propias pruebas (el paquete
-  `repo` y `launcher`). Los datos de los packs de contenido no son una entrada global: un cambio ahí corre los
+  `repo` y `release-scripts`). Los datos de los packs de contenido no son una entrada global: un cambio ahí corre los
   paquetes que leen los packs. Un cambio que no puede alterar lo que muestra una pantalla corre solo la primera
   porción de las pruebas `ui` (`packages.py ui-tests`). Los pull requests y la cola de fusión compilan en lotes unity
   (`DWE_UNITY`), la noche cada fuente por separado; ninguna ejecución guarda caché del compilador, porque con las
@@ -65,7 +65,7 @@
 ## Un PR está terminado cuando
 
 - pasa las comprobaciones obligatorias; en local, `packages/tooling/dev.sh check-commit` compila y pasa las pruebas y
-  `packages/tooling/dev.sh check-full` añade formato, lint, clang-tidy y el sitio de la documentación
+  `packages/tooling/dev.sh check-full` añade formato, lint y clang-tidy
   ([Preparar el entorno](getting-started/setup.md#comprobar-antes-de-un-pr)); mientras trabajas,
   `packages/tooling/dev.sh test --affected` pasa solo los tests de los paquetes que tocaste y de los que dependen de ellos, y
   `packages/tooling/dev.sh test --filter <paquete>` los de uno ([compilar y probar un paquete](getting-started/setup.md#compilar-y-probar-un-paquete));
@@ -73,14 +73,15 @@
   ([Sacar un lanzador nuevo](modules/apps/launcher.md#sacar-un-lanzador-nuevo));
 - sube la versión cuando lo que trae lo pide ([Las versiones](modules/apps/launcher.md#las-versiones));
 - trae tests del comportamiento que cambia;
-- **actualiza `apps/docs/`** si cambia la arquitectura, una API, un formato o una regla;
+- **actualiza la documentación** si cambia la arquitectura, una API, un formato o una regla: un segundo pull request en
+  [dw-engine-docs](https://github.com/Indie-Modding-Games/dw-engine-docs), enlazado desde este y fusionado justo después;
 - trae un ADR si toma una decisión de arquitectura (ver [cómo funcionan los ADR](adr/index.md));
 - no añade ningún asset original ([política legal](legal/assets.md)).
 
 ## Idioma
 
 - Código, identificadores, comentarios y mensajes de commit: **inglés**.
-- Documentación: **inglés**, con la traducción al español en `apps/docs/es/` (mismos nombres de fichero y títulos).
+- Documentación: **inglés**, con la traducción al español en `docs/es/` de dw-engine-docs (mismos nombres de fichero y títulos).
 
 ## Comentarios en el código
 

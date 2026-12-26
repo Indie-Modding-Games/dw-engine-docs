@@ -72,7 +72,7 @@ Un modo con `entry` puesto al id de una pantalla (`ui/<pantalla>`, registrada en
 de la historia: `--mode` muestra esa pantalla, modal, y publica el id del modo en el ajuste de UI `entry.mode`. Estos
 modos quedan fuera de la lista de partida nueva: `ModeCatalog::modes()` tiene solo los de campo, `standalone()` los
 demás y `findAny(id)` busca en ambos. El juego trae uno, `cards` (la expansión de cartas, orden 10,
-`entry: card_duel_hub`), que arranca la tarjeta de cartas del launcher ([Juegos](../apps/launcher.md#qué-ve-el-jugador)); su
+`entry: card_duel_hub`), que arranca la tarjeta de cartas del launcher ([Juegos](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/docs/es/launcher.md#qué-ve-el-jugador)); su
 pantalla ofrece un duelo rápido contra la computadora, el mazo inicial y salir ([card_duel](card_duel.md#dónde-empiezan-los-duelos)). Como todo modo,
 sigue necesitando montado el contenido del juego base.
 

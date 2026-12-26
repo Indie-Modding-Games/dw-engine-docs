@@ -1,7 +1,7 @@
 # Calidad de vida
 
 Pequeñas mejoras del motor que ahorran al jugador idas y vueltas por los menús. Cada una es una opción, activa por
-defecto, que la página de opciones no enseña: se apaga desde [más opciones](../modules/apps/game.md#mas-opciones) del
+defecto, que la página de opciones no enseña: se apaga desde [más opciones](../modules/apps/game.md#más-opciones) del
 menú de desarrollo (guardada en los ajustes del usuario). Ninguna cambia una regla del original: solo muestran lo que
 el juego ya sabe, o llegan antes a ello.
 

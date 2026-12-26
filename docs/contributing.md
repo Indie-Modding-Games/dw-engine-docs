@@ -21,17 +21,17 @@
 
   | When | What runs |
   |---|---|
-  | Draft pull request | `linux`: format and lint of the changed files and the debug build (warnings as errors) of the packages the change reaches; `linux-test (1..6)`: their tests, in six parts on six machines; `launcher` and `mapper` when those changed |
-  | Pull request ready for review | the same, plus `windows` (the build cross-compiled with clang-cl, tests built but not run), `launcher-version`, `launcher (windows)` and `release-dry-run` when the launcher or the release scripts change, and `perf` when the change touches what it measures or carries the `perf` label |
-  | Merge queue | `package (<computer>)`: the release's game packages for Linux and Windows (the merge publishes those same files); macOS never holds a merge, and `platform-check.yml` checks it by hand, and `launcher-version`. `linux` and `linux-test` run again on the squashed commit only when no run of the pull request passed that very tree (main moved since); `windows` only when no Windows package is built |
-  | Every night (and by hand) | everything on `main`: every test, `perf`, and the launcher's and map editor's checks |
-  | Every Monday | `platform-check.yml` (clang-tidy, the documentation site, the tests on a real Windows) and `release.yml`'s full build without publishing, the Intel Mac included |
+  | Draft pull request | `linux`: format and lint of the changed files and the debug build (warnings as errors) of the packages the change reaches; `linux-test (1..6)`: their tests, in six parts on six machines |
+  | Pull request ready for review | the same, plus `windows` (the build cross-compiled with clang-cl, tests built but not run), `release-scripts` and `release-dry-run` when the release scripts change, and `perf` when the change touches what it measures or carries the `perf` label |
+  | Merge queue | `package (<computer>)`: the release's game packages for Linux and Windows (the merge publishes those same files); macOS never holds a merge, and `platform-check.yml` checks it by hand. `linux` and `linux-test` run again on the squashed commit only when no run of the pull request passed that very tree (main moved since); `windows` only when no Windows package is built |
+  | Every night (and by hand) | everything on `main`: every test and `perf` |
+  | Every Monday | `platform-check.yml` (clang-tidy, the tests on a real Windows) and `release.yml`'s full build without publishing, the Intel Mac included |
 
   A pull request that only touches documentation builds nothing: its jobs show as skipped, which counts as passed.
   `linux` and `windows` build and test only the packages the change touches and the ones that depend on them
   (`packages/tooling/packages.py affected`); everything when it touches a global input (the build, the toolchain,
   `packages/testing/`), `ci.yml` or the scripts that build and split its tests, or carries the `full-ci` label. A
-  change only to the release and packaging scripts runs just their own tests (the `repo` package and `launcher`). The
+  change only to the release and packaging scripts runs just their own tests (the `repo` package and `release-scripts`). The
   content packs' data is not a global input: a change there runs the packages that read the packs. A change that
   cannot alter what a screen shows runs only the first slice of the `ui` tests (`packages.py ui-tests`). Pull requests
   and the merge queue compile in unity batches (`DWE_UNITY`), the night each source on its own; no run keeps a compiler
@@ -62,7 +62,7 @@
 ## A PR is done when
 
 - it passes the required checks; locally, `packages/tooling/dev.sh check-commit` builds and runs the tests and
-  `packages/tooling/dev.sh check-full` adds format, lint, clang-tidy and the documentation site
+  `packages/tooling/dev.sh check-full` adds format, lint and clang-tidy
   ([Setting up the environment](getting-started/setup.md#check-before-a-pr)); while you work,
   `packages/tooling/dev.sh test --affected` runs only the tests of the packages you touched and of those that depend on them,
   and `packages/tooling/dev.sh test --filter <package>` those of one package ([build and test a package](getting-started/setup.md#build-and-test-one-package));
@@ -70,14 +70,15 @@
   ([Shipping a new launcher](modules/apps/launcher.md#shipping-a-new-launcher));
 - it raises the version when what it brings asks for it ([The versions](modules/apps/launcher.md#the-versions));
 - it brings tests for the behavior it changes;
-- it **updates `apps/docs/`** if an architecture, an API, a format or a rule changes;
+- it **updates the documentation** if an architecture, an API, a format or a rule changes: a second pull request in
+  [dw-engine-docs](https://github.com/Indie-Modding-Games/dw-engine-docs), linked from this one and merged right after it;
 - it brings an ADR if it makes an architecture decision (see [how ADRs work](adr/index.md));
 - it adds no original asset ([legal policy](legal/assets.md)).
 
 ## Language
 
 - Code, identifiers, comments and commit messages: **English**.
-- Documentation: **English**, with the Spanish translation in `apps/docs/es/` (same file names and headings).
+- Documentation: **English**, with the Spanish translation in `docs/es/` of dw-engine-docs (same file names and headings).
 
 ## Code comments
 

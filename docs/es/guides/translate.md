@@ -196,8 +196,8 @@ Sumar un idioma con código `<código>` lleva estas piezas, todas siguiendo las 
      en: "<Language> translation"
      es: "Traducción al <idioma>"
    description:
-     en: "The team's own <Language> translation of the original's texts, a delta over text/en. See apps/docs/guides/translate.md."
-     es: "Traducción propia del equipo al <idioma> de los textos del original, delta sobre text/en. Ver apps/docs/guides/translate.md."
+     en: "The team's own <Language> translation of the original's texts, a delta over text/en. See docs/guides/translate.md."
+     es: "Traducción propia del equipo al <idioma> de los textos del original, delta sobre text/en. Ver docs/guides/translate.md."
    dependencies:
      - id: base
        min_version: 0.1.0
@@ -221,8 +221,8 @@ Sumar un idioma con código `<código>` lleva estas piezas, todas siguiendo las 
    sin paquete sale con 0%. `coverage fr de` la limita a algunos idiomas.
 6. **Los carteles**: las claves de `localization/<código>/signs.yaml` y, si hace falta, overlays por mapa en
    `packages/content/packs/<código>-translation/signs/<código>/<mapa>.yaml` ([guía de carteles](signs.md)).
-7. **El glosario**: `apps/docs/guides/<código>-glossary.md`, con su copia en español en
-   `apps/docs/es/guides/<código>-glossary.md`, apunta las decisiones de términos del idioma como lo hace el
+7. **El glosario**: `docs/guides/<código>-glossary.md`, con su copia en español en
+   `docs/es/guides/<código>-glossary.md`, apunta las decisiones de términos del idioma como lo hace el
    [glosario del español](spanish-glossary.md): etapas, objetos, HP y MP, qué se hace con los nombres de los Digimon y
    con las técnicas.
 8. **El lanzador**: sus textos viven en [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher) (`ui/js/i18n/<código>.js` con las claves de `en.js`,

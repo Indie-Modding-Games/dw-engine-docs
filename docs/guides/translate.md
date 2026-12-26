@@ -195,8 +195,8 @@ Adding a language with code `<code>` takes these pieces, all following the Spani
      en: "<Language> translation"
      es: "Traducción al <idioma>"
    description:
-     en: "The team's own <Language> translation of the original's texts, a delta over text/en. See apps/docs/guides/translate.md."
-     es: "Traducción propia del equipo al <idioma> de los textos del original, delta sobre text/en. Ver apps/docs/guides/translate.md."
+     en: "The team's own <Language> translation of the original's texts, a delta over text/en. See docs/guides/translate.md."
+     es: "Traducción propia del equipo al <idioma> de los textos del original, delta sobre text/en. Ver docs/guides/translate.md."
    dependencies:
      - id: base
        min_version: 0.1.0
@@ -220,7 +220,7 @@ Adding a language with code `<code>` takes these pieces, all following the Spani
    without a pack shows 0%. `coverage fr de` limits it to some languages.
 6. **The signs**: the keys in `localization/<code>/signs.yaml` and, if needed, overlays per map in
    `packages/content/packs/<code>-translation/signs/<code>/<map>.yaml` ([signs guide](signs.md)).
-7. **The glossary**: `apps/docs/guides/<code>-glossary.md`, with its Spanish copy in `apps/docs/es/guides/<code>-glossary.md`,
+7. **The glossary**: `docs/guides/<code>-glossary.md`, with its Spanish copy in `docs/es/guides/<code>-glossary.md`,
    records the language's term decisions as the [Spanish glossary](spanish-glossary.md) does: stages, items, HP and
    MP, what is done with the Digimon names and the techniques.
 8. **The launcher**: its texts live in [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher) (`ui/js/i18n/<code>.js` with the keys of `en.js`,

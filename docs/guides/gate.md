@@ -74,7 +74,7 @@ steps you are going to run need is there:
   (`dev.sh image-name`); the gate sets none. Then it looks inside it, without downloading anything (`--pull=never`),
   for its tools:
   - the check: `cmake`, `ninja`, `ctest`, `ccache`, `clang++`, `clang-format`, `clang-tidy`, `python3`, `stylua`,
-    `shfmt`, `luacheck`, `shellcheck`, `node` and `vitepress`;
+    `shfmt`, `luacheck` and `shellcheck`;
   - Windows: `cmake`, `ninja`, `clang-cl`, `lld-link`, `llvm-lib`, `llvm-rc` and `llvm-mt`.
 - The routes run the game on the host, so it checks on the host for `Xvfb`, `timeout` and the lavapipe driver
   (`/usr/share/vulkan/icd.d/lvp_icd.json`). If you skip the check, also that the game is already built
@@ -86,8 +86,7 @@ cross build: use the one your team says (`DWE_IMAGE=...`).
 
 **The check.**
 
-- `check-short` passes the format, the lint (luacheck and shellcheck), builds the documentation site (it fails with a
-  broken link) and passes `no-goto`, configures and builds the `ci` preset without warnings, and runs all the tests,
+- `check-short` passes the format, the lint (luacheck and shellcheck) and `no-goto`, configures and builds the `ci` preset without warnings, and runs all the tests,
   without leaving out any label. That pass runs without `DWE_DISC` or `DWE_CONTENT`, so the disc and extracted-content
   tests are skipped at once. At the same time it runs clang-tidy (see below). Then, if you give `--disc-tests`, it
   runs those tests, now with the disc and the content. It does not cook: the log says so with

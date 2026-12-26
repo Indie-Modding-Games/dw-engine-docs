@@ -181,7 +181,7 @@ are the style group at the top of the Game tab of the options page (`ui/api/opti
 - Classic Enhanced locks no more rows than those of its `mode.yaml`. In its games they are at the original's value,
   and the rest of the group stays the player's.
 - What an expansion adds to the original's maps (a way in, a character) stays closed while the rows that change the
-  rules are all on the classic side ([additions](../modding/story.md#additions-to-the-original-s-maps)).
+  rules are all on the classic side ([additions](../modding/story.md#additions-to-the-originals-maps)).
 - The player's other choices never move: a settings file from before the styles keeps every value it had, and its owner
   is told once, over the title, that the styles exist (`styles_told`, `StyleNotice`).
 

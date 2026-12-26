@@ -1,6 +1,6 @@
 # Run the game
 
-The usual flow is **build → extract your disc once → start with that content folder**. The native game runs on your machine; Docker provides the build environment. You do not need the private instructions repository or the decomp to run the engine.
+The usual flow is **build → extract your disc once → start with that content folder**. The native game runs on your machine; Docker provides the build environment. You do not need the decomp to run the engine.
 
 This page is for people who build the game. To play the beta without building anything, using the launcher, see the [beta for Linux](../guides/beta-linux.md) or the [beta for Windows and macOS](../guides/beta-windows-macos.md).
 

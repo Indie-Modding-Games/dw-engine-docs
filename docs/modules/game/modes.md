@@ -72,7 +72,7 @@ A mode with `entry` set to a screen id (`ui/<screen>`, registered in the UI addo
 shows that screen, modal, and publishes the mode's id in the UI setting `entry.mode`. These modes stay out of the new
 game's list: `ModeCatalog::modes()` holds only the field ones, `standalone()` the others and `findAny(id)` looks in
 both. The game ships one, `cards` (the card expansion, order 10, `entry: card_duel_hub`), which the launcher's card
-tile starts ([Games](../apps/launcher.md#what-the-player-sees)); its screen offers a quick duel against the computer, the
+tile starts ([Games](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/docs/launcher.md#what-the-player-sees)); its screen offers a quick duel against the computer, the
 starter deck and quit ([card_duel](card_duel.md#where-duels-start)). Like every mode it still needs the base game's content mounted.
 
 ## Pending

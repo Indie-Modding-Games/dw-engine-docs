@@ -129,4 +129,4 @@ It exits with 1 if anything diverges.
   from the state the original had when the fight began (the original's trace keeps it in `rand`, from `0x80009010`).
   With that option the engine also spends the original's rolls for sparks and particles and its effects roll from the
   same generator, so the decisions stay in the same order until the fight diverges for another cause (flight times,
-  movement; `apps/docs/modules/game/battle.md`). `battle.rand` gives the state of the engine's generator after each frame.
+  movement; `docs/modules/game/battle.md`). `battle.rand` gives the state of the engine's generator after each frame.

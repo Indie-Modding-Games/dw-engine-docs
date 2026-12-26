@@ -1,8 +1,10 @@
-// The default theme, plus the Mermaid diagrams (the <pre class="mermaid"> blocks of config.mjs), drawn in the browser
-// after every page change with the colours of the current light or dark mode.
+// The default theme, plus the links of the Downloads page and the Mermaid diagrams (the <pre class="mermaid"> blocks of
+// config.mjs), drawn in the browser after every page change with the colours of the current light or dark mode.
 import DefaultTheme from "vitepress/theme";
 import { useData, useRoute } from "vitepress";
 import { nextTick, onMounted, watch } from "vue";
+import DownloadLink from "./DownloadLink.vue";
+import LatestVersion from "./LatestVersion.vue";
 
 const diagramSelector = "pre.mermaid:not([data-processed])";
 
@@ -17,6 +19,10 @@ async function drawDiagrams(isDark) {
 
 export default {
   extends: DefaultTheme,
+  enhanceApp({ app }) {
+    app.component("DownloadLink", DownloadLink);
+    app.component("LatestVersion", LatestVersion);
+  },
   setup() {
     const route = useRoute();
     const { isDark } = useData();

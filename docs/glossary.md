@@ -13,7 +13,7 @@ Project terms and their names in the code. If a term is not here, it is added in
 | Decomp | The project that rebuilt the C code of the original game. Here it is the reference | — |
 | Delta / recipe | What is shipped instead of an asset derived from the original; it is applied on top of the user's base | — |
 | ECS | Entities, components and systems: the world model ([ADR 0012](adr/0012-ecs-with-entt.md)) | `dwe::scene` |
-| Reference sheet | A summary of how a system of the original worked ([reference/](reference/index.md)) | `apps/docs/reference/` |
+| Reference sheet | A summary of how a system of the original worked ([reference/](reference/index.md)) | `docs/reference/` |
 | Source (state) | An asset in an open, editable format | — |
 | Asset ID | A stable name for an asset, like `map/file_city_01/background` | — |
 | Game mode | A way of playing chosen for a new game: a preset of rulesets and, optionally, fixed options ([game variants](architecture/game-variants.md)) | `dwe::game::modes` |

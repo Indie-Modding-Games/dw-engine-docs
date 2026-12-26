@@ -48,7 +48,7 @@ if (run.finished()) { ... }                                // TRAINING_COMPLETE:
 - **Inteligencia** (`brain_learning.hpp`): `brainMilestones` dice qué órdenes nuevas abre la ganancia y si toca
   intentar un movimiento (`TRN_tryLearnMove`); `trainingMove` elige el movimiento por los especiales de la especie y
   sus pesos. `addSpecialMoves` da a las especialidades añadidas de un ruleset sus técnicas como listas propias
-  ([combate](battle.md#especialidades-anadidas)).
+  ([combate](battle.md#especialidades-añadidas)).
 
 ## Paridad con el original
 

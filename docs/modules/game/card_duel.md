@@ -295,7 +295,7 @@ The settings (`side.0` is the player, `side.1` the computer):
 
 A card's own fields are `card` (its id, -1 for none), `kind`, `picture`, `level`, `specialty`, `hp`, `points`, `cost`, `attack.<k>`, `cross` and `effect`. Names and texts come from the pack's `duel_cards` text.
 
-Pictures are the pack's: the illustration `duel/art/full/NNN`, else the disc's `duel/art/large/NNN`, else a plain frame. The rival's deck picks the table, the card back and the portrait in [`duel/seats`](../../formats/card-duel.md#the-table-s-look); without them the table is the engine's own and the card back's emblem stands in for the portrait.
+Pictures are the pack's: the illustration `duel/art/full/NNN`, else the disc's `duel/art/large/NNN`, else a plain frame. The rival's deck picks the table, the card back and the portrait in [`duel/seats`](../../formats/card-duel.md#the-tables-look); without them the table is the engine's own and the card back's emblem stands in for the portrait.
 
 ## The deck builder
 

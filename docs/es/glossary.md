@@ -13,7 +13,7 @@ Términos del proyecto y su nombre en el código. Si un término no está aquí,
 | Decomp | El proyecto que reconstruyó el código C del juego original. Aquí es la referencia | — |
 | Delta / receta | Lo que se distribuye en lugar de un asset derivado del original; se aplica sobre la base del usuario | — |
 | ECS | Entidades, componentes y sistemas: el modelo del mundo ([ADR 0012](adr/0012-ecs-with-entt.md)) | `dwe::scene` |
-| Ficha de referencia | Resumen de cómo funcionaba un sistema del original ([reference/](reference/index.md)) | `apps/docs/reference/` |
+| Ficha de referencia | Resumen de cómo funcionaba un sistema del original ([reference/](reference/index.md)) | `docs/reference/` |
 | Fuente (estado) | Asset en formato abierto y editable | — |
 | ID de asset | Nombre estable de un asset, como `map/file_city_01/background` | — |
 | Modo de juego | Una forma de jugar elegida al empezar una partida: un preajuste de rulesets y, opcionalmente, opciones fijas ([variantes de juego](architecture/game-variants.md)) | `dwe::game::modes` |

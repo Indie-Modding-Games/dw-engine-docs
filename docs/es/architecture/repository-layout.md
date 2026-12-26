@@ -1,7 +1,7 @@
 # Estructura del repositorio
 
 El repositorio es un monorepo al estilo de Turborepo con tres carpetas en la raíz. **`apps/`** tiene lo que se
-ejecuta o se despliega (el juego, las herramientas, el sitio de documentación), **`packages/`** tiene las
+ejecuta o se despliega (el juego y las herramientas), **`packages/`** tiene las
 librerías y los datos propios (motor, juego, las librerías que comparten las apps, los paquetes de contenido, el
 soporte de tests compartido y las herramientas de build) y **`vendors/`** tiene solo código de terceros. En la raíz
 quedan solo los archivos de configuración del repositorio. Cada paquete es autocontenido: su `CMakeLists.txt`, su
@@ -14,7 +14,7 @@ dw-engine/
 │  ├─ game/                 dwe-game, el ejecutable del juego
 │  ├─ dwx/                  extract · validate · cook · pack · export-images · evolution-guide · upscale
 │  ├─ sim/                  dwe-sim: simulaciones de balance sin gráficos
-│  └─ docs/                 esta documentación: el sitio de VitePress (dev.sh docs) y la página de cada módulo (modules/)
+│  └─ docs/                 las pocas páginas que escriben los tests y generadores del motor, y features.yaml
 ├─ packages/                librerías, agrupadas por capa
 │  ├─ engine/               módulos del motor (modules/engine/)
 │  │  ├─ core/              Result, log, YAML, JSON Schema, matemáticas
@@ -70,14 +70,14 @@ dw-engine/
 ├─ vendors/                 solo código de terceros, no propio
 │  ├─ cgltf/                envoltorio de build de una librería externa que vcpkg instala sin paquete de CMake
 │  └─ vcpkg-ports/          nuestros ports de vcpkg, que parchean librerías de terceros
-├─ .devcontainer/           imágenes Docker de desarrollo: Clang, libc++, CMake, vcpkg, Node y VitePress (ADR 0015);
+├─ .devcontainer/           imágenes Docker de desarrollo: Clang, libc++, CMake y vcpkg (ADR 0015);
 │                           y la de Wine
 ├─ .github/
 │  ├─ workflows/            ci.yml (comprobaciones de los pull requests), release.yml (versión de prueba en cada
 │  │                        fusión), promote.yml (versión estable),
-│  │                        platform-check.yml, docs-pages.yml
+│  │                        platform-check.yml
 │  ├─ actions/              pasos compartidos de los flujos
-│  ├─ CONTRIBUTING.md       enlace a apps/docs/contributing.md
+│  ├─ CONTRIBUTING.md       enlace a la página de contribuir de este sitio
 │  └─ pull_request_template.md
 ├─ CMakeLists.txt           add_subdirectory(vendors), (packages) y (apps), y los tests del repositorio
 ├─ CMakePresets.json        linux-clang-*, windows-clang-*, windows-cross*, macos-*, ci y windows-ci
@@ -96,6 +96,7 @@ que instala vcpkg sin un paquete de CMake.
 
 ## Movidos a sus propios repositorios
 
+- [dw-engine-docs](https://github.com/Indie-Modding-Games/dw-engine-docs): esta documentación.
 - [dw-mapper](https://github.com/Indie-Modding-Games/dw-mapper): el editor de mapas `dwe-mapper` y su servidor MCP, con los crates de mapas, paquetes e historia.
 - [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher): el lanzador y la pasarela de la beta. Las versiones de este repositorio siguen distribuyendo el
   lanzador ([Publicar una versión](../modules/apps/launcher.md#publicar-una-versión)).
@@ -116,8 +117,8 @@ packages/engine/render/
 
 - El nombre del paquete es el de su carpeta (`render`). CMake le da un target `pkg_render` que compila sus
   librerías, programas y tests, y una etiqueta de ctest `render` con sus tests.
-- Su documentación larga es una página del sitio, `apps/docs/modules/<grupo>/<módulo>.md` (aquí
-  `apps/docs/modules/engine/render.md`); el README de la carpeta es corto y enlaza a ella.
+- Su documentación larga es una página del sitio, `modules/<grupo>/<módulo>.md` (aquí
+  [`modules/engine/render.md`](../modules/engine/render.md)); el README de la carpeta es corto y enlaza a ella.
 - Otro módulo solo puede incluir los headers de la raíz de `src/` (`#include <MapRenderer.hpp>`). Las carpetas de
   subsistema dentro de `src/` son privadas.
 - Los namespaces siguen el módulo: `dwe::render`, `dwe::game::battle`.

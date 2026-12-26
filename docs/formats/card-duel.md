@@ -69,7 +69,7 @@ A support condition is `s8 active`, `s16 source[6]`, `s16 value[6]`, `s8 compare
 `s8 active`, `s8 kind`, `s16 source[3]`, `s16 value[3]`, `s8 ops[2]`. Slots whose `active` byte is 0 hold leftovers
 and never run (`KAW_runSupportEffect` 0x801E9C1C), so only active ones are kept. `compare`, `ops` and `kind` are kept
 as unsigned bytes: a comparison past 5 is never true (`KAW_compareSupportValues`), and one US card holds 0xFF there,
-which the rules read as equal (`apps/docs/modules/game/card_duel.md`).
+which the rules read as equal (`docs/modules/game/card_duel.md`).
 The unknown bytes are checked: a non-zero one is a warning in the coverage report, never lost silently.
 
 ### Card texts

@@ -60,8 +60,8 @@ Todo lo que hace el motor es compartido; las variantes solo difieren en las regl
 | Exploración libre | Fija desactivada | La opción del jugador |
 | Baños extra | Fijos desactivados | La opción del jugador |
 | Elegir el huevo tras perder todas las vidas | Fijo desactivado | La opción del jugador |
-| Técnicas potenciadas ([combate](../modules/game/battle.md#tecnicas-potenciadas)) | Fijo desactivado | La opción del jugador |
-| Sobres de cartas ([tiendas de cartas](../modules/game/card_market.md#el-menu)) | Fijo desactivado | La opción del jugador, con el paquete del juego de cartas |
+| Técnicas potenciadas ([combate](../modules/game/battle.md#técnicas-potenciadas)) | Fijo desactivado | La opción del jugador |
+| Sobres de cartas ([tiendas de cartas](../modules/game/card_market.md#el-menú)) | Fijo desactivado | La opción del jugador, con el paquete del juego de cartas |
 | Bits de un combate ganado ([combate](../modules/game/battle.md)) | Fijo en x1, los del original | La opción del jugador, x3 por defecto |
 | Tratos que se repiten con ganancia ([inventario](../modules/game/inventory.md)) | Los precios de venta y de méritos del original, que los dejan abiertos | Cerrados: los precios `fair_trades` del ruleset |
 | Evolución salvaje ([combate](../modules/game/battle.md#extras-del-ruleset)) | Inerte (las reglas `original` no tienen el bloque) | La opción del jugador, con reglas que la permitan |
@@ -89,7 +89,7 @@ colisión vienen del mod dw1horizon (MIT, con crédito en [recursos](../legal/as
 
 | Fallo del original | Qué hace dwe | Dónde |
 |---|---|---|
-| 268 celdas de colisión en 73 mapas están mal: celdas abiertas dentro de rocas, muros y muebles, huecos de los que el cuerpo del jugador no puede salir, un disparador de salida de la fábrica que cubre solo parte de su borde, piedras rotas que siguen siendo sólidas | La tabla del pack del juego `field/collision_fixes.yaml` pone cada celda sobre la colisión del disco, solo donde el disco tiene el valor que la tabla espera; cualquier otro valor se registra y se deja como está; la auditoría de alcance de `dwx validate` encuentra las demás y prueba que toda llegada y salida sigue alcanzable | [juego](../modules/apps/game.md#arreglos-de-colision), `packages/game/field`, `apps/dwx` |
+| 268 celdas de colisión en 73 mapas están mal: celdas abiertas dentro de rocas, muros y muebles, huecos de los que el cuerpo del jugador no puede salir, un disparador de salida de la fábrica que cubre solo parte de su borde, piedras rotas que siguen siendo sólidas | La tabla del pack del juego `field/collision_fixes.yaml` pone cada celda sobre la colisión del disco, solo donde el disco tiene el valor que la tabla espera; cualquier otro valor se registra y se deja como está; la auditoría de alcance de `dwx validate` encuentra las demás y prueba que toda llegada y salida sigue alcanzable | [juego](../modules/apps/game.md#arreglos-de-colisión), `packages/game/field`, `apps/dwx` |
 | Cinco llegadas (ogre02, koda00, mgen01, mgen04, mgen09, salida 1) caen dentro del cuadrado del cuerpo de un personaje que habla al tocarlo, así que su sección empieza al llegar | La llegada se aparta justo fuera del cuadrado en el `patch.yaml` de cada mapa | `packages/content/packs/game/map/{ogre02,koda00,mgen01,mgen04,mgen09}` |
 | El mostrador del restaurante (ROOM05A y ROOM05B) se dibuja delante de las celdas de pedido que tiene detrás: su profundidad es 10657, más cercana que la de ellas | La `z` del sprite del mostrador pasa a 1255 en el `patch.yaml` de cada mapa, así queda detrás | `packages/content/packs/game/map/room05a`, `room05b` |
 | Curling: dos piedras que se solapan mientras se separan no reciben empuje, así que el último subpaso se repite para siempre y el juego se cuelga | Los bucles de separación y las repeticiones tienen tope, y un choque intercambia el movimiento de las piedras a lo largo de la línea entre sus centros | [curling](../modules/game/curling.md) |

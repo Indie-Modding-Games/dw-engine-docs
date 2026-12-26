@@ -268,7 +268,7 @@ subir. Medido en el original (2026-11-17, `w97_icsa05_after_win` con 322, 323 y 
 icsa05 deja al jugador en (0, 0) de icsa01 con el compañero en (0, 200), y cruzar la franja no inicia nada (el
 trigger 220 sigue limpio). dwe hace lo mismo con la opción desactivada.
 
-El ajuste `angemon_event_zone` (fila «Angemon en la planta baja» de [más opciones](#mas-opciones) del menú de
+El ajuste `angemon_event_zone` (fila «Angemon en la planta baja» de [más opciones](#más-opciones) del menú de
 desarrollo, guardado en los ajustes del usuario) llega a
 `session::StoryScenes::setImprovement(StoryImprovement::AngemonZone)`. El parche de historia
 `story/patches/angemon_zone_093.lua` del pack del juego envuelve la sección 0x34: pregunta a la rutina 261 del motor
@@ -291,7 +291,7 @@ orilla (valor 81, sección 0x51: «Going back to the city?») sin que se vea en 
 (2026-11-19, hoja `local/tmp/w112/sheets/whamon.png`): en la celda de confirmar con 224 limpio, Whamon sigue en (752,
 4022) y la pregunta sale sin Whamon a la vista; dwe hace lo mismo con la opción desactivada.
 
-El ajuste `whamon_in_water` (fila «Whamon en el agua» de [más opciones](#mas-opciones) del menú de desarrollo,
+El ajuste `whamon_in_water` (fila «Whamon en el agua» de [más opciones](#más-opciones) del menú de desarrollo,
 guardado en los ajustes del usuario) llega a `session::StoryScenes::setImprovement(StoryImprovement::WhamonInWater)`.
 El parche de historia `story/patches/whamon_water_136.lua` del pack del juego envuelve la sección 0xFE: con 224 limpio
 pregunta a la rutina 261 por la mejora 2 y, activa, a la rutina 262 del motor por la sección de llegada que corre tras
@@ -319,7 +319,7 @@ rutina 262 respondiendo 60, el parche no hace nada y la sección 0x3C se juega c
 El ajuste `boosted_techniques` (fila «Técnicas potenciadas», «Boosted techniques» en inglés, pestaña Juego, activo por
 defecto, guardado en los ajustes del usuario) llega a `session::BattleFighters::setBoostedMoves` en `applyPlayOptions`
 de `PlaySession`, así que vale desde el siguiente combate. Activo, el compañero pelea con la técnica potenciada de su
-especie cuando ya la conoce ([combate](../game/battle.md#tecnicas-potenciadas)). El Clásico Mejorado lo fija en
+especie cuando ya la conoce ([combate](../game/battle.md#técnicas-potenciadas)). El Clásico Mejorado lo fija en
 apagado. La pantalla de versus pasa el valor del anfitrión a la serie (`VersusScreen::setBoostedMoves`,
 `SeriesSetup::boostedMoves`).
 
@@ -1045,7 +1045,7 @@ elección pasa la página, como confirmar. En las elecciones del anciano, un cli
 pasa por encima lleva el cursor a ella sin sonido; un clic fuera de las opciones no elige nada. En la caja de nombres,
 un clic en una letra la escribe, en Atrás o en OK los pulsa, y en «Name» o en una fila vacía solo lleva el cursor; el
 puntero que se mueve por la rejilla lleva el cursor con él. Lo mismo vale para los diálogos de la historia
-(`apps/docs/modules/game/story.md`, «El puntero en los diálogos»). Un clic que se queda la UI (un cuadro de texto, una
+(`docs/modules/game/story.md`, «El puntero en los diálogos»). Un clic que se queda la UI (un cuadro de texto, una
 elección, la caja de nombres) nunca es una orden de andar: `PlaySession::walksByPointer` solo deja que el clic lleve al
 jugador cuando el campo lo mueve, está libre, no cambia de mapa y no corre ningún script ni cuadro de texto, y al
 quitarle el control (un diálogo, un menú, el gimnasio, el combate, una escena, un cambio de mapa) se suelta el destino
@@ -1109,7 +1109,7 @@ y el botón de confirmar de `script_textbox.c: renderUIBox`: 16 x 12 en (239, 43
 dibujos de SYSTEM_W (u 0x4C + dibujo x 16, v 0xB7, paleta 12) que cambian cada 4 cuadros del campo
 (`TEXTBOX_OPEN_TIMER / 4 % 3`; medido en DuckStation: el contador sube 10 en 30 vblanks, 20 por segundo, y la cruz
 del botón cambia de altura cada 12 vblanks): una vuelta cada 0,6 s. El botón es el glifo del dispositivo en uso
-(`set_prompt("confirm", true)`, [apps/docs/architecture/ui.md](../../architecture/ui.md), «Glifos de botones»): con un
+(`set_prompt("confirm", true)`, [docs/architecture/ui.md](../../architecture/ui.md), «Glifos de botones»): con un
 mando de la familia de formas, el propio botón del original (la cruz de SYSTEM_W); con el teclado, la tecla de
 confirmar (Espacio) dibujada al mismo estilo, 17 x 12, que crece a la izquierda desde el borde derecho del botón; con
 otro mando, su botón con su letra o su posición; las tres con la misma animación. El de la caja de la historia mientras
@@ -1174,7 +1174,7 @@ ya terminó, en las escenas de cuidado) puede llegar un tick antes o después se
 Mejora opcional, encendida por defecto: el ajuste `smooth_motion` (fila «Movimiento suave» de las opciones del menú
 de pausa, guardado en los ajustes del usuario) llega a `FieldTiming::smoothMotion` desde `PlaySession`. Encendido, los
 personajes y la cámara se dibujan deslizándose entre los fotogramas de 1/20 s del original (`FieldTiming::drawnPose`, ver
-`apps/docs/modules/game/field.md`, «Interpolación»); apagado, cada uno se dibuja donde lo deja su tick, a saltos de
+`docs/modules/game/field.md`, «Interpolación»); apagado, cada uno se dibuja donde lo deja su tick, a saltos de
 fotograma como el original. La lógica es la misma en los dos casos.
 
 En combate el original mueve a los luchadores y redibuja los efectos de las técnicas una vez por fotograma (20 por
@@ -1219,7 +1219,7 @@ evolución). El campo ya tuvo una mezcla de 0,1 s, que se quitó porque estaba e
 volver al cambio del original; esta vive en el dibujo y va con el ajuste.
 
 Para capturas entre dos ticks, el canal de control acepta `pause {"alpha": 0.5}`: con la lógica parada, cada imagen se
-dibuja esa fracción de tick después del último (ver `apps/docs/guides/remote-control.md`).
+dibuja esa fracción de tick después del último (ver `docs/guides/remote-control.md`).
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
@@ -1255,7 +1255,7 @@ the drawing…»), y las publicaciones extra entre fotogramas del combate no cam
 ## Estilo chibi
 
 Mejora opcional y prototipo (el original no la tiene): dibuja un modelo con la cabeza grande, el torso corto y los
-miembros cortos (`chibi_style.hpp`, `animation::buildChibiRig`, ver `apps/docs/modules/engine/animation.md`, «Estilo
+miembros cortos (`chibi_style.hpp`, `animation::buildChibiRig`, ver `docs/modules/engine/animation.md`, «Estilo
 chibi»), para que los modelos que no son del juego original (los de un mod o un `.glb` importado) se parezcan a los
 suyos. Los modelos del original ya son chibi: sus proporciones son la referencia (`models/chibi_profile.yaml`) y
 un modelo externo que ya cae dentro de ellas se queda como está. El ajuste `chibi_style` tiene dos valores:
@@ -1266,7 +1266,7 @@ un modelo externo que ya cae dentro de ellas se queda como está. El ajuste `chi
 | `external` («Externos», por defecto) | Los modelos de un paquete que no es del motor y que aún no son chibi |
 
 Un ajuste guardado antiguo con `all` («Todos») se lee como `external`. Se cambia en la fila «Estilo chibi» de [más
-opciones](#mas-opciones) del menú de desarrollo, se aplica en el acto y se guarda en los ajustes del usuario;
+opciones](#más-opciones) del menú de desarrollo, se aplica en el acto y se guarda en los ajustes del usuario;
 `--chibi` en la línea de órdenes pasa también los originales por el detector (para depurar; todos salen «chibi ya»).
 El origen sale del paquete que gana al resolver el modelo en el sistema de archivos virtual (`isOriginalModel`): un
 modelo es del original si ese paquete es del motor y está en la capa base o remaster; uno de la capa de mods o de
@@ -1297,7 +1297,7 @@ con `chibi: false` se dibuja como está).
 Mejora opcional, encendida por defecto (el original no autoguarda y no dice nada cuando su máquina de guardado
 escribe): mientras el juego guarda, un `species_an` pequeño, de cuerpo entero y de perfil, va de un lado a otro,
 andando o corriendo, junto a «Guardando» («Saving» en inglés, clave `save.saving`) en la esquina inferior derecha. El
-ajuste `save_notice` (fila «Aviso de guardado» de [más opciones](#mas-opciones) del menú de desarrollo, guardado en
+ajuste `save_notice` (fila «Aviso de guardado» de [más opciones](#más-opciones) del menú de desarrollo, guardado en
 los ajustes del usuario) llega a `SaveIndicator::setEnabled` desde `PlaySession`; apagado, no se ve nada.
 
 - **Cuándo.** `SessionSaves::savesWritten` cuenta cada guardado que la sesión escribe: el autoguardado, la máquina de
@@ -1435,7 +1435,7 @@ and shows a moment after it leaves` y `the HUD draws no minimap under a window, 
 ## Cambios en lote
 
 Mejora opcional, encendida por defecto: el ajuste `bulk_trades` (fila «Cambios en lote» de [más
-opciones](#mas-opciones) del menú de desarrollo, guardado en los ajustes del usuario) llega desde
+opciones](#más-opciones) del menú de desarrollo, guardado en los ajustes del usuario) llega desde
 `PlaySession::setBulkTrades` a `TradeScreen::setBulk` y a `CardPacks::setBulkPacks` y `MeritShopScreen::setBulk`.
 Encendido, el trueque de objetos, los sobres de la tienda de cartas y el canje de méritos (cartas que da y objetos que
 toma) preguntan cuántos de una vez, y la granja de carne vende en un puesto en cualquier cantidad (mejora de historia
@@ -1518,7 +1518,7 @@ piel y de dónde sale cada valor: [screens.md](screens.md#extras-de-la-ficha).
 ## Nombres largos
 
 Mejora opcional, encendida por defecto (no cambia ninguna regla): el ajuste `long_names` (fila «Nombres largos» de
-[más opciones](#mas-opciones) del menú de desarrollo, guardado en los ajustes del usuario) llega como ajuste de la UI
+[más opciones](#más-opciones) del menú de desarrollo, guardado en los ajustes del usuario) llega como ajuste de la UI
 desde `PlaySession` (`LongNamesSetting`). Encendido, la caja de nombres (la de la entrevista y la de la rutina 32)
 admite hasta 12 letras (`LongNameLength`, `flow/options/NamingTypes.hpp`); apagado, las 6 del original
 (`naming.length` de `rules/original/new_game_scene.yaml`, `initializeNamingBuffer`). Doce es lo que cabe en la caja
@@ -1542,7 +1542,7 @@ en las dos pieles.
 ## Nombre del compañero opcional
 
 Mejora opcional, encendida por defecto (no cambia ninguna regla): el ajuste `optional_partner_name` (fila «Nombre del
-compañero opcional» de [más opciones](#mas-opciones) del menú de desarrollo, guardado en los ajustes del usuario).
+compañero opcional» de [más opciones](#más-opciones) del menú de desarrollo, guardado en los ajustes del usuario).
 Encendida, el cuadro de nombres (el de la apertura y el de la rutina 32) acepta OK sin nombre cuando pide el del
 compañero: el compañero queda sin nombre propio y se le llama por su especie, así que su nombre lo sigue al
 evolucionar o renacer (los sitios que dibujan el nombre ya caen en la especie: `partnerNameOf`,
@@ -1587,7 +1587,7 @@ en `packages/session/tests/SessionSaveTests.cpp`.
 ## Espacio tras los nombres
 
 Mejora opcional, encendida por defecto (no cambia ninguna regla): el ajuste `name_spacing` (fila «Espacio tras los
-nombres» de [más opciones](#mas-opciones) del menú de desarrollo, guardado en los ajustes del usuario), que llega como
+nombres» de [más opciones](#más-opciones) del menú de desarrollo, guardado en los ajustes del usuario), que llega como
 ajuste de la UI desde `PlaySession` (`NameSpacingSetting`, `story_text_rows.hpp`).
 
 | Qué | Original | dwe | Prueba | Estado |
@@ -1610,7 +1610,7 @@ distingue: el botón de menú sigue volviendo atrás como antes.
 ## Recordar el sitio de la tabla
 
 Mejora opcional, encendida por defecto (no cambia ninguna regla): el ajuste `remember_chart_place` (fila «Recordar el
-sitio de la tabla» de [más opciones](#mas-opciones) del menú de desarrollo, guardado en los ajustes del usuario; el
+sitio de la tabla» de [más opciones](#más-opciones) del menú de desarrollo, guardado en los ajustes del usuario; el
 menú de pausa lo lee solo). Encendida, una vez mostrada la tabla de evolución en una partida, la página del jugador
 vuelve a abrirse en la pestaña donde se dejó, la tabla en su página y su cursor en vez de la casilla del compañero, y
 la tarjeta de requisitos se abre otra vez si estaba abierta al cerrar el menú; al reabrir la tarjeta de la misma
@@ -1626,7 +1626,7 @@ la tabla en el compañero.
 ## Iconos animados
 
 Mejora opcional, encendida por defecto (no cambia ninguna regla): el ajuste `animated_icons` (fila «Iconos animados»
-de [más opciones](#mas-opciones) del menú de desarrollo, guardado en los ajustes del usuario; el menú de pausa lo lee
+de [más opciones](#más-opciones) del menú de desarrollo, guardado en los ajustes del usuario; el menú de pausa lo lee
 solo). Cada icono de especie de la tabla y de la Ciudad son dos fotogramas de 16 × 16 lado a lado (las casillas de la
 hoja de la tabla y el `icon.png` de 32 × 16 de una especie de la comunidad,
 [formats/evolution-tree.md](../../formats/evolution-tree.md)); el original muestra el segundo solo bajo el cursor de
@@ -1644,7 +1644,7 @@ falta (su silueta gris) se queda quieto. Apagada, los iconos quedan quietos como
 ## Extras de la tienda
 
 Mejora opcional, encendida por defecto: el ajuste `shop_extras` (fila «Extras de la tienda» de [más
-opciones](#mas-opciones) del menú de desarrollo, guardado en los ajustes del usuario). Lo leen los documentos como
+opciones](#más-opciones) del menú de desarrollo, guardado en los ajustes del usuario). Lo leen los documentos como
 ajuste de la UI; `Game` lo cambia en el título y en la partida (`UiToggleOptions`, `flow/title/TitleOptions.hpp`).
 Encendido, la tienda enseña bajo la lista la descripción de la fila con foco, cuántos tiene ya el jugador de cada
 objeto en venta (`ShopTrade::owned`, la suma de las casillas de la bolsa), y en la caja de cantidad cuántos tiene y el
@@ -1808,7 +1808,7 @@ también restablece las que eran de la pestaña que se ve.
 Mejora opcional, encendida por defecto (no cambia ninguna regla; el original no enseña cuánto le falta al jugador):
 mientras un trabajo o una partida decide si alguien se une a la ciudad, una barra enseña cuánto falta. Una sola opción
 las enciende o apaga todas: el ajuste `shop_job_bar` (conserva la clave con la que entró; fila «Barra de
-reclutamiento» de [más opciones](#mas-opciones) del menú de desarrollo, guardado en los ajustes del usuario), que
+reclutamiento» de [más opciones](#más-opciones) del menú de desarrollo, guardado en los ajustes del usuario), que
 llega como ajuste de la UI desde `PlaySession` (`RecruitBarSetting`, `recruit_bar.hpp`).
 
 - **La tienda del cañón**: mientras dura el trabajo (gcan11, guion 49 y los clientes de los guiones 199 a 202), una barra
@@ -1828,7 +1828,7 @@ llega como ajuste de la UI desde `PlaySession` (`RecruitBarSetting`, `recruit_ba
 ## Burbuja con varias necesidades
 
 Mejora opcional, encendida por defecto (no cambia ninguna regla): el ajuste `need_bubble_stack` (fila «Varias
-necesidades» de [más opciones](#mas-opciones) del menú de desarrollo; guardado en los ajustes del usuario) llega como
+necesidades» de [más opciones](#más-opciones) del menú de desarrollo; guardado en los ajustes del usuario) llega como
 ajuste de la UI desde `PlaySession` (`NeedBubbleStackSetting`) y el HUD junta hasta cinco necesidades en un globo, la
 que antes hace daño primero (`hud.need.<i>.urgency`, de `game::partner::needDeadlinesOf`;
 [ui.md](../../architecture/ui.md#estado-del-campo)).
@@ -1972,7 +1972,7 @@ Mejora opcional, encendida por defecto (no cambia ninguna regla; el original no 
 mando, la acción `world_map`) abre un mapa ilustrado a pantalla completa donde el jugador anda libre (sin menú, guion,
 fundido ni ventana abierta, como el menú de pausa). M lo cierra; Esc o Ctrl (cancelar) dan un paso atrás cada vez y al
 final lo cierran. Mientras está abierto el juego se para (`PlaySession::paused`). El ajuste `world_map` (fila «Mapa de
-la isla» de [más opciones](#mas-opciones) del menú de desarrollo; guardado en los ajustes del usuario) apaga la tecla;
+la isla» de [más opciones](#más-opciones) del menú de desarrollo; guardado en los ajustes del usuario) apaga la tecla;
 apagado, M sigue cerrando un mapa abierto. Enseña a dónde ir y por dónde; no mueve a nadie, salvo el «Ir con» que ya
 tenía la partida cooperativa.
 
@@ -2073,7 +2073,7 @@ usuario) se aplica al momento; apagado, se ven los píxeles del original exactos
 
 Mejora opcional, encendida por defecto (no cambia ninguna regla): algunos mapas dibujan personajes como dibujos
 prerenderizados de sus capas de profundidad, no como modelos. Con el ajuste `model_characters` (fila «Personajes en
-3D» de [más opciones](#mas-opciones) del menú de desarrollo; guardado en los ajustes del usuario) el campo deja fuera
+3D» de [más opciones](#más-opciones) del menú de desarrollo; guardado en los ajustes del usuario) el campo deja fuera
 esos dibujos y pone en su sitio el modelo de la especie con su animación de reposo; apagado, se ven los dibujos del
 original. La consola y las rutas lo cambian para la partida con `model_characters("on")` / `model_characters("off")`.
 
@@ -2119,7 +2119,7 @@ original. La consola y las rutas lo cambian para la partida con `model_character
 ## Imágenes a pantalla ancha
 
 Mejora opcional, encendida por defecto (solo cambia el aspecto): el ajuste `widescreen_pictures` (fila «Imágenes a
-pantalla ancha» de [más opciones](#mas-opciones) del menú de desarrollo; guardado en los ajustes del usuario). dwe no
+pantalla ancha» de [más opciones](#más-opciones) del menú de desarrollo; guardado en los ajustes del usuario). dwe no
 tiene otra opción de proporción: el campo y los combates ya llenan la ventana, así que esta opción es la que decide
 cómo se ven las imágenes a pantalla completa del original, hechas para una pantalla 4:3. Apagada, se ven como en él:
 en su marco 4:3, en medio, sobre negro.
@@ -2189,7 +2189,7 @@ título, ver [Desde el título](#desde-el-título)) y, debajo, las opciones prop
 | Desde el menú (aspecto original) | Tab, «Jugador», Tab, «Opciones» | Botón norte, «Jugador», botón norte, «Opciones» |
 
 La pestaña Juego empieza con el grupo de estilo: **Estilo** y las filas que pone en el lado Clásico o en el Retail, con
-una imagen de los dos junto a la lista ([Clásico o Retail](../../architecture/game-variants.md#clasico-o-retail)). En
+una imagen de los dos junto a la lista ([Clásico o Retail](../../architecture/game-variants.md#clásico-o-retail)). En
 una ventana de 1200x700 o más todas las pestañas tienen la lista a la izquierda y el texto de la fila a la derecha; en
 una más pequeña el texto va bajo la lista. Las filas viven en `ui/api/option_list/game_style.lua`, lo guardado de los
 mapas y los iconos en `core/settings/StyleOptions.hpp`, y lo que está instalado en
@@ -2214,7 +2214,7 @@ La página se divide en cuatro pestañas; cada fila sale en una sola:
 | Sonido | Volumen de música, Volumen de efectos, Volumen de naturaleza |
 | Interfaz | Aspecto de la interfaz, Escala de la interfaz, Idioma, ??text-font, Carteles traducidos, Mostrar minimapa, Enemigos en el minimapa, Hora en dígitos, Estilo del globo de necesidades, Medidores de necesidades, Aviso de peligro, Flechas de daño, Mostrar la comida favorita, Reducir destellos |
 
-Las opciones que todos tienen puestas no están aquí: salen en el menú de desarrollo ([más opciones](#mas-opciones)).
+Las opciones que todos tienen puestas no están aquí: salen en el menú de desarrollo ([más opciones](#más-opciones)).
 
 | Qué | Teclado y ratón | Mando |
 |---|---|---|
@@ -2340,7 +2340,7 @@ los pasos suenen repartidos en vez de apiñarse arriba. El control `Master` se q
 | Volumen de música | No existe: la música suena siempre al máximo (`sound.c`: `initializeMusic`, `SsSetMVol(127, 127)`) | Fila «Volumen de música», 0–10 (10 por defecto = el original); bus `Music`, que también lleva el sonido de las películas (`MovieScreen`) | `VolumeSettingTests.cpp` («the options page's volume rows change the audio at once and save the steps», «the saved volumes reach the audio at start…»); `OptionsToggleRowsTests.cpp` («the options page steps the music's and the effects' volumes from 0 to 10», pieles original y moderna); `UserSettingsTests.cpp` | Mejora (opción) |
 | Volumen de efectos | No existe: igual que la música | Fila «Volumen de efectos», 0–10; bus `Effects`: los efectos del juego y los sonidos de los menús | Los mismos | Mejora (opción) |
 | Estéreo/mono | No hay opción: el juego no cambia nunca el modo de la biblioteca de sonido | Siempre estéreo; no se añade fila de mono | — | Hueco (sin valor claro) |
-| Reverberación | La del chip, encendida al arrancar y para siempre (`sound.c`: `initializeMusic`, `STUDIO_B` a 0x7000) en los tonos con el bit de reverberación | Igual por defecto ([audio, §7.4](../../architecture/audio.md#74-reverberacion)); fila «Reverberación» de [más opciones](#mas-opciones) del menú de desarrollo para apagarla: la orden `reverb` (booleano) va a `VolumeChanger`, que llama a `Audio::setReverb` y la guarda (`reverb: false`) | `VolumeSettingTests.cpp` («the reverb starts on, as the original, and its row turns it off and saves it»); `reverb_tests.cpp`; `UserSettingsTests.cpp` | Igual (opción para quitarla) |
+| Reverberación | La del chip, encendida al arrancar y para siempre (`sound.c`: `initializeMusic`, `STUDIO_B` a 0x7000) en los tonos con el bit de reverberación | Igual por defecto ([audio, §7.4](../../architecture/audio.md#74-reverberación)); fila «Reverberación» de [más opciones](#más-opciones) del menú de desarrollo para apagarla: la orden `reverb` (booleano) va a `VolumeChanger`, que llama a `Audio::setReverb` y la guarda (`reverb: false`) | `VolumeSettingTests.cpp` («the reverb starts on, as the original, and its row turns it off and saves it»); `reverb_tests.cpp`; `UserSettingsTests.cpp` | Igual (opción para quitarla) |
 
 ## Mapas con vida
 
@@ -2777,9 +2777,9 @@ Los dos porcentajes de combate y el de entrenamiento son valores nuevos del rule
 los límites de daño de siempre). Pruebas: `rule_options_tests.cpp` (los cambios de Fácil existen en el ruleset, se
 aplican, se mantienen tras recargar y se deshacen).
 
-Difícil sigue el nivel difícil del mod dw1horizon (MIT; su `apps/docs/reference/hard-difficulty.md`), con su escalón de
+Difícil sigue el nivel difícil del mod dw1horizon (MIT; su `docs/reference/hard-difficulty.md`), con su escalón de
 final de juego solo dentro de Difícil: Normal sigue siendo el original. Los números de los enemigos se aplican donde el
-combate los construye (`difficultyStats`, [combate](../game/battle.md#dificultad-dificil)), en combates Clásico y Carpeta
+combate los construye (`difficultyStats`, [combate](../game/battle.md#dificultad-difícil)), en combates Clásico y Carpeta
 y en copas, no en versus. Los jefes de la historia y los demás combates fijos se quedan como están
 (`enemy_difficulty.fixed_fights: false`; el mod también los escala, y un mod lo consigue con esa marca). Las
 recompensas y las ganancias de estadísticas se siguen leyendo de las estadísticas propias del enemigo.
@@ -2887,7 +2887,7 @@ Tres mejoras opcionales adaptadas de los cambios de evolución de dw1horizon (MI
 terceros del paquete); el original no tiene ninguna.
 
 **Mantener para cancelar** (`hold_to_cancel_evolution`, fila «Mantener cancelar para no evolucionar» de [más
-opciones](#mas-opciones) del menú de desarrollo, encendida por defecto). Una evolución que eligieron las horas
+opciones](#más-opciones) del menú de desarrollo, encendida por defecto). Una evolución que eligieron las horas
 (`EvolutionReason::Normal`, con la de respaldo del novato) la retiene `session::EvolutionAdapter` en vez de aplicarla:
 la escena empieza con la forma vieja y la evolución se aplica cuando se cierra la ventana de cancelar (el acercamiento
 de la cámara y el estallido hasta `grow.from`, cuadro 0xCC), o cuando la escena acaba o se salta. Al aplicarla se
@@ -2965,7 +2965,7 @@ Así, de lado o de espaldas a un NPC, a menos de un paso pero sin tocarlo, el or
 andar para al jugador hasta un paso antes (corriendo, 870 / 20 = 43,5 unidades).
 
 Mejora opcional, encendida por defecto: el ajuste `generous_talk` (fila «Hablar desde más lejos» de [más
-opciones](#mas-opciones) del menú de desarrollo, guardado en los ajustes del usuario) llega a
+opciones](#más-opciones) del menú de desarrollo, guardado en los ajustes del usuario) llega a
 `game::field::Field::setGenerousTalk`. Con ella, al confirmar (parado o andando) el cuadrado del jugador crece 45 por
 todos los lados (`GenerousTalkAround`: más que el paso de 43,5 que el choque puede dejar, así que pegado a un NPC se
 habla mire hacia donde mire) y 100 hacia donde mira en vez de 50 (`GenerousTalkAhead`, el doble del original); y si la

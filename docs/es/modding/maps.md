@@ -89,11 +89,11 @@ dwx validate <carpeta de mods>/<id del paquete>
 
 Una línea en `field/collision_fixes.yaml` del pack (mapa, celda, el valor que tiene el disco, el valor nuevo y un
 motivo corto) cambia una celda de colisión sobre la del disco, solo mientras la celda conserve ese valor. Los detalles
-están en [Arreglos de colisión](../modules/apps/game.md#arreglos-de-colision).
+están en [Arreglos de colisión](../modules/apps/game.md#arreglos-de-colisión).
 
 ## Poner un baño en un mapa
 
 Con la opción «Baños extra», cualquier mapa puede tener una caseta de baño: una línea en `field/extra_toilets.yaml` del
 paquete (mapa, posición y hacia dónde mira) da la caseta dibujada, sus casillas sólidas, las casillas de delante que
 llevan al compañero al baño y la rutina del baño de siempre. Los detalles y un ejemplo están en
-[Baños extra](../modules/apps/game.md#banos-extra).
+[Baños extra](../modules/apps/game.md#baños-extra).

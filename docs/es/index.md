@@ -10,6 +10,9 @@ hero:
       text: Preparar el entorno
       link: /es/getting-started/setup
     - theme: alt
+      text: Descargas
+      link: /es/downloads
+    - theme: alt
       text: Visión general
       link: /es/architecture/overview
     - theme: alt
@@ -69,15 +72,19 @@ Además: `conventions/` (normas del equipo: [código](conventions/code.md), [com
 
 ## Normas
 
-- Toda la documentación vive en `apps/docs/` y forma este sitio (VitePress). Cada módulo tiene su página en
+- La documentación tiene su propio repositorio, [dw-engine-docs](https://github.com/Indie-Modding-Games/dw-engine-docs): las páginas de su carpeta `docs/`
+  forman este sitio (VitePress). Cada módulo tiene su página en
   [`modules/`](modules/index.md); el README junto a su código es corto y enlaza a ella. Las herramientas que no son
   parte del motor viven en sus propios repositorios, con su propia documentación: [dw-mapper](https://github.com/Indie-Modding-Games/dw-mapper),
   [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher), [dw-signal](https://github.com/Indie-Modding-Games/dw-signal) y [dw-studio](https://github.com/Indie-Modding-Games/dw-studio) (archivado).
-- Markdown, una idea por sección y frases cortas, en inglés. `apps/docs/es/` tiene la traducción al español, con los mismos
+- Markdown, una idea por sección y frases cortas, en inglés. `docs/es/` tiene la traducción al español, con los mismos
   nombres de fichero y títulos.
 - Los diagramas van en [Mermaid](https://mermaid.js.org/), como texto: el sitio y GitHub los dibujan y se revisan en
   los PR.
 - Un ADR aceptado no se reescribe: se sustituye con otro nuevo.
-- `packages/tooling/dev.sh docs` construye el sitio y falla con un enlace roto; `packages/tooling/dev.sh check-full` lo pasa, y un pull
-  request que cambia `apps/docs/` lo construye también (sin publicarlo). `packages/tooling/dev.sh docs-dev` lo sirve en local mientras
-  escribes.
+- `npm run dev` sirve el sitio mientras escribes, y `npm run build` con `npm run links` lo construye y falla con un enlace
+  roto; cada pull request del repositorio de la documentación pasa los dos.
+- Cuatro páginas las escriben los tests y generadores del propio motor y se editan en dw-engine, no aquí:
+  [API de Lua](modding/lua-api.md), [API de interfaz](modding/ui-api.md), [cobertura del port](reference/port-coverage.md) y
+  [animaciones de especies extra](modules/content/extra-species-animations.md). El sitio las trae solo.
+- `local/…` en una página nombra una captura o una traza guardada fuera de los repositorios, porque sale del disco original.

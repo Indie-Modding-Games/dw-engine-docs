@@ -193,7 +193,7 @@ técnicas y factores de afinidad, y `battle_extras` (esquema `ruleset_battle_ext
 subida mínima de estadísticas por victoria, un porcentaje de los bits que da una victoria, estadísticas por encima de 999 y variedad en las técnicas enemigas. Un
 ruleset sin ellas juega el combate del original. Las dos se leen sobre la sección de combate
 (`game::battle::applyRulesetAdditions`) y `specialties` también en las reglas de evolución; los campos están en
-[el módulo de combate](../modules/game/battle.md#anadidos-para-paquetes).
+[el módulo de combate](../modules/game/battle.md#añadidos-para-paquetes).
 
 ### Rasgos: `traits`
 

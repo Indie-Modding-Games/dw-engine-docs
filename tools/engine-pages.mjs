@@ -1,0 +1,81 @@
+// Brings the pages dw-engine's own tests and generators write (engine-pages.json) into docs/, so the site always shows
+// the engine as it is now. They are never committed here.
+//
+// Usage: node tools/engine-pages.mjs [--ref <branch or commit>] [--engine <dw-engine checkout>] [--published <url>]
+//   --ref        what to read from GitHub (default: main)
+//   --engine     read a checkout on this computer instead, to see a change before it is merged
+//   --published  the engine-pages.json of the published site: says whether the pages changed since it was built
+import { createHash } from "node:crypto";
+import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+
+const toolsFolder = dirname(fileURLToPath(import.meta.url));
+const docsFolder = join(toolsFolder, "..", "docs");
+const requestTimeout = 30_000;
+
+const { values: options } = parseArgs({
+  options: {
+    ref: { type: "string", default: "main" },
+    engine: { type: "string" },
+    published: { type: "string" },
+  },
+});
+const source = JSON.parse(await readFile(join(toolsFolder, "engine-pages.json"), "utf8"));
+
+async function get(url, headers = {}) {
+  const answer = await fetch(url, { headers, signal: AbortSignal.timeout(requestTimeout) });
+  if (!answer.ok) {
+    throw new Error(`${url} answered ${answer.status}`);
+  }
+  return answer.text();
+}
+
+// One commit for every page, so a merge in the middle of the run cannot mix two versions.
+function commitOf(ref) {
+  const token = process.env.GITHUB_TOKEN;
+  return get(`https://api.github.com/repos/${source.repository}/commits/${ref}`, {
+    accept: "application/vnd.github.sha",
+    ...(token ? { authorization: `Bearer ${token}` } : {}),
+  });
+}
+
+async function pageReader() {
+  if (options.engine) {
+    return { commit: "local", read: (page) => readFile(join(options.engine, source.folder, page), "utf8") };
+  }
+  const commit = (await commitOf(options.ref)).trim();
+  const root = `https://raw.githubusercontent.com/${source.repository}/${commit}/${source.folder}`;
+  return { commit, read: (page) => get(`${root}/${page}`) };
+}
+
+async function publishedHash(url) {
+  try {
+    return JSON.parse(await get(url)).hash;
+  } catch (error) {
+    console.log(`The published site does not say which pages it has (${error.message})`);
+    return null;
+  }
+}
+
+const { commit, read } = await pageReader();
+const texts = await Promise.all(source.pages.map(read));
+const hash = createHash("sha256").update(texts.join("\0")).digest("hex");
+
+for (const [index, page] of source.pages.entries()) {
+  const file = join(docsFolder, page);
+  await mkdir(dirname(file), { recursive: true });
+  await writeFile(file, texts[index]);
+}
+await mkdir(join(docsFolder, "public"), { recursive: true });
+await writeFile(join(docsFolder, "public", "engine-pages.json"), `${JSON.stringify({ commit, hash }, null, 2)}\n`);
+console.log(`${source.pages.length} pages from ${source.repository} at ${commit}`);
+
+if (options.published) {
+  const changed = (await publishedHash(options.published)) !== hash;
+  console.log(changed ? "They changed since the site was published" : "The published site already has them");
+  if (process.env.GITHUB_OUTPUT) {
+    await appendFile(process.env.GITHUB_OUTPUT, `changed=${changed}\n`);
+  }
+}

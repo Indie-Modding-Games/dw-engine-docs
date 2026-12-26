@@ -1,7 +1,7 @@
 # Repository layout
 
 The repository is a Turborepo-style monorepo with three folders at its root. **`apps/`** holds what runs or is
-deployed (the game, the tools, the documentation site), **`packages/`** holds our own libraries and data
+deployed (the game and the tools), **`packages/`** holds our own libraries and data
 (engine, game, the libraries the apps share, the content packs, the shared test support and the build tooling) and
 **`vendors/`** holds third-party code only. The root keeps only the repository's configuration files. Each package is
 self-contained: its `CMakeLists.txt`, its code, its tests and a README that says what it is, what it depends on and how
@@ -14,7 +14,7 @@ dw-engine/
 │  ├─ game/                 dwe-game, the game executable
 │  ├─ dwx/                  extract · validate · cook · pack · export-images · evolution-guide · upscale
 │  ├─ sim/                  dwe-sim: balance simulations without graphics
-│  └─ docs/                 this documentation: the VitePress site (dev.sh docs) and each module's page (modules/)
+│  └─ docs/                 the few pages the engine's tests and generators write, and features.yaml
 ├─ packages/                our own libraries and data, grouped by layer
 │  ├─ engine/               engine modules (modules/engine/)
 │  │  ├─ core/              Result, log, YAML, JSON Schema, math
@@ -70,14 +70,14 @@ dw-engine/
 ├─ vendors/                 third-party code only, not our own
 │  ├─ cgltf/                build wrapper for an external library that vcpkg installs without a CMake package
 │  └─ vcpkg-ports/          our vcpkg ports, which patch third-party libraries
-├─ .devcontainer/           development Docker images: Clang, libc++, CMake, vcpkg, Node and VitePress (ADR 0015);
+├─ .devcontainer/           development Docker images: Clang, libc++, CMake and vcpkg (ADR 0015);
 │                           and the Wine one
 ├─ .github/
 │  ├─ workflows/            ci.yml (pull request checks), release.yml (test version on every
 │  │                        merge), promote.yml (stable version),
-│  │                        platform-check.yml, docs-pages.yml
+│  │                        platform-check.yml
 │  ├─ actions/              steps shared by the workflows
-│  ├─ CONTRIBUTING.md       link to apps/docs/contributing.md
+│  ├─ CONTRIBUTING.md       link to the contributing page of this site
 │  └─ pull_request_template.md
 ├─ CMakeLists.txt           add_subdirectory(vendors), (packages) and (apps), and the repository's tests
 ├─ CMakePresets.json        linux-clang-*, windows-clang-*, windows-cross*, macos-*, ci and windows-ci
@@ -96,6 +96,7 @@ modules, only build wrappers for external libraries that vcpkg installs without 
 
 ## Moved to their own repositories
 
+- [dw-engine-docs](https://github.com/Indie-Modding-Games/dw-engine-docs): this documentation.
 - [dw-mapper](https://github.com/Indie-Modding-Games/dw-mapper): the map editor `dwe-mapper` and its MCP server, with the map, pack and story crates.
 - [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher): the launcher and the beta gateway. This repository's releases still ship the launcher
   ([Publishing a release](../modules/apps/launcher.md#publishing-a-release)).
@@ -116,8 +117,8 @@ packages/engine/render/
 
 - The package's name is that of its folder (`render`). CMake gives it a `pkg_render` target that builds its libraries,
   programs and tests, and a ctest label `render` with its tests.
-- Its long documentation is a page of the site, `apps/docs/modules/<group>/<module>.md` (here
-  `apps/docs/modules/engine/render.md`); the folder's README is short and links to it.
+- Its long documentation is a page of the site, `modules/<group>/<module>.md` (here
+  [`modules/engine/render.md`](../modules/engine/render.md)); the folder's README is short and links to it.
 - Another module can only include the headers at the root of `src/` (`#include <MapRenderer.hpp>`). The subsystem
   folders inside `src/` are private.
 - Namespaces follow the module: `dwe::render`, `dwe::game::battle`.

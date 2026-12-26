@@ -434,7 +434,7 @@ no termina.
 - **Lo que es aproximado.** El paso de los 48 kHz del mezclador a los 22 050 Hz del chip y la vuelta: un pasa bajos de
   dos polos a 10 kHz y pasos lineales, en vez del filtro de 39 coeficientes del chip. La voz 23 del chip queda fuera
   de la reverberación en el original; aquí las voces no son canales del chip (§7.3) y no se reproduce.
-- **Opción.** «Reverberación» de [más opciones](../modules/apps/game.md#mas-opciones) del menú de
+- **Opción.** «Reverberación» de [más opciones](../modules/apps/game.md#más-opciones) del menú de
   desarrollo (`reverb` en `settings.yaml`, `Audio::setReverb`), encendida
   por defecto porque así suena el original; apagada, todo suena seco y la cola se corta al momento. Cambia la mezcla
   lo bastante como para que alguien la prefiera sin ella.

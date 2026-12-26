@@ -130,5 +130,5 @@ Sale con 1 si algo diverge.
   generador del original desde el estado que el original tenía al empezar la pelea (la traza del original lo guarda
   en `rand`, de `0x80009010`). Con esa opción el motor también gasta las tiradas de las chispas y partículas del
   original y sus efectos tiran del mismo generador, así que las decisiones siguen en el mismo orden hasta que la
-  pelea se separa por otra causa (tiempos de vuelo, movimiento; `apps/docs/modules/game/battle.md`). `battle.rand` da el
+  pelea se separa por otra causa (tiempos de vuelo, movimiento; `docs/modules/game/battle.md`). `battle.rand` da el
   estado del generador del motor tras cada fotograma.

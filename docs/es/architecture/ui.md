@@ -109,7 +109,7 @@ el repositorio `Indie-Modding-Games/dw-ui-classic`. dwe fija ese repositorio com
 
 ### Addons de interfaz
 
-Un addon de interfaz es una carpeta `ui/addons/<id>/` con su `addon.yaml` (`apps/docs/modding/ui-addons.md`). Vienen de
+Un addon de interfaz es una carpeta `ui/addons/<id>/` con su `addon.yaml` (`docs/modding/ui-addons.md`). Vienen de
 dos sitios: de cualquier paquete montado y de la carpeta de datos del usuario,
 `<datos de usuario>/indie-modding-games/dwe/ui/addons/`, que `content::UserUiAddonsFileSystem` monta como un paquete
 sintético de capa `user` (`user_ui_addons`) que solo sirve esa carpeta. Un `.zip` de esa carpeta se lee en su sitio
@@ -179,7 +179,7 @@ recorte de RmlUi (`EnableClipMask`) no están implementadas: solo hacen falta pa
   (`ui_rmlui/src/touch_scroll/`), con los números de arriba en `RmlFlingTuning`.
 - **Acciones declaradas:** `element:set_prompt(acción)` deja además la acción en el elemento (`data-prompt-action`) y
   `Ui::promptActions()` da las visibles del documento modal superior, en orden y sin repetir: lo que la barra de ayudas
-  del menú abierto pide al mando. El juego se lo pasa a los controles táctiles (apps/docs/es/architecture/controls.md,
+  del menú abierto pide al mando. El juego se lo pasa a los controles táctiles (docs/es/architecture/controls.md,
   «Botones táctiles sobre un menú»).
 - **Pérdida del foco de la ventana** (`FocusLost`): los botones del ratón pulsados sobre la UI se sueltan sin hacer
   clic, porque la ventana no verá cuándo se sueltan de verdad.
@@ -546,7 +546,7 @@ para la hora y abre el cuadro de los premios con el nombre del compañero y `mai
 (`partner_impl.c: tickSicknessMechanics`; ver `award_notice` en el juego).
 
 **Mejora (opción): varias necesidades a la vez.** El ajuste `need_bubble_stack` (fila «Varias necesidades» de
-[más opciones](../modules/apps/game.md#mas-opciones) del menú de desarrollo; encendido por defecto, guardado en los ajustes del usuario; no cambia ninguna regla)
+[más opciones](../modules/apps/game.md#más-opciones) del menú de desarrollo; encendido por defecto, guardado en los ajustes del usuario; no cambia ninguna regla)
 junta en un solo globo hasta cinco necesidades, una al lado de otra, en una fila, y la más urgente a la izquierda; con
 una sola necesidad la burbuja es la del original, y apagado vuelve el original entero (una cada vez, por su prioridad
 fija, turnándose las dos más altas). Con las seis a la vez la sexta, la menos urgente, espera.

@@ -1,7 +1,7 @@
 # Módulos
 
 Cada módulo del repositorio tiene aquí su página: qué hace, su API pública y cómo se usa. La página vive en
-`apps/docs/modules/<grupo>/<módulo>.md` y se actualiza en el mismo PR que cambia el módulo; el README de la carpeta del
+`docs/modules/<grupo>/<módulo>.md` de [dw-engine-docs](https://github.com/Indie-Modding-Games/dw-engine-docs) y se actualiza junto con el módulo; el README de la carpeta del
 módulo es corto y enlaza a ella. Las páginas conservan su dirección aunque el código se movió a `packages/` y `apps/`
 (las de session, screens y content siguen en `modules/apps/` y las de beta-gateway y versus-signal en `modules/services/`). Las
 capas y lo que puede usar cada una están en las [reglas de dependencias](../architecture/dependency-rules.md); la forma de un paquete, en la

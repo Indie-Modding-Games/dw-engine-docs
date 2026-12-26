@@ -1031,7 +1031,7 @@ choice turns the page, like confirm. In the old man's choices, a click on an opt
 passing over it moves the cursor to it without sound; a click outside the options chooses nothing. In the naming box,
 a click on a letter writes it, on Back or OK presses them, and on "Name" or on an empty row only moves the cursor; the
 pointer moving over the grid carries the cursor with it. The same goes for the story's dialogues
-(`apps/docs/modules/game/story.md`, "The pointer in dialogues"). A click the UI keeps (a text box, a
+(`docs/modules/game/story.md`, "The pointer in dialogues"). A click the UI keeps (a text box, a
 choice, the naming box) is never a walk command: `PlaySession::walksByPointer` only lets the click take the
 player when the field moves it, it is free, it is not changing maps and no script or text box runs, and when
 control is taken from it (a dialogue, a menu, the gym, battle, a scene, a map change) the destination it
@@ -1095,7 +1095,7 @@ and the confirm button of `script_textbox.c: renderUIBox`: 16 x 12 at (239, 43) 
 drawings of SYSTEM_W (u 0x4C + drawing x 16, v 0xB7, palette 12) that change every 4 field frames
 (`TEXTBOX_OPEN_TIMER / 4 % 3`; measured in DuckStation: the counter rises 10 in 30 vblanks, 20 per second, and the button's
 cross changes height every 12 vblanks): one turn every 0.6 s. The button is the glyph of the device in use
-(`set_prompt("confirm", true)`, [apps/docs/architecture/ui.md](../../architecture/ui.md), "Button glyphs"): with a
+(`set_prompt("confirm", true)`, [docs/architecture/ui.md](../../architecture/ui.md), "Button glyphs"): with a
 gamepad of the shapes family, the original's own button (the cross of SYSTEM_W); with the keyboard, the confirm
 key (Space) drawn in the same style, 17 x 12, which grows to the left from the button's right edge; with
 another gamepad, its button with its letter or its position; all three with the same animation. The story box's one while
@@ -1160,7 +1160,7 @@ already finished, in the care scenes) can arrive a tick earlier or later dependi
 An optional improvement, on by default: the `smooth_motion` setting (row "Smooth motion" of the pause menu's
 options, saved in the user's settings) reaches `FieldTiming::smoothMotion` from `PlaySession`. On, the
 characters and the camera are drawn gliding between the original's 1/20 s frames (`FieldTiming::drawnPose`, see
-`apps/docs/modules/game/field.md`, "Interpolation"); off, each is drawn where its tick leaves it, in frame
+`docs/modules/game/field.md`, "Interpolation"); off, each is drawn where its tick leaves it, in frame
 jumps like the original. The logic is the same in both cases.
 
 In battle the original moves the fighters and redraws the techniques' effects once per frame (20 per
@@ -1204,7 +1204,7 @@ character was not drawn, or a new model (an evolution). The field had a 0.1 s bl
 player, for everyone and with no way back to the original's switch; this one lives in the drawing and goes with the setting.
 
 For captures between two ticks, the control channel accepts `pause {"alpha": 0.5}`: with the logic stopped, each image is
-drawn that fraction of a tick after the last (see `apps/docs/guides/remote-control.md`).
+drawn that fraction of a tick after the last (see `docs/guides/remote-control.md`).
 
 | What | Original | dwe | Test | Status |
 |---|---|---|---|---|
@@ -1240,7 +1240,7 @@ drawing…"), and the extra publishes between battle frames change no battle val
 ## Chibi style
 
 An optional improvement and prototype (the original does not have it): it draws a model with a big head, a short torso and
-short limbs (`chibi_style.hpp`, `animation::buildChibiRig`, see `apps/docs/modules/engine/animation.md`, "Chibi
+short limbs (`chibi_style.hpp`, `animation::buildChibiRig`, see `docs/modules/engine/animation.md`, "Chibi
 style"), so that models that are not from the original game (those of a mod or an imported `.glb`) look like
 its own. The original's models are already chibi: their proportions are the reference (`models/chibi_profile.yaml`) and
 an external model that already falls within them stays as it is. The `chibi_style` setting has two values:
@@ -2735,7 +2735,7 @@ The two battle percentages and the training one are new ruleset values, at 100 i
 the usual damage limits). Tests: `rule_options_tests.cpp` (Easy's changes exist in the ruleset, are
 applied, are kept after reloading and are undone).
 
-Hard follows the hard level of the dw1horizon mod (MIT; its `apps/docs/reference/hard-difficulty.md`), with its late-game
+Hard follows the hard level of the dw1horizon mod (MIT; its `docs/reference/hard-difficulty.md`), with its late-game
 step kept inside Hard only: Normal stays the original's. The enemies' numbers are applied where the battle builds
 them (`difficultyStats`, [battle](../game/battle.md#hard-difficulty)), in Classic and Folder battles and in cups, not
 in versus. Story bosses and other fixed fights stay as they are (`enemy_difficulty.fixed_fights: false`; the mod

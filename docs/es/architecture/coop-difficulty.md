@@ -553,7 +553,7 @@ El ruleset `oculto_mega` (el paso Ultra → Mega,
 [evolución](../modules/game/evolution.md#paso-ultra--mega)) cambia el marco para el que se escribieron estos
 porcentajes: `species_t` de compañero está diseñada con 9999/9999/999/900/700/800 (HP/MP/Atq/Def/Vel/Int) y su
 Infinity Cannon usa potencia 240 con 1 iframe en vez de 777 con 38 del original
-([evoluciones extra](../modules/game/extra-evolutions.md#balance)). Llega a los topes de estadísticas del original y
+([evoluciones extra](../modules/game/extra-evolutions.md#equilibrio)). Llega a los topes de estadísticas del original y
 supera su curva regional, así que «100 %» ya no significa lo que significa en §1.
 
 Consecuencias a comprobar antes de adoptar este modelo:

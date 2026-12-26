@@ -1,14 +1,15 @@
-// The documentation site (packages/tooling/dev.sh docs and docs-dev). It imports no package, only Node's own modules, so it
-// loads from any folder; VitePress and Mermaid live in the development image.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const docsRoot = dirname(dirname(fileURLToPath(import.meta.url)));
-const repositoryUrl = "https://github.com/Indie-Modding-Games/dw-engine";
+const engineUrl = "https://github.com/Indie-Modding-Games/dw-engine";
+const docsUrl = "https://github.com/Indie-Modding-Games/dw-engine-docs";
+// The pages dw-engine writes (tools/engine-pages.mjs brings them): they are edited there.
+const enginePages = JSON.parse(readFileSync(join(docsRoot, "..", "tools", "engine-pages.json"), "utf8"));
 const indexPage = "index.md";
-// The path the site is served under: "/" locally; the GitHub Pages workflow sets the repository's.
-const sitePath = process.env.DWE_DOCS_BASE || "/";
+// The path the site is served under: "/" locally; the workflow sets the repository's.
+const sitePath = process.env.DOCS_BASE || "/";
 
 // The site in two languages: English at the root, Spanish under es/ (the same file names in both).
 const locales = {
@@ -19,6 +20,7 @@ const locales = {
     text: {
       home: "Home",
       start: "Get started",
+      downloads: "Downloads",
       architecture: "Architecture",
       adr: "Decisions (ADR)",
       modules: "Modules",
@@ -54,6 +56,7 @@ const locales = {
     text: {
       home: "Inicio",
       start: "Empezar",
+      downloads: "Descargas",
       architecture: "Arquitectura",
       adr: "Decisiones (ADR)",
       modules: "Módulos",
@@ -127,7 +130,7 @@ function sidebarOf(locale) {
   return [
     group(
       text.start,
-      ["index.md", "getting-started/setup.md", "contributing.md", "glossary.md"].map(pageItem),
+      ["index.md", "downloads.md", "getting-started/setup.md", "contributing.md", "glossary.md"].map(pageItem),
       false,
     ),
     group(text.architecture, [
@@ -164,16 +167,16 @@ function themeOf(locale) {
   const link = (path) => "/" + locale.dir + path;
   return {
     nav: [
+      { text: text.downloads, link: link("downloads") },
       { text: text.start, link: link("getting-started/setup") },
       { text: text.architecture, link: link("architecture/overview") },
       { text: text.modules, link: link("modules/") },
       { text: text.guides, link: link("guides/vertical-slice") },
-      { text: text.reference, link: link("reference/") },
-      { text: text.plan, link: link("roadmap") },
     ],
     sidebar: sidebarOf(locale),
     outline: { level: [2, 3], label: text.outline },
-    editLink: { pattern: `${repositoryUrl}/edit/main/apps/docs/:path`, text: text.editLink },
+    // The page carries its own address (transformPageData): VitePress runs this in the browser, without this file.
+    editLink: { pattern: (page) => page.editUrl, text: text.editLink },
     docFooter: { prev: text.previous, next: text.next },
     footer: { message: text.footer },
     darkModeSwitchLabel: text.theme,
@@ -232,9 +235,15 @@ export default {
   base: sitePath,
   title: "dwe",
   srcExclude: ["adr/template.md", "es/adr/template.md"],
-  outDir: "../../build/docs-site",
-  cacheDir: "../../build/docs-cache",
+  outDir: "../build/site",
+  cacheDir: "../build/cache",
   cleanUrls: true,
+  transformPageData(page) {
+    const file = page.relativePath;
+    page.editUrl = enginePages.pages.includes(file)
+      ? `${engineUrl}/edit/main/${enginePages.folder}/${file}`
+      : `${docsUrl}/edit/main/docs/${file}`;
+  },
   // Mermaid is one large chunk, loaded only by the pages with a diagram.
   vite: { build: { chunkSizeWarningLimit: 4096 } },
   markdown: {
@@ -249,7 +258,25 @@ export default {
     es: localeConfig(locales.es),
   },
   themeConfig: {
-    search: { provider: "local" },
-    socialLinks: [{ icon: "github", link: repositoryUrl }],
+    search: {
+      provider: "local",
+      options: {
+        locales: {
+          es: {
+            translations: {
+              button: { buttonText: "Buscar", buttonAriaLabel: "Buscar" },
+              modal: {
+                displayDetails: "Ver el detalle",
+                resetButtonTitle: "Borrar la búsqueda",
+                backButtonTitle: "Cerrar",
+                noResultsText: "Sin resultados para",
+                footer: { selectText: "abrir", navigateText: "moverse", closeText: "cerrar" },
+              },
+            },
+          },
+        },
+      },
+    },
+    socialLinks: [{ icon: "github", link: engineUrl }],
   },
 };

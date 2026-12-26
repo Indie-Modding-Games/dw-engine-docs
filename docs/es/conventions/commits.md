@@ -18,6 +18,7 @@
 
 - Ramas cortas desde `main`. Se hace squash merge, y el commit resultante lleva el título del PR.
 - **La descripción, lo más corta posible:** una o dos frases sobre qué hace y una línea sobre cómo se comprobó.
-- Las comprobaciones de la CI (`linux`, `windows`, `launcher-version`) tienen que pasar; la aprobación de una
+- Las comprobaciones de la CI (`linux`, `linux-test`, `windows`) tienen que pasar; la aprobación de una
   revisión no es obligatoria.
-- Si el PR cambia la arquitectura, una API, un formato o una regla, trae su cambio en `apps/docs/` y, si hace falta, un ADR.
+- Si el PR cambia la arquitectura, una API, un formato o una regla, su cambio en la documentación (y
+  un ADR si hace falta) va en un pull request de [dw-engine-docs](https://github.com/Indie-Modding-Games/dw-engine-docs), enlazado desde este.

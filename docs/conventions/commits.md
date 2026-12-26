@@ -16,5 +16,6 @@
 
 - Short branches from `main`. It is squash-merged, and the resulting commit carries the PR title.
 - **The description, as short as possible:** one or two sentences on what it does and one line on how it was checked.
-- The CI checks (`linux`, `windows`, `launcher-version`) must pass; a review approval is not required.
-- If the PR changes the architecture, an API, a format or a rule, it brings its change in `apps/docs/` and, if needed, an ADR.
+- The CI checks (`linux`, `linux-test`, `windows`) must pass; a review approval is not required.
+- If the PR changes the architecture, an API, a format or a rule, its change to the documentation (and an ADR if
+  needed) goes in a pull request of [dw-engine-docs](https://github.com/Indie-Modding-Games/dw-engine-docs), linked from this one.

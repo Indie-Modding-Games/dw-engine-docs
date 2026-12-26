@@ -90,8 +90,8 @@ trabajo; otra base con `DWE_AFFECTED_BASE=<rama o commit>`. Las dependencias sal
 
 ```bash
 packages/tooling/dev.sh check-commit   # lo de cada commit: build con warnings como errores y los tests rápidos
-packages/tooling/dev.sh check-full     # más que la CI de un pull request: además formato y lint de todo, el sitio de
-                              # documentación, tests lentos y clang-tidy
+packages/tooling/dev.sh check-full     # más que la CI de un pull request: además formato y lint de todo,
+                              # tests lentos y clang-tidy
 ```
 
 Las dos usan el preset `ci`, guardan el log de cada paso en `build/logs/` (o en `DWE_LOG_DIR`) y terminan con error
@@ -199,8 +199,6 @@ PRESET=windows-cross packages/tooling/dev.sh build
 | `packages/tooling/dev.sh lint` | Pasa luacheck al Lua y shellcheck al shell |
 | `packages/tooling/dev.sh setup-hooks` | Instala los hooks de pre-commit y commit-msg: comprueban la política de publicación y formatean y revisan lo que vas a commitear |
 | `packages/tooling/dev.sh tidy` | Pasa clang-tidy en paralelo (necesita un `configure` previo) |
-| `packages/tooling/dev.sh docs` | Construye el sitio de documentación de `apps/docs/` en `build/docs-site`; un enlace roto lo hace fallar |
-| `packages/tooling/dev.sh docs-dev` | Sirve el sitio en `http://localhost:5173` (o en el puerto `DWE_DOCS_PORT`) y lo recarga al editar |
 | `packages/tooling/dev.sh training-check --content <carpeta>` | Juega una sesión de cada curso del gimnasio sobre el contenido extraído y la compara con los límites del original ([comprobar el entrenamiento](../guides/check-training.md)) |
 | `packages/tooling/dev.sh packages` · `affected` | Lista los paquetes y lo que afecta un cambio ([compilar y probar un paquete](#compilar-y-probar-un-paquete)) |
 | `packages/tooling/dev.sh test -LE slow` | Pasa los tests sin los lentos, los que leen el disco o el contenido extraído |

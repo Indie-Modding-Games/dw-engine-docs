@@ -50,7 +50,7 @@ paquete solo incluye lo exportado, y lista el paquete en sus `DEPS`:
 error: packages/game/battle/src/core/Battle.cpp:3 includes packages/game/field/src/motion/Bodies.hpp
   A module only uses what another exports: its include/ folder, or the root of its src/ once it is flat; its
   subsystem folders are its own. Ask field for what you need through an exported header, and list field in the DEPS
-  of battle. See apps/docs/architecture/modules.md#exports
+  of battle. See docs/architecture/modules.md#exports
 ```
 
 - Nunca incluyas las carpetas de subsistema, el `src/` ni los `tests/` de otro paquete desde código de producción.
@@ -69,8 +69,8 @@ moverse.
 
 ## Carpetas {#folders}
 
-La raíz del repositorio tiene tres carpetas (D15): `apps/` para todo lo que se ejecuta o se despliega (el sitio de la
-documentación es `apps/docs`), `packages/` para las librerías y los datos (`packages/content` separa la librería C++ de
+La raíz del repositorio tiene tres carpetas (D15): `apps/` para todo lo que se ejecuta o se despliega (más `apps/docs`, las
+páginas que el motor escribe para este sitio), `packages/` para las librerías y los datos (`packages/content` separa la librería C++ de
 `src/` de sus datos, `packages/testing` guarda el soporte de los tests y `packages/tooling` el build y el CI) y
 `vendors/` para el código de terceros. Fuera de ellas en la raíz solo van archivos de configuración; cualquier otra
 cosa hace fallar el lint.

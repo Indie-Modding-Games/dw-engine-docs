@@ -1,10 +1,16 @@
 {
-  "name": "dwe-docs-site",
+  "name": "dw-engine-docs",
   "private": true,
-  "description": "The documentation site's tools (apps/docs/), installed in the development image",
+  "description": "The documentation site of dw-engine",
   "packageManager": "npm@11.19.1",
   "engines": {
     "node": "24.22.1"
+  },
+  "scripts": {
+    "engine": "node tools/engine-pages.mjs",
+    "dev": "npm run engine && vitepress dev docs",
+    "build": "vitepress build docs",
+    "links": "node tools/check-links.mjs"
   },
   "dependencies": {
     "mermaid": "12.2.0",

@@ -7,7 +7,7 @@ espacio de nombres `dwe::input::touch`) sobre `core`, `platform` e `input`. El j
 SDL en `FingerEvent` (`apps/game/src/touch/finger_events.cpp`), dibuja los controles
 (`apps/game/src/touch/touch_controls_drawer.cpp`) y les da la vibración corta del teléfono
 (`apps/game/src/platform/android/Haptics.cpp`). Las reglas que cumple la disposición están en
-[Controles](../../architecture/controls.md#controles-tactiles-android).
+[Controles](../../architecture/controls.md#controles-táctiles-android).
 
 ## Carpetas
 
@@ -174,5 +174,5 @@ arriba, derecha y abajo en píxeles, y `safe_area("")` vuelve a las del sistema.
 
 `dwe_input_touch_tests`: la física de la inercia (`tests/scroll`), la disposición de los controles contra una tabla de
 formas de ventana en cada estado y los ajustes del jugador con su texto (`tests/controls`, descrita en
-[Controles](../../architecture/controls.md#controles-tactiles-android)), el gesto del reporte (`tests/report_chord`) y
+[Controles](../../architecture/controls.md#controles-táctiles-android)), el gesto del reporte (`tests/report_chord`) y
 el reparto DS (`tests/ds`). El ajuste propio de la UI se fija en `packages/engine/ui/tests/touch_scroll_tests.cpp`.

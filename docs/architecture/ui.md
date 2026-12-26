@@ -106,7 +106,7 @@ screens, their Lua and the four skins are the classic UI, its own pack `ui_class
 
 ### Interface addons
 
-An interface addon is a folder `ui/addons/<id>/` with its `addon.yaml` (`apps/docs/modding/ui-addons.md`). They come from
+An interface addon is a folder `ui/addons/<id>/` with its `addon.yaml` (`docs/modding/ui-addons.md`). They come from
 two places: from any mounted pack and from the user's data folder,
 `<user data>/indie-modding-games/dwe/ui/addons/`, which `content::UserUiAddonsFileSystem` mounts as a
 synthetic pack of the `user` layer (`user_ui_addons`) that only serves that folder. A `.zip` in that folder is read in place
@@ -174,7 +174,7 @@ masks (`EnableClipMask`) are not implemented: they are only needed to clip trans
   (`ui_rmlui/src/touch_scroll/`), with the numbers above in `RmlFlingTuning`.
 - **Declared prompts:** `element:set_prompt(action)` also leaves the action on the element (`data-prompt-action`), and
   `Ui::promptActions()` gives the visible ones of the top modal document, in order, each once: what the open menu's help bar
-  asks of a pad. The game feeds it to the touch controls (apps/docs/architecture/controls.md, «Touch buttons over a menu»).
+  asks of a pad. The game feeds it to the touch controls (docs/architecture/controls.md, «Touch buttons over a menu»).
 - **Window focus loss** (`FocusLost`): mouse buttons pressed over the UI are released without
   clicking, because the window will not see when they are really released.
 - **Keyboard and gamepad:** keys are not read, but `InputState`'s actions: `move_up/down/left/right` (keys, D-pad

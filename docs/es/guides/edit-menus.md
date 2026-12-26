@@ -27,7 +27,7 @@ packages/ui_classic/packs/ui_classic/ui/
   hud/presenter.lua          qué enseña el HUD (de los datos del juego)
   hud/view.lua               cómo lo dibuja; bubble.lua, la burbuja del compañero
   ui_sounds.yaml             qué sonido toca cada aviso de los menús (mover, confirmar, cancelar): un banco de
-                             sound/ y un sonido de él (ver apps/docs/architecture/audio.md)
+                             sound/ y un sonido de él (ver docs/architecture/audio.md)
 ```
 
 Las fuentes (`ui/fonts/`, con `original_look.yaml`) y el Lua de la API de la interfaz (`ui/api/`) se quedan en el
