@@ -17,6 +17,7 @@ const locales = {
     lang: "en",
     text: {
       home: "Home",
+      player: "Player guide",
       start: "Get started",
       downloads: "Downloads",
       architecture: "Architecture",
@@ -53,6 +54,7 @@ const locales = {
     lang: "es",
     text: {
       home: "Inicio",
+      player: "Guía del jugador",
       start: "Empezar",
       downloads: "Descargas",
       architecture: "Arquitectura",
@@ -127,6 +129,11 @@ function sidebarOf(locale) {
   const text = locale.text;
   return [
     group(
+      text.player,
+      ["index", "new-places", "days-and-hours", "whats-new", "questions"].map((name) => pageItem(`player/${name}.md`)),
+      false,
+    ),
+    group(
       text.start,
       ["index.md", "downloads.md", "getting-started/setup.md", "contributing.md", "glossary.md"].map(pageItem),
       false,
@@ -165,6 +172,7 @@ function themeOf(locale) {
   const link = (path) => "/" + locale.dir + path;
   return {
     nav: [
+      { text: text.player, link: link("player/") },
       { text: text.downloads, link: link("downloads") },
       { text: text.start, link: link("getting-started/setup") },
       { text: text.architecture, link: link("architecture/overview") },

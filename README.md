@@ -3,7 +3,8 @@
 The documentation of [dw-engine](https://github.com/Indie-Modding-Games/dw-engine), in English and Spanish.
 
 **Read it at [docs.project-folder.com](https://docs.project-folder.com/).**
-Only here to play? Go to [project-folder.com](https://project-folder.com/).
+Only here to play? Go to [project-folder.com](https://project-folder.com/) or read the
+[player guide](https://docs.project-folder.com/player/).
 
 ## Change a page
 

@@ -7,6 +7,9 @@ hero:
   tagline: Motor nativo en C++26 que reimplementa un clásico RPG de crianza y sirve de base para mods.
   actions:
     - theme: brand
+      text: Guía del jugador
+      link: /es/player/
+    - theme: alt
       text: Preparar el entorno
       link: /es/getting-started/setup
     - theme: alt
@@ -20,6 +23,9 @@ hero:
       link: /es/contributing
 
 features:
+  - title: Guía del jugador
+    details: Los lugares nuevos, qué pasa cada día y a cada hora, las opciones y respuestas a preguntas comunes.
+    link: /es/player/
   - title: Arquitectura
     details: Capas, reglas de dependencias, paquetes y sistema de ficheros virtual, render, rulesets y partidas.
     link: /es/architecture/overview
@@ -48,6 +54,7 @@ Para empezar: [Ejecutar el juego](getting-started/play.md) · [Extensiones y arc
 
 | Rol | Lee primero |
 |---|---|
+| Quien juega | [Guía del jugador](player/index.md) |
 | Todo el equipo | [Visión general](architecture/overview.md) · [Política legal de assets](legal/assets.md) · [Reglas o tablas del original](legal/ruleset-audit.md) · [Plan](roadmap.md) · [Glosario](glossary.md) |
 | Programación | [Preparar el entorno](getting-started/setup.md) · [Estructura del repositorio](architecture/repository-layout.md) · [Reglas de dependencias](architecture/dependency-rules.md) · [Módulos](modules/index.md) · [Formatos del original y `dwx`](architecture/formats.md) · [Paquetes y sistema de ficheros virtual](architecture/vfs.md) · [Alta definición](architecture/high-definition.md) · [Espacio del mundo](architecture/world-space.md) · [Compatibilidad con las herramientas del equipo](architecture/external-tools.md) · [JSON Schema](architecture/json-schema.md) · [Convenciones de código](conventions/code.md) · [Render](architecture/render.md) · [Modelos y animación](architecture/models.md) · [Rulesets](architecture/rulesets.md) · [Variantes de juego](architecture/game-variants.md) · [Partidas guardadas](architecture/save.md) · [Controles](architecture/controls.md) |
 | Arte y audio | [Tubería de assets](architecture/assets-pipeline.md) · [Audio en el motor](architecture/audio.md) · [Alta definición](architecture/high-definition.md) · [Herramientas del equipo](architecture/external-tools.md) · [Paquetes](architecture/vfs.md) · [Política legal de assets](legal/assets.md) |

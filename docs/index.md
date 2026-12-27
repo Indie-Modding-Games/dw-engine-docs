@@ -7,6 +7,9 @@ hero:
   tagline: A native C++26 engine that reimplements a classic raising RPG and serves as a base for mods.
   actions:
     - theme: brand
+      text: Player guide
+      link: /player/
+    - theme: alt
       text: Set up the environment
       link: /getting-started/setup
     - theme: alt
@@ -20,6 +23,9 @@ hero:
       link: /contributing
 
 features:
+  - title: Player guide
+    details: The new places, what happens each day and hour, the options, and answers to common questions.
+    link: /player/
   - title: Architecture
     details: Layers, dependency rules, packs and the virtual file system, rendering, rulesets and saves.
     link: /architecture/overview
@@ -48,6 +54,7 @@ To get started: [Run the game](getting-started/play.md) · [Extensions and files
 
 | Role | Read first |
 |---|---|
+| Players | [Player guide](player/index.md) |
 | The whole team | [Overview](architecture/overview.md) · [Legal policy for assets](legal/assets.md) · [Original rules or tables](legal/ruleset-audit.md) · [Plan](roadmap.md) · [Glossary](glossary.md) |
 | Programming | [Set up the environment](getting-started/setup.md) · [Repository structure](architecture/repository-layout.md) · [Dependency rules](architecture/dependency-rules.md) · [Modules](modules/index.md) · [Original formats and `dwx`](architecture/formats.md) · [Packs and the virtual file system](architecture/vfs.md) · [High definition](architecture/high-definition.md) · [World space](architecture/world-space.md) · [Compatibility with the team's tools](architecture/external-tools.md) · [JSON Schema](architecture/json-schema.md) · [Code conventions](conventions/code.md) · [Render](architecture/render.md) · [Models and animation](architecture/models.md) · [Rulesets](architecture/rulesets.md) · [Game variants](architecture/game-variants.md) · [Saved games](architecture/save.md) · [Controls](architecture/controls.md) |
 | Art and audio | [Asset pipeline](architecture/assets-pipeline.md) · [Audio in the engine](architecture/audio.md) · [High definition](architecture/high-definition.md) · [Team tools](architecture/external-tools.md) · [Packs](architecture/vfs.md) · [Legal policy for assets](legal/assets.md) |
