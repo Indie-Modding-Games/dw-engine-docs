@@ -292,7 +292,8 @@ MP = (40 + 40) × 1.25 = 100
 
 **Versión:** MP Cost Formula v0.2
 
-Este sistema constituye una base inicial de diseño. Los valores deberán ajustarse mediante pruebas de combate, considerando:
+**En el juego:** las técnicas del entrenador cuestan esto en un combate Folder; los valores están en `folder.mp_costs`
+del ruleset de combate, y el costo de cada técnica, en el [catálogo de técnicas](folder-battle.md#catálogo-de-técnicas). Los valores aún deberán ajustarse mediante pruebas de combate, considerando:
 
 - MP máximo de cada Digimon.
 

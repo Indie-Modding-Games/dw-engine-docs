@@ -181,8 +181,8 @@ everything they read and send in the [interface API](ui-api.md):
 | `dialog` | The save dialog: a yes or no question, or a notice, over the saved games |
 | `naming_box` | The box that asks for a name, the player's or the partner's |
 
-The rest of the screens in `packages/ui_classic/packs/ui_classic/ui/addon.yaml` can also be named in `screens`, but what they read is not
-in the contract yet and may change between game versions.
+The rest of the screens in `packages/ui_classic/packs/ui_classic/ui/addon.yaml` are named in `screens` the same way, and
+what each one reads and sends is in the [interface API](ui-api.md#reference).
 
 ### Battle
 

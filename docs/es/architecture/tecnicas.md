@@ -6,7 +6,7 @@ Recopilar las técnicas existentes en Digimon World como referencia para el redi
 
 El arsenal original cuenta con **56 técnicas distribuidas en 7 especialidades**. Cada técnica dispone de parámetros como potencia, coste de MP, alcance y efectos adicionales.
 
-Esta recopilación servirá como base para analizar, clasificar y posteriormente ajustar las técnicas para el nuevo sistema de combate.
+Lo que cada una hace y cuesta en un combate Folder, con su área y su alcance, está en el [catálogo de técnicas](folder-battle.md#catálogo-de-técnicas) de la página de los sistemas de combate. Esta conserva los valores originales.
 
 ## 2. Estadísticas de las técnicas
 

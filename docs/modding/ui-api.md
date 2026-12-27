@@ -208,9 +208,9 @@ between game versions.
 
 The list comes from `packages/content/packs/ui/contract.yaml` and its screen files, from which `packages/tooling/codegen/ui_contract.py` generates the game's table, its command ids and `ui/api/commands.lua`. A test compares it with
 `packages/content/schemas/ui_api/ui_api.json` (the same list for tools and editors, from which this site makes the tables below)
-and with what each screen's scripts read and send; `DWE_WRITE_API_DOC=1` when running the game's tests rewrites the JSON. For now it covers the HUD, the pause menu, the
-partner menu, the startup's skin box, the notices, the battle (with what a cup battle shows), online
-versus, the online rooms, the co-op game's tag and notices and the story boxes (the text box, the save dialog and the name box); the rest of the screens comes later.
+and with what each screen's scripts read and send; `DWE_WRITE_API_DOC=1` when running the game's tests rewrites the JSON. It covers every screen of
+the game. A screen that only uses another one's entries, such as the story's text box, has no table of its own: the
+first table of the reference says whose it uses.
 
 ## Reference
 
