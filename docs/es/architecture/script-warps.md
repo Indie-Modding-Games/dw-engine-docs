@@ -361,7 +361,7 @@ Lo que añade sobre la parte (a):
   falta deja la prueba desconocida, y la política de vainilla solo deja pasar lo desconocido en pruebas de
   disparador. Azar, elecciones y conversaciones siguen sin decidirse (cerradas y registradas).
 - **`sets_flags` y la sección `story` de la partida** (pregunta 8). Al tomar un warp, el campo escribe sus
-  `sets_flags` por su escritor de disparadores y vuelve a decidir las casillas del mapa (`refreshScriptWarps`), así
+  `sets_flags` por su escritor de disparadores y vuelve a decidir las casillas del mapa (`ScriptWarpRouter::refresh`), así
   que solo el campo decide qué warps están activos. `packages/game/story` guarda 800 disparadores y 256 variables; la
   partida los escribe en una sección nueva y aditiva, `story` versión 1, con test de migración: una partida sin ella
   carga la historia como la deja una partida nueva y lo registra.

@@ -130,7 +130,7 @@ an index pre-scaling adds nothing the filter does not already do and would cost 
 **Blend and palettes.** The filter mixes colors after applying the palette, just as the blend mixes palettes
 (`lerp(palette_a[i], palette_b[i], t)` at each texel is the same as mixing the two images; see [Game
 constraints](#game-constraints)): all variants and the 1/6 to 1/2 steps of the blend look as before, only
-finer. The RGBA texture is rebuilt with the same arithmetic as `snapshotPalette` (rounded to 8 bits; at most half a
+finer. The RGBA texture is rebuilt with the same arithmetic as `MapColors::shownPalette` (rounded to 8 bits; at most half a
 level of difference from the floating-point mix of the index path). Depth layers now use the
 same blend step as the background (`timeOfDayFadeShown`); before they used linear progress and during a blend their
 colors were a little ahead of the background's.

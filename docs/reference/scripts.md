@@ -27,7 +27,7 @@ freezes (if the section asks for it) and the player only responds to text boxes 
   is free; a request with another script running **is lost**, it is not queued (verified, `tamer.c:
   checkMapInteraction`, `partner_impl.c`, `tournament.c`, `item.c`). The only exception is the end of fishing, which
   calls without checking (verified, `fish.c: tamerTickFishing`).
-- **Start:** `callScriptSection(script, section, isEvent)` only prepares: it loads the file, points to the section,
+- **Start:** `callScriptSection(scriptId, section, param)` only prepares: it loads the file, points to the section,
   sets the text-closing mode to 0, the dialog owner to the tamer, frees the 22 movement slots, saves variable 0 (the
   clock speed) to restore it at the end and sets the entity that was talked to as the default rival. It does **not**
   empty the call stack (verified). The first command runs on the next frame, except with `runMapHeadScript`, which

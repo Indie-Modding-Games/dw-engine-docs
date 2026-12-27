@@ -44,8 +44,8 @@ start with it in `SessionFeatures` (`composition.session()`): `PlaySession` call
 session and providers, adds the routes of the controllers it owns with `add(controller)` (its menu screens through
 `addScreenRoutes(composition.session(), ...)`), and calls `end()` before it
 goes away, which takes those routes out of the router (`CommandRouter::remove`) and leaves the ports on their null
-objects. A new game starts them again; the root is never rebuilt. The co-op, versus and
-online features are registered in `Composition::addLinkFeatures`, on `OptionalPort`s with null objects.
+objects. A new game starts them again; the root is never rebuilt. The co-op, online,
+versus and battle routes are in `GameplayRoutes`, each on its null port until the run binds the part behind it.
 
 ## Deps
 

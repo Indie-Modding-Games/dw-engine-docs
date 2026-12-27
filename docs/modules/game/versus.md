@@ -28,7 +28,7 @@ the game ([game](../apps/game.md), "Online versus").
 
 `VersusLink` carries all of this over a `net::PeerLink`: the versus messages and the checksums on the reliable lane, the
 lockstep inputs on the unreliable one (every 50 ms and on each new input it repeats the ones the other has not
-confirmed, until the battle ends). Its phases are `Connecting`, `Lineups`, `Playing`, `BetweenRounds`, `Finished`
+confirmed, until the battle ends). Its phases are `Connecting`, `Lineups`, `Playing`, `Finished`
 and `Failed`; the failure says why: the protocol ones (`NoAnswer`, `Silence`, `Left`, `ProtocolMismatch`,
 `VersionMismatch`, `ContentMismatch`, `BadLineup`, `Desync`, `Damaged`,
 `SpeciesMissingHere`, `SpeciesMissingThere`, `SpeciesDiffers`) and the connection ones, which come from

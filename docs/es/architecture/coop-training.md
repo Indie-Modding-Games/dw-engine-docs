@@ -315,8 +315,8 @@ Los casos que lista el issue:
 | Compartir, seguir y decir el reloj | `packages/session` (`shared_clock.hpp`, `SessionWorldClock::shareClock`, `hearWorldClock`, `worldTime`, `holdForCourse`) |
 | Mensajes `0xC0`, `0xC1`, protocolo 11 | `packages/game/coop` (`protocol.hpp`, `CoopLink.cpp` `directionAllowed`) |
 | Sesiones robustas: la tabla, los sitios, los vigilantes, `0xC8`-`0xCB`, protocolo 17 | `packages/game/coop` (`training_session.hpp`: `TrainingHost`, `TrainingClient`) |
-| La ventaja del compañero | `packages/session` (`SessionPartnerLead::holdForCourse`, `partnerLeadFrames`, `jumpWorld`, `startSkippedDays`), `packages/game/partner` (`PartnerActivities::startWorldDay`) |
-| La puerta del curso y los sitios laterales | `apps/game` (`GymGate`, `GymScreen::followGate`, `CoopTraining`), `packages/session` (`GymFieldActors::setSpot`, `gymSpotOffset`) |
+| La ventaja del compañero | `packages/session` (`SessionPartnerLead::holdForCourse`, `leadFrames`, `jumpWorld`, `startSkippedDays`), `packages/game/partner` (`PartnerActivities::startWorldDay`) |
+| La puerta del curso y los sitios laterales | `apps/game` (`GymGate`, `GymCoopGate::follow`, `CoopTraining`), `packages/session` (`GymFieldActors::setSpot`, `gymSpotOffset`) |
 | Enrutado y bucle del juego | `apps/game` (`coop_gameplay_bridge`, `coop_training`, `loop/`, `net/`, `play_session`) |
 | El anfitrión retenido por su propio script o pantalla | `packages/session` (`SessionWorldClock.cpp: heldByOwnScript`, `SessionHostClock::runPastHeldPlayer`, `SessionHostClock::liveStood`, `tickHeldPlayer`), `apps/game` (`PlaySession::tickSystems`) |
 | El curso de un invitado dibujado en el campo del anfitrión | `apps/game` (`CoopHostWorld::showHeld`, `presentCoopPlayers`) |
@@ -463,7 +463,7 @@ Mensajes (protocolo 17, fiables, en su propio bloque `0xC8`-`0xCB`):
 | Soltando | 10 s |
 
 Al vencer, el anfitrión libera el asiento (`TrainingEnd::Watchdog`) y anota el motivo en el registro. La partida del que
-entrena lo oye en la tabla, suelta su curso (`GymScreen::followGate`: acaba la retención del campo, paran los sonidos del
+entrena lo oye en la tabla, suelta su curso (`GymCoopGate::follow`: acaba la retención del campo, paran los sonidos del
 curso) y su compañero vuelve con él. Nadie puede quedarse bajo **Entrenando** más allá de su límite. El mismo camino
 termina una sesión con el enlace perdido (`TrainingHost::leave`), una sesión sustituida o un curso que la partida
 canceló. Un combate se rechaza mientras un jugador entrena (como antes), y un jugador dormido o con el compañero muerto

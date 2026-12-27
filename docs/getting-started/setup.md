@@ -55,7 +55,7 @@ The sources of a target may end up in one translation unit, so for new code:
 
 - No two sources of a target may define the same name with internal linkage (an anonymous namespace or
   `static`): give file-local constants, helpers and test types a name specific to the file
-  (`ShopCountKey`, not `CountKey`), or move a value several files share into one header of the package.
+  (`SlotCountKey`, not `CountKey`), or move a value several files share into one header of the package.
 - No `using namespace` at namespace scope in a source: it reaches the sources after it in the batch. Put it
   in a function, or qualify the names.
 - Overloads of a file-local helper in two sources are a trap: in one batch, a call can silently pick the

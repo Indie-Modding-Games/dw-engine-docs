@@ -202,7 +202,7 @@ el del disco).
 
 Mejora opcional, apagada por defecto, que propuso un probador para no tener que volver siempre al mismo baño. El
 ajuste `extra_toilets` (fila «Baños extra», «Extra toilets» en inglés, pestaña Juego, guardado en los ajustes del
-usuario) llega a `game::field::Field::setExtraToiletsOn`. Las casetas salen de `field/extra_toilets.yaml` del paquete
+usuario) llega a `game::field::ExtraToiletPlaces::setOn` (`Field::terrain().toilets()`). Las casetas salen de `field/extra_toilets.yaml` del paquete
 del juego (esquema `field_extra_toilets.schema.json`). Cada entrada da todo lo necesario:
 
 - **La caseta dibujada.** `FieldProps::showExtraToilets` la pone con `setProps`, el mismo camino que los objetos de la
@@ -214,7 +214,7 @@ del juego (esquema `field_extra_toilets.schema.json`). Cada entrada da todo lo n
   sólidas y las de la franja de delante (dos casillas de fondo, tan ancha como la caseta) toman el valor del baño
   (120, `field/triggers`). Las paredes, los warps y los demás disparadores quedan como están. Al apagarla vuelven a
   estar libres y la caseta deja de dibujarse.
-- **La rutina del baño.** `FieldToilet` ve la casilla; si es de una caseta (`Field::extraToiletAt`), el compañero
+- **La rutina del baño.** `FieldToilet` ve la casilla; si es de una caseta (`ExtraToiletPlaces::at`), el compañero
   corre al punto justo delante del frente (`ExtraToiletFront`, 200) y entra hasta el centro, en vez de ir a los puntos
   del mapa. Esa carrera no choca con el mapa (`CareWalks::walkTo`), así que entra aunque la caseta sea sólida.
 
@@ -611,7 +611,7 @@ cambiar de mapa.
   al pasar de x 160, los pone en la entrada 10 de la tabla de orden (`MapDepthLayers::setOrderValue`) y los esconde a
   los 60 cuadros.
 - Niebla de Misty Trees y de dos pantallas de la cloaca (`overworld.c: renderMist`, que llama `renderMapOverlays` en
-  las pantallas 115-119, 121, 0xa3 y 0xdc): `MistLayers` (`field_mist.cpp`) y `FieldMistLayer::addMist`. Dos capas de la
+  las pantallas 115-119, 121, 0xa3 y 0xdc): `MistLayers` (`weather/FieldMist.cpp`) y `FieldMistLayer::advanceMist`. Dos capas de la
   misma imagen, los 256 x 200 téxeles de la página de 4 bits en x 0x2c0 de la VRAM (la segunda imagen de 4 bits del
   mapa, o la única en la cloaca), estiradas sobre la pantalla de 320 x 240 y repetidas: la de atrás (paleta 0, tono
   0x96, B + F/4) se mueve con la cámara y deriva 1 px a la izquierda cada dos cuadros; la de delante, en espejo
@@ -1246,7 +1246,7 @@ Horizon 0.0.11 (el mod dw1horizon) enumera lo que dibuja entre fotogramas a 60 i
 | Aguja del reloj | Ya suave con o sin la opción: la interfaz la desliza con una transición en tiempo real (`transition: left`, el estilo del HUD de cada aspecto); la aguja se mueve una vez por minuto de juego |
 | Barras de cuidado | Ya suaves con o sin la opción: su relleno se desliza con una transición en tiempo real (`transition: right`) |
 | Objetos lanzados | Interpolados (nuevo, arriba) |
-| Puertas y tapas | Aún sin portar: `Field::turnMapObjectByScript` registra `TurnNotPorted`, así que no hay nada que deslizar |
+| Puertas y tapas | Sin interpolar: `MapObjects::turnByScript` las mueve un paso por fotograma del original y se dibujan donde las deja ese paso |
 | Nieve | Ya suave: el clima mueve los copos con el tiempo real de cada imagen (`updateWeather`) |
 | Mariposas | Interpoladas (nuevo, arriba) |
 | Números de daño | Interpolados, en combate y en el campo (nuevo, arriba) |
@@ -1441,7 +1441,7 @@ and shows a moment after it leaves` y `the HUD draws no minimap under a window, 
 
 Mejora opcional, encendida por defecto: el ajuste `bulk_trades` (fila «Cambios en lote» de [más
 opciones](#más-opciones) del menú de desarrollo, guardado en los ajustes del usuario) llega desde
-`PlaySession::setBulkTrades` a `TradeScreen::setBulk` y a `CardPacks::setBulkPacks` y `MeritShopScreen::setBulk`.
+`BulkTrades::change` a `TradeScreen::setBulk` y a `CardPacks::setBulkPacks` y `MeritShopScreen::setBulk`.
 Encendido, el trueque de objetos, los sobres de la tienda de cartas y el canje de méritos (cartas que da y objetos que
 toma) preguntan cuántos de una vez, y la granja de carne vende en un puesto en cualquier cantidad (mejora de historia
 3, `StoryImprovement::BulkTrades`; [puestos](../../modding/story.md#puestos)); apagado, van de uno en uno como el
@@ -1828,7 +1828,7 @@ llega como ajuste de la UI desde `PlaySession` (`RecruitBarSetting`, `recruit_ba
 |---|---|---|---|---|
 | Barra del trabajo en la tienda | No existe: el final (sección 0x52) paga por la variable 243, el byte alto de la cuenta que deja la rutina 56: hasta 6, 500 bits; de 7 a 11, 1500; desde 12, se une (2000 bits y el disparador 247) | `ShopJobBar` (`packages/features/shop_job/src/ShopJobBar.hpp`) lee la regla `story_scenes.shop_job` (mapa, variable 123 de clientes, 20 clientes, `better_pay_from: 7`, `joins_from: 12`) y la cuenta (`StoryAdapter::shopTally`); la barra va de 0 a 3072 (12 × 256, `ShopJobRules::tallyFrom`) con la marca en 1792 (7 × 256). Sale desde el primer cliente (la variable 123 sube en el mapa de la tienda) hasta que el jugador sale del mapa (el salto del final); una cuenta de un trabajo anterior no la enseña hasta el primer cliente del siguiente. Publica `shop_job.*` y sube `shop_job.revision`; el HUD (`ui/hud/view.lua`, `#shop-job`) dibuja el relleno, la marca y los textos (los clientes, que no pasan de 20 aunque algún cliente cuente dos al irse, y la próxima marca a la derecha), con las clases `better` y `joins` al pasar cada marca, en las dos pieles | `ShopJobBarTests.cpp` («the shop job's bar shows from the first customer…», «a count left over…», «…hidden with the option off…»); `the game pack's shop job joins from a tally of 3072…` (`StoryRoutinePropsTests.cpp`); captura a media partida en las dos pieles | Mejora (opción) |
 | Trabajo en la tienda mejorado: mostrador, reglas y barra | El original elige el precio en menús («Subir» tira el recargo al azar) y la barra no existe | `ShopHaggleScreen` (`shop/shops/ShopHaggleScreen.hpp`) toma la pantalla `ShopHaggle` de la rutina 259: publica `shop_haggle.*` (`shopHaggleSettings`: cliente, objeto, las 9 filas con lo que suman, la probabilidad y la cara probable, las ofertas y la cuenta), enseña `ui/shop_haggle` y con `shop_haggle_offer`, `shop_haggle_talk` o `shop_haggle_dismiss` juega el turno (`ShopJobCounter::play`), quita la pantalla y la historia sigue. `ShopJobRulesPanel` (`packages/features/shop_job/src/ShopJobRulesPanel.hpp`) enseña `ui/shop_job_rules` con `shop_job_rules` (el **?** de la barra o el botón de menú del mostrador) y solo en el primer cliente de cada trabajo; `shop_job_rules_close` lo cierra. Con el modo mejorado la barra va de 0 a la puntuación perfecta de la fila (`shop_job.top`) con la marca del premio y su icono (`shop_job.bonus`), y `shop_job.tier` da la clase del relleno (`tier-lowest`…`tier-bonus`); en el original va de 0 a la meta. Opción `shop_job_mode` (pestaña Juego) | `ShopJobBarTests.cpp` («the improved job's bar runs to the line's perfect score…», «the original job's bar keeps its goal…»), `ShopHaggleScreenTests.cpp`, `FieldHudTests.cpp` («the improved shop job's bar runs to the perfect score with the bonus mark») | Mejora (opción) |
-| Barra de la partida de las piedras | No existe: el guion 206 (sección 0x0a, al volver a frzl15) lee el resultado que deja `KAR_finishMatch` en la variable 121: 0 pierde o empata (sin unión), 1 gana, 2 gana con 10 puntos o más (además la medalla, disparador 372); con 1 o 2 `species_l` se une a la ciudad (disparador 257, prosperidad +1). Solo el primer rival se une | `curlingRecruitOf` (`curling_recruit_bar.hpp`) lee la partida (`Match::teams`: puntos y tiradas hechas); la puntuación perfecta sigue al alcance mientras las piedras del jugador que siguen en juego (en el soporte, en la mano o en el hielo) puedan sumar los 10 en el anillo que más vale (2), es decir, mientras ninguna haya salido. `CurlingScreen::showRecruitBar` publica `curling_recruit.*` y sube `curling_recruit.revision`; el documento `curling_hud` (`#recruit`) la dibuja en y 222 a 240 del original, en las dos pieles (la original con su caja). Sale solo en la partida del primer rival y se quita al acabar | `curling_recruit_bar_tests.cpp` («…shows only during a match, and not with the option off», «…follows the score and the throws left», «the perfect score shows while…»); capturas a media partida en las dos pieles | Mejora (opción) |
+| Barra de la partida de las piedras | No existe: el guion 206 (sección 0x0a, al volver a frzl15) lee el resultado que deja `KAR_finishMatch` en la variable 121: 0 pierde o empata (sin unión), 1 gana, 2 gana con 10 puntos o más (además la medalla, disparador 372); con 1 o 2 `species_l` se une a la ciudad (disparador 257, prosperidad +1). Solo el primer rival se une | `curlingRecruitOf` (`curling_recruit_bar.hpp`) lee la partida (`Match::teams`: puntos y tiradas hechas); la puntuación perfecta sigue al alcance mientras las piedras del jugador que siguen en juego (en el soporte, en la mano o en el hielo) puedan sumar los 10 en el anillo que más vale (2), es decir, mientras ninguna haya salido. `CurlingHud::updateRecruitBar` publica `curling_recruit.*` y sube `curling_recruit.revision`; el documento `curling_hud` (`#recruit`) la dibuja en y 222 a 240 del original, en las dos pieles (la original con su caja). Sale solo en la partida del primer rival y se quita al acabar | `curling_recruit_bar_tests.cpp` («…shows only during a match, and not with the option off», «…follows the score and the throws left», «the perfect score shows while…»); capturas a media partida en las dos pieles | Mejora (opción) |
 
 ## Burbuja con varias necesidades
 
@@ -1900,7 +1900,7 @@ saltos, condiciones, elecciones, `switch` y llamadas, y la sección pelea si lle
 seguimiento no sirve: muchos salvajes solo se giran hacia el jugador y algunos que persiguen solo hablan (en todos los
 mapas: modo 2, 102 que pelean y 73 que no; modo 12, 352 y 89). `MinimapEnemyFinder` lee el listado una vez por guion.
 `PlaySession::minimapEnemyMarkers` pone un punto por cada personaje del mapa que está en el campo
-(`NpcSet::positionOf`) y cuya sección pelea, una vez por id de guion; en cada frame lee dónde está, así que el punto
+(`NpcRoster::positionOf`) y cuya sección pelea, una vez por id de guion; en cada frame lee dónde está, así que el punto
 sigue al personaje y desaparece cuando se descarga, se va del mapa o cae en combate (el combate lo quita del campo).
 
 Decisiones: un jefe de la historia o un reclutable cuya sección puede empezar un combate también lleva punto (el
@@ -2778,7 +2778,8 @@ ruleset original:
 | Parte de la probabilidad de enfermar que crece con las ocasiones | 5 (`care.sickness.tries_percent`) | 2 | 5 |
 
 Los dos porcentajes de combate y el de entrenamiento son valores nuevos del ruleset, a 100 en el original: el daño de
-`attack_hits.cpp` (`damageOf`) y las ganancias de `strategies.cpp` se multiplican por ellos (redondeo hacia abajo, con
+`attackDamageOf` (`classic/attack_resolution.cpp`) y `defendedDamageOf`
+(`folder/defense/defense.cpp`) y las ganancias de `PartnerStrategies.cpp` se multiplican por ellos (redondeo hacia abajo, con
 los límites de daño de siempre). Pruebas: `rule_options_tests.cpp` (los cambios de Fácil existen en el ruleset, se
 aplican, se mantienen tras recargar y se deshacen).
 
@@ -3065,8 +3066,8 @@ mientras tiene algo que enseñar:
 - **Etiqueta con el nombre**: el nombre del otro jugador flota sobre su cabeza mientras el campo corre (se oculta con
   los paneles del HUD en menús, charlas y combates, y fuera de la ventana). Es el nombre en línea del otro jugador: el
   del invitado por el `Hello` del enlace cooperativo, el del anfitrión por su `Welcome`; sin uno, «Invitado 1» en el
-  anfitrión y «Anfitrión» en el invitado. `FieldScene::coopPeerHeadInWindow` proyecta el personaje del invitado
-  (anfitrión) o el anfitrión presentado (invitado) con la cámara del mapa.
+  anfitrión y «Anfitrión» en el invitado. `CoopViews::coopHeadInWindow` proyecta el personaje de cada otro
+  jugador con la cámara del mapa.
 - **«`<nombre>` se desconectó.»**: cuando el enlace del invitado se cierra durante la partida, el anfitrión ve este aviso
   unos segundos y la etiqueta se va; el hueco del invitado se queda para que vuelva a conectarse.
 - **El anfitrión se fue**: cuando el enlace del anfitrión se cierra durante la partida, la partida del invitado acaba
@@ -3080,10 +3081,9 @@ La sincronía de pares del co-op (`net/CoopPeerSync.cpp`) engancha los dos donde
 un combate a la vez en el juego del anfitrión. En el invitado, `StoryBattles::handBattlesOver` pasa al anfitrión cada
 combate que pide su historia como un `BattleAsk`; el anfitrión lo comprueba (`game::coop::BattleReferee`), lo empieza
 con el compañero del invitado como `session::BattleRequest::visitor` (`PlaySession::startVisitorBattle`;
-`FieldScene::BattlePartner::CoopGuest` lo dibuja sobre el compañero del invitado) y le cuenta al invitado cada combate
+se dibuja sobre el compañero del invitado) y le cuenta al invitado cada combate
 que corre (`BattleBegin`, un `BattleFrame` cada 3 ticks, `BattleEnd`). El campo del invitado se detiene
-(`PlaySession::holdForCoopBattle`) y sus actores toman las figuras de los frames (`FieldFighters::holdFighter`; el
-compañero del anfitrión es `BattlePartner::CoopHost`). El documento `battle` dibuja el combate como el HUD del propio
+(`PlaySession::holdForCoopBattle`) y sus actores toman las figuras de los frames (`FieldFighters::holdFighter`). El documento `battle` dibuja el combate como el HUD del propio
 anfitrión en la piel del jugador (`coopBattleViewOf`, `GuestBattleHud::publish`): la tarjeta de su compañero, los demás
 compañeros como filas de aliados, los enemigos y su tira; la tira da órdenes a su compañero, la carga anima y la bolsa
 lanza objetos de su propia bolsa. El documento `coop_battle` solo es la caja final que cierra el que empezó. En el

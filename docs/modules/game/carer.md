@@ -55,7 +55,7 @@ random numbers.
   namespace of the UI API reads (screens `care_hud` and `care_achievements`, the pause menu's Carer entry and the carer
   bar on the partner page). A notice hides while a menu or another screen is open, with its time stopped, and comes
   back when it closes (`CareToasts::setCovered`).
-- Medals: `MedalsAdapter::attachCarer` feeds the award kind `carer_level` (the carer level, 1 for the first, 0 while
+- Medals: `MedalsAdapter::attach` (the poop cleanup) feeds the award kind `carer_level` (the carer level, 1 for the first, 0 while
   the cleanup is off); the pack's medal `game:master_carer` (`data/medals.yaml`) asks for level 5 and stays secret
   until then.
 - Co-op: a guest's scoop is asked of the host like an eat (`PileAction::Scoop`, protocol 17); the host grants the first

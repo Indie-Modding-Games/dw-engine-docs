@@ -46,8 +46,8 @@ partida (hoy el transporte del pájaro) arrancan con ella en `SessionFeatures` (
 `start(SessionDeps)` con la sesión y los proveedores de la partida, suma las rutas de los controladores que posee con
 `add(controller)` (sus pantallas de menú con `addScreenRoutes(composition.session(), ...)`) y llama a `end()` antes de irse, que saca esas rutas del router (`CommandRouter::remove`) y deja los
 puertos en sus objetos nulos. Una partida nueva las arranca otra vez; la raíz nunca se
-reconstruye. Las features de cooperativo, versus y en línea se registran en `Composition::addLinkFeatures`, sobre
-`OptionalPort`s con objetos nulos.
+reconstruye. Las rutas de cooperativo, en línea, versus y combate están en
+`GameplayRoutes`, cada una en su puerto nulo hasta que la partida enlaza la parte que hay detrás.
 
 ## Deps {#deps}
 

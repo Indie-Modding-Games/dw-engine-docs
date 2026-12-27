@@ -96,7 +96,7 @@ el diseño en el archivo de ajustes. Horizontal y vertical guardan cada una su d
 - **Archivo.** `app.touch_layout` en el archivo de ajustes, una línea: `touch1`, luego `L` y `P`, cada una con los tres
   grupos (`x y escala`), las tres marcas de separado (`0`/`1`) y los seis ajustes propios (hub, Atrás, burbuja, bolsa
   de combate, Select, Start). Una línea que no se lee queda en el registro y se usa el diseño fijo; sin línea, el diseño fijo.
-- **Lado del juego.** `TouchHud::startEditing` manda los dedos a `TouchLayoutEditor` en vez de a los controles (los
+- **Lado del juego.** `TouchHudEdit::start` manda los dedos a `TouchLayoutEditor` en vez de a los controles (los
   eventos del ratón se descartan mientras se sujeta un control); `TouchLayoutController`
   (`apps/game/src/touch_hud/TouchLayoutController.cpp`) responde a los comandos de la barra (`touch_layout_edit`,
   `_resize`, `_split`, `_reset`, `_done`). La barra es el documento `touch_layout_editor`, con un aspecto en cada skin.

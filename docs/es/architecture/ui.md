@@ -310,7 +310,7 @@ DigiBuddy cuando no hay menú abierto.
 ## Minimapa
 
 `MinimapGrid` es la rejilla del mapa con tres clases de celda: bloqueada (transparente), transitable y salida.
-`minimapGridOf(mapDocument)` la construye desde el `MapDocument`: las celdas con el bit `0x80` están bloqueadas y las de valor 110–119 son las
+`minimapGridOf(map)` la construye desde el `MapDocument`: las celdas con el bit `0x80` están bloqueadas y las de valor 110–119 son las
 salidas de los warps 0–9 que llevan a algún mapa (`tamer.c`). Una celda de rejilla cubre 100 unidades; la celda
 `(columna, fila)` empieza en `x = (columna − 50) · 100`, `z = (fila − 50) · 100` del mundo (`map_collision.c:
 getTileTrigger`, con `world-space.md`).
@@ -445,7 +445,7 @@ con valor entero.
 | `hud.pool.<i>.label` | clave | Una vez: las etiquetas del original, `main.stat_labels.0000` (HP) y `.0001` (MP) |
 | `hud.partner.area` | 0, 1, 2 | Lo que le parece al compañero el mapa en el que está, con los números del original (`MAP_TILE_DATA.partnerAreaResponse`): 0 nada en especial, 1 le gusta, 2 no le gusta. Va con `hud.revision`, como el resto del estado. El original lo calcula al cargar el mapa (`map.c: loadMapSetup`): recorre a la vez, casilla a casilla, las dos listas de regiones del mapa (`regions.a` y `regions.b` de `map/<id>/data.yaml`) y la primera casilla de cualquiera de las dos que tenga la región favorita de la especie (`favored_region` de `data/raise`) decide: la lista `a` da 1 y la `b` da 2. La sesión lo calcula igual al entrar en cada mapa (`packages/game/partner`: `areaResponseOf`; `SessionField::areaResponse`), y lo usan también las reglas del cuidado (`CareContext::area`, `SleepContext::area`) |
 | `hud.partner.revision` | número | Sube en uno cada vez que cambia alguno de los tres de abajo. Va aparte de `hud.revision` porque cambia mientras el compañero anda, y así el resto del estado no se redibuja con él |
-| `hud.partner.x`, `hud.partner.y` | 0–100, centésimas | Dónde se asienta la burbuja del original sobre el compañero, en porcentaje del ancho y el alto de la ventana desde la esquina de arriba a la izquierda, redondeado a centésimas (un quinto de píxel en una ventana de 1920, para que el HUD ponga la burbuja en el píxel entero más cercano). La burbuja nace a la altura de la especie menos 20 unidades sobre la posición del compañero (`bubble.c: addConditionBubble`; la altura es `height` de `data/digimon`) y en sus 10 primeros frames sube 65 más, donde se queda (`bubble.c: tickConditionBubble`); ese es el punto publicado (`BubbleDrop` y `BubbleRise` en `apps/game/src/play/session/PlayPresenter.cpp: partnerBubbleOf`). Su vaivén de 12 unidades arriba y abajo alrededor de él es animación del aspecto y no se publica |
+| `hud.partner.x`, `hud.partner.y` | 0–100, centésimas | Dónde se asienta la burbuja del original sobre el compañero, en porcentaje del ancho y el alto de la ventana desde la esquina de arriba a la izquierda, redondeado a centésimas (un quinto de píxel en una ventana de 1920, para que el HUD ponga la burbuja en el píxel entero más cercano). La burbuja nace a la altura de la especie menos 20 unidades sobre la posición del compañero (`bubble.c: addConditionBubble`; la altura es `height` de `data/digimon`) y en sus 10 primeros frames sube 65 más, donde se queda (`bubble.c: tickConditionBubble`); ese es el punto publicado (la altura de la especie por su escala de campo, con `PartnerBubbleDrop` y `PartnerBubbleRise` en `apps/game/src/evolving_bubble.hpp`, que usa `partnerBubbleOf`). Su vaivén de 12 unidades arriba y abajo alrededor de él es animación del aspecto y no se publica |
 | `hud.partner.visible` | booleano | `false` con el campo parado (como `hud.shown`; el original no dibuja las burbujas en un menú), salvo mientras sale el globo de la evolución, en una escena de cuidado (`handleConditionBubble` solo corre en el estado normal del compañero) o con el punto fuera de la ventana o detrás de la cámara; entonces `x` e `y` valen 0 |
 | `hud.partner.evolving` | 0–51 | El cuadro del globo de la evolución (`bubble.c: CONDITION_ICON_EVOLVING`, que `main/evl.c: tickEvoSequenceLoading` crea al empezar el clip `ready` de la escena), de 1 a 51 (el estallido); 0 sin globo (`apps/game: evolving_bubble.hpp`) |
 
@@ -1219,7 +1219,7 @@ cercano sin más, a una proporción que no es entera (3dp por píxel del origina
 ×4 de 1,125 o 1,5 píxeles) los texels salen de uno o dos píxeles a turnos y la imagen tiembla al moverse o al crecer
 la burbuja. Se comprobó con capturas a 1920 × 1080 (1,5) y 2560 × 1440 (2), fuera del repositorio porque llevan arte
 del disco; el resto de imágenes de la UI se siguen filtrando. El atlas de la fuente de mapa de bits también se muestrea
-nítido (`FontEngine::setBeforeBitmapAtlas` pide `RenderBridge::generateNextSharp`): filtrado, un glifo en una posición
+nítido (`BitmapFaces::setBeforeAtlas` pide `RenderBridge::generateNextSharp`): filtrado, un glifo en una posición
 fraccionaria cogía una columna de la tinta de la celda vecina, una barra tenue tras la última letra de un título grande.
 
 | Pantalla | Qué dibuja | Fuente |

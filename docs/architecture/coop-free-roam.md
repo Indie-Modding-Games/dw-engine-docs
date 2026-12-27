@@ -71,7 +71,7 @@ today. Checking a guest's facts against what its map's scripts can set is a hard
 **The map's lead (F3).** Several guests on a host-less map would each walk their own NPCs, so one wild enemy would
 stand in two places and could be fought twice. The host names one lead per host-less map: the first guest that
 arrived (stable: another arrival never takes the lead away), then the next by arrival when it leaves or goes quiet
-(unheard for 3 seconds and for 40 of the host's snapshot paces, `CoopHostWorld::LeadQuiet` and `LeadQuietPaces`, so
+(unheard for 3 seconds and for 40 of the host's snapshot paces, `CoopLeadQuiet` and `CoopLeadQuietPaces`, so
 one slow frame on either side drops no lead). The lead's game simulates the map's NPCs and sends them to the host (`LeadNpcs`, the snapshot's NPC
 encoding); the host relays them to the other guests on that map, whose `CoopNpcMirror` takes them as it takes the
 host's snapshot. The lead's ground is the map's ground: the others see its list and claim through the host (§12). When the host enters a map, it becomes the lead there at once (its field loads the map from the world's facts,
@@ -304,7 +304,7 @@ host's arrival, dropped once empty), `apps/game/tests/coop_map_players_tests.cpp
 
 - **Election and hand-over.** `MapLeads` (`packages/game/coop/src/CoopMapLead.hpp`) keeps every guest
   heard within a second in the order it came to its map; the first on a map the host is not on leads it. A lead that
-  leaves the map, leaves the session or goes quiet (`CoopHostWorld::MapPlayersQuiet`) hands it to the next by arrival;
+  leaves the map, leaves the session or goes quiet (`CoopMapPlayersQuiet`) hands it to the next by arrival;
   coming back it queues behind. The host's map has no guest lead. The host elects at the snapshots' pace
   (`CoopHostWorld::mapPlayers`, through `CoopRoamMaps`) and the roster says who leads (`RosterEntry.lead`).
 - **NPCs.** The lead's game sends its NPCs every 3 ticks while another player stands there
@@ -402,8 +402,8 @@ back, the relay only in free roam, a lost lead, refusal of an ask, guests that l
 - **Moves to another map.** A seat or a «Go to» sets the guest's whereabouts to the new map at once and keeps them
   there until its states carry the correction's epoch, so what it still reports from the old map on its way never
   puts a body back in the host's field (`CoopHostWorld::moveTo`).
-- **Slow frames.** The host hands a map over only when its lead has been unheard for `LeadQuiet` (3 seconds) and for
-  `LeadQuietPaces` (40) of its own snapshot paces: a long frame of the lead's game, or of the host's own, no longer
+- **Slow frames.** The host hands a map over only when its lead has been unheard for `CoopLeadQuiet` (3 seconds) and for
+  `CoopLeadQuietPaces` (40) of its own snapshot paces: a long frame of the lead's game, or of the host's own, no longer
   drops a lead. A follower counts any message of its lead as word before it looks at the lead's silence.
 - **Default.** The rooms' «Exploration» option starts at free roam (`ui/api/option_list/game_coop.lua`,
   `coop_roam`); the original-like preset keeps «Together».

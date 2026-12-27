@@ -31,7 +31,7 @@ buffering, the 24-bit mode. The EU version (another table and another position) 
 | `MOV_readFrame`, `MOV_decodeFrame`, `MOV_startStream`, `MOV_startRead`, `MOV_onSliceDecoded`, `MOV_waitForFlip` | `packages/engine/video`: `Y4mReader` (frame by frame, in chunks) + `toRgba`; the rest is machinery and disappears |
 | `MOV_initEnvironment` (y = 32 in 240) | `MovieScreen`: a rectangle with the 320 × 240 proportion and the movie centered, scaled to the window; with "Widescreen pictures" (on by default), the 320 × 176 image alone, fitted to the window with its proportion (`movieFrame`; [game](../modules/apps/game.md#widescreen-pictures)) |
 | `DecDCTvlc2`/`DecDCTin` + XA audio | already in `formats/video` (`mdec`, `xa_adpcm`); `dwx` uses them when extracting |
-| `startMovie`, `playMovie` (stop and restart music, fade) | `apps/game`: `MovieScreen` with `GameAudio` and `ScreenFade` |
+| `startMovie`, `playMovie` (stop and restart music, fade) | `apps/game`: `MovieScreen` (sound on the music bus) and `MovieFlow` (holds the game's music: `PlaySession::holdMusicForMovie`) |
 | `main` (which movie and when), `runLandingScreen` (600) | `apps/game`: the app's states (`flow/MovieFlow.cpp`, `flow/TitleFlow.cpp`, `AppFlow`); numbers and rules in the ruleset (`movies`) |
 | Routines 53 (ending) and 54 (`gameClearSave`) | ED2 (`ClearedLoad`): `GameStarts` asks `PlaySession::loadedFinishedGame` once the game starts; EDR (`Ending`): the story publishes `GameEnded`, which `FrameUpdate` reads after the play's update drains the event bus, on the same frame |
 
@@ -87,7 +87,7 @@ contrast-adaptive sharpen, written for this case (there is no third-party code):
   texture): a 5-tap cross with a weight limited per pixel (without going past the neighbors' minimum or maximum),
   weaker where there is noise; strength 0.8.
 
-With "Smooth" or "Pixels" the movie is stretched with a linear filter, as always. The frame (`showPicture`, the
+With "Smooth" or "Pixels" the movie is stretched with a linear filter, as always. The frame (`MoviePicture::place`, the
 picture's rectangle) does not change, nor does the clock: the frame is still `floor(t · 30)` with `t` the sound's
 position.
 

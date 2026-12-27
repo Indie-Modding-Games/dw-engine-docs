@@ -137,7 +137,7 @@ The partner's [species traits](../../architecture/rulesets.md#traits-traits) liv
 `Partner::traits()`. `PartnerLineage::refreshTraits` works them out from `formsInForce()` and the current level on
 start, restore, every species change (evolution, devolution, hatching) and rebirth; nothing of them is saved. The care
 hooks: `PartnerHunger` (`food_fill_percent`, and the food's happiness), `PartnerActivities` (training tiredness and
-happiness), `PartnerHealth` (bad food, the hourly `SicknessRollStrategy::fallsSick` with the trait's percent, the
+happiness), `PartnerHealth` (bad food, the hourly `SicknessRoll::fallsSick` with the trait's percent, the
 happiness of falling sick), `PartnerSchedule` (`sleep_later_hours` and the toilet interval), `PartnerToilet` and
 `needGaugesOf` (`toilet_interval_percent`), and `PartnerCore::happinessChange`, through which every care event's
 happiness loss passes (`happiness_loss_percent`). Tests: `tests/TraitTests.cpp`.

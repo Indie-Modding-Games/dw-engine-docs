@@ -34,15 +34,15 @@ Otras reglas: `packages/engine/` solo usa el motor; los módulos de `packages/ga
 de `packages/features/` en la capa `features`; ningún paquete usa `apps/`; solo `dwx` usa `formats`. El marco de
 módulos de `packages/engine/modules` es genérico: no sabe nada del juego, cosa que ya hace cumplir la regla del motor.
 
-El paquete de una feature se llama `<feature>_feature` (`packages/features/battle` es `battle_feature` en
+El paquete de una feature se llama `<feature>_feature` (`packages/features/shop_job` es `shop_job_feature` en
 `packages/tooling/dev.sh --filter` y en las etiquetas de ctest), para distinguirlo de su módulo de juego; su módulo se nombra
 igual.
 
 ## Exports {#exports}
 
 Un paquete plano (D14) exporta los headers de la raíz de su `src/`, con el nombre de su sistema adelante
-(`BattleFeature.hpp`, `BattleStarter.hpp`) y únicos en todo el repositorio, así que los demás los incluyen por nombre:
-`#include <BattleStarter.hpp>`. Sus subsistemas son carpetas simples dentro de `src/` (`src/rules/`, `src/turns/`), y
+(`BirdTransportFeature.hpp`, `BirdTransportPort.hpp`) y únicos en todo el repositorio, así que los demás los incluyen por nombre:
+`#include <BirdTransportPort.hpp>`. Sus subsistemas son carpetas simples dentro de `src/` (`src/screen/`, `src/talk/`), y
 son suyas: ningún otro paquete las incluye. Sus dobles de test van en `src/testing/` y solo los incluyen los tests. Otro
 paquete solo incluye lo exportado, y lista el paquete en sus `DEPS`:
 
@@ -59,7 +59,7 @@ error: packages/game/battle/src/core/Battle.cpp:3 includes packages/game/field/s
 - Los módulos de juego no se usan entre sí, ni siquiera sus exports: declara la interfaz que necesitas en tu módulo y
   deja que `session` (más adelante, la feature) los una.
 - Las features se usan entre sí solo por los puertos que una feature exporta; exporta puertos chicos (`FieldQueries`,
-  `BattleStarter`), nunca la clase entera.
+  `BirdTransportPort`), nunca la clase entera.
 
 ## Plataforma {#platform}
 
@@ -80,20 +80,20 @@ subsistema tiene unos 12 archivos. Cada paquete tiene un `README.md` de forma fi
 empezar:
 
 ````markdown
-# battle
+# bird_transport
 
 Para qué sirve el paquete, en cinco líneas como mucho.
 
 ## Public files
 
-- `BattleFeature.hpp`: arma la feature y la hace avanzar
-- `BattleStarter.hpp`: el puerto que empieza una batalla
+- `BirdTransportFeature.hpp`: arma la feature y la hace avanzar
+- `BirdTransportPort.hpp`: lo que el juego le pide al transporte
 
 ## Diagram
 
 ```mermaid
 graph LR
-  BattleFeature --> rules & turns
+  BirdTransportFeature --> screen & talk
 ```
 ````
 

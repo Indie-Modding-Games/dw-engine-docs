@@ -303,7 +303,7 @@ entrada neutral. No se envía `OwnPose` ni `PoseFix` en esta versión.
 **Los jugadores no chocan entre sí (#438).** Un jugador atraviesa a los demás jugadores y a sus compañeros, y ellos a
 él, en todas las vistas: nadie puede bloquear a otro poniéndose delante, y un cuerpo oculto (un invitado en una escena
 privada) no detiene a nadie. Cada jugador sigue chocando con su propio compañero, con los NPC, con los enemigos y con
-las paredes (`Field::touchesOwnPartner`, `Field::playerTouchesSomeone`).
+las paredes (`PlayerWalk`, `NpcWalk::blocks`; la prueba del compañero está en `HostPlayer`).
 
 ### 5.3 Unirse a una partida
 
@@ -546,7 +546,7 @@ salto del lado del invitado (un `place` de un script) es uno de esos rechazos: s
 
 **Mapas (decisión 2 de §6).** En «Juntos» el grupo va adonde va el anfitrión;
 «Exploración libre», la opción por defecto de la sala, está en [exploración libre en cooperativo](coop-free-roam.md). Las salidas propias del invitado quedan retenidas
-(`Field::holdExits`); cuando el anfitrión cambia de mapa, cada invitado recibe una corrección con el mapa nuevo, la
+(`ExitGate::hold`); cuando el anfitrión cambia de mapa, cada invitado recibe una corrección con el mapa nuevo, la
 salida y el punto de aparición del anfitrión, y llega justo allí. Su compañero llega a su lado, como en cualquier
 entrada a un mapa, y una corrección en el mapa en el que ya está (al unirse, un reinicio) también lo trae
 (`ActorSpacing::placePlayerWithPartner`). Los estados del mapa o la época anteriores se rechazan, y el invitado no informa nada
@@ -554,7 +554,7 @@ mientras viaja. Cada jugador sigue teniendo su propio mapa actual: un jugador
 remoto en otro mapa no se dibuja ni se mueve, y vuelve a mostrarse cuando llega.
 
 **El aviso de zona (#356).** Antes de seguir al anfitrión a otro mapa, el juego del invitado espera
-`CoopGuestWorld::ZoneLeadTicks` (45 ticks, 0,75 s) con el aviso `online.coop.host_changed_zone` («{name} cambió de
+`CoopZoneLeadTicks` (45 ticks, 0,75 s) con el aviso `online.coop.host_changed_zone` («{name} cambió de
 zona», el nombre del anfitrión) en pantalla, y luego hace el fundido. La espera empieza una vez por cambio
 (`CoopGuestWorld::takeZoneChange` da el mapa y la época de la corrección, para una skin que quiera su propio aspecto) y
 aguarda mientras corre un cambio de mapa propio del invitado. Unirse, un reinicio de sala en el mismo mapa y volver

@@ -100,7 +100,7 @@ combat they are thrown at the partner. Shops sell what the story has unlocked an
   from 20: 2; from 50: 3; otherwise, 4) and then a random card of that rarity (`rollCard`) **(verified)**. The text
   line (MAPHEAD 0x4d3) says whether it is new (by its rarity) or a duplicate, and variable 249 carries its Digimon
   (`showCardTextbox`) **(verified)**.
-- Engine: `packages/game/inventory/cards`, `session::CardsAdapter` (`cards` rules, `cards` save section). The card shop
+- Engine: `InventoryCards` in `packages/game/inventory`, `session::CardsAdapter` (`cards` rules, `cards` save section). The card shop
   and its selling are in `session::CardShop`, and the merit exchange in `session::MeritShop`.
 - The scripts: `story.give_card(n)` adds one copy without going past `max_copies` and `story.take_card(n)` removes one
   without going below 0 (`script_interp.c:1143`, `:1151`); `story.cards(n)` says how many there are

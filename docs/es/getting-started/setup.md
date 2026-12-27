@@ -55,7 +55,7 @@ Las fuentes de un target pueden acabar en una sola unidad de traducción, así q
 
 - Dos fuentes de un target no pueden definir el mismo nombre con enlace interno (un namespace anónimo o
   `static`): las constantes, funciones y tipos de prueba locales llevan un nombre propio del archivo
-  (`ShopCountKey`, no `CountKey`), o el valor que comparten varios archivos va a una cabecera del paquete.
+  (`SlotCountKey`, no `CountKey`), o el valor que comparten varios archivos va a una cabecera del paquete.
 - Nada de `using namespace` a nivel de namespace en una fuente: llega a las fuentes que vienen después en el
   lote. Ponlo dentro de una función o califica los nombres.
 - Sobrecargas de una función local en dos fuentes son una trampa: en un lote, una llamada puede tomar sin
