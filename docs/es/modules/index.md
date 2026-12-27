@@ -80,7 +80,7 @@ capas y lo que puede usar cada una están en las [reglas de dependencias](../arc
 | Repositorio | Qué contiene |
 |---|---|
 | [dw-mapper](https://github.com/Indie-Modding-Games/dw-mapper) | `dwe-mapper`, el editor de mapas, y su servidor MCP ([resumen](apps/mapper.md)) |
-| [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher) | El lanzador y la [pasarela de la beta](services/beta-gateway.md) |
+| [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher) | El lanzador y la [pasarela de descargas](services/beta-gateway.md) |
 | [dw-signal](https://github.com/Indie-Modding-Games/dw-signal) | El [servidor de señalización](services/versus-signal.md) del versus en línea y de las salas cooperativas |
 | [dw-studio](https://github.com/Indie-Modding-Games/dw-studio) | [DWE Studio](apps/studio.md), archivado |
 

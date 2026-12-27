@@ -40,7 +40,7 @@ flowchart LR
 | Launcher ([dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher)) | The launcher, in its own repository: installs the disc, chooses the settings, the mods and the custom images, and updates the game from this repository's releases | Players |
 | `apps/dwx` | CLI: `extract`, `validate`, `cook`, `pack`, `export-images`, `evolution-guide`, `upscale`, `convert-script` | Team, modders and the launcher |
 | `apps/sim` | `dwe-sim`: graphics-free simulations that play scenarios with seeds and report the balance ([simulations](../guides/simulations.md)) | Team and design |
-| Beta gateway ([dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher)) | The gateway between the launcher and the published versions | The launcher |
+| Download gateway ([dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher)) | The gateway between the launcher and the published versions | The launcher |
 | Content packages | Data and scripts in open formats (base, remaster, mods) | Loaded by the game |
 
 ## Layers

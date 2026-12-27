@@ -63,7 +63,7 @@ instalación que ya tenía los datos del juego los conserva (decisión del 2026-
 
 | Ruta (dentro de `files/`) | Qué |
 |---|---|
-| `config/indie-modding-games/dwe-launcher/settings.json` | Los ajustes del launcher (y el estado de add-ons y de la clave de la beta) |
+| `config/indie-modding-games/dwe-launcher/settings.json` | Los ajustes del launcher (y el estado de add-ons y de la clave de acceso) |
 | `content/base.pak` | El contenido extraído del jugador, cocinado (ADR 0017) |
 | `content/install.yaml` | El registro de instalación: la versión del extractor y el disco del que se leyó |
 | `packs/` | Los paquetes del equipo, copiados del APK por `DweActivity` |
@@ -195,7 +195,7 @@ referencias locales. Una llamada fallida da lo que leen los sensores sin bisagra
 | La comprobación de la GPU, los pasos gráficos, el modo de arranque y las páginas de controladores | Sustituido: la versión de Vulkan que declara el teléfono y el nombre de su GPU dan la comprobación, y un preajuste gráfico automático (`graphics_preset/`) las opciones; sin páginas de controladores ni pasos |
 | Argumentos y variables de entorno extra para el juego | Los argumentos llegan al juego; las variables de entorno no (el juego arranca por un intent) |
 | Mover la carpeta de datos, abrir la carpeta de registros | Desactivado: el almacenamiento es privado y fijo |
-| La clave de la beta guardada en el llavero del sistema por launchers antiguos | No se lee: Android no tiene ese llavero; funciona una clave incluida en el launcher |
+| La clave de acceso guardada en el llavero del sistema por launchers antiguos | No se lee: Android no tiene ese llavero; funciona una clave incluida en el launcher |
 | Noticias, la búsqueda de versiones, los ajustes, los idiomas | Como en PC |
 | Add-ons | Se listan, se activan y desactivan y funcionan como en PC; instalar uno desde un archivo necesita la misma copia que el disco y llega después |
 | Las imágenes propias del jugador | Después: necesitan un selector de carpetas |

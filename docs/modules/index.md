@@ -80,7 +80,7 @@ layers and what each one may use are in the [dependency rules](../architecture/d
 | Repository | What it holds |
 |---|---|
 | [dw-mapper](https://github.com/Indie-Modding-Games/dw-mapper) | `dwe-mapper`, the map editor, and its MCP server ([summary](apps/mapper.md)) |
-| [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher) | The launcher and the [beta gateway](services/beta-gateway.md) |
+| [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher) | The launcher and the [download gateway](services/beta-gateway.md) |
 | [dw-signal](https://github.com/Indie-Modding-Games/dw-signal) | The [signaling server](services/versus-signal.md) for online versus and the co-op rooms |
 | [dw-studio](https://github.com/Indie-Modding-Games/dw-studio) | [DWE Studio](apps/studio.md), archived |
 

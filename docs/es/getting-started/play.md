@@ -2,7 +2,7 @@
 
 El flujo habitual es **compilar → extraer tu disco una vez → arrancar con esa carpeta de contenido**. El juego nativo se ejecuta en tu máquina; Docker proporciona el entorno de compilación. No necesitas el decomp para ejecutar el motor.
 
-Esta página es para quien compila el juego. Para jugar la beta sin compilar nada, con el lanzador, mira la [beta para Linux](../guides/beta-linux.md) o la [beta para Windows y macOS](../guides/beta-windows-macos.md).
+Esta página es para quien compila el juego. Para jugar sin compilar nada, baja el lanzador en [Descargas](../downloads.md) y sigue la [guía del jugador](../player/index.md).
 
 El proyecto sigue en desarrollo: la historia entera se juega, pero quedan huecos y fallos por arreglar ([cobertura del port](../reference/port-coverage.md)).
 

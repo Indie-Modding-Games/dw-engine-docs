@@ -2,12 +2,12 @@
 
 The launcher reads the player's disc, keeps the game up to date and starts it, on Linux, Windows, macOS and Android.
 It now lives in its own repository, [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher), with its history. Its documentation is there:
-[docs/launcher.md](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/docs/launcher.md) (the screens, the disc, updates and channels, the beta key, the computer
-requirements, add-ons, Android), the [beta gateway](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/docs/beta-gateway.md) and
+[docs/launcher.md](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/docs/launcher.md) (the screens, the disc, updates, the access key, the computer
+requirements, add-ons, Android), the [download gateway](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/docs/beta-gateway.md) and
 [MIGRATION.md](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/MIGRATION.md), which explains why its files still go out in dw-engine's releases.
 
 What stays here is the part that ships it: dw-engine's releases carry the game packages and the launcher next to them,
-and installed launchers read both, the game and their own update, from those releases through the beta gateway.
+and installed launchers read both, the game and their own update, from those releases through the download gateway.
 
 ## Publishing a release
 
@@ -73,7 +73,7 @@ its package until it joins.
 
 What `release.yml` does, in order:
 
-1. **Plan** (about a minute): checks that the signing key, its public key, the gateway, the beta key and the Android
+1. **Plan** (about a minute): checks that the signing key, its public key, the gateway, the access key and the Android
    keystore secrets are there (only whether they are); computes the version and the tag; refuses if that commit
    already has a published version or if the game's version is not greater than the newest release's. It then
    **creates the tag** on the commit, before anything is built: the publish job only uses it
@@ -84,7 +84,7 @@ What `release.yml` does, in order:
      computers without one are **built**. The release ships Linux, Windows and Apple silicon macOS; the Intel Mac only
      in a full build or [by hand](#the-intel-mac-package).
    - **Launcher**, from `launcher-version`: `launcher=reuse` when the previous dw-engine release already has all the
-     signed launcher files of that version, built with this run's values (gateway, public key, beta key, links); the
+     signed launcher files of that version, built with this run's values (gateway, public key, access key, links); the
      files go out again with the signatures they already had, so installed launchers see nothing new. Otherwise
      `launcher=fetch`: it downloads the release `v<version>` of dw-launcher (the AppImage and `.deb`, the Windows
      installer, the universal macOS bundle and one APK per Android ABI).
@@ -113,7 +113,7 @@ What `release.yml` does, in order:
    the release as it was; re-running its failed jobs adds the computer later.
 
 Installed launchers see no change from the move: they still read the game and their own update from dw-engine's
-releases through the beta gateway, whose `GITHUB_REPO` stays `Indie-Modding-Games/dw-engine`.
+releases through the download gateway, whose `GITHUB_REPO` stays `Indie-Modding-Games/dw-engine`.
 
 With the merge queue's packages, Linux and Windows are out in about 3–5 min; the Apple silicon Mac joins about
 10–15 min later when `game-mac` builds it. The full build, with full caches, takes about 10–12 min for Linux and

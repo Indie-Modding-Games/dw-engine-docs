@@ -11,7 +11,7 @@ El programa que abre el jugador: lee su disco, instala el juego, lo mantiene al 
 | Cómo funciona el launcher | [launcher.md](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/docs/es/launcher.md), en su repositorio |
 | Cómo llega una versión a los jugadores | [Publicar una versión](../modules/apps/launcher.md#publicar-una-versión) |
 | Cómo se numeran las versiones | [Las versiones](../modules/apps/launcher.md#las-versiones) |
-| De dónde salen las descargas | [Gateway](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/docs/es/beta-gateway.md), en su repositorio |
+| De dónde salen las descargas | [La pasarela de descargas](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/docs/es/beta-gateway.md), en su repositorio |
 | Android | [Launcher de Android](../architecture/android.md) |
 
 Cuando dos páginas no coinciden, manda la de esta tabla y se corrige la otra.

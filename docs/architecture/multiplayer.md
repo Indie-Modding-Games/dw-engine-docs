@@ -1049,7 +1049,7 @@ over the players (`coop_hud.tag`) and the guest's progress back to its own game 
 
 ## 10. How to resume
 
-What is built, by ticket (the issues #351 to #362 are the player stories; they stay open as reference):
+What is built, by ticket (the issues #351 to #362 are the player stories, all closed):
 
 | Area | Where |
 |---|---|

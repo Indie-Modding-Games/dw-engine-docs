@@ -2,14 +2,13 @@
 
 El lanzador lee el disco del jugador, mantiene el juego al día y lo arranca, en Linux, Windows, macOS y Android. Vive
 ahora en su propio repositorio, [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher), con su historia. Su documentación está allí:
-[docs/es/launcher.md](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/docs/es/launcher.md) (las pantallas, el disco, las actualizaciones y los canales, la
-clave de la beta, los requisitos del equipo, los complementos, Android), la
-[pasarela de la beta](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/docs/es/beta-gateway.md) y [MIGRATION.md](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/MIGRATION.md), que explica por qué
+[docs/es/launcher.md](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/docs/es/launcher.md) (las pantallas, el disco, las actualizaciones, la clave de acceso, los requisitos del equipo, los complementos, Android), la
+[pasarela de descargas](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/docs/es/beta-gateway.md) y [MIGRATION.md](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/MIGRATION.md), que explica por qué
 sus archivos siguen saliendo en las versiones de dw-engine.
 
 Lo que queda aquí es la parte que lo distribuye: las versiones de dw-engine llevan los paquetes del juego y el lanzador
 junto a ellos, y los lanzadores instalados leen las dos cosas, el juego y su propia actualización, de esas versiones a
-través de la pasarela de la beta.
+través de la pasarela de descargas.
 
 ## Publicar una versión
 
@@ -78,7 +77,7 @@ paquete hasta que se une.
 Lo que hace `release.yml`, en orden:
 
 1. **Planear** (cerca de un minuto): comprueba que estén los secretos de la clave de firma, su clave pública, la
-   pasarela, la clave de la beta y el keystore de Android (solo si están); calcula la versión y la etiqueta; se niega
+   pasarela, la clave de acceso y el keystore de Android (solo si están); calcula la versión y la etiqueta; se niega
    si ese commit ya tiene una versión publicada o si la versión del juego no es mayor que la de la versión más nueva.
    Luego **crea la etiqueta** en el commit, antes de compilar nada: el trabajo de publicación solo la usa
    (`gh release create --verify-tag`). La etiqueta de una ejecución que nunca publica la borra una publicación
@@ -89,7 +88,7 @@ Lo que hace `release.yml`, en orden:
      silicon; el Mac Intel solo en una compilación completa o [a mano](#el-paquete-de-mac-intel).
    - **Lanzador**, según `launcher-version`: `launcher=reuse` cuando la versión anterior de dw-engine ya tiene todos
      los archivos firmados del lanzador de esa versión, compilados con los valores de esta ejecución (pasarela, clave
-     pública, clave de la beta, enlaces); los archivos salen otra vez con las firmas que ya tenían, así que los
+     pública, clave de acceso, enlaces); los archivos salen otra vez con las firmas que ya tenían, así que los
      lanzadores instalados no ven nada nuevo. Si no, `launcher=fetch`: baja la versión `v<versión>` de dw-launcher
      (el AppImage y el `.deb`, el instalador de Windows, el paquete universal de macOS y un APK por ABI de Android).
 
@@ -119,7 +118,7 @@ Lo que hace `release.yml`, en orden:
    ordenador después.
 
 Los lanzadores instalados no notan la mudanza: siguen leyendo el juego y su propia actualización de las versiones de
-dw-engine a través de la pasarela de la beta, cuyo `GITHUB_REPO` sigue siendo `Indie-Modding-Games/dw-engine`.
+dw-engine a través de la pasarela de descargas, cuyo `GITHUB_REPO` sigue siendo `Indie-Modding-Games/dw-engine`.
 
 Con los paquetes de la cola de fusión, Linux y Windows salen en unos 3–5 min; el Mac Apple silicon se une unos
 10–15 min después cuando lo compila `game-mac`. La compilación completa, con las cachés llenas, tarda unos 10–12 min

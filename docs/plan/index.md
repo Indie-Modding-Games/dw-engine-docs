@@ -5,12 +5,11 @@ that are agreed before programming and end up split into cards. The principles t
 [overview](../architecture/overview.md), and the checks a pull request passes, in
 [How to contribute](../contributing.md#workflow).
 
-## Open proposals
-
-- [Online: rooms, matchmaking and profile](online-rooms.md) (#289): public rooms and "Find a match" as an optional
-  Improvement alongside the versus by code.
+There is no open proposal right now.
 
 ## Agreed designs
 
+- [Online: rooms, matchmaking and profile](online-rooms.md) (#289): public rooms and "Find a match" alongside the
+  versus by code. In the game, except watching a match as a spectator.
 - [Game variants: Classic Enhanced and Folder Mode](../architecture/game-variants.md) (#364): variant matrix, shared
   architecture, save compatibility, distribution strategy and task plan; the first four tasks are in `main`.

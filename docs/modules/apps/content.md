@@ -11,7 +11,7 @@ playthrough.
 without asking when the extractor changes (`installIsOutdated`). Without `--content`, `defaultContentFolder` uses a
 `./content` with a base pack or, if there is none, the installed one; `teamPacksFolder` looks for the team packs next
 to the executable (`packs/`, or `Resources/packs/` on macOS), in `files/packs/` of an Android app (its activity copies
-them there from the APK) or, in a development build, in the source tree ([Linux beta](../../guides/beta-linux.md)). `uiPacksFolder` is the folder of the UI's packs a
+them there from the APK) or, in a development build, in the source tree ([Run the game](../../getting-started/play.md)). `uiPacksFolder` is the folder of the UI's packs a
 development build mounts with them (the dw-ui-classic submodule, or `DWE_UI_PACKS` from the environment); a package
 has the UI's packs among the team's ([Where the UI lives](../../architecture/ui.md#where-the-ui-lives)).
 

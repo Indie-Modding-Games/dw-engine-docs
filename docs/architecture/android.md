@@ -60,7 +60,7 @@ install that already held the game's data keeps it (decision of 2026-11-30, see 
 
 | Path (under `files/`) | What |
 |---|---|
-| `config/indie-modding-games/dwe-launcher/settings.json` | The launcher's settings (and the add-on and beta-key state) |
+| `config/indie-modding-games/dwe-launcher/settings.json` | The launcher's settings (and the add-on and access-key state) |
 | `content/base.pak` | The player's extracted content, cooked (ADR 0017) |
 | `content/install.yaml` | The install record: the extractor version and the disc it was read from |
 | `packs/` | The team's packs, copied from the APK by `DweActivity` |
@@ -189,7 +189,7 @@ every call says there is no activity:
 | The GPU check, the graphics steps, the launch mode and the driver pages | Replaced: the phone's declared Vulkan version and its GPU name give the check, and an automatic graphics preset (`graphics_preset/`) the flags; no driver pages, no steps |
 | Extra arguments and environment variables for the game | The arguments reach the game; environment variables do not (the game starts through an intent) |
 | Moving the data folder, opening the logs folder | Disabled: the storage is private and fixed |
-| The beta key kept in the system keyring by older launchers | Not read: Android has no such keyring; a key built into the launcher works |
+| The access key kept in the system keyring by older launchers | Not read: Android has no such keyring; a key built into the launcher works |
 | News, the release check, settings, languages | As on PC |
 | Add-ons | Listed, turned on and off and run as on PC; installing one from a file needs the same copy as the disc and comes later |
 | The player's custom images | Later: they need a picker for folders |

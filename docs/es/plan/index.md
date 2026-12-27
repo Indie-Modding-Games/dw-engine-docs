@@ -5,13 +5,12 @@ se acuerdan antes de programar y terminan divididos en tarjetas. Los principios 
 la [visión general](../architecture/overview.md), y las comprobaciones que pasa un pull request, en
 [Cómo contribuir](../contributing.md#flujo-de-trabajo).
 
-## Propuestas abiertas
-
-- [Online: salas, búsqueda de partida y perfil](online-rooms.md) (#289): salas públicas y «Buscar partida» como Mejora
-  opcional junto al versus por código.
+Ahora mismo no hay ninguna propuesta abierta.
 
 ## Diseños aprobados
 
+- [Online: salas, búsqueda de partida y perfil](online-rooms.md) (#289): salas públicas y «Buscar partida» junto al
+  versus por código. En el juego, salvo ver una partida como espectador.
 - [Variantes de juego: Clásico Mejorado y Modo Folder](../architecture/game-variants.md) (#364): matriz de variantes,
   arquitectura compartida, compatibilidad de partidas, estrategia de distribución y plan de tareas; las cuatro primeras
   tareas están en `main`.

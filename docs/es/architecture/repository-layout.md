@@ -97,7 +97,7 @@ que instala vcpkg sin un paquete de CMake.
 
 - [dw-engine-docs](https://github.com/Indie-Modding-Games/dw-engine-docs): esta documentación.
 - [dw-mapper](https://github.com/Indie-Modding-Games/dw-mapper): el editor de mapas `dwe-mapper` y su servidor MCP, con los crates de mapas, paquetes e historia.
-- [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher): el lanzador y la pasarela de la beta. Las versiones de este repositorio siguen distribuyendo el
+- [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher): el lanzador y la pasarela de descargas. Las versiones de este repositorio siguen distribuyendo el
   lanzador ([Publicar una versión](../modules/apps/launcher.md#publicar-una-versión)).
 - [dw-signal](https://github.com/Indie-Modding-Games/dw-signal): el servidor de señalización del versus en línea y de las salas cooperativas.
 - [dw-studio](https://github.com/Indie-Modding-Games/dw-studio): DWE Studio, archivado.
