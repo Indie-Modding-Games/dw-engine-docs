@@ -58,7 +58,7 @@ sorteos nunca mueven los otros números aleatorios del juego.
   `care_achievements`, la entrada Cuidador del menú de pausa y la barra de cuidador en la página del compañero). Un
   aviso se oculta mientras hay un menú u otra pantalla abierta, con su tiempo detenido, y vuelve al cerrarla
   (`CareToasts::setCovered`).
-- Medallas: `MedalsAdapter::attachCarer` alimenta el tipo de premio `carer_level` (el nivel de cuidador, 1 el primero,
+- Medallas: `MedalsAdapter::attach` (the poop cleanup) alimenta el tipo de premio `carer_level` (el nivel de cuidador, 1 el primero,
   0 con la limpieza apagada); la medalla del paquete `game:master_carer` (`data/medals.yaml`) pide el nivel 5 y queda
   secreta hasta entonces.
 - Cooperativo: la recogida de un invitado se le pide al anfitrión como una comida (`PileAction::Scoop`, protocolo 17); el

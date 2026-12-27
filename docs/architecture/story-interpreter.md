@@ -262,7 +262,7 @@ of all the waiting sections go over **256**; the disc does not go beyond a few.
 - The original runs the logic at **20 frames per second** (`main.c: gameLoop`, `VSync(3)`; sheet on the
   [field](../reference/field.md)). `delay 20` is one second.
 - The engine uses a fixed 60 Hz tick. The runner counts **whole ticks** and gives one original frame every 3 ticks
-  (`OriginalFrameTicks = 3`, a constant of the `original` ruleset, not of the code). No accumulating seconds in floating
+  (`ticks_per_frame: 3` in `rules/original/story.yaml`, part of the `original` ruleset, not of the code). No accumulating seconds in floating
   point: that way a runner frame always lands on the same tick and the traces line up.
 - The order within an original frame, like `tickScript`: (1) advance text boxes and the 22 movement slots, (2) advance the
   map change in progress, (3) look at the wait, (4) if not waiting, resume. The place of the story

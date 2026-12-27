@@ -28,7 +28,7 @@ el juego ([game](../apps/game.md), «Versus en línea»).
 
 `VersusLink` lleva todo esto sobre un `net::PeerLink`: los mensajes del versus y las sumas por el carril fiable, las
 entradas del lockstep por el que no tiene garantías (cada 50 ms y en cada entrada nueva repite las que el otro no ha
-confirmado, hasta que el combate acaba). Sus fases son `Connecting`, `Lineups`, `Playing`, `BetweenRounds`, `Finished`
+confirmado, hasta que el combate acaba). Sus fases son `Connecting`, `Lineups`, `Playing`, `Finished`
 y `Failed`; el fallo dice por qué: los del protocolo (`NoAnswer`, `Silence`, `Left`, `ProtocolMismatch`,
 `VersionMismatch`, `ContentMismatch`, `BadLineup`, `Desync`, `Damaged`,
 `SpeciesMissingHere`, `SpeciesMissingThere`, `SpeciesDiffers`) y los de la conexión, que vienen de

@@ -53,7 +53,7 @@ Its shaders are in `shaders/` and are compiled with `dwe_add_shaders` ([ADR 0018
 `FrameDesc::region` keeps the scene, the post pass and the UI in the window's top-left part (the DS layout's upper
 half), laid out as in a window of that size, while `FrameDesc::screen` draws 2D over the whole window after the UI
 (the touch buttons, the DS panel). A texture queued while a frame is recording is made at once: queued, the frame would
-sample it before the next frame's `applyPendingWrites` initializes it, which is undefined and loses the device on
+sample it before the next frame's `TextureUploads::apply` initializes it, which is undefined and loses the device on
 drivers with compressed images (Mali's AFBC, AMD's DCC).
 
 ## Field maps
@@ -93,21 +93,21 @@ policy for any resolution, in [ADR 0020](../../adr/0020-map-camera-and-depth-lay
   camera to the frame size in `prepare`. It gives two `Drawer`s: the background (without depth, first) and the layers (the
   sprites from far to near with `LessOrEqual` depth test and their blending, and the black bands at the end). What
   is between the two (the models) uses `camera().view()` and `camera().projection()` and is covered by the layers that
-  are in front of it. `setMarkers` draws test rectangles standing on the ground. `setBillboards` draws textured quads (from `addBillboardTexture`, which last between maps) standing and facing the camera or lying on the ground, opaque or semi-transparent like the layer sprites: ground objects and their shadows (`item.c: renderDroppedItem`). Drawing does not allocate memory: the
+  are in front of it. `MapBillboards::setMarkers` draws test rectangles standing on the ground. `MapBillboards::set` draws textured quads (from `MapBillboards::addTexture`, which last between maps) standing and facing the camera or lying on the ground, opaque or semi-transparent like the layer sprites: ground objects and their shadows (`item.c: renderDroppedItem`). Drawing does not allocate memory: the
   buffers of each frame are reused. `setGrade` (`MapGrade`, an improvement for the seasons of
   [packages/game/weather](../game/weather.md#seasons)) colors the background, the layers and the quads in the shader: greens
   turn toward another hue, then saturation, per-channel gain and `lift`; the bands never. Neutral by default: the
   colors come out as they are.
 - `MapHdScenery::setEnabled` (on by default): the background and the layers are filtered in `map.slang` following
   the edges at the window's resolution (`SamplingSmooth`); the background and the sprites that follow the hour are read
-  as RGBA textures with the palette that is seen (`resolveBackgroundColors`, redone only when the palette changes).
+  as RGBA textures with the palette that is seen (`MapResolvedColors::resolve`, redone only when the palette changes).
   `hdSceneryScene()` gives the background pass for `FrameDesc::textureScenes`: it keeps the filtered background in a texture
   the size of the window that wraps around as the camera scrolls (`<RenderHdSceneryWrap.hpp>`), so
   each frame filters only the strip that the scrolling uncovers, and the whole thing when the colors, the window size
   or the map change. The background (`SamplingScreen`) and the cutouts (`SamplingCutoutScreen`) read it with a single read
   per pixel; without the pass they filter on the fly, with the same result. Off, each quad uses `SamplingSharp` and the
   image is exactly the original's. See [High definition in the engine](../../architecture/high-definition.md#high-definition-in-the-engine).
-  `setSceneryQuality` (`SceneryQuality::Upscaled` by default, the `scenery_quality` setting): the background pass
+  `MapHdScenery::setQuality` (`Quality::Upscaled` by default, the `scenery_quality` setting): the background pass
   resamples the background doubled by `upscaleScenery` (`SamplingUpscaledPrefilter`), made in a thread when the map loads
   and kept in the cache (`setUpscaleCache`); until it is uploaded, and if it cannot be made, the usual
   filter is used. See [Sharpness](../../architecture/high-definition.md#sharpness).

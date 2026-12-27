@@ -44,6 +44,6 @@ page does.
 due, each match's scores (`matchOver`), the other teams' rolled meetings in a free-for-all (`settleOthers`, spread over
 the player's rounds), `over`, `won` and the sorted `standings`. `apps/game/src/curling/cup/CurlingCupRunner` plays it:
 the counter queues an admitted curling cup, the runner takes the player to frzl17 with the story's rink match held off
-(variable 113 kept and restored), starts each match through `CurlingScreen::startCup` (`CurlingAdapter::beginCup`, no
+(variable 113 kept and restored), starts each match through `CurlingCupRunner::startMatch` (`CurlingAdapter::beginCup`, no
 story write), shows the table on the curling HUD (settings `curling_cup.*`) and takes the player back to the counter's
 map, marking the cup won and awarding its medals on a win.

@@ -77,7 +77,7 @@ scripts de su mapa es un refuerzo para más adelante (§9).
 **El guía del mapa (F3).** Varios invitados en un mapa sin anfitrión moverían cada uno sus NPC, así que un enemigo
 salvaje estaría en dos sitios y podría combatirse dos veces. El anfitrión nombra un guía por cada mapa sin anfitrión: el
 primer invitado que llegó (estable: otra llegada nunca le quita el puesto) y, cuando se va o deja de oírse (3 segundos y 40
-pasos de instantánea del anfitrión sin noticias, `CoopHostWorld::LeadQuiet` y `LeadQuietPaces`, así que un fotograma
+pasos de instantánea del anfitrión sin noticias, `CoopLeadQuiet` y `CoopLeadQuietPaces`, así que un fotograma
 lento en cualquiera de los lados no le quita el puesto a nadie), el siguiente por orden de llegada. La partida del guía simula los NPC del mapa y se los manda al anfitrión
 (`LeadNpcs`, la codificación de NPC de la instantánea); el anfitrión los reenvía a los demás invitados de ese mapa,
 cuyo `CoopNpcMirror` los toma como toma la instantánea del anfitrión. El suelo del guía es el suelo del mapa: los demás
@@ -328,7 +328,7 @@ mapa, al llegar, al llegar el anfitrión, descartadas al quedar vacío), `apps/g
 
 - **Elección y relevo.** `MapLeads` (`packages/game/coop/src/CoopMapLead.hpp`) guarda a cada invitado
   oído en el último segundo en el orden en que llegó a su mapa; el primero de un mapa sin el anfitrión es su guía. Un
-  guía que deja el mapa, deja la sesión o deja de oírse (`CoopHostWorld::MapPlayersQuiet`) pasa el puesto al siguiente
+  guía que deja el mapa, deja la sesión o deja de oírse (`CoopMapPlayersQuiet`) pasa el puesto al siguiente
   por llegada; al volver se pone a la cola. El mapa del anfitrión no tiene guía invitado. El anfitrión elige al ritmo
   de las instantáneas (`CoopHostWorld::mapPlayers`, mediante `CoopRoamMaps`) y la lista de jugadores dice quién guía
   (`RosterEntry.lead`).
@@ -432,8 +432,8 @@ guía).
 - **Traslados a otro mapa.** Un asiento o un «Ir con» ponen el paradero del invitado en el mapa nuevo al momento y lo
   mantienen allí hasta que sus estados llevan la época de la corrección, así que lo que aún informa desde el mapa viejo
   de camino nunca devuelve un cuerpo al campo del anfitrión (`CoopHostWorld::moveTo`).
-- **Fotogramas lentos.** El anfitrión pasa un mapa a otro guía solo cuando el guía lleva `LeadQuiet` (3 segundos) y
-  `LeadQuietPaces` (40) de sus propios pasos de instantánea sin noticias: un fotograma largo de la partida del guía, o
+- **Fotogramas lentos.** El anfitrión pasa un mapa a otro guía solo cuando el guía lleva `CoopLeadQuiet` (3 segundos) y
+  `CoopLeadQuietPaces` (40) de sus propios pasos de instantánea sin noticias: un fotograma largo de la partida del guía, o
   de la del propio anfitrión, ya no le quita el puesto. Un seguidor cuenta cualquier mensaje de su guía como noticia
   antes de mirar su silencio.
 - **Por defecto.** La opción «Exploración» de las salas empieza en libre (`ui/api/option_list/game_coop.lua`,

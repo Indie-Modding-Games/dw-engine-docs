@@ -201,7 +201,7 @@ is the disc's).
 
 An optional improvement, off by default, proposed by a tester so as not to always have to go back to the same toilet. The
 `extra_toilets` setting (row "Extra toilets", "Baños extra" in Spanish, Game tab, saved in the user's
-settings) reaches `game::field::Field::setExtraToiletsOn`. The booths come from `field/extra_toilets.yaml` of the game
+settings) reaches `game::field::ExtraToiletPlaces::setOn` (`Field::terrain().toilets()`). The booths come from `field/extra_toilets.yaml` of the game
 pack (schema `field_extra_toilets.schema.json`). Each entry gives everything needed:
 
 - **The drawn booth.** `FieldProps::showExtraToilets` places it with `setProps`, the same path as the story's
@@ -213,7 +213,7 @@ pack (schema `field_extra_toilets.schema.json`). Each entry gives everything nee
   solid and those of the strip in front (two cells deep, as wide as the booth) take the toilet's value
   (120, `field/triggers`). The walls, the warps and the other triggers stay as they are. On turning it off they become
   free again and the booth stops being drawn.
-- **The toilet routine.** `FieldToilet` sees the cell; if it belongs to a booth (`Field::extraToiletAt`), the partner
+- **The toilet routine.** `FieldToilet` sees the cell; if it belongs to a booth (`ExtraToiletPlaces::at`), the partner
   runs to the point right in front of the front (`ExtraToiletFront`, 200) and goes in to the center, instead of going to the map's
   points. That run does not collide with the map (`CareWalks::walkTo`), so it enters even though the booth is solid.
 
@@ -601,7 +601,7 @@ on changing maps.
   on passing x 160, puts them at entry 10 of the order table (`MapDepthLayers::setOrderValue`) and hides them at
   60 frames.
 - Fog of Misty Trees and of two sewer screens (`overworld.c: renderMist`, which calls `renderMapOverlays` on
-  screens 115-119, 121, 0xa3 and 0xdc): `MistLayers` (`field_mist.cpp`) and `FieldMistLayer::addMist`. Two layers of the
+  screens 115-119, 121, 0xa3 and 0xdc): `MistLayers` (`weather/FieldMist.cpp`) and `FieldMistLayer::advanceMist`. Two layers of the
   same image, the 256 x 200 texels of the 4-bit page at x 0x2c0 of VRAM (the map's second 4-bit image,
   or the only one in the sewer), stretched over the 320 x 240 screen and repeated: the back one (palette 0, tone
   0x96, B + F/4) moves with the camera and drifts 1 px to the left every two frames; the front one, mirrored
@@ -1231,7 +1231,7 @@ Horizon 0.0.11 (the dw1horizon mod) lists what it draws between frames at 60 ima
 | Clock hand | Already smooth with or without the option: the interface slides it with a transition in real time (`transition: left`, the HUD style of each skin); the hand moves once per game minute |
 | Care bars | Already smooth with or without the option: their fill slides with a transition in real time (`transition: right`) |
 | Thrown items | Interpolated (new, above) |
-| Doors and lids | Not ported yet: `Field::turnMapObjectByScript` logs `TurnNotPorted`, so there is nothing to glide |
+| Doors and lids | Not interpolated: `MapObjects::turnByScript` moves them one step per original frame, and they are drawn where that step leaves them |
 | Snow | Already smooth: the weather moves the flakes with the real time of each image (`updateWeather`) |
 | Butterflies | Interpolated (new, above) |
 | Damage numbers | Interpolated, in battle and on the field (new, above) |
@@ -1422,7 +1422,7 @@ and shows a moment after it leaves` and `the HUD draws no minimap under a window
 ## Bulk trades
 
 An optional improvement, on by default: the `bulk_trades` setting (row "Bulk trades" of the developer menu's [more
-options](#more-options), saved in the user's settings) goes from `PlaySession::setBulkTrades` to
+options](#more-options), saved in the user's settings) goes from `BulkTrades::change` to
 `TradeScreen::setBulk` and to `CardPacks::setBulkPacks` and `MeritShopScreen::setBulk`. On, the item trade, the card
 shop's packs and the merit exchange (cards given and items taken) ask how many at once, and the meat farm sells at a
 stall in any amount (story improvement 3, `StoryImprovement::BulkTrades`; [stalls](../../modding/story.md#stalls));
@@ -1803,7 +1803,7 @@ menu's [more options](#more-options), saved in the user's settings), which arriv
 |---|---|---|---|---|
 | The job's bar in the shop | Does not exist: the ending (section 0x52) pays by variable 243, the high byte of the tally that routine 56 leaves: up to 6, 500 bits; from 7 to 11, 1500; from 12, joins (2000 bits and trigger 247) | `ShopJobBar` (`packages/features/shop_job/src/ShopJobBar.hpp`) reads the rule `story_scenes.shop_job` (map, variable 123 of customers, 20 customers, `better_pay_from: 7`, `joins_from: 12`) and the tally (`StoryAdapter::shopTally`); the bar goes from 0 to 3072 (12 × 256, `ShopJobRules::tallyFrom`) with the mark at 1792 (7 × 256). It appears from the first customer (variable 123 rises on the shop's map) until the player leaves the map (the ending's jump); a tally left from an earlier job is not shown until the next one's first customer. It publishes `shop_job.*` and raises `shop_job.revision`; the HUD (`ui/hud/view.lua`, `#shop-job`) draws the fill, the mark and the texts (the customers, which do not go past 20 even if some customer counts twice when leaving, and the next mark on the right), with the classes `better` and `joins` on passing each mark, in both skins | `ShopJobBarTests.cpp` ("the shop job's bar shows from the first customer…", "a count left over…", "…hidden with the option off…"); `the game pack's shop job joins from a tally of 3072…` (`StoryRoutinePropsTests.cpp`); mid-game capture in both skins | Improvement (option) |
 | Improved shop job: counter, rules and bar | The original picks the price in menus ("Raise" rolls the markup at random) and the bar does not exist | `ShopHaggleScreen` (`shop/shops/ShopHaggleScreen.hpp`) takes the `ShopHaggle` screen from routine 259: it publishes `shop_haggle.*` (`shopHaggleSettings`: customer, item, the 9 rows with what they add, the chance and the most likely face, the offers and the tally), shows `ui/shop_haggle` and with `shop_haggle_offer`, `shop_haggle_talk` or `shop_haggle_dismiss` plays the turn (`ShopJobCounter::play`), removes the screen and the story goes on. `ShopJobRulesPanel` (`packages/features/shop_job/src/ShopJobRulesPanel.hpp`) shows `ui/shop_job_rules` with `shop_job_rules` (the bar's **?** or the counter's menu button) and only at the first customer of each job; `shop_job_rules_close` closes it. In the improved mode the bar runs from 0 to the line's perfect score (`shop_job.top`) with the bonus mark and its icon (`shop_job.bonus`), and `shop_job.tier` gives the fill's class (`tier-lowest`…`tier-bonus`); in the original it runs from 0 to the goal. Option `shop_job_mode` (Game tab) | `ShopJobBarTests.cpp` ("the improved job's bar runs to the line's perfect score…", "the original job's bar keeps its goal…"), `ShopHaggleScreenTests.cpp`, `FieldHudTests.cpp` ("the improved shop job's bar runs to the perfect score with the bonus mark") | Improvement (option) |
-| The stones game's bar | Does not exist: script 206 (section 0x0a, on returning to frzl15) reads the result `KAR_finishMatch` leaves in variable 121: 0 loses or ties (no joining), 1 wins, 2 wins with 10 points or more (also the medal, trigger 372); with 1 or 2 `species_l` joins the city (trigger 257, prosperity +1). Only the first rival joins | `curlingRecruitOf` (`curling_recruit_bar.hpp`) reads the match (`Match::teams`: points and throws made); the perfect score stays within reach while the player's stones still in play (on the rack, in hand or on the ice) can add the 10 in the ring that is worth most (2), that is, while none has left. `CurlingScreen::showRecruitBar` publishes `curling_recruit.*` and raises `curling_recruit.revision`; the `curling_hud` document (`#recruit`) draws it at y 222 to 240 of the original, in both skins (the original one with its box). It appears only in the first rival's match and is removed when it ends | `curling_recruit_bar_tests.cpp` ("…shows only during a match, and not with the option off", "…follows the score and the throws left", "the perfect score shows while…"); mid-game captures in both skins | Improvement (option) |
+| The stones game's bar | Does not exist: script 206 (section 0x0a, on returning to frzl15) reads the result `KAR_finishMatch` leaves in variable 121: 0 loses or ties (no joining), 1 wins, 2 wins with 10 points or more (also the medal, trigger 372); with 1 or 2 `species_l` joins the city (trigger 257, prosperity +1). Only the first rival joins | `curlingRecruitOf` (`curling_recruit_bar.hpp`) reads the match (`Match::teams`: points and throws made); the perfect score stays within reach while the player's stones still in play (on the rack, in hand or on the ice) can add the 10 in the ring that is worth most (2), that is, while none has left. `CurlingHud::updateRecruitBar` publishes `curling_recruit.*` and raises `curling_recruit.revision`; the `curling_hud` document (`#recruit`) draws it at y 222 to 240 of the original, in both skins (the original one with its box). It appears only in the first rival's match and is removed when it ends | `curling_recruit_bar_tests.cpp` ("…shows only during a match, and not with the option off", "…follows the score and the throws left", "the perfect score shows while…"); mid-game captures in both skins | Improvement (option) |
 
 ## Bubble with several needs
 
@@ -1874,7 +1874,7 @@ jumps, conditions, choices, `switch` and calls, and the section fights if it rea
 mode will not do: many wild ones only turn toward the player and some that chase only talk (across all
 maps: mode 2, 102 that fight and 73 that do not; mode 12, 352 and 89). `MinimapEnemyFinder` reads the listing once per script.
 `PlaySession::minimapEnemyMarkers` puts a dot for each character of the map that is on the field
-(`NpcSet::positionOf`) and whose section fights, once per script id; on each frame it reads where it is, so the dot
+(`NpcRoster::positionOf`) and whose section fights, once per script id; on each frame it reads where it is, so the dot
 follows the character and disappears when it is unloaded, leaves the map or falls in battle (battle removes it from the field).
 
 Decisions: a story boss or a recruitable whose section can start a battle also carries a dot (the
@@ -2736,7 +2736,8 @@ original ruleset:
 | Part of the sickness probability that grows with the occasions | 5 (`care.sickness.tries_percent`) | 2 | 5 |
 
 The two battle percentages and the training one are new ruleset values, at 100 in the original: the damage in
-`attack_hits.cpp` (`damageOf`) and the gains in `strategies.cpp` are multiplied by them (rounded down, with
+`attackDamageOf` (`classic/attack_resolution.cpp`) and `defendedDamageOf`
+(`folder/defense/defense.cpp`) and the gains in `PartnerStrategies.cpp` are multiplied by them (rounded down, with
 the usual damage limits). Tests: `rule_options_tests.cpp` (Easy's changes exist in the ruleset, are
 applied, are kept after reloading and are undone).
 
@@ -3008,7 +3009,7 @@ something to show:
 - **Name tag**: the other player's name floats over their head while the field runs (it hides with the HUD's panels in
   menus, talks and battles, and off the window). It is the other player's online name: the guest's from the `Hello` of
   the co-op link, the host's from its `Welcome`; without one, «Guest 1» on the host and «Host» on the guest.
-  `FieldScene::coopPeerHeadInWindow` projects the guest's character (host) or the presented host (guest) with the
+  `CoopViews::coopHeadInWindow` projects each other player's character with the
   map's camera.
 - **«`<name>` disconnected.»**: when the guest's link closes during play, the host gets this notice for a few seconds
   and the tag goes; the guest's slot stays for a reconnect.
@@ -3021,10 +3022,10 @@ The co-op peer sync (`net/CoopPeerSync.cpp`) hooks both where it drops the gamep
 **Battles together** ([multiplayer, §6.1](../../architecture/multiplayer.md)): `CoopBattlesGateway` (`coop/battles/`) runs
 one battle at a time on the host's game. On the guest, `StoryBattles::handBattlesOver` hands every battle its story
 asks for to the host as a `BattleAsk`; the host checks it (`game::coop::BattleReferee`), starts it with the guest's
-partner as `session::BattleRequest::visitor` (`PlaySession::startVisitorBattle`; `FieldScene::BattlePartner::CoopGuest`
-draws it on the guest's partner) and tells the guest of every battle it runs (`BattleBegin`, a `BattleFrame` every 3
+partner as `session::BattleRequest::visitor` (`PlaySession::startVisitorBattle`; it is
+drawn on the guest's partner) and tells the guest of every battle it runs (`BattleBegin`, a `BattleFrame` every 3
 ticks, `BattleEnd`). The guest's field holds (`PlaySession::holdForCoopBattle`) and its actors take the frames'
-figures (`FieldFighters::holdFighter`; the host's partner is `BattlePartner::CoopHost`). The `battle` document draws the
+figures (`FieldFighters::holdFighter`). The `battle` document draws the
 fight as the host's own HUD in the player's skin (`coopBattleViewOf`, `GuestBattleHud::publish`): its own partner's
 card, the other partners as ally rows, the foes and its strip; the strip orders its partner, the charge cheers and the
 bag throws from its own bag. The `coop_battle` document is only the end box the starter closes. On the host,

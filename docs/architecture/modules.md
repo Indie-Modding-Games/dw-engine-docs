@@ -35,14 +35,14 @@ Other rules: `packages/engine/` only uses the engine; `packages/game/` modules a
 framework in `packages/engine/modules` is generic: it knows nothing about the game, which the engine rule already
 enforces.
 
-A feature's package is named `<feature>_feature` (`packages/features/battle` is `battle_feature` in
+A feature's package is named `<feature>_feature` (`packages/features/shop_job` is `shop_job_feature` in
 `packages/tooling/dev.sh --filter` and in the ctest labels), so it differs from its game module; name its module the same way.
 
 ## Exports
 
-A flat package (D14) exports the headers at the root of its `src/`, named after their system (`BattleFeature.hpp`,
-`BattleStarter.hpp`) and unique in the whole repository, so others include them by name: `#include <BattleStarter.hpp>`.
-Its subsystems are plain folders inside `src/` (`src/rules/`, `src/turns/`), its own: no other package includes them.
+A flat package (D14) exports the headers at the root of its `src/`, named after their system (`BirdTransportFeature.hpp`,
+`BirdTransportPort.hpp`) and unique in the whole repository, so others include them by name: `#include <BirdTransportPort.hpp>`.
+Its subsystems are plain folders inside `src/` (`src/screen/`, `src/talk/`), its own: no other package includes them.
 Its test doubles go in `src/testing/`, and only tests include them. Another package only includes the exports, and
 lists the package in its `DEPS`:
 
@@ -58,7 +58,7 @@ error: packages/game/battle/src/core/Battle.cpp:3 includes packages/game/field/s
 - Game modules do not use each other at all, not even their exports: declare the interface you need in your module
   and let `session` (later, the feature) join the two.
 - Features use each other only through the ports a feature exports; export small ports (`FieldQueries`,
-  `BattleStarter`), never the whole class.
+  `BirdTransportPort`), never the whole class.
 
 ## Platform
 
@@ -77,20 +77,20 @@ A package (D14) is a folder with a `CMakeLists.txt`, one `src/` and its `tests/`
 Every package has a `README.md` of a fixed form, so a reader knows where to start:
 
 ````markdown
-# battle
+# bird_transport
 
 What the package is for, in at most five lines.
 
 ## Public files
 
-- `BattleFeature.hpp`: builds the feature and ticks it
-- `BattleStarter.hpp`: the port that starts a battle
+- `BirdTransportFeature.hpp`: builds the feature and ticks it
+- `BirdTransportPort.hpp`: what the game asks of the transport
 
 ## Diagram
 
 ```mermaid
 graph LR
-  BattleFeature --> rules & turns
+  BirdTransportFeature --> screen & talk
 ```
 ````
 

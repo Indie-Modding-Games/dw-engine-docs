@@ -48,6 +48,6 @@ rival y la partida que tocan, el marcador de cada partida (`matchOver`), los enc
 equipos en una liga (`settleOthers`, repartidos entre las rondas del jugador), `over`, `won` y la clasificación
 ordenada (`standings`). `apps/game/src/curling/cup/CurlingCupRunner` la juega: el mostrador encola una copa de curling
 admitida, el runner lleva al jugador a frzl17 con la partida de la historia en espera (la variable 113 se guarda y se
-restaura), empieza cada partida con `CurlingScreen::startCup` (`CurlingAdapter::beginCup`, sin escribir en la
+restaura), empieza cada partida con `CurlingCupRunner::startMatch` (`CurlingAdapter::beginCup`, sin escribir en la
 historia), muestra la tabla en el HUD de curling (ajustes `curling_cup.*`) y devuelve al jugador al mapa del
 mostrador, marcando la copa ganada y dando sus medallas si gana.

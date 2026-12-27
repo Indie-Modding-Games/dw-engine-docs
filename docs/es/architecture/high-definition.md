@@ -133,7 +133,7 @@ un pre-escalado de índices no añade nada que el filtro no haga ya y gastaría 
 **Fundido y paletas.** El filtro mezcla colores después de aplicar la paleta, igual que el fundido mezcla paletas
 (`lerp(paleta_a[i], paleta_b[i], t)` en cada texel es lo mismo que mezclar las dos imágenes; ver [Restricciones
 del juego](#restricciones-del-juego)): todas las variantes y los escalones de 1/6 a 1/2 del fundido se ven como antes, solo más
-finos. La textura RGBA se rehace con la misma cuenta que `snapshotPalette` (redondeada a 8 bits; como mucho medio
+finos. La textura RGBA se rehace con la misma cuenta que `MapColors::shownPalette` (redondeada a 8 bits; como mucho medio
 nivel de diferencia con la mezcla en coma flotante del camino de índices). Las capas de profundidad usan ahora el
 mismo escalón del fundido que el fondo (`timeOfDayFadeShown`); antes usaban el progreso lineal y durante un fundido sus
 colores se adelantaban un poco a los del fondo.

@@ -240,7 +240,7 @@ In the first version, **each client moves its own player** and sends the host it
 - **Players do not collide with each other (#438).** A player passes through the other players and their partners, and
   they through it, in every view: no one can block another by standing in the way, and a hidden body (a guest in a
   private scene) stops no one. Each player still stops at its own partner, at NPCs, at enemies and at walls
-  (`Field::touchesOwnPartner`, `Field::playerTouchesSomeone`).
+  (`PlayerWalk`, `NpcWalk::blocks`; the partner test is in `HostPlayer`).
 
 Later it can move to full host authority with prediction and reconciliation on the client, without changing the
 rest of the pieces.
@@ -451,14 +451,14 @@ agree again. A guest-side jump (a script's `place`) is one of those refusals: it
 
 **Maps (decision 2 of §6).** In «Together» the group goes where the host goes; «Free roam», the room's default, is in
 [co-op free roam](coop-free-roam.md). The guest's own exits are held
-(`Field::holdExits`); when the host changes map, every guest gets a correction with the new map, the exit and the
+(`ExitGate::hold`); when the host changes map, every guest gets a correction with the new map, the exit and the
 host's spawn spot, and arrives there exactly. Its partner arrives next to it, as on any map entry, and a correction on
 the map it already stands on (a join, a reset) brings the partner along too (`ActorSpacing::placePlayerWithPartner`). States
 from the old map or epoch are refused, and the guest reports nothing while it travels. Each player still has its own current map: a remote player on another map is neither drawn
 nor driven, and is shown again when it arrives.
 
 **The zone notice (#356).** Before a guest follows the host to another map, its game waits
-`CoopGuestWorld::ZoneLeadTicks` (45 ticks, 0.75 s) with the notice `online.coop.host_changed_zone` ("{name} went to
+`CoopZoneLeadTicks` (45 ticks, 0.75 s) with the notice `online.coop.host_changed_zone` ("{name} went to
 another area", the host's name) up, then fades. The lead starts once per change (`CoopGuestWorld::takeZoneChange`
 gives the map and the correction's epoch for a skin that wants its own look) and waits while the guest's own map
 change runs. Joining, a room reset on the same map and being brought back after a guest's own story warp show no

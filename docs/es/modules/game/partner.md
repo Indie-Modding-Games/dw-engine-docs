@@ -138,7 +138,7 @@ Los [rasgos de especie](../../architecture/rulesets.md#rasgos-traits) del compa�
 empezar, al restaurar, en cada cambio de especie (evolución, involución, eclosión) y al renacer; no se guarda nada de
 ellos. Los ganchos de cuidado: `PartnerHunger` (`food_fill_percent`, y la felicidad de la comida), `PartnerActivities`
 (cansancio y felicidad del entrenamiento), `PartnerHealth` (comida en mal estado, la tirada de cada hora
-`SicknessRollStrategy::fallsSick` con el porcentaje del rasgo, la felicidad al enfermar), `PartnerSchedule`
+`SicknessRoll::fallsSick` con el porcentaje del rasgo, la felicidad al enfermar), `PartnerSchedule`
 (`sleep_later_hours` y el intervalo del baño), `PartnerToilet` y `needGaugesOf` (`toilet_interval_percent`), y
 `PartnerCore::happinessChange`, por el que pasa la pérdida de felicidad de cada suceso de cuidado
 (`happiness_loss_percent`). Tests: `tests/TraitTests.cpp`.

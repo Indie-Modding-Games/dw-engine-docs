@@ -357,7 +357,7 @@ What it adds on top of part (a):
   is missing leaves the test unknown, and the vanilla policy only lets the unknown through on trigger
   tests. Chance, choices and conversations are still not decided (closed and logged).
 - **`sets_flags` and the game's `story` section** (question 8). When a warp is taken, the field writes its
-  `sets_flags` through its trigger writer and decides the map's tiles again (`refreshScriptWarps`), so
+  `sets_flags` through its trigger writer and decides the map's tiles again (`ScriptWarpRouter::refresh`), so
   only the field decides which warps are active. `packages/game/story` stores 800 triggers and 256 variables; the
   game writes them in a new, additive section, `story` version 1, with a migration test: a game without it
   loads the story as a new game leaves it and logs it.
