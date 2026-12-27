@@ -6,7 +6,8 @@ Un motor propio en C++ que reproduce el juego original **sin las limitaciones de
 mejorar los menús, añadir minimapas, reescribir la historia, dar profundidad a los personajes y crear modos de juego
 nuevos.
 
-**Plataforma objetivo: PC (Windows y Linux, incluida Steam Deck).** El juego se diseña **como si hubiera salido solo
+**Plataforma objetivo: PC (Windows, Linux y macOS, incluida Steam Deck) y teléfonos Android
+([ADR 0027](../adr/0027-android-as-a-target.md)).** El juego se diseña **como si hubiera salido solo
 en PC**, no como un port de consola ([ADR 0013](../adr/0013-native-pc-game.md)).
 
 ## Principios
@@ -102,7 +103,7 @@ flowchart TB
 | Scripting | Lua 5.5 + sol2 | [0004](../adr/0004-lua-and-sol2.md) |
 | Entrada | SDL3 (teclado, ratón y mandos), con acciones y perfiles | [0014](../adr/0014-gamepads-and-input.md) |
 | Entidades | EnTT | [0012](../adr/0012-ecs-with-entt.md) |
-| UI del juego | RmlUi | [0009](../adr/0009-rmlui.md) |
+| Interfaz | Intercambiable, detrás de una sola API: Clásica (RmlUi + Lua) y Orion, en construcción | [0009](../adr/0009-rmlui.md), [Interfaz](../parts/interface.md) |
 | Herramientas de depuración | Dear ImGui | — |
 | Formatos fuente | glTF 2.0, PNG, YAML, SF2 + MIDI, WAV; vídeo en Y4M + WAV | [0005](../adr/0005-asset-pipeline.md) |
 | Lectura y escritura de YAML | libyaml, envuelto en `core` | [0016](../adr/0016-yaml-with-libyaml.md) |
@@ -111,10 +112,6 @@ flowchart TB
 
 ## Repositorios
 
-| Repositorio | Contenido |
-|---|---|
-| `dw-engine` (este) | Código, herramientas, esquemas, paquetes en texto y documentación técnica |
-| `Digimon-World-Project-Folder` | Diseño del juego: GDD, historia y personajes |
-| `Digimon-World-Project-Folder-Assets` | Arte fuente del equipo con Git LFS |
-
-Ver [ADR 0006](../adr/0006-three-repositories.md).
+Las partes que se pueden compilar solas tienen su propio repositorio: la lista está en
+[Estado del proyecto](../roadmap.md#repositorios). El diseño y el arte fuente del equipo van aparte del código
+([ADR 0006](../adr/0006-three-repositories.md)).

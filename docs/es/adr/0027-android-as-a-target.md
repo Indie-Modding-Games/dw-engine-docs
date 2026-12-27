@@ -1,6 +1,6 @@
 # 0027. El launcher en Android, leyendo el disco en el dispositivo
 
-- **Estado:** Propuesta
+- **Estado:** Aceptada
 - **Fecha:** 2026-11-29
 - **Modifica:** la [ADR 0013](0013-native-pc-game.md), que dejaba fuera los móviles
 

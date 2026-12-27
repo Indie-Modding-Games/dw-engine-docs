@@ -1,6 +1,6 @@
 # 0024. Cooperativo en línea con un host autoritativo y jugadores movidos por controladores
 
-- **Estado:** Aceptada para implementación
+- **Estado:** Aceptada
 - **Fecha:** 2026-11-16
 
 ## Contexto

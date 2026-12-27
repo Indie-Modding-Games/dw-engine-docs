@@ -1,6 +1,6 @@
 # 0024. Online co-op with an authoritative host and players driven by controllers
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-16
 
 ## Context

@@ -22,6 +22,15 @@ site.
 Change both languages at once. If the change goes with code in dw-engine, link the two pull requests and merge this one
 right after the other.
 
+## Where a page goes
+
+`docs/.vitepress/map.mjs` is the one list of pages: the sidebar and the labels over each title come from it, in both
+languages. A new page needs a line there, or the build stops and names it. The line says which part of the project the
+page belongs to and, if it is the case, that it only talks about one way of playing or about something not built yet.
+
+One fact lives in one page. The first page of each part (`docs/parts/`) says which page answers each question; any other
+page links to it instead of repeating it. What only concerns a part with its own repository is written in that repository.
+
 ## Tables that come from the engine
 
 The reference tables of the Lua API and the interface API are made from two lists that dw-engine keeps next to its code
