@@ -1,6 +1,6 @@
 # 0028. Co-op free roam: each map run by the games on it, one world on the host
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-28
 
 ## Context

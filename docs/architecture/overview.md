@@ -5,7 +5,8 @@
 A custom C++ engine that reproduces the original game **without the PS1 limitations** and lets us change its logic,
 improve the menus, add minimaps, rewrite the story, give the characters depth and create new game modes.
 
-**Target platform: PC (Windows and Linux, including Steam Deck).** The game is designed **as if it had been released
+**Target platform: PC (Windows, Linux and macOS, including Steam Deck), and Android phones
+([ADR 0027](../adr/0027-android-as-a-target.md)).** The game is designed **as if it had been released
 only on PC**, not as a console port ([ADR 0013](../adr/0013-native-pc-game.md)).
 
 ## Principles
@@ -102,7 +103,7 @@ flowchart TB
 | Scripting | Lua 5.5 + sol2 | [0004](../adr/0004-lua-and-sol2.md) |
 | Input | SDL3 (keyboard, mouse and gamepads), with actions and profiles | [0014](../adr/0014-gamepads-and-input.md) |
 | Entities | EnTT | [0012](../adr/0012-ecs-with-entt.md) |
-| Game UI | RmlUi | [0009](../adr/0009-rmlui.md) |
+| Interface | Swappable, behind one API: Classic (RmlUi + Lua) and Orion, in the making | [0009](../adr/0009-rmlui.md), [Interface](../parts/interface.md) |
 | Debug tools | Dear ImGui | — |
 | Source formats | glTF 2.0, PNG, YAML, SF2 + MIDI, WAV; video in Y4M + WAV | [0005](../adr/0005-asset-pipeline.md) |
 | YAML reading and writing | libyaml, wrapped in `core` | [0016](../adr/0016-yaml-with-libyaml.md) |
@@ -111,10 +112,6 @@ flowchart TB
 
 ## Repositories
 
-| Repository | Contents |
-|---|---|
-| `dw-engine` (this one) | Code, tools, schemas, text packages and technical documentation |
-| `Digimon-World-Project-Folder` | Game design: GDD, story and characters |
-| `Digimon-World-Project-Folder-Assets` | The team's source art with Git LFS |
-
-See [ADR 0006](../adr/0006-three-repositories.md).
+The parts that can be built on their own have their own repository: the list is in
+[Project status](../roadmap.md#repositories). The team's design and source art are kept apart from the code
+([ADR 0006](../adr/0006-three-repositories.md)).

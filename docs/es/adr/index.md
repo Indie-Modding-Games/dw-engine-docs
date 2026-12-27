@@ -57,9 +57,9 @@ sustituido.
 | [0021](0021-cpu-animation-and-gpu-skinning.md) | Animación muestreada en la CPU, skinning en la GPU, en un módulo `animation` | Aceptada |
 | [0022](0022-first-ruleset-faithful-to-the-original.md) | El primer ruleset reproduce el original; el diseño nuevo llega como rulesets | Aceptada |
 | [0023](0023-remaster-pipeline.md) | Remaster por recetas, con proveedores intercambiables, caché por contenido y local por defecto | Sustituida por 0025 |
-| [0024](0024-co-op-with-authoritative-host.md) | Cooperativo en línea con un host autoritativo y jugadores movidos por controladores | Propuesta |
+| [0024](0024-co-op-with-authoritative-host.md) | Cooperativo en línea con un host autoritativo y jugadores movidos por controladores | Aceptada |
 | [0025](0025-high-definition-in-the-engine.md) | Alta definición en el motor, con solo pasos deterministas fuera de línea | Aceptada |
 | [0026](0026-game-variants-as-modes.md) | Variantes de juego como modos de juego con opciones fijas | Aceptada |
-| [0027](0027-android-as-a-target.md) | El launcher en Android, leyendo el disco en el dispositivo | Propuesta |
-| [0028](0028-co-op-free-roam.md) | Exploración libre en cooperativo: cada mapa lo simulan las partidas que están en él, un único mundo en el anfitrión | Propuesta |
-| [0029](0029-mega-level-for-community-species.md) | Un sexto nivel, Mega, solo para especies de la comunidad | Propuesta |
+| [0027](0027-android-as-a-target.md) | El launcher en Android, leyendo el disco en el dispositivo | Aceptada |
+| [0028](0028-co-op-free-roam.md) | Exploración libre en cooperativo: cada mapa lo simulan las partidas que están en él, un único mundo en el anfitrión | Aceptada |
+| [0029](0029-mega-level-for-community-species.md) | Un sexto nivel, Mega, solo para especies de la comunidad | Aceptada |

@@ -1,0 +1,25 @@
+# Game
+
+The rules and what the player lives: raising the partner, battles, the island, its story, items, cards and online play. The game has two ways to play it, **Classic Enhanced** and **Folder Mode**; a page that talks about only one of them says so over its title.
+
+**Code:** [`packages/game`](https://github.com/Indie-Modding-Games/dw-engine/tree/main/packages/game) (one library per system), `packages/session` and `apps/game`.
+
+## One source of truth
+
+| Question | The page that answers it |
+|---|---|
+| What changes between Classic and Folder | [Game variants](../architecture/game-variants.md) |
+| How a battle works | [Battle module](../modules/game/battle.md) |
+| What the Folder battle does differently | [Battle systems: Classic and Folder](../architecture/folder-battle.md) says what is built; the [design](../architecture/combat-design.md), what is wanted |
+| What a Folder technique costs | [MP cost](../architecture/costo-mp.md) |
+| How the original's battle was | [Reference sheet: battle](../reference/battle.md) |
+| Care, life and training | [Partner module](../modules/game/partner.md) |
+| How a partner evolves | [How evolutions work](../guides/evolutions.md) |
+| Maps, movement and events | [Field module](../modules/game/field.md) and [Story interpreter](../architecture/story-interpreter.md) |
+| The card game | [Card duel module](../modules/game/card_duel.md) |
+| Playing with others | [Online co-op](../architecture/multiplayer.md) and [Versus module](../modules/game/versus.md) |
+| Where a number of the rules lives | [Rulesets](../architecture/rulesets.md) |
+
+When two pages disagree, the one in this table wins and the other one is fixed.
+
+**Decisions behind it:** [Own rules with rulesets](../adr/0010-own-rules-with-rulesets.md), [a first ruleset faithful to the original](../adr/0022-first-ruleset-faithful-to-the-original.md), [variants as modes](../adr/0026-game-variants-as-modes.md), [the host decides in co-op](../adr/0024-co-op-with-authoritative-host.md) and [free roam](../adr/0028-co-op-free-roam.md).

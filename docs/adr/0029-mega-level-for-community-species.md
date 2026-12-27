@@ -1,6 +1,6 @@
 # 0029. A sixth level, Mega, for community species only
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-06
 
 ## Context
