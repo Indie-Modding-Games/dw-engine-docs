@@ -182,8 +182,8 @@ Estas pantallas tienen en la [API de la interfaz](ui-api.md) todo lo que leen y 
 | `dialog` | El diálogo de guardar: una pregunta de sí o no, o un aviso, sobre las partidas guardadas |
 | `naming_box` | La caja que pide un nombre, del jugador o del compañero |
 
-El resto de pantallas de `packages/ui_classic/packs/ui_classic/ui/addon.yaml` también se pueden nombrar en `screens`, pero lo que leen
-todavía no está en el contrato y puede cambiar entre versiones del juego.
+El resto de pantallas de `packages/ui_classic/packs/ui_classic/ui/addon.yaml` se nombran igual en `screens`, y lo que lee
+y manda cada una está en la [API de la interfaz](ui-api.md#referencia).
 
 ### El combate
 

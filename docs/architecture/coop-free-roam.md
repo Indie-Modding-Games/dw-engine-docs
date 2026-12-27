@@ -1,7 +1,6 @@
 # Co-op free roam (design document)
 
-**Status:** design approved by the coordinator (2026-11-28); all phases (F1 to F5) built on branch
-`feat/coop-free-roam`; free roam is the rooms' default since F5. ADR:
+**Status:** **in the game** since 2026-11-30 (PR #473), all phases (F1 to F5); free roam is the rooms' default. ADR:
 [0028](../adr/0028-co-op-free-roam.md). Builds on [online co-op](multiplayer.md) (§5.7, §5.8, §6), [co-op
 combat](coop-combat.md) and [training in a shared world](coop-training.md).
 

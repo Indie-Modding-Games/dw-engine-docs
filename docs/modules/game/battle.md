@@ -4,8 +4,8 @@ The battle rules (`dwe::game::battle`, `game` layer) as a deterministic, screenl
 at 20 frames per second, commands, obedience, the partner's and enemies' AI, techniques, damage, blocking
 and counterattack, status effects, the finisher, the end of the battle and its consequences, rewards,
 technique learning, and enemies that join. The rules are in the
-[reference sheet](../../reference/battle.md). The combat reinvention coming in an own ruleset is specified in [Combat
-system design](../../architecture/combat-design.md); it plays as the **Folder** battle system next to the original's
+[reference sheet](../../reference/battle.md). The redesign is specified in [Combat
+system design](../../architecture/combat-design.md) and plays as the **Folder** battle system next to the original's
 **Classic** one, behind the internal `BattleSystem` interface ([Battle systems](../../architecture/folder-battle.md)).
 The sources are grouped by feature: `core/`, `rules/`, `mechanics/` (what both systems share), `classic/` and `folder/`
 ([layout](../../architecture/folder-battle.md#architecture)).

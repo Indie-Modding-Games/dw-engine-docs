@@ -4,8 +4,8 @@ Las reglas del combate (`dwe::game::battle`, capa `game`) como una simulación d
 a 20 fotogramas por segundo, las órdenes, la obediencia, la IA del partner y de los enemigos, las técnicas, el daño, el
 bloqueo y el contraataque, los estados alterados, el remate, el final del combate y sus consecuencias, las
 recompensas, el aprendizaje de técnicas y los enemigos que se unen. Las reglas están en la
-[ficha de referencia](../../reference/battle.md). La reinvención del combate que vendrá en un ruleset propio está
-especificada en el [Diseño del sistema de combate](../../architecture/combat-design.md); se juega como el sistema de
+[ficha de referencia](../../reference/battle.md). El rediseño está especificado en
+el [Diseño del sistema de combate](../../architecture/combat-design.md) y se juega como el sistema de
 combate **Folder** junto al **Classic** del original, tras la interfaz interna `BattleSystem`
 ([Sistemas de combate](../../architecture/folder-battle.md)).
 Las fuentes se agrupan por funcionalidad: `core/`, `rules/`, `mechanics/` (lo que comparten ambos sistemas), `classic/`

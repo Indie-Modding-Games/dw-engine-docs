@@ -209,10 +209,9 @@ puede moverse entre versiones del juego.
 La lista sale de `packages/content/packs/ui/contract.yaml` y sus archivos por pantalla, de los que `packages/tooling/codegen/ui_contract.py` genera la tabla del juego, sus ids de comando y `ui/api/commands.lua`. Un test la compara con
 `packages/content/schemas/ui_api/ui_api.json` (la misma lista para herramientas y editores, de la que este sitio hace las tablas de
 abajo) y con lo que leen y mandan los scripts de cada pantalla; `DWE_WRITE_API_DOC=1` al correr los tests del juego reescribe el
-JSON. Lo que aún no tiene texto en español sale en inglés. De momento cubre el
-HUD, el menú de pausa, el menú del compañero, la caja del aspecto del arranque, los avisos, el combate (con lo
-que enseña un combate de copa), el versus en línea, las salas en línea, la etiqueta y los avisos de la partida cooperativa y las cajas de la historia (el cuadro de texto, el diálogo de
-guardar y la caja del nombre); el resto de pantallas llega después.
+JSON. Lo que aún no tiene texto en español sale en inglés. Cubre todas
+las pantallas del juego. La que solo usa entradas de otra, como el cuadro de texto de la historia, no tiene tabla
+propia: la primera tabla de la referencia dice de cuál las usa.
 
 ## Referencia
 
