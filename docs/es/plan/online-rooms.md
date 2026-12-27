@@ -1,15 +1,13 @@
-# Online: salas, búsqueda de partida y perfil (propuesta)
+# Online: salas, búsqueda de partida y perfil
 
-Propuesta de diseño para el issue #289 («Modo Online»): lo que se acordó antes de programar, y termina con las
-tarjetas en que se divide. Es de la fase 5 (lo que no es del original) y todo va como **Mejora opcional**: el versus de
+El diseño de las salas en línea, del issue #289 («Modo Online»): lo que se acordó antes de programar, y termina con las tarjetas en que se dividió. **Está hecho y en el juego**, salvo ver una partida como espectador. Es de la fase 5 (lo que no es del original) y todo va como **Mejora opcional**: el versus de
 hoy, con código de sala, sigue igual y es el de siempre.
 
-**Avance.** Hecho: el directorio de salas públicas del servidor con sus límites (tarjeta 1, #291), el estado
+**Lo que se hizo:** el directorio de salas públicas del servidor con sus límites (tarjeta 1, #291), el estado
 explícito de la sala en el cliente (tarjeta 2, #292: `net::RoomSession`, que usan el versus y la sala cooperativa; el
 invitado ve el nombre del anfitrión), las pantallas de salas y el perfil en línea (tarjetas 3 y 4) y TURN con
 credenciales de corta vida más el «solo por relevo» del perfil (tarjeta 5, #295; funciona en cuanto el servidor tiene
-sus secretos de TURN, ver el [servidor](https://github.com/Indie-Modding-Games/dw-signal/blob/main/docs/es/signal.md#relevo-turn)). Falta: espectadores
-(tarjeta 6). La tabla «Estado actual» de abajo es cómo estaba antes.
+sus secretos de TURN, ver el [servidor](https://github.com/Indie-Modding-Games/dw-signal/blob/main/docs/es/signal.md#relevo-turn)). No se hizo: espectadores (tarjeta 6). La tabla de abajo es cómo estaba antes del diseño.
 
 ## Resumen
 
@@ -25,9 +23,9 @@ sus secretos de TURN, ver el [servidor](https://github.com/Indie-Modding-Games/d
 - Cabe en el plan gratuito de Cloudflare con mucho margen (cuentas abajo). TURN, para redes que no dejan ruta
   directa, tiene 1000 GB gratis al mes y va en su propia tarjeta.
 
-## Estado actual
+## Cómo estaba antes
 
-| Pieza | Cómo es hoy |
+| Pieza | Cómo era |
 |---|---|
 | Emparejar | Por código de sala: el anfitrión crea la serie y recibe un código de cuatro caracteres; el invitado lo escribe ([versus-signal](../modules/services/versus-signal.md)) |
 | Servidor | Un Worker de Cloudflare con un Durable Object por sala ([dw-signal](https://github.com/Indie-Modding-Games/dw-signal)). Reenvía la oferta, la respuesta y los candidatos de WebRTC y cierra la sala cuando los dos están conectados. Una sala vive como mucho 5 minutos; no hay lista de salas ni datos guardados |

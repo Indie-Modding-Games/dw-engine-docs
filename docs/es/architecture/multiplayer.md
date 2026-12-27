@@ -1329,7 +1329,7 @@ tras cada cambio y la regresión amplia solo al cerrar cada fase.
 
 ## 10. Cómo retomarlo
 
-Lo hecho, por ticket (las issues #351 a #362 son las historias de jugador; siguen abiertas como referencia):
+Lo hecho, por ticket (las issues #351 a #362 son las historias de jugador, todas cerradas):
 
 | Área | Dónde |
 |---|---|

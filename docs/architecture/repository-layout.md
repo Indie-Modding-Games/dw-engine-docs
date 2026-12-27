@@ -97,7 +97,7 @@ modules, only build wrappers for external libraries that vcpkg installs without 
 
 - [dw-engine-docs](https://github.com/Indie-Modding-Games/dw-engine-docs): this documentation.
 - [dw-mapper](https://github.com/Indie-Modding-Games/dw-mapper): the map editor `dwe-mapper` and its MCP server, with the map, pack and story crates.
-- [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher): the launcher and the beta gateway. This repository's releases still ship the launcher
+- [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher): the launcher and the download gateway. This repository's releases still ship the launcher
   ([Publishing a release](../modules/apps/launcher.md#publishing-a-release)).
 - [dw-signal](https://github.com/Indie-Modding-Games/dw-signal): the signaling server for online versus and the co-op rooms.
 - [dw-studio](https://github.com/Indie-Modding-Games/dw-studio): DWE Studio, archived.

@@ -158,11 +158,12 @@ oráculo (`local/oracle/tools/oracle.py`), que juegan Classic.
 
 ## Auditoría
 
-La auditoría compara el combate actual (hasta ahora el único, que ambas variantes jugaban) con el diseño, mecánica por
-mecánica. **Implemented**: el combate actual lo hace como indica el diseño; **partial**: tiene una versión; **missing**:
+La auditoría se hizo antes de construir el combate de Folder. Compara el combate original, el Classic de hoy, con el
+diseño, mecánica por mecánica, y no dice qué tiene Folder ahora: eso está en el [plan](#plan) y en los
+[huecos restantes](#huecos-restantes). **Implemented**: Classic lo hace como indica el diseño; **partial**: tiene una versión; **missing**:
 no hay nada parecido; **contradicts**: hace lo contrario. La última columna indica en qué punto está Folder.
 
-| § | Mecánica | Combate actual | Notas | Folder |
+| § | Mecánica | Combate Classic | Notas | Folder |
 |---|---|---|---|---|
 | 2.2 | Orden de técnica | Partial | Existen los comandos `Technique1..3`, pero son comandos persistentes, y la desobediencia (disciplina) puede ignorarlos | Órdenes |
 | 2.3 | La IA nunca cambia la técnica ordenada | Contradicts | `YourCall`, `Attack` y `Moderate` dejan elegir al partner; la desobediencia lo deja inactivo; la confusión elige al azar | Órdenes |
