@@ -2,7 +2,7 @@
 
 How the player's own disc becomes the files the game reads, and how packs are stacked on top. Only `dwx`, the extractor, understands the original's formats: the game never opens the disc.
 
-**Code:** [`apps/dwx`](https://github.com/Indie-Modding-Games/dw-engine/tree/main/apps/dwx), `packages/formats`, `packages/content` and `packages/engine/assets`.
+**Code:** [`packages/extractor/dwx`](https://github.com/Indie-Modding-Games/dw-extractor/tree/main/dwx), `packages/extractor/formats`, `packages/content` and `packages/engine/assets`.
 
 ## One source of truth
 

@@ -221,8 +221,9 @@ ranura se retiró el 2026-10-30 (QA-M19): el combate abre la bolsa del campo con
 **Alabar y regañar solo en el campo (decisión del responsable de diseño, 2026-10-20/21).** En el original se alaba y
 se regaña al compañero en el campo, junto a él (`partner.c: partnerTickPraiseScold`, `tamer.c: tamerTickPraiseScold`),
 no desde la ficha. Las entradas del menú del juego (`praise`, `scold`) ya juegan esa escena en el campo
-([Felicitar y regañar](game.md#felicitar-y-regañar)). La pestaña del menú del compañero (`partner_praise`,
-`partner_scold`) se queda, sin escena; se quitará (TODO en `apps/game/src/partner/menu/PartnerMenu.hpp`).
+([Felicitar y regañar](game.md#felicitar-y-regañar)). La pestaña del menú del compañero y
+el menú de cuidados (`partner_praise`, `partner_scold`) juegan la misma escena desde la UI API 0.70, y también el regaño
+de un espectador: todos pasan por `PraiseScoldCall::play`, que cierra el menú desde el que se pidió.
 
 ### Extras de la ficha
 

@@ -18,8 +18,11 @@ scold that would count. Like the island map, it holds the field while open (no e
 - **Urgent.** A need that does harm within the next game hour, sickness and low HP. While one is urgent the HUD
   shows a small badge over the menu button; a click opens the menu.
 - **Rows.** Hunger opens the bag on food, injury and sickness on medicine, low HP and MP on the items that heal them
-  (`partner_menu.filter`; the kinds come from each item's effect, `screens::careKindsOf`). The scold row scolds.
-  Sleep, the toilet and tiredness only explain what to do.
+  (`partner_menu.filter`; the kinds come from each item's effect, `screens::careKindsOf`). The scold row scolds,
+  with the same scene as from the pause menu. The toilet row spends a portable toilet when the bag has one, and names
+  it with how many are left; without one, and for sleep and tiredness, the row only explains what to do.
+- **The portable toilet.** The row uses the bag's own path (`bag_use` with the row's slot, `hud.care.<n>.slot`), so the
+  partner takes it, or refuses it, like when the player picks it in the bag.
 
 It opens where the island map could open: on the field, the game running, no menu or scene in the way.
 

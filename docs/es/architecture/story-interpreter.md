@@ -112,7 +112,7 @@ script/maphead.yaml ┴→ readScriptListing → buildScriptFlow → structureSc
 ### `ExtractorVersion` y huella
 
 - Escribir `story/**` y `text/*/story_*.yaml` cambia lo que extrae `dwx`: **sube `ExtractorVersion`**
-  (`apps/dwx/src/disc_cache.hpp`) en el incremento que lo introduce, y el test de huella de la caché lo exige.
+  (`packages/extractor/dwx/src/disc_cache.hpp`) en el incremento que lo introduce, y el test de huella de la caché lo exige.
 - El emisor declara su propia versión (`LuaEmitterVersion`), escrita en la cabecera de cada fichero
   (`-- dwx lua 4: script 49, ...`). Cambiar el emisor sube las dos. Así un Lua de mod generado con un emisor viejo se
   reconoce en el log.

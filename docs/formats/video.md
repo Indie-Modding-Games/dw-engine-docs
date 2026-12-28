@@ -142,7 +142,7 @@ empty reads, so the movie that is seen can end before the file. Addresses: US `0
 
 ## Restoration
 
-An engine improvement (`packages/formats/src/video/VideoRestore.cpp`): `dwx` cleans each frame decoded with precision
+An engine improvement (`packages/extractor/formats/src/video/VideoRestore.cpp`): `dwx` cleans each frame decoded with precision
 before writing it. The movies are heavily quantized (scale 2 to 12 depending on the frame) and the edges of the
 8 × 8 blocks show in gradients and skies, along with halos around strong edges. The MDEC scale has the meaning
 of an MPEG quantizer (an AC step of `scale · weight / 8`), so MPEG-4's post-filters
@@ -194,13 +194,13 @@ To view or re-encode it: `ffmpeg -i video.y4m -i audio.wav ...` (outside the pro
 | `movie/<name>/audio.opus` | The WAV run through the sound cooker ([Opus](opus.md)): 48 kHz, the same channels |
 | `movie/<name>/movie.yaml` | Copied: it describes the movie as it was extracted (the engine takes the rate from the decoded sound) |
 
-The cooker (`apps/dwx/src/video_cooker.cpp`, `video` cooker version 2) encodes with libaom in good-quality mode with
+The cooker (`packages/extractor/dwx/src/video_cooker.cpp`, `video` cooker version 2) encodes with libaom in good-quality mode with
 constant quality (`cq-level` 14) and fixed settings and one thread, so the same Y4M always gives the same
 bytes. It reads 8-bit (`C420jpeg`) and 10-bit (`C420p10`) Y4M; another depth is rejected.
 `assets::readIvfHeader` checks the header (`dwx validate`, `dwe-game --check-content`) and `video::Av1Reader`
 decodes it frame by frame. The reasons and measurements are in [movies](../architecture/movies.md#cooked-format-and-later-work).
 
-`packages/formats/src/video/VideoMdec.cpp`, `VideoMdecBitstream.cpp`, `MdecVlc.cpp` and `VideoRestore.cpp` are compiled optimized in debug builds too (like
+`packages/extractor/formats/src/video/VideoMdec.cpp`, `VideoMdecBitstream.cpp`, `MdecVlc.cpp` and `VideoRestore.cpp` are compiled optimized in debug builds too (like
 `sha1.cpp`): without that, the extraction in `ci` (debug with sanitizers) took almost 9 minutes with the hardware
 decoding. When extracting, each frame only goes through the VLC stage (`decodeBitstream`, which checks its bitstream and its
 size); precise decoding and restoration run only once, when writing the Y4M. With them, the whole
@@ -209,14 +209,14 @@ optimized `dwx` build takes much less.
 
 ## Tests
 
-- `packages/formats/tests/mdec_tests.cpp`, `xa_adpcm_tests.cpp`, `str_tests.cpp` and `movie_tests.cpp`: synthetic bitstreams and sectors
+- `packages/extractor/formats/tests/mdec_tests.cpp`, `xa_adpcm_tests.cpp`, `str_tests.cpp` and `movie_tests.cpp`: synthetic bitstreams and sectors
   (DC, predictors, version 2, 15- and 16-bit AC, escape, end of block, IDCT, precise IDCT, macroblocks,
   all XA filters, stereo, 8 bits, 8-sector interleaving, malformed inputs, 8- and 10-bit Y4M, WAV,
   `MOV_MOVIES` and schema). `restore_tests.cpp`: deblocking evens out a small step and respects a real edge, its
   strength follows the scale, deringing moves nothing more than half a scale and everything is deterministic.
-- `apps/dwx/tests/video_extractors_tests.cpp`: a synthetic raw image with an STR.
-- With `DWE_DISC`: `packages/formats/tests/video_real_disc_tests.cpp` decodes the first frames and the audio of each
-  movie, and `apps/dwx/tests/video_real_disc_tests.cpp` extracts all four (no `unknowns`) and decodes the
+- `packages/extractor/dwx/tests/video_extractors_tests.cpp`: a synthetic raw image with an STR.
+- With `DWE_DISC`: `packages/extractor/formats/tests/video_real_disc_tests.cpp` decodes the first frames and the audio of each
+  movie, and `packages/extractor/dwx/tests/video_real_disc_tests.cpp` extracts all four (no `unknowns`) and decodes the
   shortest one in full without writing anything. Decoding all four takes minutes in a build with sanitizers; the
   whole base package test (`real_disc_tests.cpp`) does it when writing them.
 

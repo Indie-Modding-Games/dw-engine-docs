@@ -16,7 +16,7 @@ and the Android paths of the platform and render layers) and signs the APKs in i
 | Part | On Android | From |
 |---|---|---|
 | Launcher | `MainActivity`, Tauri's activity with the launcher's web UI | [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher) (the same crate as on PC, built as `libdwe_launcher.so`) |
-| Disc reader | `libdwx.so`: the `dwx` program under a library's name, one per ABI | `apps/dwx`, cross-compiled with the NDK |
+| Disc reader | `libdwx.so`: the `dwx` program under a library's name, one per ABI | `packages/extractor/dwx`, cross-compiled with the NDK |
 | Game | `DweActivity` (SDL, process `:game`) with `libdwe-game.so` and the team's packs | `apps/game` and dw-android's `java/game`, staged by its `tools/stage_game.sh` |
 
 Android only lets an app run programs from its own library folder, so `dwx` is packaged as `lib/<abi>/libdwx.so` and

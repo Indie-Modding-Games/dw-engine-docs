@@ -12,7 +12,6 @@ código, sus tests y un README que dice qué es, de qué depende y cómo compila
 dw-engine/
 ├─ apps/                    lo que se ejecuta (modules/apps/)
 │  ├─ game/                 dwe-game, el ejecutable del juego
-│  ├─ dwx/                  extract · validate · cook · pack · export-images · evolution-guide · upscale
 │  └─ sim/                  dwe-sim: simulaciones de balance sin gráficos
 ├─ packages/                librerías, agrupadas por capa
 │  ├─ engine/               módulos del motor (modules/engine/)
@@ -49,11 +48,12 @@ dw-engine/
 │  │  │                     y los datos que monta, separados de la librería
 │  │  ├─ schemas/           JSON Schema de cada tipo de documento
 │  │  ├─ packs/             paquetes en texto del equipo: game (datos, rulesets, UI y Lua) y es-translation
-│  │  ├─ enhance/           recetas de escalado de imágenes (dwx extract y dwx upscale)
 │  │  ├─ ui_original/       las imágenes de la interfaz original, agrandadas por dwx upscale
 │  │  └─ examples/          addons de UI de ejemplo (ui-addons/)
-│  ├─ formats/              lectores de los formatos del disco original: imágenes, modelos, mapas, audio, vídeo,
-│  │                        scripts (solo los usa dwx)
+│  ├─ ui_classic/           la interfaz clásica (dw-ui-classic, un submódulo)
+│  ├─ extractor/            el lector del disco (dw-extractor, un submódulo)
+│  │  ├─ dwx/               extract · validate · cook · pack · export-images · evolution-guide · upscale
+│  │  └─ formats/           lectores de los formatos del disco original (solo los usa dwx)
 │  ├─ testing/              lo que comparten los tests, fuera de todo paquete
 │  │  ├─ autotest/          rutas que juegan el juego de verdad (y training/, la comprobación del entrenamiento)
 │  │  ├─ mods/              paquetes sintéticos para los tests de mods
@@ -96,6 +96,9 @@ que instala vcpkg sin un paquete de CMake.
 ## Movidos a sus propios repositorios
 
 - [dw-engine-docs](https://github.com/Indie-Modding-Games/dw-engine-docs): esta documentación.
+- [dw-extractor](https://github.com/Indie-Modding-Games/dw-extractor): `dwx` y `formats`. El motor lo fija en `packages/extractor` y lo compila con el juego.
+- [dw-ui-classic](https://github.com/Indie-Modding-Games/dw-ui-classic): la interfaz clásica y las pruebas de todas sus pantallas, fijada en `packages/ui_classic`.
+- [dw-languages](https://github.com/Indie-Modding-Games/dw-languages): los textos del juego en todos los idiomas. El motor sigue trayendo su copia mientras se mudan.
 - [dw-mapper](https://github.com/Indie-Modding-Games/dw-mapper): el editor de mapas `dwe-mapper` y su servidor MCP, con los crates de mapas, paquetes e historia.
 - [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher): el lanzador y la pasarela de descargas. Las versiones de este repositorio siguen distribuyendo el
   lanzador ([Publicar una versión](../modules/apps/launcher.md#publicar-una-versión)).

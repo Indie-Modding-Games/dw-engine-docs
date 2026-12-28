@@ -5,7 +5,7 @@ table. Everything can be checked with `dwx extract --list`.
 
 ## Reading bytes
 
-All readers use `ByteReader` (`packages/formats/src/ByteReader.hpp`): it reads little-endian fields at an
+All readers use `ByteReader` (`packages/extractor/formats/src/ByteReader.hpp`): it reads little-endian fields at an
 offset and returns `std::nullopt` if the field does not fit in the buffer. Structs are never `reinterpret_cast` and
 nothing is ever read out of range: a malformed file gives an error with the reason.
 
@@ -171,7 +171,7 @@ It writes nothing: without `--list`, [`dwx extract`](extract.md) writes the base
 
 ## Tests
 
-- Unit (`packages/formats/tests/`): synthetic fixtures made by the test itself (`disc_fixtures.hpp`): raw sectors
+- Unit (`packages/extractor/formats/tests/`): synthetic fixtures made by the test itself (`disc_fixtures.hpp`): raw sectors
   with their sync and subheader, a small ISO9660 volume with nested folders, CUE sheets and a fake executable with its
   table. They cover the malformed cases: truncated images, offsets outside the image, folder loops, dangerous names,
   tables without an end and pointers outside the executable.

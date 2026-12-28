@@ -40,6 +40,8 @@ schemas:                   # which schema each new YAML in the pack follows (see
   game's: `map_art`, the backgrounds or layers of whole maps, the models of
   their props and doors, and, in `style/map_art/classic.png` and `retail.png`, the two
   pictures the options page shows ([an art style as a pack](../architecture/game-variants.md#an-art-style-as-a-pack)).
+  A pack without a style that is loaded over it (a higher `priority`, or a dependency on it) and has layers of its own for
+  a map draws that map in its place, whichever look the player chose.
 - **`schemas`.** The rules of all packs apply to all: a YAML that replaces one of the game's already has its schema.
   Only the new document types need to be declared.
 

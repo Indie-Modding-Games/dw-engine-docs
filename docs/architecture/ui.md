@@ -98,7 +98,10 @@ screens, their Lua and the four skins are the classic UI, its own pack `ui_class
   libraries](modules.md#ui-plugins)). A backend without the documents extension loads none of the UI's documents
   (`UiScreens::takesDocuments`): the game starts, runs and closes on it, and it gets every screen by its contract id.
 - **The tests.** The engine's own tests use the smallest UI, `packages/testing/ui_test_pack` (one screen and its
-  `addon.yaml`). The screen tests show the classic UI from `DWE_UI_PACKS` and link `dwe_test_ui_packs`
+  `addon.yaml`); the backend's tests use the classic UI's documents as samples. The tests of the screens themselves live
+  in the UI's repository ([dw-ui-classic](https://github.com/Indie-Modding-Games/dw-ui-classic), `tests/`): its CI builds
+  them against this engine (`-DDWE_SCREEN_TESTS=<folder>`, program `dwe_ui_screen_tests`), every night with `main` too.
+  Both show the classic UI from `DWE_UI_PACKS` and link `dwe_test_ui_packs`
   (`packages/testing/support/src/TestSupportUiPacks.hpp`); `DWE_UI_PACKS` and `DWE_GAME_PACK` from the environment
   point a test program built here at another checkout, which is how the classic UI's CI runs them.
 - **What a UI change rebuilds.** `packages/tooling/packages.py` treats `packages/ui_classic` as data: a bump of the
@@ -244,6 +247,11 @@ ratio is `min(height/720, width/960)` (between 0.5 and 8; a window narrower than
 limited to `[Ui::MinScale, Ui::MaxScale]` = [0.5, 3]; a value that is not a number is ignored. On a high-density
 screen the window has more pixels and the ratio grows with them: the HUD and menus take up the same space.
 
+On a monitor the menus don't grow all the way with the window (`DpScale.hpp`): they take the highest half step at or below one
+pixel per dp each 960 lines, never less than 1 and never more than that ratio. That is 1 from 720 to 1439 lines, 1.5 at 1440 and
+2 at 2160, times the player's scale. Phones and tablets keep the full ratio, and so does a screen drawn for the whole window,
+such as the card table, while it shows: its document says so with `<body data-ui-fit="window">`.
+
 The boxes that go in the original's place (the `story_textbox` dialog box, at dp 486 to 663 of 720, and the
 notices that use its box: `field_item_notice` and `award_notice`) do not leave the window at a large scale:
 `ui/common/screen_fit.lua` measures the box and the window on each tick and, if the box does not fit with a 6 dp margin, draws it
@@ -325,31 +333,46 @@ exits of warps 0–9 that lead to some map (`tamer.c`). A grid cell covers 100 u
 `(column, row)` starts at `x = (column − 50) · 100`, `z = (row − 50) · 100` of the world (`map_collision.c:
 getTileTrigger`, with `world-space.md`).
 
-`buildMinimap` crops the image to the rectangle of the walkable cells plus a margin, fills the cells (translucent light
-blue), draws a light border where they touch a wall and paints the exits in orange. The image is registered
-as `generated:minimap/<n>`.
+`minimapGroundOf` leaves the scraps out (parts of under 4% of the walkable floor that no exit touches), and `minimapStageOf`
+says how the disc shows the rest: a map of up to 14 cells of radius fits whole and stays still, with the player walking on
+it; a larger one goes with the player, who then stays in the middle, without leaving the ground's box more than needed, and its
+holes of up to 16 cells (a post, a stone) are filled, which at that size would be rings with nothing to say.
+`paintMinimapGround` paints it as the skin says (`MinimapGroundStyle`): a smooth outline instead of the cells' steps, the
+exits in their own colour as a glow at the edge, and under it the map's own picture. That picture is
+`field().smallPicture()`, the day picture of the map at half its size (`packages/engine/render/src/map/MapSmallPicture.*`,
+made while the map loads, from the original art or the renewed one, whichever is drawn), laid flat on the ground through
+the map's camera (`MapViewpoint::groundToBackground`). Nothing is extracted for it.
 
-The HUD shows it as a **round minimap** (an improvement, on by default with both skins): a disc of the
-map around the player, with north (−Z) up, the map name above and the day and time below. It is drawn by the
-`minimap-disc` decorator (`packages/engine/ui_rmlui/src/minimap_disc.*`), which fills the box of `#minimap-frame` with a fan of
-triangles whose texture coordinates are the disc's window over the image (`minimapDiscView`: centered on the
-player, radius `minimapViewRadius`, half the map's longer side between 800 and 1800 units) and draws the ring outside that
-box: `plain` is a ring with an outward glow and an inward shadow (the modern skin), `original`
-is four one-pixel stripes from the original with the colors of its windows' border (black, light cyan, dark cyan and
-black, `ui.c: renderUIBoxBorder`). Outside the image the sampler takes the color of its edge, which is blocked cells
-and therefore transparent.
+The HUD shows it as a **round minimap** (an improvement, on by default in every skin): one piece at the top right, a disc
+with north (−Z) up and a plate with the map's name on its foot. Four decorators draw it, and none has a size of its own (the
+first one listed is painted on top):
+
+- `minimap-ground(<back> <floor> <edge> <exit> <picture> <around> <dim> <gain>)` fills the box of `#minimap-frame` with the
+  ground: the colours of what is outside, of the floor, of its outline and of the exits; how much of the map's picture
+  shows on the floor and around it, how dark it is around and how bright on the floor. With `picture` and `around` at 0
+  no picture is read, as in the original skin.
+- `disc-band(<inner> <outer> <color> [<outer-color>])` is one ring outside that box; with two colours it fades, for a glow.
+- `day-arc(<inner> <outer> <gap> [<seven sky colours>])` is the day as a ring: midnight at the lower left, noon at the top.
+- `minimap-disc`, the old one with its ring in one piece, still works for the skins that have it.
+
+The ground is painted once per map and look, in a thread of its own (`MinimapPaintings`), so a map change waits for
+nothing; until it is ready the disc shows its back colour. A frame only moves the window on that image.
 
 **Why north up and not rotating:** the original's cameras are fixed per map and change angle within
 a single map; a minimap that rotated with the camera would jump at every cut, and one that rotated with the player would not
 match the fixed screen. With north up each map always has the same shape.
 
-The player's marker is always at the disc's center and turns according to where it faces; the partner's goes where it
-is relative to the player (`locateOnDisc`) and, if it is out of view, at the edge (at 90% of the radius) in its
-direction, with the `pinned` class. `setMinimapMarkers` is called every frame, but the UI keeps the markers'
-elements and what they show: it only looks them up again when documents are loaded, and only changes their properties
-when the marker has moved; the decorator rebuilds the fan only when the window changes. The calculation
-(`minimapViewRadius`, `minimapDiscView`, `locateOnDisc`, `minimapHeading`) is in `UiMinimap.hpp`, with nothing from the
-HUD, so that another view of the map (a large map) can use it the same way.
+The marks go in percent of the disc (`locateOnDisc`), and tell their kinds apart by shape, so nothing depends on seeing
+colours: an arrow for the player, a drop for the partner, a horned head for an enemy, a diamond for an item, a speech
+bubble for somebody to talk to, a stall for who sells and an arch for a way out. The partner and the ways out the player
+has used wait on the rim (`MinimapMarkRim`, 86% of the radius) with the class `pinned` when they are out of view; the
+others are hidden. `setMinimapMarkers` is called every frame, but the UI keeps the marks' elements and what they show: it
+only changes their properties when they move. The calculation is in `UiMinimap.hpp` and `UiMinimapGround.hpp`, with
+nothing from the HUD, so that another view of the map can use it the same way.
+
+**It tells no secret.** A way out gets its mark only while the field would take it (`triggerTargetOf`: the story's
+conditions and the exit filter), and it only waits on the rim or says where it leads once the player has been there.
+Somebody is marked after the player has come within 1200 units with them in the window, once per visit to the map.
 
 ### HUD contract
 
@@ -358,14 +381,17 @@ can place them and style them however it likes, but with these ids and these rol
 
 | Id | Constant | What the UI does |
 |---|---|---|
-| `minimap-frame` | `hud::MinimapFrame` | The disc: a skin puts `decorator: minimap-disc(...)` on it and the UI gives it the map's window; the markers go inside, in percent of its box |
+| `minimap-frame` | `hud::MinimapFrame` | The disc: a skin puts `decorator: minimap-ground(...)` on it and the UI gives it the map's ground; the marks go inside, in percent of its box |
 | `minimap-name` | `hud::MinimapName` | Its text is the map's name, the text of the key `setMinimap` gives, in the game's language. It breaks only between words: when one word is wider than the box, the UI draws its letters up to 2dp closer or, if that is not enough, the name smaller until it fits (`WholeWords`, `whole_words.hpp`; a bitmap face shrinks in whole steps), never cut inside a word |
-| `minimap-player`, `minimap-partner` | `hud::MinimapPlayer`, `hud::MinimapPartner` | The markers: `left`, `top` (in percent of the disc; the player always at 50%), `transform: rotate(...)`, the `pinned` class on the partner when out of view, and `display: none` without a marker |
-| `minimap-enemies` | `hud::MinimapEnemies` | The enemies' layer, inside the disc and before the partner's and player's markers (which stay on top): the UI creates for it one `<img class="marker enemy" id="minimap-enemy-N">` child per enemy (`hud::MinimapEnemyPrefix`, image `generated:minimap_enemy`: a white disc with a dark border that the skin tints with `image-color`), with `left`, `top` like the partner, and `display: none` on the spare ones or those out of view |
-| `minimap-items` | `hud::MinimapItems` | The layer of items on the ground, inside the disc and before the enemies' (which stays on top): like the enemies' one, one `<img class="marker item" id="minimap-item-N">` child per item (`hud::MinimapItemPrefix`, image `generated:minimap_item`: a white diamond with a dark border that the skin tints with `image-color`), with `left`, `top` and `display: none` on the spare ones or those out of view |
+| `minimap-player`, `minimap-partner` | `hud::MinimapPlayer`, `hud::MinimapPartner` | The markers: `left`, `top` (in percent of the disc; the player at 50% only where the map goes with them), `transform: rotate(...)`, the `pinned` class on the partner when out of view, and `display: none` without a marker. Images `generated:minimap_marker` and `generated:minimap_partner` |
+| `minimap-enemies` | `hud::MinimapEnemies` | The enemies' layer, inside the disc and before the partner's and player's markers (which stay on top): the UI creates for it one `<img class="marker enemy" id="minimap-enemy-N">` child per enemy (image `generated:minimap_enemy`, white with a dark outline; the sheet tints it with `image-color`), with `left` and `top`, and `display: none` on the spare ones or those out of view |
+| `minimap-items` | `hud::MinimapItems` | The same for the items on the ground: `<img class="marker item" id="minimap-item-N">`, image `generated:minimap_item` |
+| `minimap-doors`, `minimap-talkers`, `minimap-shops` | `hud::MinimapDoors`, `hud::MinimapTalkers`, `hud::MinimapShops` | The same for the ways out (class `door`, and `pinned` on the rim), for who there is to talk to (`talker`) and for who sells (`shop`), with the images `generated:minimap_door`, `minimap_talker` and `minimap_shop`. A document without the element does not show them |
 
-The HUD script (`ui/hud/view.lua`) also writes the day and time in `#minimap-day` and `#minimap-time`, and the
-north mark is the text `hud.minimap.north` of `#minimap-north`.
+The HUD script (`ui/hud/view.lua`) also writes the day and time in `#minimap-day` and `#minimap-time`, moves the sun or, by
+night, the moon (`#minimap-sun`, `#minimap-moon`, class `night` on `#minimap`) round `#minimap-orbit` with the hour, and
+shows in `#minimap-exit` where the way out beside the player leads (`field.minimap().exit`, a text key). The images
+`generated:minimap_north`, `minimap_sun` and `minimap_moon` are there for the skins that draw them.
 
 **The minimap is an optional difference: the original has no minimap.** The `minimap` setting is `on` (at
 start) or `off`; it is changed by the "Show minimap" row of the in-game options (`ui/common/game_options.lua`), the
@@ -380,14 +406,11 @@ self-tests do not touch it), and the next game starts with it (`startMinimapMode
 
 The map's enemies are another option: `setMinimapMarkers` also receives the list of enemies (empty with the setting
 `minimap_enemies` at `false`, row "Enemies on minimap"), which the game takes from the map's characters that
-can fight ([game.md](../modules/apps/game.md#enemies-on-the-minimap)). Each one goes where it is relative to the
-player (`locateOnDisc`, up to 92% of the radius, `MinimapEnemyRim`); one out of view is hidden. The disc
-has north up and the dots are round, so they do not rotate. Like the other markers, the UI only changes their
-properties when they move.
+can fight ([game.md](../modules/apps/game.md#enemies-on-the-minimap)). One out of view is hidden.
 
 Objects dropped on the ground are a third list of `setMinimapMarkers`, with its own option (`minimap_items`,
-row "Items on minimap", [game.md](../modules/apps/game.md#items-on-the-minimap)): they are placed like the
-enemies, in their `minimap-items` layer, with diamonds instead of dots.
+row "Items on minimap", [game.md](../modules/apps/game.md#items-on-the-minimap)). The ways out and the people come with
+`setMinimapMarks`, a list of places with their kind.
 
 A layer only counts inside the disc (`#minimap-frame`): the options page gives its rows the id of their option, and
 the "Items on minimap" (`minimap-items`) and "Enemies on minimap" (`minimap-enemies`) rows are named the same as
@@ -704,7 +727,7 @@ Other settings are published by the game without a menu asking for them:
 
 A **skin** is the style of the whole UI: colors, typefaces, sizes, frames and images of each screen. There is
 a single global setting, `ui_skin`, which applies to all screens and is changed live; by default, the original-look
-skin (`original`), and the modern one (`modern`) is an option under "Interface style". Mods can add
+skin (`original`); Ribbon (`ribbon`), Pixel art (`pixel`) and DevVago (`devvago`) are options under "Skin", and `modern` is the hidden base they start from. Mods can add
 skins: this is their contract, and it is stable.
 
 **CONTRACT CHANGE: the game looks like the original by default.** Decided by the user (2026-10-21). Until
@@ -887,7 +910,7 @@ layout:                             # optional: layout options that scripts read
   there.
 - **The `ui_skin` setting** follows `text_font`'s path: at startup `--ui-skin <id>` takes precedence, then the one stored in
   `settings.yaml` and then that of the packs (`ui/ui_skin.yaml`); an id that does not exist leaves the packs' with
-  a warning. The options page (from the title or from the pause menu) has the "Interface style" row
+  a warning. The options page (from the title or from the pause menu) has the "Skin" row
   (`ui/common/ui_skin_choice.lua`, shared), which walks `ui.skins()` and sends the `ui_skin` command; the app
   applies it, stores it and publishes it. In the debug console, `ui_skin("modern")`.
 - **A mod that adds a skin** brings `ui/skins/<id>/skin.yaml`, its sheets and the name in its own texts
@@ -1045,8 +1068,8 @@ the save machine).
   `#f2f0e1` (text), muted `#93a6bc`, dimmed `#5f6f82`, green `#5fd36a`, red `#e2483d`.
 - Button prompts: as keys (`nb-key`), also that of the story box while it waits, instead of the original's
   animated icon.
-- HUD: without the dial clock on the left; the time goes in the box under the minimap, with the icon of the part of the
-  day (morning, day, evening, night) in front. The original and modern skins keep their clock.
+- HUD: without the dial clock on the left; the time goes in the minimap's plate, under the name, and the sun or the moon
+  goes round its ring. The original and ribbon skins keep their clock.
 
 Like the original-look skin, it needs the sprites that `dwx extract` takes from the player's disc; without them it is left out and
 the game starts with the fallback skin. RmlUi has no free shadows, outlines or gradients in this engine, so

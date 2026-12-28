@@ -659,6 +659,7 @@ el resultado.
 | Objetos en el suelo (los objetos al azar del mapa, lo que sueltan las batallas) | el suelo del anfitrión | compartida en el mapa del anfitrión: toda partida allí muestra el suelo del anfitrión, y un objeto es de un solo jugador | `GroundItems` desde el anfitrión; la recogida de un invitado es un `ItemClaim` |
 | Puertas y mecanismos que un script mueve mientras los jugadores miran | ediciones en vivo del mapa (flags de objetos, celdas cerradas) | compartida con los jugadores de ese mapa; en la siguiente visita el script de cabecera del mapa las reconstruye desde los triggers compartidos | `WorldAsk` → anfitrión → `WorldChange` |
 | Medallas, especies criadas, los objetos clave de la página del jugador (cañas) | triggers de historia | local: de cada jugador | nunca se envían |
+| Las bolsas más grandes y los objetos clave que da la historia (la flauta, la llave de la mansión, la tableta, el engranaje, la llave del refrigerador) | la bolsa y las herramientas de cada jugador, según la sección `story_items` de las reglas | cada uno recibe el suyo: cuando la historia compartida dice que ya se dio, cada partida se lo da a su propio jugador, y se lo quita cuando lo hace la historia (`StoryKeyItems`) | nada propio: sigue los triggers y variables compartidos |
 | La congelación de un script, el trigger de encarar en una charla, el nombre del mapa siguiente | variables de historia y un trigger | local: siguen los scripts propios de ese jugador | nunca se envían |
 | Recompensas que un script da una vez por jugador: los días desde la última carne de la granja (la carne diaria de Palmon y de la granja, #421) | variables de historia (`player_own_variables` en las reglas de la historia) | local: cada jugador recibe su carne una vez al día | nunca se envían |
 | El trabajo de la tienda del cañón: los clientes atendidos, la cuenta y su medidor, el resultado de cada turno, la frase de la mitad (#423) | variables de historia y un trigger (`player_own_variables`, `player_own_triggers`), la cuenta y el regateo | local: cada jugador hace su propio trabajo; que un jugador abra la tienda nunca mueve el medidor del otro | nunca se envían |
@@ -788,9 +789,9 @@ script haga en pantalla se queda en la partida que lo corrió.
 Pruebas: `packages/game/coop/tests/world_state_tests.cpp`, `apps/game/tests/coop/world/CoopWorldState*Tests.cpp` (un anfitrión
 y dos invitados con mensajes codificados), `apps/game/tests/coop_npc_presence_tests.cpp` (un reclutamiento en cada lado
 sobre un `CoopLink` real, el ayudante propio de quien recluta y un visitante que la cuenta deja sin decidir),
-`packages/game/field/tests/npc_spawns_tests.cpp`, `apps/dwx/tests/script_warps_command_tests.cpp` (los NPC sacados
+`packages/game/field/tests/npc_spawns_tests.cpp`, `packages/extractor/dwx/tests/script_warps_command_tests.cpp` (los NPC sacados
 del Lua, con el parche de un mod), el caso MAPHEAD de
-`packages/formats/tests/ScriptWarpsTests.cpp`, el caso cooperativo de
+`packages/extractor/formats/tests/ScriptWarpsTests.cpp`, el caso cooperativo de
 `packages/game/field/tests/field_items_tests.cpp` y el de `packages/session/tests/StoryAdapterEventsTests.cpp`; las cacas:
 `apps/game/tests/coop_poop_piles_tests.cpp` (un anfitrión y dos invitados con enlaces reales: cacas dejadas en cada
 lado, una caca que se comen dos compañeros a la vez, uno que entra tarde y un mapa nuevo) y el caso de cacas compartidas

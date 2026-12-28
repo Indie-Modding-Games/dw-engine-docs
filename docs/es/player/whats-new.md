@@ -12,7 +12,7 @@ La historia es la original. Esta página dice qué se añadió, dónde lo encuen
 | Acostar a mi compañero, y guardar | `Tab` → **Dormir** |
 | Cambiar una opción | `Esc`, y `Q` / `E` para cambiar de pestaña |
 
-Con el aspecto **Original**, las opciones también están en `Tab` → **Jugador** → `Tab`.
+Con la skin **Original**, las opciones también están en `Tab` → **Jugador** → `Tab`.
 
 ## El aspecto de la isla
 
@@ -22,7 +22,7 @@ Con el aspecto **Original**, las opciones también están en `Tab` → **Jugador
 | Iconos de objetos | Opciones → Juego | Los iconos de la bolsa, nuevos u originales |
 | Estilo | Opciones → Juego | Pone los mapas, los iconos y los añadidos todos en **Clásico** o todos en **Retail**. También puedes elegir fila por fila |
 | Sonidos de la isla | Opciones → Juego | Pájaros, agua y viento |
-| Aspecto de la interfaz | Opciones → Interfaz | Cuatro aspectos para los menús: Moderno, Original, Pixel art y DevVago |
+| Skin | Opciones → Interfaz | Cuatro skins para los menús: Cinta, Original, Pixel art y DevVago |
 | Escala de la interfaz | Opciones → Interfaz | Menús y textos más grandes o más pequeños |
 | Mapas con vida | Opciones → Gráficos | Se mueven las hojas, las lámparas y el agua |
 
@@ -34,6 +34,21 @@ Un cambio en **Mapas de la isla** se ve al entrar en el próximo lugar.
 - Muévete con las flechas, elige con `Espacio` y pulsa `G` para marcar una meta. `B` busca y `H` vuelve a ti.
 - El mapa no te lleva: solo enseña el camino.
 - El minimapa está en una esquina mientras caminas. Escóndelo, o cambia lo que muestra, en **Opciones → Interfaz**.
+- El minimapa enseña el suelo real del mapa. El arco es una salida, el bocadillo es alguien con quien hablar, el puesto es una
+  tienda, el rombo es un objeto y la marca roja con cuernos es un enemigo. Junto a una salida que ya has usado dice adónde lleva.
+
+## Calendario
+
+Está en `Tab` → **Calendario**. Muestra los 30 días del año con las copas de cada uno.
+
+- Elige un día para ver su copa: cuándo te inscribes, cuándo entras y si tu compañero puede participar.
+- Una copa **cerrada** dice cuántos rivales y reclutas te faltan para abrirla.
+- Una copa que aún no conoces es un secreto: solo se ve qué días hay algo.
+- **Ya ganada** quiere decir que la ganaste al menos una vez en esta partida. Puedes volver a jugarla.
+
+## Baño portátil
+
+Si llevas uno, úsalo al momento: pulsa `C` y elige **Necesita el baño**.
 
 ## Objetos clave
 

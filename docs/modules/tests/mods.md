@@ -38,7 +38,7 @@ packages/testing/mods/example_mod` says whether the pack is still valid.
 - `packages/session/tests/example_mod_tests.cpp`: the tables compose, the field enters the new map through a warp of an
   original map and leaves through its own, a new game starts with the new Digimon as partner and the texts name
   the new content in both languages. With `DWE_CONTENT`, the same on the extracted base with all the game systems.
-- `apps/dwx/tests/ValidateGamePackTests.cpp`: with `DWE_CONTENT`, `dwx validate` of the mod on the base and the `game` pack.
+- `packages/content/tests/ValidateGamePackTests.cpp`: with `DWE_CONTENT`, `dwx validate` of the mod on the base and the `game` pack.
 - `packages/testing/autotest/route-mod-map.yaml`: the game with `--mods packages/testing/mods/example_mod` starts on the new map and leaves to
   File City ([vertical slice](../../guides/vertical-slice.md)).
 

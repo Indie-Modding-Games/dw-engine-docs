@@ -224,7 +224,7 @@ To turn it on or off:
    Esc goes back to the game.
 
 The tree only exists with the interface's original look (the one that comes by default: "Options", "Interface" tab,
-"Interface style").
+"Skin").
 
 To see it:
 

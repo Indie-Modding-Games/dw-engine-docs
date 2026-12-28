@@ -315,7 +315,7 @@ harvest:
 | Block | What it changes |
 |---|---|
 | `battle` | Per weather (`clear`, `cloudy`, `light_rain`, `heavy_rain`, `light_snow`, `heavy_snow`, `fog`, `storm`, `wind`), the percent (-100 to 200) that technique damage of each specialty (base or added by `specialties`) gains or loses in field battles |
-| `spawns` | Per weather, `chance` (0 to 100) and `species` (id to weight): each plain wild enemy (the randomizer section's `enemies`) may be one of those species of its own stage while the weather lasts |
+| `spawns` | Per weather, `chance` (0 to 100) and `species` (id to weight): each plain wild enemy (the randomizer section's `enemies`) may be one of those species of its own stage while the weather lasts; it goes by its own name and says only "...!" |
 | `mood` | The weather each first specialty (`specialties`) or species (`species`, which wins) likes and dislikes; outdoors, every `every_minutes` game minutes the partner's happiness moves by `liked` or `disliked` under them |
 | `exposure` | After `after_minutes` game minutes in a row outdoors under listed weathers, every `every_minutes` the weather's `tiredness` and `sickness` chances in 100; indoors or under the partner's favourite weather the count starts over |
 | `fishing` | Per weather, the percent (-100 to 200) the fish's bite chances gain or lose while the player fishes outdoors under it |

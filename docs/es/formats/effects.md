@@ -150,7 +150,7 @@ operadores o una comparación fuera de su tabla y un subopcode de 0x61 en adelan
 
 ## Subopcodes
 
-Los 97 están en `packages/formats/src/effect/efe_subops.cpp`, cada uno con su manejador y sus argumentos en el orden en que se
+Los 97 están en `packages/extractor/formats/src/effect/efe_subops.cpp`, cada uno con su manejador y sus argumentos en el orden en que se
 apilan. Los nombres salen de lo que hace el manejador con cada argumento. Ninguno tiene aridad variable y ninguno deja
 nada en la pila. El 4 apila siete valores y llama al 24, y el 6 apila −1 y llama al 91; sus argumentos son los netos.
 `EFERotateVector` (7) y `EFECreateFlash` (18) están en `src/main/efe.c`.
@@ -304,4 +304,4 @@ data:
 - El fichero queda **extraído**: cada byte del área de datos está tipado, es relleno o es un dato sin uso de los de
   [Datos sin uso](#datos-sin-uso) (40 rangos, 590 bytes en 33 ranuras), que el informe anota.
 
-Se comprueba con `DWE_DISC` en `apps/dwx/tests/effect_real_disc_tests.cpp`.
+Se comprueba con `DWE_DISC` en `packages/extractor/dwx/tests/effect_real_disc_tests.cpp`.

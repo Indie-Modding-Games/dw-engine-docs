@@ -219,7 +219,7 @@ Para encenderla o apagarla:
    apagarla. Esc vuelve al juego.
 
 El árbol solo existe con el aspecto original de la interfaz (el que viene por defecto: «Opciones», pestaña
-«Interfaz», «Aspecto de la interfaz»).
+«Interfaz», «Skin»).
 
 Para verla:
 

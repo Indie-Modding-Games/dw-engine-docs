@@ -22,7 +22,7 @@ With the **Original** look, the options are also in `Tab` → **Player** → `Ta
 | Item icons | Options → Game | The bag's icons, new or original |
 | Style | Options → Game | Puts the maps, the icons and the additions all on **Classic** or all on **Retail**. You can also choose row by row |
 | Island sounds | Options → Game | Birds, water and wind |
-| Interface style | Options → Interface | Four looks for the menus: Modern, Original, Pixel art and DevVago |
+| Skin | Options → Interface | Four looks for the menus: Ribbon, Original, Pixel art and DevVago |
 | Interface scale | Options → Interface | Bigger or smaller menus and texts |
 | Living maps | Options → Graphics | Leaves, lamps and water move |
 
@@ -34,6 +34,21 @@ A new choice in **Island maps** shows when you walk into the next place.
 - Move with the arrows, choose with `Space`, and press `G` to mark a goal. `B` searches and `H` goes back to you.
 - The map does not take you there. It only shows the way.
 - The minimap is in a corner while you walk. Hide it, or change what it shows, in **Options → Interface**.
+- The minimap shows the map's real ground. The arch is a way out, the bubble is somebody to talk to, the stall is a shop, the
+  diamond is an item and the red mark with horns is an enemy. By a way out you have used, it says where it leads.
+
+## Calendar
+
+It is in `Tab` → **Calendar**. It shows the 30 days of the year with the cups of each one.
+
+- Pick a day to see its cup: when you sign up, when you go in and whether your partner can take part.
+- A **closed** cup says how many rivals and recruits you still need to open it.
+- A cup you have not found yet is a secret: you only see which days have something.
+- **Already won** means you won it at least once in this save. You can play it again.
+
+## Portable toilet
+
+If you carry one, use it at once: press `C` and pick **Needs the toilet**.
 
 ## Key items
 

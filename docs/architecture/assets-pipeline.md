@@ -105,7 +105,7 @@ decides this.
 | Movie video (`movie/<name>/video.y4m`) | AV1 in an IVF, with libaom ([video](../formats/video.md)) | `video` |
 | Anything else (YAML, MIDI, SF2…) | Copied as is | — |
 
-- A new type is one more entry in the registry (`apps/dwx/src/cook.cpp`) and the function that cooks it. Before
+- A new type is one more entry in the registry (`packages/extractor/dwx/src/cook.cpp`) and the function that cooks it. Before
   cooking, the cooker's plan reads the file and its **sidecar YAML** (the `<id>_meta.yaml` asset, if it exists) and
   decides the options: let it pass as is, or the color space (`color_space: srgb | linear`). The texture rules are in
   [KTX2](../formats/ktx2.md).
@@ -153,7 +153,7 @@ have the base's rights (ids without a namespace and the tables' `index`). With `
 game's own packages, and those from `--with` always are. This is how the repository's `game` package is checked on a
 `base` extraction:
 `dwx validate --engine --schemas packages/content/schemas --with <contenido>/base packages/content/packs/game`, and a mod:
-`dwx validate --with <contenido>/base <mod>`. The code is in `apps/dwx/src/validate.cpp`.
+`dwx validate --with <contenido>/base <mod>`. The code is in `packages/extractor/dwx/src/validate.cpp`.
 
 What it checks:
 
@@ -206,14 +206,14 @@ exits with 0 if there are no problems, 1 if there are, and 2 if it cannot be che
 cannot be mounted).
 
 With the US disc, freshly extracted: 1 package, 4813 assets, 2078 documents, 9271 references, 178 contracts and no
-problems. The disc test (`DWE_DISC`, in `apps/dwx/tests/real_disc_tests.cpp`) extracts, validates and opens the base
+problems. The disc test (`DWE_DISC`, in `packages/extractor/dwx/tests/real_disc_tests.cpp`) extracts, validates and opens the base
 package with the same result; without a disc it is skipped. In the `ci` build, `dwx validate` on that package takes
 about a minute: opening the assets (`checkContent`, which spreads them across threads, at most 16) takes about 13 s
 and the rest is checking the documents against their schemas, on one thread.
 
 Without a disc, in CI, the extractor tests that mount a synthetic disc (images, maps, tables, sound, scripts and
 movies) write the base package of what was extracted and pass it through `validatePacks` with the schemas in
-`packages/content/schemas` (`apps/dwx/tests/written_pack.hpp`): this always checks that the engine loads what `dwx extract`
+`packages/content/schemas` (`packages/extractor/dwx/tests/written_pack.hpp`): this always checks that the engine loads what `dwx extract`
 writes.
 
 ## Where each thing lives

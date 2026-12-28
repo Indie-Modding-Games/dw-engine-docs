@@ -68,7 +68,7 @@ This way a developer can play with `--content content --dev-assets` (the team's 
 | `packages/content/src/ContentDevAssets.hpp` | The option, the file name, the notice key, `devAssetsConfigFolders`, `parseDevAssetsConfig`, `loadDevAssets` (finds, reads, checks and logs) and `openDevAssets` (all that plus the disc, for the game and `dwe-sim`) |
 | `packages/content/src/ContentDevDisc.hpp` | The disc image through `dwx`: where `dwx` is looked for (`dwxCandidates`, `findDwx`), `extractedDiscContent` (runs `dwx extract --cache`) and `withDiscContent` |
 | `packages/content/src/ContentUserData.hpp` | The organization and the application name of the user's data folder, shared by the game and `dwe-sim` |
-| `apps/dwx/src/disc_cache.hpp` | The cache: `ExtractorVersion`, the key, the entry that is written separately and renamed, the old entries and `dwx extract --cache` ([module page](../modules/apps/dwx.md)) |
+| `packages/extractor/dwx/src/disc_cache.hpp` | The cache: `ExtractorVersion`, the key, the entry that is written separately and renamed, the old entries and `dwx extract --cache` ([module page](../modules/apps/dwx.md)) |
 | `packages/engine/platform/src/PlatformProcess.hpp` | `runProcess` (runs a program without a shell and collects its output), `executableFolder` and `executableFileName` |
 | `packages/content/src/GameContent.hpp` | `GameContent::mount(..., devAssets)` mounts and labels the development packages |
 | `apps/game` | `content_mount` (mounts with `openDevAssets`) and `dev_assets_banner` (the notice, and the `dev_assets_banner` setting that `packages/testing/autotest/route-dev-assets.yaml` checks) |
@@ -133,7 +133,7 @@ packages.
 
 **When it is stale.** An entry is never patched: another disc or another `ExtractorVersion` gives another key and a
 new entry. `ExtractorVersion` is bumped by hand every time what `dwx extract` writes for the same disc changes; the
-fingerprint test (`apps/dwx/tests/disc_cache_tests.cpp`) extracts a synthetic disc that reaches several extractors and
+fingerprint test (`packages/extractor/dwx/tests/disc_cache_tests.cpp`) extracts a synthetic disc that reaches several extractors and
 fails, saying "bump ExtractorVersion and update the fingerprint", until it is bumped and the new version's row is
 added to its fingerprint table, which only grows (versions go up and each has its own fingerprint). The test only
 sees what that synthetic disc covers: a change in an extractor it does not touch (those that need the executable's

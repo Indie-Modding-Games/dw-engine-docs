@@ -138,9 +138,9 @@ when it needs them, every few milliseconds).
   (clamped to that range). The curve that goes from the options slider to that gain is Q5's (`volumeGain` of
   `apps/game/src/core/settings/VolumeSetting.hpp`: the step from 0 to 10, squared).
 - **Pan:** from −1 (left) to 1 (right), per voice. A mono clip uses constant power (Q4: −3 dB per side
-  at the center, like TinySoundFont); a stereo one, balance (both sides at full in the center).
+  at the center, like TinySoundFont); a stereo one, balance (both sides at full in the center), and so does a bank's voice, as the chip.
   A playing voice's pan and gain change with `setPan` and `setGain`, in ramps of at most 10 ms.
-- **Resampling:** each voice advances with a step `clip frequency / 48,000 × pitch`, with linear interpolation. The
+- **Resampling:** each voice advances with a step `clip frequency / 48,000 × pitch`, with linear interpolation, or the chip's filter in the voices of a bank (§7.3). The
   cooked effects already come at 48 kHz (step 1); the WAV files of the development path go from 2,756 to 44,100 Hz.
 - **Loops:** a looping voice goes back to `loop.start` on reaching `loop.start + loop.length` until it is stopped;
   without a loop, it ends at the end of the clip and notifies.
@@ -200,6 +200,9 @@ Which bank occupies each slot is decided by the game, as in the original: 0 `ss`
 the `vball` files of the loaded Digimon, 8 the map's `esall` (`sound_id`) or `sb` in tournaments and VS mode. The table
 type → entry of `VLALL`/`VBALL` comes from the `used_by` of each `bank_meta.yaml` (bank → types); see
 question Q3.
+
+**Footsteps play 6 dB under the original's.** They are twelve sounds of `sl` (10–14, 16, 19–21, 24, 27 and 28, the ones
+that walk and run clips play); wings, wheels, falls and hits of the same bank keep their level (`SessionSound.cpp`).
 
 ### 6.3 Music
 
@@ -311,8 +314,12 @@ and modes 2–10 are in §6.6; the jukebox goes with the music shop.
 - **Improvement (option `continuous_music`, on by default):** when changing maps, the song that is playing continues if the
   new map's header asks for the same one (source and track); if it asks for another or none, it changes at once
   (`SessionMusic::enterMap`, `mapHeadDone`).
-- **Differences from the original:** the channel volume (CC 7) is applied linearly, like the sound library, not with the
-  synthesizer's cubic curve. Modes 2–10 of variable 245: §6.6.
+- **Song levels:** as the original's sound library (`_SsVmKeyOnNow` of libsnd, `asm/main/psyq/libsnd.s:9312`): velocity,
+  channel (CC 7), tone, program, bank and sequence volumes are multiplied, each side is lowered by the pan of the tone, the
+  program and the channel (the near side stays whole; the far one falls in a straight line) and the result is
+  **squared**. Effects take the same path without the square. TinySoundFont does neither, and reads a zone's
+  attenuation at a tenth of its size, so `src/tsf.cpp` sets each voice's level itself.
+- Modes 2–10 of variable 245: §6.6.
 - **Threads:** the SoundFont is loaded on the game thread (`audio::SoundFont`, with the voices and the 16 channels already
   reserved, so that the audio thread does not allocate memory); the music command carries the pointer, and `Audio` keeps the
   source and the song until the mixer accepts a later music command (`musicTaken`).
@@ -335,7 +342,7 @@ and modes 2–10 are in §6.6; the jukebox goes with the music shop.
 | `playBGM(ACTIVE_BGM_FONT)` after winning (`tamer.c:862`) | `BattleMusic::leave`, when the end box closes |
 
 - **Where the numbers come from (Q7):** `dwx` reads them from the code of the user's executable
-  (`packages/formats/src/exe/MusicCode.cpp`). The mode pairs come from running the `switch` of `handleMusicOverride`
+  (`packages/extractor/formats/src/exe/MusicCode.cpp`). The mode pairs come from running the `switch` of `handleMusicOverride`
   with `evaluateConstantSwitch`, which now knows how to read what a function stores through the pointers passed to it
   (`ValueLocation::pointedBy`, the `sb` instruction) and to start after a call with the value in another register. Those of
   battle are immediates of specific instructions of `loadBattleData` (`readCodeConstant`). The addresses are
@@ -386,7 +393,7 @@ ticks per second. What is a game rule stays the same in the `original` ruleset; 
 | Victory: stops music and effects and the fanfare sounds, which is an **effect** (SS 0x15); on returning to the field the map's music starts **from the beginning** (it is not resumed) | `battle_main.c: BTL_handleVictorySequence`, `tamer.c: startBattle` | Same |
 | A sequence is never paused or resumed | (there is no `SsSeqPause`) | Same: the field music is not resumed after a battle |
 | Loops: the sequence's NRPN markers (in the MIDI, `loopStart`/`loopEnd`); the tournament tracks of source 0x1D (except 1) and of 0x1E–0x20 (except 2) sound once; the rest, endlessly | `sound.c: seqPlay`; the sound library for the markers | Same: `plays` from `font_meta.yaml` and the markers |
-| Sequence volume fixed at 0x50/0x7F (≈ 63 %); the master, at maximum | `sound.c: seqPlay`, `initializeMusic` | Same, as gain of the music bus **before** the player's volume: with the sliders at maximum it sounds like the original |
+| Sequence volume fixed at 0x50/0x7F (≈ 63 %); the master, at maximum | `sound.c: seqPlay`, `initializeMusic` | Same, squared (§6.5), as gain of the music bus **before** the player's volume: with the sliders at maximum it sounds like the original |
 | The jukebox plays (source, track) on confirm, without changing the active music, and on leaving, the map's music returns from the beginning | `script_menu.c: tickJukeboxMenu`, `openJukebox` | Same: `session::Jukebox` with `SessionJukeboxMusic::playSong` and `replayActive`; the source and track of each song, in `bgm_tracks` of `data/music.yaml` |
 | The title screen (the "Press Start" screen and the main menu) has no music: the game ends with `cleanupGame` and `finalizeMusic`, which stop its song before the ending movie and before returning to the title screen | `main.c: main`, `runLandingScreen`, `runMainMenu` | Same: the game's song stops when the game is torn down (`SessionMusic` stops it when destroyed), so "Return to title", the ending and a failed load leave the title screen silent; loading a game from the title screen sets the song of its map from the beginning. Test: `the game's song stops when the game ends, so the title screen is silent` |
 
@@ -408,8 +415,9 @@ ticks per second. What is a game rule stays the same in the `original` ruleset; 
   can cut another or a music note in very busy scenes. Here the music and the effects do not compete and the
   limit is the guard in §5 (question Q9).
 - **The freeze when loading a source** from the CD.
-- **The chip's interpolation** (4-point Gaussian): the one here is linear. With the Opus files cooked at 48 kHz it is hardly
-  noticeable; with the development path's WAV files at 2–11 kHz, a little.
+- **The chip's table of weights.** Songs and bank voices do have its 4-point Gaussian filter (`src/ChipInterpolation.hpp`),
+  from its formula and not its table. It matters: almost every sample is played well under its own rate, and a straight
+  line between two of its points leaves false high notes 20 to 40 dB over the original's.
 
 ### 7.4 Reverb
 
@@ -481,7 +489,7 @@ Decided on 2026-10-22, the recommended option each time unless noted; the discar
   `bank.sf2` through the synthesizer.
 - **Q3 and Q13, type → entry of `VLALL`/`VBALL`:** read from `used_by.types` and `used_by.fallback` of each
   `bank_meta.yaml`, with no contract change (§6.4).
-- **Q4, pan law:** constant power, the same one TinySoundFont uses.
+- **Q4, pan law:** constant power for plain mono clips; the original's own law for songs and bank voices (§6.5).
 - **Q5, volume curve:** steps from 0 to 10 with the gain as the square of the fraction (5 → −12 dB, 1 → −40 dB, 0 →
   silence); only music and effects, the master stays at 1; default 10 (the original).
 - **Q6, which effects:** the scripts' `play_sound` commands and the system and menu sounds; the cries tied to the animations

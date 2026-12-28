@@ -69,7 +69,7 @@ el `base` de una carpeta extraída) sin copiar ni empaquetar nada.
 | `packages/content/src/ContentDevAssets.hpp` | La opción, el nombre del fichero, la clave del aviso, `devAssetsConfigFolders`, `parseDevAssetsConfig`, `loadDevAssets` (busca, lee, comprueba y registra) y `openDevAssets` (todo eso más el disco, para el juego y `dwe-sim`) |
 | `packages/content/src/ContentDevDisc.hpp` | La imagen del disco a través de `dwx`: dónde se busca `dwx` (`dwxCandidates`, `findDwx`), `extractedDiscContent` (ejecuta `dwx extract --cache`) y `withDiscContent` |
 | `packages/content/src/ContentUserData.hpp` | La organización y la aplicación de la carpeta de datos del usuario, comunes al juego y a `dwe-sim` |
-| `apps/dwx/src/disc_cache.hpp` | La caché: `ExtractorVersion`, la clave, la entrada que se escribe aparte y se renombra, las entradas viejas y `dwx extract --cache` ([página del módulo](../modules/apps/dwx.md)) |
+| `packages/extractor/dwx/src/disc_cache.hpp` | La caché: `ExtractorVersion`, la clave, la entrada que se escribe aparte y se renombra, las entradas viejas y `dwx extract --cache` ([página del módulo](../modules/apps/dwx.md)) |
 | `packages/engine/platform/src/PlatformProcess.hpp` | `runProcess` (ejecuta un programa sin shell y recoge su salida), `executableFolder` y `executableFileName` |
 | `packages/content/src/GameContent.hpp` | `GameContent::mount(..., devAssets)` monta y etiqueta los paquetes de desarrollo |
 | `apps/game` | `content_mount` (monta con `openDevAssets`) y `dev_assets_banner` (el aviso, y el ajuste `dev_assets_banner` que comprueba `packages/testing/autotest/route-dev-assets.yaml`) |
@@ -134,7 +134,7 @@ todos los paquetes normales.
 
 **Cuándo está vieja.** Una entrada no se parchea nunca: otro disco o otra `ExtractorVersion` dan otra clave y otra
 entrada nueva. `ExtractorVersion` se sube a mano cada vez que cambia lo que `dwx extract` escribe para el mismo disco;
-el test de la huella (`apps/dwx/tests/disc_cache_tests.cpp`) extrae un disco sintético que llega a varios extractores y
+el test de la huella (`packages/extractor/dwx/tests/disc_cache_tests.cpp`) extrae un disco sintético que llega a varios extractores y
 falla, diciendo «bump ExtractorVersion and update the fingerprint», hasta que se sube y se añade la fila de la versión
 nueva a su tabla de huellas, que solo crece (las versiones suben y cada una tiene su propia huella). El
 test solo ve lo que ese disco sintético recorre: un cambio en un extractor que no toca (los que necesitan las tablas

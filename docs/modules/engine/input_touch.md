@@ -24,7 +24,8 @@ appears where the finger lands on the left half; a short push walks, a push to t
 on the right. The fingers on them become `platform::GamepadAxisMoved` and `GamepadButtonChanged` events of one virtual
 gamepad (`TouchPadId`, named `TouchPadName`; `connected()` announces it), so the game reads them like any other
 gamepad. A finger anywhere else is left to the pointer, and `holdsFinger()` tells the game when a touch belongs to a
-button so its pointer events are not passed on.
+button so its pointer events are not passed on. A screen with every button a finger needs (the world map, the card
+table) reports `own` in `<screen>.fingers` and the round buttons hide over it.
 
 - **Construction.** `TouchControls(haptic)` takes the tick played when a button is pressed (a `std::function<void()>`);
   the default one plays nothing, which is what the tests use.

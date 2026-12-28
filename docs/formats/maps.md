@@ -553,7 +553,7 @@ instances are seen only by day or only by night (`utils2.c: updateMapLightState`
 
 ## Check with the disc
 
-With `DWE_EXE_SAMPLE` and `DWE_MAP_DIR` (the US disc's `MAP` folder), `packages/formats/tests/real_data_tests.cpp` reads all the
+With `DWE_EXE_SAMPLE` and `DWE_MAP_DIR` (the US disc's `MAP` folder), `packages/extractor/formats/tests/real_data_tests.cpp` reads all the
 entries with a file, composes their backgrounds and checks the YAML against the schema. In the US: 244 entries have a file
 name, 3 of them are not on the disc and the other 241 are read without errors (216 with NPCs); all collisions fit
 in the legend, with at most 26 distinct values. In 24 maps the options taken from the file read the same as

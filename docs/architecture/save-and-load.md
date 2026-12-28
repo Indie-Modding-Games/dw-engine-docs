@@ -362,6 +362,10 @@ New keys; the texts are ours, not those from the disc.
 | `save.quit_confirm` | Save the game before quitting? | `¿Guardar la partida antes de salir del juego?` |
 | `common.yes`, `common.no` | Yes, No | `Sí, No` |
 
+The notices of a game that did not start (`save.start_failed`, `save.load_failed`, `save.failed` for a new game) show
+under the text the error that also goes to the log, cut to 160 characters, so a picture of the notice is enough to know
+what went wrong.
+
 The technical detail of the error goes to the log in English; the interface shows the translated text and, below it, the file
 name (`dialog.file`).
 

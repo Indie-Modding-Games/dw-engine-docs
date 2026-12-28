@@ -149,7 +149,7 @@ row or comparison outside its table and a subopcode from 0x61 up.
 
 ## Subopcodes
 
-All 97 are in `packages/formats/src/effect/efe_subops.cpp`, each with its handler and its arguments in the order in
+All 97 are in `packages/extractor/formats/src/effect/efe_subops.cpp`, each with its handler and its arguments in the order in
 which they are pushed. The names come from what the handler does with each argument. None has variable arity and none
 leaves anything on the stack. Subopcode 4 pushes seven values and calls 24, and 6 pushes −1 and calls 91; their
 arguments are the net ones. `EFERotateVector` (7) and `EFECreateFlash` (18) are in `src/main/efe.c`.
@@ -303,4 +303,4 @@ data:
 - The file is left **extracted**: every byte of the data area is typed, is padding or is an unused datum of those in
   [Unused data](#unused-data) (40 ranges, 590 bytes in 33 slots), which the report notes.
 
-It is checked with `DWE_DISC` in `apps/dwx/tests/effect_real_disc_tests.cpp`.
+It is checked with `DWE_DISC` in `packages/extractor/dwx/tests/effect_real_disc_tests.cpp`.

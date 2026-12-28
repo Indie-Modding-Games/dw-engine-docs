@@ -723,7 +723,7 @@ The fishing tables (the fish classes, `FISH_BITE_CHANCE`, `FISH_BAIT_CHANCES`, t
 
 ## Other constants of the original outside the rulesets
 
-A search in `packages/engine/`, `packages/game/`, `apps/`, `packages/formats/`, `content/` (outside `rules/original/`)
+A search in `packages/engine/`, `packages/game/`, `apps/`, `packages/extractor/formats/`, `content/` (outside `rules/original/`)
 and `tests/` for comments that cite the decomp, for constant tables and for test asserts that repeat values of the
 `original` ruleset. An assert that repeats a (b) value is (b); one that only looks at a size or at something existing
 is (a). Most of the citations in `packages/game/` and `packages/session` explain behavior and do not store values;
@@ -747,32 +747,32 @@ executable; they do not contain its data. They are (a), like `ExecutableLayout`,
 
 ### How `dwx` locates the tables by version
 
-The version comes from the executable's SHA-1 (`packages/formats/src/disc/DiscKnownReleases.cpp`: us, eu, jp, jp_rev1).
-With it, `formats::exe::findExecutableLayout` (`packages/formats/src/exe/ExecutableLayout.cpp`) gives the address and
-the number of entries of each table (`TableLocation`), and `apps/dwx/src/game_tables.cpp: readGameTables` reads them.
+The version comes from the executable's SHA-1 (`packages/extractor/formats/src/disc/DiscKnownReleases.cpp`: us, eu, jp, jp_rev1).
+With it, `formats::exe::findExecutableLayout` (`packages/extractor/formats/src/exe/ExecutableLayout.cpp`) gives the address and
+the number of entries of each table (`TableLocation`), and `packages/extractor/dwx/src/game_tables.cpp: readGameTables` reads them.
 The values that are in the code and not in a data table are read by executing a constant switch (`ConstantSwitch`,
-`packages/formats/src/exe/ConstantSwitch.hpp`: `handleFood`, `handleChips`). The overlays have their
-own layout (`packages/formats/src/exe/ExeOverlay.cpp`, `overlay_tables.cpp`). Only the American version is located; the
+`packages/extractor/formats/src/exe/ConstantSwitch.hpp`: `handleFood`, `handleChips`). The overlays have their
+own layout (`packages/extractor/formats/src/exe/ExeOverlay.cpp`, `overlay_tables.cpp`). Only the American version is located; the
 others fail with a clear error until someone fills in their addresses from the decomp's `config/<version>/symbols.txt`.
 
 | Where | What | Class | Reason |
 |---|---|---|---|
-| `packages/formats/src/exe/ExecutableLayout.cpp` | addresses and number of entries of some 37 tables, 9 item handlers and the indices of the first item of each effect table (US) | a | Format (D9). |
-| `packages/formats/src/exe/ExecutableLayout.cpp: UsFoodValues, UsChipValues` | where the local values of `handleFood` and `handleChips` are (18 and 7 registers or stack slots) | a | Format (D9): it says where to read, not what is worth. |
-| `packages/formats/src/exe/ExeTables.cpp` | size of each record (DigimonPara, Move, Item, EvoRequirements...) | a | Format. |
-| `packages/formats/src/exe/ExeOverlay.cpp`, `overlay_tables.cpp` | headers, load addresses, ranges of `SHOP_REL.BIN`, the overlays' tables (US) | a | Format (D9). |
-| `packages/formats/src/disc/DiscFileTable.cpp`, `packages/formats/src/video/VideoMovie.cpp`, `packages/formats/src/text/TextFont.cpp`, `packages/formats/src/image/ImageTimPacks.cpp`, `packages/formats/src/audio/AudioVhb.cpp` | addresses, capacities and steps of file, video, font, TIM and sound tables | a | Format. |
-| `packages/formats/src/effect/EffectEfeScript.cpp`, `efe_subops.cpp`, `efe_file.cpp`, `efe_analysis.cpp` | 18 opcodes and 0x61 effect sub-commands with their arguments; VRAM layout | a | Format of the effects language. |
-| `packages/formats/src/script/ScriptDisassembly.cpp` | 105 script opcodes with their operands | a | Format of the scripts language. |
-| `packages/formats/src/script/NewGameStats.cpp` | script 193 and 4 opcodes | a | Format: where to read the initial stats (the values come from the disc). |
-| `packages/formats/src/text/TextGameText.cpp` | text control bytes | a | Format. |
-| `packages/formats/src/map/MapFile.cpp` | caps of a map (35 tiles, 188 instances, 8 NPCs) and the path `MAP<id/15+1>` | a | Format. |
-| `packages/formats/src/text/StringManifest.cpp` | US: 25 string blocks and some 24 lists of addresses of specific messages | a | D9. "Decided by the coordinator (2026-10-21)": per-message locators (format). |
-| `packages/formats/src/text/TextCharset.cpp: NonKanjiRows` | cp932 table | a | Encoding standard, not the game's. |
-| `packages/formats/src/exe/ExeItemEffects.hpp` and its copies in `packages/engine/assets`, `packages/game/inventory` | names of 10 handlers, 18 food values and 7 chip values | a | Own names of fields (schema). |
-| `apps/dwx/src/audio_extractors.cpp` | VAB slots, base note, types with enemy music, tracks that play once | a | Format of the sound. |
-| `apps/dwx/src/model_extractors.cpp: KnownScenes, RuntimeTextures` | some 30 models → TIM, map or routine where the original shows them | a | D9. "Decided by the coordinator (2026-10-21)": per-file locators (format). |
-| `apps/dwx/src/model_extractors.cpp`, `map_extractors.cpp`, `image_extractors.cpp`, `padding_extractor.cpp` | CLUT rows, sectors per model, stacked TIMs, padding ranges of `MMM.DAT` | a | Format. |
+| `packages/extractor/formats/src/exe/ExecutableLayout.cpp` | addresses and number of entries of some 37 tables, 9 item handlers and the indices of the first item of each effect table (US) | a | Format (D9). |
+| `packages/extractor/formats/src/exe/ExecutableLayout.cpp: UsFoodValues, UsChipValues` | where the local values of `handleFood` and `handleChips` are (18 and 7 registers or stack slots) | a | Format (D9): it says where to read, not what is worth. |
+| `packages/extractor/formats/src/exe/ExeTables.cpp` | size of each record (DigimonPara, Move, Item, EvoRequirements...) | a | Format. |
+| `packages/extractor/formats/src/exe/ExeOverlay.cpp`, `overlay_tables.cpp` | headers, load addresses, ranges of `SHOP_REL.BIN`, the overlays' tables (US) | a | Format (D9). |
+| `packages/extractor/formats/src/disc/DiscFileTable.cpp`, `packages/extractor/formats/src/video/VideoMovie.cpp`, `packages/extractor/formats/src/text/TextFont.cpp`, `packages/extractor/formats/src/image/ImageTimPacks.cpp`, `packages/extractor/formats/src/audio/AudioVhb.cpp` | addresses, capacities and steps of file, video, font, TIM and sound tables | a | Format. |
+| `packages/extractor/formats/src/effect/EffectEfeScript.cpp`, `efe_subops.cpp`, `efe_file.cpp`, `efe_analysis.cpp` | 18 opcodes and 0x61 effect sub-commands with their arguments; VRAM layout | a | Format of the effects language. |
+| `packages/extractor/formats/src/script/ScriptDisassembly.cpp` | 105 script opcodes with their operands | a | Format of the scripts language. |
+| `packages/extractor/formats/src/script/NewGameStats.cpp` | script 193 and 4 opcodes | a | Format: where to read the initial stats (the values come from the disc). |
+| `packages/extractor/formats/src/text/TextGameText.cpp` | text control bytes | a | Format. |
+| `packages/extractor/formats/src/map/MapFile.cpp` | caps of a map (35 tiles, 188 instances, 8 NPCs) and the path `MAP<id/15+1>` | a | Format. |
+| `packages/extractor/formats/src/text/StringManifest.cpp` | US: 25 string blocks and some 24 lists of addresses of specific messages | a | D9. "Decided by the coordinator (2026-10-21)": per-message locators (format). |
+| `packages/extractor/formats/src/text/TextCharset.cpp: NonKanjiRows` | cp932 table | a | Encoding standard, not the game's. |
+| `packages/extractor/formats/src/exe/ExeItemEffects.hpp` and its copies in `packages/engine/assets`, `packages/game/inventory` | names of 10 handlers, 18 food values and 7 chip values | a | Own names of fields (schema). |
+| `packages/extractor/dwx/src/audio_extractors.cpp` | VAB slots, base note, types with enemy music, tracks that play once | a | Format of the sound. |
+| `packages/extractor/dwx/src/model_extractors.cpp: KnownScenes, RuntimeTextures` | some 30 models → TIM, map or routine where the original shows them | a | D9. "Decided by the coordinator (2026-10-21)": per-file locators (format). |
+| `packages/extractor/dwx/src/model_extractors.cpp`, `map_extractors.cpp`, `image_extractors.cpp`, `padding_extractor.cpp` | CLUT rows, sectors per model, stacked TIMs, padding ranges of `MMM.DAT` | a | Format. |
 | `packages/engine/assets/src/MapImages.hpp`, `map_document.hpp` | VRAM pages and rows, map order, 100 × 100 collision, 3 lights, 10 warps | a | Format. |
 | `packages/engine/ui/src/UiMinimap.cpp`, `packages/game/field/src/triggers/FieldTriggers.cpp` | warp triggers 110 to 119 | a | Mechanic range. |
 | `packages/engine/render/src/MapCamera.hpp`, `map_layers.hpp`, `map_renderer.hpp` | 320 × 240, near plane 100, OT step 16, 20 fps, fade of 25 | a | Presentation mechanic. |
@@ -794,7 +794,7 @@ others fail with a clear error until someone fills in their addresses from the d
 | `packages/content/packs/game/save/settings.yaml: manual_slots` | 15 | a | Size. |
 | `packages/ui_classic/packs/ui_classic/ui/battle/`, `ui/partner_menu/` | 11 commands at most, 30 slots | a | Sizes; they repeat the ruleset. |
 | `packages/content/packs/es-translation/text/es/*.yaml` | own translation, by block and index of the original, with the source text's SHA-1 | — | Outside this audit: derived text. "Decided by the coordinator (2026-10-21)": it moves to a separate content repository (package `p4-translation-split`). It does not count in the tally. |
-| Tests that repeat US addresses and counts (`packages/formats/tests/exe_tables_tests.cpp`, `file_table_tests.cpp`, `overlay_tables_tests.cpp`, `packages/game/evolution/tests/extracted_tests.cpp`) | addresses, counts (44 items from 0x47) | a | Format (D9). |
+| Tests that repeat US addresses and counts (`packages/extractor/formats/tests/exe_tables_tests.cpp`, `file_table_tests.cpp`, `overlay_tables_tests.cpp`, `packages/game/evolution/tests/extracted_tests.cpp`) | addresses, counts (44 items from 0x47) | a | Format (D9). |
 | `packages/content/schemas/*.json` | descriptions that cite decomp functions | a | No values. |
 | `packages/game/partner/tests/rules_tests.cpp:51-52, 60-63` | hours of four schedules of `SLEEP_PATTERN` | **b** | Repeats (b) values (D3). |
 | `packages/game/partner/tests/rules_tests.cpp:65` | stats of the first baby on rebirth | **b** | Repeats (b) values. |
@@ -945,8 +945,8 @@ Goal: that no (b) table is in git, without changing the game.
 
 Three mechanisms, all per version. The addresses come from the decomp's `config/<version>/symbols*.txt`; the values,
 from the user's disc. What is in the main executable is located with `ExecutableLayout`
-(`packages/formats/src/exe/ExecutableLayout.cpp`); what is in an overlay (EVL_REL, BTL_REL, STD_REL, VS_REL), with the
-overlay layout of `packages/formats/src/exe/OverlayLayouts.cpp` (`findOverlayTablesLayout`), which gains the entries of
+(`packages/extractor/formats/src/exe/ExecutableLayout.cpp`); what is in an overlay (EVL_REL, BTL_REL, STD_REL, VS_REL), with the
+overlay layout of `packages/extractor/formats/src/exe/OverlayLayouts.cpp` (`findOverlayTablesLayout`), which gains the entries of
 EVL_REL and BTL_REL. A version that is not located fails with a clear error, as today.
 
 1. **Data table** (`TableLocation`, already exists): `REINCARNATE_BABY_TYPE` and (D3) `TYPE_FACTORS`,
@@ -997,7 +997,7 @@ Each new field is optional in the schema (additive change): dw1fe and the tools 
 - `formats/exe`: a test executable (`makeExecutableFixture`) with invented values at the layout's addresses and, for
   the switches and the code constants, hand-written MIPS instructions with invented immediates. Error cases: version
   not located, unexpected instruction, a switch that does more than assign.
-- `apps/dwx`: the generated document validates against its schema and the ids are those of the tables.
+- `packages/extractor/dwx`: the generated document validates against its schema and the ids are those of the tables.
 - `packages/game/*` and `apps/sim`: the stand-in packs (`apps/sim/tests/stand-in/`) gain the new tables, with invented
   values that do not match the real ones.
 - A test with a disc (name `the user's disc, extracted: ...`, label `slow`) per table: the extracted table has the

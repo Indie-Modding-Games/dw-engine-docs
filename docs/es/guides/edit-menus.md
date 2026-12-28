@@ -11,7 +11,7 @@ recarga solo al guardarlos. Arquitectura en [ui.md](../architecture/ui.md).
 ```
 packages/ui_classic/packs/ui_classic/ui/
   common/base.rcss           la estructura común, igual en todos los aspectos: display, tamaño, navegación
-  common/ui_skin_choice.lua  la fila «Aspecto de la interfaz» de las opciones
+  common/ui_skin_choice.lua  la fila «Skin» de las opciones
   skins/modern/skin.yaml     el aspecto moderno: qué hojas pone sobre cada pantalla
   skins/modern/theme.rcss    su estilo común: fuente, botones, avisos de botones
   skins/modern/<pantalla>/style.rcss
@@ -46,7 +46,7 @@ cambiar de aspecto.
 Las hojas de sprites de un aspecto nombran imágenes del paquete base por su asset id (`texture/etcdat/system_w`), su
 paleta y su tamaño en el original (`original_size`); si un paquete de capa remaster trae la misma imagen más grande
 (su `_meta.yaml` dice `scale`), el aspecto la usa sin cambiar nada y se ve más nítida. Así llegan las del aspecto
-original: `dwx extract` las agranda ×4 con la receta incluida `packages/content/enhance/ui_original.recipe.yaml`. Una hoja
+original: `dwx extract` las agranda ×4 con la receta incluida `packages/extractor/dwx/enhance/ui_original.recipe.yaml`. Una hoja
 con `upscale: smooth` (las dos de la portada) se dibuja en cambio suavizada por el reescalador de texturas de los
 modelos (`render::upscaleRgba`, el alfa interpolado como un color, así el borde recortado no hace escalones), desde
 los píxeles del original hasta 2560 de ancho, cuando el filtro de texturas del jugador es «reescalado»; con los otros
@@ -69,6 +69,8 @@ RML es casi HTML y RCSS casi CSS; la referencia es la [documentación de RmlUi](
 Lo propio de este proyecto:
 
 - Las medidas, en `dp` (un dp es un píxel a 720 líneas; la UI escala sola con la ventana y la opción del jugador).
+  En un monitor los menús quedan más pequeños de lo que cabría; una pantalla que la llena lleva `<body data-ui-fit="window">`
+  ([Escala](../architecture/ui.md#escala)).
 - Las rutas son relativas al documento (`href="../common/base.rcss"`) o a la raíz de los paquetes
   (`/ui/skins/modern/theme.rcss`). Las imágenes se piden sin depender de la extensión (`.png` encuentra la `.ktx2`
   o la `.webp` de un remaster) y con `?palette=N` usan otra paleta de una imagen indexada.

@@ -220,8 +220,9 @@ slot was removed on 2026-10-30 (QA-M19): the battle opens the field's bag with i
 **Praise and scold only in the field (decision of the design lead, 2026-10-20/21).** In the original the partner is praised and
 scolded in the field, next to it (`partner.c: partnerTickPraiseScold`, `tamer.c: tamerTickPraiseScold`),
 not from the sheet. The game menu's entries (`praise`, `scold`) already play that scene in the field
-([Praise and scold](game.md#praise-and-scold)). The partner menu's tab (`partner_praise`,
-`partner_scold`) stays, without a scene; it will be removed (TODO in `apps/game/src/partner/menu/PartnerMenu.hpp`).
+([Praise and scold](game.md#praise-and-scold)). The partner menu's tab and the
+care menu (`partner_praise`, `partner_scold`) play the same scene since UI API 0.70, and so does a viewer's scold: every
+one goes through `PraiseScoldCall::play`, which closes the menu it was asked from.
 
 ### Sheet extras
 

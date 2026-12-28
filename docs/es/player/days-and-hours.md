@@ -24,6 +24,8 @@ Inscríbete en el mostrador de la arena. Después vuelve para pelear.
 
 ### Qué copa, qué día
 
+El **calendario** del menú (`Tab` → **Calendario**) te lo dice dentro del juego.
+
 Conoces a un rival cuando vive en tu ciudad o cuando ya lo venciste en el campo. Una copa aparece en el mostrador solo
 cuando conoces a suficientes de sus rivales. El número entre paréntesis dice cuántos tienen que ser rivales que pueden
 unirse a tu ciudad.

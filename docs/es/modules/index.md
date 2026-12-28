@@ -82,6 +82,9 @@ capas y lo que puede usar cada una están en las [reglas de dependencias](../arc
 | [dw-mapper](https://github.com/Indie-Modding-Games/dw-mapper) | `dwe-mapper`, el editor de mapas, y su servidor MCP ([resumen](apps/mapper.md)) |
 | [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher) | El lanzador y la [pasarela de descargas](services/beta-gateway.md) |
 | [dw-signal](https://github.com/Indie-Modding-Games/dw-signal) | El [servidor de señalización](services/versus-signal.md) del versus en línea y de las salas cooperativas |
+| [dw-extractor](https://github.com/Indie-Modding-Games/dw-extractor) | [dwx](apps/dwx.md) y [formats](formats.md); el motor lo fija en `packages/extractor` y lo compila con el juego |
+| [dw-ui-classic](https://github.com/Indie-Modding-Games/dw-ui-classic) | La interfaz clásica y las pruebas de todas sus pantallas ([dónde vive la interfaz](../architecture/ui.md)) |
+| [dw-languages](https://github.com/Indie-Modding-Games/dw-languages) | Los textos del juego en todos los idiomas; el motor sigue trayendo su copia mientras se mudan |
 | [dw-studio](https://github.com/Indie-Modding-Games/dw-studio) | [DWE Studio](apps/studio.md), archivado |
 
 ## Otros

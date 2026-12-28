@@ -21,7 +21,7 @@
 
   | Cuándo | Qué corre |
   |---|---|
-  | Pull request en borrador | `linux`: formato y lint de los archivos cambiados y la compilación debug (avisos como errores) de los paquetes a los que llega el cambio; `linux-test (1..6)`: sus pruebas, en seis partes en seis máquinas |
+  | Pull request en borrador | `linux`: formato y lint de los archivos cambiados y la compilación debug (avisos como errores) de los paquetes a los que llega el cambio; `linux-test (1..3)`: sus pruebas, en tres partes en tres máquinas |
   | Pull request listo para revisión | lo mismo, más `windows` (la compilación cruzada con clang-cl, pruebas compiladas pero no ejecutadas), `release-scripts` y `release-dry-run` cuando cambian los scripts de publicación, y `perf` cuando el cambio toca lo que mide o lleva la etiqueta `perf` |
   | Cola de fusión | `package (<ordenador>)`: los paquetes del juego de la versión para Linux y Windows (la fusión publica esos mismos archivos); macOS nunca retrasa una fusión, y `platform-check.yml` lo comprueba a mano. `linux` y `linux-test` vuelven a correr sobre el commit aplastado solo si ninguna ejecución del pull request pasó ese mismo árbol (main se movió desde entonces); `windows` solo si no se compila el paquete de Windows |
   | Cada noche (y a mano) | todo sobre `main`: todas las pruebas y `perf` |
@@ -33,8 +33,8 @@
   herramientas, `packages/testing/`), `ci.yml` o los scripts que compilan y reparten sus pruebas, o lleva la etiqueta
   `full-ci`. Un cambio solo en los scripts de publicación y empaquetado corre solo sus propias pruebas (el paquete
   `repo` y `release-scripts`). Los datos de los packs de contenido no son una entrada global: un cambio ahí corre los
-  paquetes que leen los packs. Un cambio que no puede alterar lo que muestra una pantalla corre solo la primera
-  porción de las pruebas `ui` (`packages.py ui-tests`). Los pull requests y la cola de fusión compilan en lotes unity
+  paquetes que leen los packs. Las pruebas de cada
+  pantalla en cada skin e idioma no están aquí sino en el repositorio de la interfaz ([dw-ui-classic](https://github.com/Indie-Modding-Games/dw-ui-classic), `tests/`). Los pull requests y la cola de fusión compilan en lotes unity
   (`DWE_UNITY`), la noche cada fuente por separado; ninguna ejecución guarda caché del compilador, porque con las
   cabeceras precompiladas ccache no guarda nada.
   Una subida nueva repite solo lo que puede afectar: las pruebas, `windows` y `perf` comparan cada uno los archivos con
@@ -46,13 +46,13 @@
   completas (a mano y cada lunes) y con el flujo **Intel Mac**, a mano
   ([Publicar una versión](modules/apps/launcher.md#publicar-una-versión)). El launcher igual se actualiza en los Mac
   Intel desde cada versión (el paquete de macOS es universal) y se queda en el juego más nuevo que tiene paquete Intel.
-- **Partes de las pruebas.** `linux` compila una vez y `linux-test` corre las pruebas en seis máquinas a la vez.
+- **Partes de las pruebas.** `linux` compila una vez y `linux-test` corre las pruebas en tres máquinas a la vez.
   `packages/tooling/ci/test_shards.py` reparte las pruebas en las partes según los segundos que tardó cada una en un
   runner (`packages/tooling/ci/test_timings.json`), las más largas primero, y comprueba que cada prueba corre una sola
   vez. Una suite larga se parte en porciones (`TEST_SHARDS` en su llamada de CMake) para que ninguna entrada sola
   retrase una parte. Cada parte guarda su archivo JUnit 30 días (artefacto `test-times-<n>`); para refrescar los
   tiempos, descárgalos de una ejecución reciente y corre
-  `packages/tooling/ci/test_shards.py timings --junit junit-1.xml ... --junit junit-6.xml > new.json`, y luego
+  `packages/tooling/ci/test_shards.py timings --junit junit-1.xml ... --junit junit-3.xml > new.json`, y luego
   reemplaza `packages/tooling/ci/test_timings.json` por `new.json` (parte del archivo actual).
   `packages/tooling/ci/ci_minutes.py` informa cuánto tardaron los flujos según el historial de ejecuciones de GitHub
   (minutos de reloj, el trabajo más lento, minutos de runner por ejecución).
