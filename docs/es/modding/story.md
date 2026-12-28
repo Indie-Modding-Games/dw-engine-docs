@@ -452,8 +452,18 @@ no lee `faces`: nombra el parche y se detiene.
 
 ## Lista de residentes de la ciudad
 
-Por defecto la prosperidad cuenta el rango de números de especie del original (`rules/original/city.yaml`). El
-ruleset de un paquete puede contar en su lugar una lista de residentes, cada uno con sus puntos:
+Por defecto la prosperidad cuenta el rango de números de especie del original (`rules/original/city.yaml`). Para sumar
+residentes tuyos a esa ciudad, lleva el archivo entero en tu paquete, con la misma ruta y una lista `residents` al
+final de `prosperity`. Cuentan en toda partida de ese ruleset, también en una empezada, además de los del original:
+
+```yaml
+prosperity:
+  # … las claves del original tal como están …
+  residents:
+    - { species: "my_mod:pebble", points: 3 }
+```
+
+El ruleset de un paquete también puede contar solo una lista de residentes, cada uno con sus puntos:
 
 ```yaml
 prosperity:
@@ -470,7 +480,8 @@ prosperity:
 
 Un residente cuenta en cuanto `story.recruited(id)` es verdadero (en una lista toda especie se une por id). Los
 puntos se rehacen al empezar o cargar una partida, antes de cada guardado y cuando `story.set_recruited` cambia a un
-residente; en una de las variables del original la suma se queda en 255. La pestaña Ciudad de la página del jugador
+residente de una lista; en una de las variables del original la suma se queda en 255. Junto al rango del original, el
+script que recluta sube además los puntos él mismo con `story.add_to_var(1, puntos)`, como los scripts del original. La pestaña Ciudad de la página del jugador
 enseña la lista, cada habitante por su id (`player.city.ids`), así que una especie de un pack sale con el icono y el
 nombre de su propia casilla del gráfico en cuanto el gráfico la tiene.
 

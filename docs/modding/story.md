@@ -445,8 +445,18 @@ error in the log and the piece goes round. Of two patches with the same name the
 
 ## City roster
 
-By default the prosperity counts the original's range of species numbers (`rules/original/city.yaml`). A ruleset of
-a pack can count a list of residents instead, each with its own points:
+By default the prosperity counts the original's range of species numbers (`rules/original/city.yaml`). To add
+residents of your own to that city, ship the whole file in your pack with the same path and a `residents` list at the
+end of `prosperity`. They count in every game of that ruleset, a started one too, on top of the original's:
+
+```yaml
+prosperity:
+  # … the original's keys as they are …
+  residents:
+    - { species: "my_mod:pebble", points: 3 }
+```
+
+A ruleset of a pack can also count only a list of residents, each with its own points:
 
 ```yaml
 prosperity:
@@ -462,8 +472,9 @@ prosperity:
 ```
 
 A resident counts once `story.recruited(id)` is true (in a roster every species joins by id). The points are rebuilt
-when a game starts or loads, before each save and when `story.set_recruited` changes a resident; on one of the
-original's variables the sum stops at 255. The player page's City tab lists the roster, each resident by its id
+when a game starts or loads, before each save and when `story.set_recruited` changes a resident of a roster;
+on one of the original's variables the sum stops at 255. Next to the original's range the script that recruits also
+raises the points itself with `story.add_to_var(1, points)`, as the original's scripts do. The player page's City tab lists the roster, each resident by its id
 (`player.city.ids`), so a pack's species shows with its own chart cell's icon and name once the chart has it.
 
 ## Reserved story state
