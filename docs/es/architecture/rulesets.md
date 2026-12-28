@@ -322,7 +322,7 @@ harvest:
 | Bloque | Qué cambia |
 |---|---|
 | `battle` | Por clima (`clear`, `cloudy`, `light_rain`, `heavy_rain`, `light_snow`, `heavy_snow`, `fog`, `storm`, `wind`), el porcentaje (-100 a 200) que gana o pierde el daño de las técnicas de cada especialidad (base o añadida por `specialties`) en los combates de campo |
-| `spawns` | Por clima, `chance` (0 a 100) y `species` (id a peso): cada enemigo salvaje corriente (los `enemies` de la sección del randomizer) puede ser una de esas especies de su misma etapa mientras dura el clima |
+| `spawns` | Por clima, `chance` (0 a 100) y `species` (id a peso): cada enemigo salvaje corriente (los `enemies` de la sección del randomizer) puede ser una de esas especies de su misma etapa mientras dura el clima; lleva su propio nombre y solo dice «...!» |
 | `mood` | El clima que le gusta y el que no a cada primera especialidad (`specialties`) o especie (`species`, que gana); al aire libre, cada `every_minutes` minutos de juego la felicidad del compañero cambia `liked` o `disliked` bajo ellos |
 | `exposure` | Tras `after_minutes` minutos de juego seguidos al aire libre bajo climas de la lista, cada `every_minutes` el `tiredness` y las posibilidades `sickness` sobre 100 del clima; bajo techo o con el clima favorito del compañero la cuenta vuelve a empezar |
 | `fishing` | Por clima, el porcentaje (-100 a 200) que ganan o pierden las posibilidades de picar de los peces mientras el jugador pesca al aire libre bajo él |

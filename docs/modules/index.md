@@ -82,6 +82,9 @@ layers and what each one may use are in the [dependency rules](../architecture/d
 | [dw-mapper](https://github.com/Indie-Modding-Games/dw-mapper) | `dwe-mapper`, the map editor, and its MCP server ([summary](apps/mapper.md)) |
 | [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher) | The launcher and the [download gateway](services/beta-gateway.md) |
 | [dw-signal](https://github.com/Indie-Modding-Games/dw-signal) | The [signaling server](services/versus-signal.md) for online versus and the co-op rooms |
+| [dw-extractor](https://github.com/Indie-Modding-Games/dw-extractor) | [dwx](apps/dwx.md) and [formats](formats.md); the engine pins it at `packages/extractor` and builds it with the game |
+| [dw-ui-classic](https://github.com/Indie-Modding-Games/dw-ui-classic) | The classic interface and the tests of all its screens ([where the UI lives](../architecture/ui.md#where-the-ui-lives)) |
+| [dw-languages](https://github.com/Indie-Modding-Games/dw-languages) | The game's texts in every language; the engine still ships its own copy while they move |
 | [dw-studio](https://github.com/Indie-Modding-Games/dw-studio) | [DWE Studio](apps/studio.md), archived |
 
 ## Other

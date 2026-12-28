@@ -112,7 +112,7 @@ script/maphead.yaml ┴→ readScriptListing → buildScriptFlow → structureSc
 ### `ExtractorVersion` and fingerprint
 
 - Writing `story/**` and `text/*/story_*.yaml` changes what `dwx` extracts: **`ExtractorVersion` goes up**
-  (`apps/dwx/src/disc_cache.hpp`) in the increment that introduces it, and the cache fingerprint test requires it.
+  (`packages/extractor/dwx/src/disc_cache.hpp`) in the increment that introduces it, and the cache fingerprint test requires it.
 - The emitter declares its own version (`LuaEmitterVersion`), written in the header of each file
   (`-- dwx lua 4: script 49, ...`). Changing the emitter raises both. That way a mod's Lua generated with an old emitter is
   recognized in the log.

@@ -25,7 +25,8 @@ Lo que un teléfono o una tableta muestra en pantalla como un mando propio: un s
 redondos a la derecha. Los dedos sobre ellos se vuelven eventos `platform::GamepadAxisMoved` y `GamepadButtonChanged`
 de un mando virtual (`TouchPadId`, con nombre `TouchPadName`; `connected()` lo anuncia), así que el juego los lee como
 cualquier otro mando. Un dedo en otro sitio queda para el puntero, y `holdsFinger()` le dice al juego cuándo un toque es
-de un botón para que no pase sus eventos de puntero.
+de un botón para que no pase sus eventos de puntero. Una pantalla con todos los botones que un dedo necesita (el mapa
+del mundo, la mesa de cartas) reporta `own` en `<pantalla>.fingers` y los botones redondos se esconden sobre ella.
 
 - **Construcción.** `TouchControls(haptic)` recibe la vibración que suena al pulsar un botón (una
   `std::function<void()>`); el constructor por defecto no vibra, que es lo que usan las pruebas.

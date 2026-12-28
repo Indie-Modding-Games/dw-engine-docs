@@ -2,7 +2,7 @@
 
 Cómo el disco del propio jugador se convierte en los archivos que lee el juego, y cómo se apilan los paquetes encima. Solo `dwx`, el extractor, entiende los formatos del original: el juego nunca abre el disco.
 
-**Código:** [`apps/dwx`](https://github.com/Indie-Modding-Games/dw-engine/tree/main/apps/dwx), `packages/formats`, `packages/content` y `packages/engine/assets`.
+**Código:** [`packages/extractor/dwx`](https://github.com/Indie-Modding-Games/dw-extractor/tree/main/dwx), `packages/extractor/formats`, `packages/content` y `packages/engine/assets`.
 
 ## Una fuente de verdad
 

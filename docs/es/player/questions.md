@@ -82,11 +82,15 @@ sobres](whats-new.md#juego-de-cartas-y-sobres).
 
 ## Los menús se ven muy grandes o muy pequeños
 
-**Opciones → Interfaz → Escala de la interfaz**. También puedes cambiar todo el aspecto en **Aspecto de la interfaz**.
+**Opciones → Interfaz → Escala de la interfaz**. También puedes cambiar todo el aspecto en **Skin**.
 
 ## ¿Puedo cambiar las teclas?
 
-Todavía no. La lista de teclas está en [Empieza aquí](index.md#teclas).
+Sí, las del teclado y las del mando: **Opciones → Interfaz → Controles**. Elige una, pulsa la nueva y listo. Si esa tecla ya hace otra
+cosa, el juego te ofrece intercambiarlas. Allí mismo puedes devolver todo a como estaba. Los botones de la pantalla
+táctil no cambian.
+
+Las teclas de fábrica están en [Empieza aquí](index.md#teclas).
 
 ## Encontré un fallo
 

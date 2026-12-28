@@ -98,7 +98,8 @@ be lit.
 On a renewed map everybody takes the light of the ground they stand on: the hour's picture there over the day's, with the
 lamps as lit as they are shown, read in cells of 8 pixels. It is bluer and darker away from the lamps, warm near them
 and there a little brighter than by day, and never so dark that a face is lost; by day nothing changes. Once the day is
-over, what lay in the shade is taken as lit like most of the map. Their colours also fade a little in a dim light, as a
+over, what lay in the shade is taken as lit like most of the map. What the `cover` hides
+counts for nothing: whoever stands behind a rock has the light of the open ground beside it. Their colours also fade a little in a dim light, as a
 pure yellow or red would otherwise stay as vivid as by day. A pack has nothing to write for it. A map without layers that
 has a finished picture for each hour works the same. In a battle they keep that light, a little
 brighter in the dark, so that attacks read well.
@@ -124,6 +125,14 @@ pieces at most at each hour; the `still` ones do not count.
 a little and slowly, and a `turn` stays in its place. A `turn` of many or wide frames can have
 them in rows, with `columns`, how many go in one: some phones take no picture more than 4096 pixels wide.
 
+A `turn` can come and go. `amount` is how far it gets while it goes round once, `rest: [from, to]` the seconds it is away
+after each round, another moment between the two each time, and `roam: [w, h]` the area round its place where each round
+starts. The first and the last frame should be empty.
+
+Any piece can carry `hours`, the hours it is there (`day`, `dusk`, `night`; all when left out), and `glow: true`, for what
+has its own light and is not darkened by the hour. The limit of 64 moving pieces is for each hour. With the map's life
+turned off, a piece that rests, or that moves and is there only at some hours, is not drawn.
+
 `scale` is how many pixels of its sheet go in one of the background, from 0.25 to 4, for a piece whose sheet is smaller
 than the ground's: a soft glow or a shadow looks the same at `scale: 1` or `0.5` and takes 4 or 16 times less memory than
 at 2. `box` and `from` stay in background pixels.
@@ -136,6 +145,16 @@ that sprite: it is shown only while the game would show it, and goes where a scr
 building that comes with the city's growth, a chest that goes, a lift. `unless` is the other way round: the piece is shown
 only while that sprite is not, as the ground a building leaves empty. A piece may have both, of two sprites. None changes
 where one can walk.
+
+A sprite that a scene breaks up, like the ledge of the Great Canyon ([game](../modules/apps/game.md)), can have a piece
+for each part, with `part: 1` and up beside `object`: each turns about its own middle and goes where its part goes. One
+without `part` goes with the first. A game older than the key does not load a map that has it.
+
+Two more keys show a piece as the story goes on, with one trigger each: `after: 727` shows it only once that trigger is
+set, and `before: 727` only until it is. They work on any piece, still ones with a picture per hour too, and on maps
+without `objects`. The piece changes at once if the trigger is set while the player is there, and in co-op everybody sees
+what the host's story says. `trigger` is another thing: it stops a piece, and never hides it. A piece may have both keys,
+of two triggers, for what lasts from one to the other.
 
 `jets` are the water of a fountain, which has no picture: the game makes it, and it never repeats.
 
@@ -161,6 +180,14 @@ far and comes back. It waits until it has been in view for a second, so that the
 with the same name, or later on the same one, it turns from where it was last seen. While there is nothing to face it
 goes round at its `speed`. It shows one direction at a time, never a mix of two, so it takes 32 frames to look smooth.
 
+### Pieces in front of the player
+
+A piece with a `depth` nearer than the player's feet covers them. When such pieces hide the head of the player or of the
+partner, they open softly round that one, down to 40 % in the middle, and close again behind. The game does it by itself
+and looks at what the picture really shows, so the clear corners of a box do not count. Nothing in the file asks for it.
+These stay as they are: a `turn`, a `glow`, a piece with `faces` or `trigger`, one that is there only at some hours, and
+one that belongs to a moment of the story.
+
 ### Pieces that come and go
 
 ```yaml
@@ -181,6 +208,10 @@ in and out. The bats above cross the sky in four seconds, somewhere else each ti
 
 With *Living maps* off, a piece with a `rest` is not drawn, nor one that moves and is there only at some hours. The
 pictures of every hour are in memory all the time, so keep the sheets small: a soft glow does with `scale: 0.5`.
+
+A phone that says it has 3 GB of memory or less gets the larger pictures at half their size, and does not read the next
+map ahead. Nothing in the file changes for it, and every other device shows them as they were made. `--phone-memory 2800`
+shows it on a computer.
 
 ## Planes
 
@@ -209,6 +240,31 @@ the middle of the picture outwards. Such a plane repeats and drifts only sideway
 ## Points
 
 `fireflies`, `dust` and `leaves`, up to 200 in a `box`, at the `hours` listed or at every one.
+
+## Insects
+
+```yaml
+insects:
+  - {kind: moth, at: [321, 264], reach: [20, 18], count: 2, foot: [326, 290], hours: [dusk, night]}
+  - {kind: butterfly, at: [375, 451], reach: [36, 26], count: 2, foot: [375, 475], hours: [day], rests: [[410, 459], [376, 444]]}
+```
+
+Each insect flies its own way, drawn anew in every frame, so there is no loop to notice. `kind` is `moth`, `fly`,
+`butterfly`, `dragonfly` or `bat`.
+
+| Key | What it says | Left out |
+|---|---|---|
+| `at` | The middle of their place; for a moth, its lamp | required |
+| `reach` | How far they go from it, `[x, y]` | required |
+| `count` | How many; a map has room for 48 | required |
+| `foot` or `depth` | What hides them, as for a piece | required |
+| `rests` | Up to 12 spots where they may land, such as petals | they never land |
+| `colours` | Up to 12 colours, handed out in turn | the kind's own |
+| `size` | Pixels across, with the wings open | moth 5, fly 1.3, butterfly 7, dragonfly 10, bat 13 |
+| `hours` | When they are out | always |
+
+Moths circle the lamp, bump into it, sit still for a while and go off into the dark; they are bright near it and dark
+against it. Butterflies flap in bursts, glide and open and close their wings slowly on a flower.
 
 ## Falling grit
 
@@ -280,7 +336,7 @@ other, each at its own pace, with gusts that come when they like. Where it lands
 picture of `water`: foam that boils and drifts off, rings, drops and mist. So a fall has to end on that water, or leave
 the map: one that lands on dry ground is an error, and the hours' pictures have to be without painted foam or rings there.
 
-A fall or a whirl takes `object` and `unless` as a piece does, and shows only while they say so: a spring that starts to
+A fall or a whirl takes `object`, `unless`, `after` and `before` as a piece does, and shows only while they say so: a spring that starts to
 run, a mill that turns again. It stays where it is painted. Pieces are drawn over it, so the hours' pictures keep the
 water, and a piece with `unless` and the same number covers it with what is there without it.
 

@@ -1,7 +1,7 @@
 # Disco del juego de cartas
 
-El disco del juego de cartas, tal como lo leen `packages/formats/src/drv` y `packages/formats/src/duel` y como
-`dwx extract` lo convierte en el paquete `duel_base` (`apps/dwx/src/DuelExtractors.cpp`). Las reglas que usan este
+El disco del juego de cartas, tal como lo leen `packages/extractor/formats/src/drv` y `packages/extractor/formats/src/duel` y como
+`dwx extract` lo convierte en el paquete `duel_base` (`packages/extractor/dwx/src/DuelExtractors.cpp`). Las reglas que usan este
 paquete son el [módulo del duelo de cartas](../modules/game/card_duel.md). El motor no trae datos de cartas: sin el
 disco propio del jugador el paquete no está y todos los duelos siguen bloqueados
 ([content](../modules/apps/content.md#contenido-del-juego-de-cartas)).
@@ -132,6 +132,8 @@ Un paquete puede añadir esto; el disco no lo trae y `dwx extract` no lo escribe
 | Asset | Esquema | Uso |
 |---|---|---|
 | `duel/seats` | `duel_seats` | quién se sienta a la mesa: para el jugador, para un rival y para los rivales con mazo propio (`decks`, por `id`), el `theme`, el dorso `back`, el retrato `portrait` y `face`, el id de una carta que ocupa el sitio de un retrato que falta. Un mazo omite lo que es igual al rival |
+| `duel/music` | `duel_music` | la música de las mesas: las pistas (`tracks`), cada una con su parte tranquila (`calm`), la tensa que se le suma (`tense`) y los temas que la usan (`themes`), la pista por defecto (`default`) y los cierres `won` y `lost`. Ogg Opus o WAV, con el bucle en las etiquetas `LOOPSTART` y `LOOPLENGTH` |
+| `duel/sounds` | `duel_sounds` | cómo suena cada movimiento de una carta: su nombre (`name`), su volumen (`volume`) y sus archivos (`files`), que se turnan |
 | `duel/table/<theme>` | `image` | la mesa, 16:9 (1920x1080). Un tema sin imagen usa la habitual del rival |
 | `duel/portrait/<name>`, `duel/face/NNN` | `image` | retratos redondos, y las caras de las cartas, sobre fondo transparente |
 | `duel/art/full/NNN` | `image` | la ilustración de una carta, 8:9 (640x720), antes que el arte del disco |

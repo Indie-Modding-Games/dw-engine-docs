@@ -167,7 +167,7 @@ qué significa el campo de ritmo, así que se deja en el YAML tal como viene.
 
 ## Extracción
 
-El extractor `sound_bank` (`apps/dwx/src/audio_extractors.cpp`) toma los siete ficheros. Por cada banco:
+El extractor `sound_bank` (`packages/extractor/dwx/src/audio_extractors.cpp`) toma los siete ficheros. Por cada banco:
 
 | Banco | Salida |
 |---|---|

@@ -24,6 +24,8 @@ Sign up at the arena's counter. Then come back for the fight.
 
 ### Which cup, which day
 
+The menu's **calendar** (`Tab` → **Calendar**) tells you inside the game.
+
 A rival is **known** when it lives in your city or you have beaten it in the wild. A cup appears at the counter only
 when you know enough of its rivals. The number in brackets says how many of them must be rivals that can join your city.
 

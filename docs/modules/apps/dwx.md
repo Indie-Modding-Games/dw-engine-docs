@@ -2,7 +2,8 @@
 
 The asset tool: reads the user's disc image, extracts the `base` pack and checks it, cooks and packs packs and
 validates them ([asset pipeline](../../architecture/assets-pipeline.md)). It is the only program that reads disc
-images (rule 2 of [dependencies](../../architecture/dependency-rules.md)). The code is a module (`dwe::dwx`) so the
+images (rule 2 of [dependencies](../../architecture/dependency-rules.md)).
+It lives in its own repository, [dw-extractor](https://github.com/Indie-Modding-Games/dw-extractor), which the engine pins at `packages/extractor`. The code is a module (`dwe::dwx`) so the
 tests can link it; `src/main.cpp` is the command line (`dwx` without arguments explains it).
 
 ## The game's first launch (`dwx identify`, `dwx extract --progress`)
@@ -113,7 +114,7 @@ pack covers the base without touching anything else. It reads a small recipe for
   of the recipe; any other is rejected without touching it.
 - If there is no image to enlarge it writes nothing.
 
-**The bundled recipes.** `packages/content/enhance/ui_original.recipe.yaml` goes inside `dwx` when it is built
+**The bundled recipes.** `packages/extractor/dwx/enhance/ui_original.recipe.yaml` goes inside `dwx` when it is built
 (`src/bundled_recipes.hpp.in`) and `dwx extract` runs it after finishing the base pack, also for the development
 cache. It writes `ui_original` next to the base pack and skips the images that the disc does not bring. Changing the
 recipe changes the output of `dwx extract`: bump `ExtractorVersion` in the same commit (the synthetic disc brings one
@@ -186,7 +187,7 @@ On the collision as the field loads it (map patches, then `field/collision_fixes
 body (its `field/rules` radius) over a 10-unit lattice with the field's own step test, from every arrival something
 leads to. It warns about trap cells (free, next to a wall, never walked, with a point the body can never leave),
 arrivals that are blocked, inside the body square of an NPC that talks on touch, unable to take a step or to reach any
-exit, and exits whose trigger no walk reaches (`apps/dwx/src/map_reach.cpp`, `map_reach_tests`). The idea comes from
+exit, and exits whose trigger no walk reaches (`packages/extractor/dwx/src/map_reach.cpp`, `map_reach_tests`). The idea comes from
 dw1horizon's reach checker (MIT). Findings dwe cannot fix are allowed in `map_reach.cpp` with their reason: today only
 twna01's arrivals 3 to 5, which no door leads to while their warps are live.
 

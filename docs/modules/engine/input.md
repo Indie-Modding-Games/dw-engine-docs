@@ -23,6 +23,10 @@ Other default map actions: `pause` (P, Start on the gamepad), `world_map` (M or 
 L1: opens the [world map](../apps/game.md#world-map)), `tab_previous` and `tab_next` (Q and E, L1 and R1) to switch
 tabs in the menus, `battle_speed` (R or the right trigger: switches a fight between the original's speed and double, with the [quick battles option](../apps/game.md#in-game-options)), `help` (H or the left trigger: the rules of the [shop job](../../reference/shop-job.md)) and `debug_console` (`º` or F1) for the [development console](debug.md).
 
+## The player's own controls
+
+`ControlRebinding` keeps the player's changes over `defaultActionMap`: `rebind` puts a control first among an action's, `reset` and `resetAll` give the defaults back, and `changes`/`apply` write and read them for the settings file. `RebindableActions.hpp` says where each action is read, which decides what clashes, and `ControlName.hpp` names every control (`key:space`, `gamepad:south`) for the prompts, the page and the file. `InputState::controls().setPlayer` puts the map on; `revision` tells the UI to draw its prompts again, and `touch` is the default one the touch controls keep. The rules are in [Controls, «Changing the controls»](../../architecture/controls.md#changing-the-controls).
+
 ## Walking on a touch screen
 
 `walk` is also bound to the gamepad's left stick click: the touch controls' stick presses it for a gentle push. They cannot hold the right shoulder for that, because in the menus the shoulder is the next tab.

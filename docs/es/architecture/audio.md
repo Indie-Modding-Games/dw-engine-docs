@@ -138,9 +138,9 @@ cuando las necesita, cada pocos milisegundos).
   (se limitan a ese rango). La curva que va del deslizador de opciones a esa ganancia es la de Q5 (`volumeGain` de
   `apps/game/src/core/settings/VolumeSetting.hpp`: el paso de 0 a 10 al cuadrado).
 - **Panorama:** de −1 (izquierda) a 1 (derecha), por voz. Un clip mono usa potencia constante (Q4: −3 dB por lado
-  en el centro, como TinySoundFont); uno estéreo, balance (los dos lados enteros en el centro).
+  en el centro, como TinySoundFont); uno estéreo, balance (los dos lados enteros en el centro), igual que la voz de un banco, como el chip.
   El panorama y la ganancia de una voz que suena cambian con `setPan` y `setGain`, en rampas de 10 ms como mucho.
-- **Remuestreo:** cada voz avanza con paso `frecuencia del clip / 48 000 × tono`, con interpolación lineal. Los
+- **Remuestreo:** cada voz avanza con paso `frecuencia del clip / 48 000 × tono`, con interpolación lineal, o con el filtro del chip en las voces de un banco (§7.3). Los
   efectos cocinados ya vienen a 48 kHz (paso 1); los WAV del camino de desarrollo van de 2 756 a 44 100 Hz.
 - **Bucles:** una voz con bucle vuelve a `loop.start` al llegar a `loop.start + loop.length` hasta que se la para;
   sin bucle, acaba al final del clip y avisa.
@@ -200,6 +200,10 @@ Qué banco ocupa cada ranura lo decide el juego, como en el original: 0 `ss`, 1 
 los `vball` de los Digimon cargados, 8 el `esall` del mapa (`sound_id`) o `sb` en los torneos y el modo VS. La tabla
 tipo → entrada de `VLALL`/`VBALL` sale de `used_by` de cada `bank_meta.yaml` (banco → tipos); ver
 la pregunta Q3.
+
+**Los pasos suenan 6 dB por debajo de los del original.** Son doce sonidos de `sl` (10–14, 16, 19–21, 24, 27 y 28, los que
+tocan las animaciones de andar y correr); las alas, las ruedas, las caídas y los golpes del mismo banco conservan su nivel
+(`SessionSound.cpp`).
 
 ### 6.3 Música
 
@@ -311,8 +315,13 @@ La música que pone el script del mapa. El combate, el cambio de día y noche co
 - **Mejora (opción `continuous_music`, encendida por defecto):** al cambiar de mapa, la canción que suena sigue si la
   cabecera del mapa nuevo pide la misma (fuente y pista); si pide otra o ninguna, cambia en el acto
   (`SessionMusic::enterMap`, `mapHeadDone`).
-- **Diferencias con el original:** el volumen de canal (CC 7) se aplica lineal, como la librería de sonido, no con la
-  curva cúbica del sintetizador. Modos 2–10 de la variable 245: §6.6.
+- **Niveles de las canciones:** como la librería de sonido del original (`_SsVmKeyOnNow` de libsnd,
+  `asm/main/psyq/libsnd.s:9312`): se multiplican la velocidad y los volúmenes de canal (CC 7), tono, programa, banco y
+  secuencia, cada lado baja según el panorama del tono, del programa y del canal (el lado cercano queda entero y el
+  lejano cae en línea recta) y el resultado se eleva **al cuadrado**. Los efectos siguen el mismo camino sin el cuadrado.
+  TinySoundFont no hace ninguna de las dos cosas, y lee la atenuación de una zona a la décima parte, así que
+  `src/tsf.cpp` pone él mismo el nivel de cada voz.
+- Modos 2–10 de la variable 245: §6.6.
 - **Hilos:** el SoundFont se carga en el hilo del juego (`audio::SoundFont`, con las voces y los 16 canales ya
   reservados, para que el hilo de audio no reserve memoria); la orden de música lleva el puntero, y `Audio` guarda la
   fuente y la canción hasta que el mezclador acepta una orden de música posterior (`musicTaken`).
@@ -335,7 +344,7 @@ La música que pone el script del mapa. El combate, el cambio de día y noche co
 | `playBGM(ACTIVE_BGM_FONT)` tras ganar (`tamer.c:862`) | `BattleMusic::leave`, al cerrar el cuadro del final |
 
 - **De dónde salen los números (Q7):** `dwx` los lee del código del ejecutable del usuario
-  (`packages/formats/src/exe/MusicCode.cpp`). Los pares de los modos salen de ejecutar el `switch` de `handleMusicOverride`
+  (`packages/extractor/formats/src/exe/MusicCode.cpp`). Los pares de los modos salen de ejecutar el `switch` de `handleMusicOverride`
   con `evaluateConstantSwitch`, que ahora sabe leer lo que una función guarda por los punteros que le pasan
   (`ValueLocation::pointedBy`, la instrucción `sb`) y empezar tras una llamada con el valor en otro registro. Los del
   combate son inmediatos de instrucciones concretas de `loadBattleData` (`readCodeConstant`). Las direcciones están
@@ -386,7 +395,7 @@ ticks por segundo. Lo que es regla del juego queda igual en el ruleset `original
 | Victoria: para música y efectos y suena la fanfarria, que es un **efecto** (SS 0x15); al volver al campo la música del mapa empieza **desde el principio** (no se reanuda) | `battle_main.c: BTL_handleVictorySequence`, `tamer.c: startBattle` | Igual |
 | No se pausa ni se reanuda nunca una secuencia | (no hay `SsSeqPause`) | Igual: la música del campo no se reanuda tras un combate |
 | Bucles: los marcadores NRPN de la secuencia (en el MIDI, `loopStart`/`loopEnd`); las pistas de torneo de la fuente 0x1D (salvo la 1) y de las 0x1E–0x20 (salvo la 2) suenan una vez; el resto, sin fin | `sound.c: seqPlay`; la librería de sonido para los marcadores | Igual: `plays` de `font_meta.yaml` y los marcadores |
-| Volumen de la secuencia fijo en 0x50/0x7F (≈ 63 %); el maestro, al máximo | `sound.c: seqPlay`, `initializeMusic` | Igual, como ganancia del bus de música **antes** del volumen del jugador: con los deslizadores al máximo suena como el original |
+| Volumen de la secuencia fijo en 0x50/0x7F (≈ 63 %); el maestro, al máximo | `sound.c: seqPlay`, `initializeMusic` | Igual, al cuadrado (§6.5), como ganancia del bus de música **antes** del volumen del jugador: con los deslizadores al máximo suena como el original |
 | La gramola toca (fuente, pista) al confirmar, sin cambiar la música activa, y al salir vuelve la del mapa desde el principio | `script_menu.c: tickJukeboxMenu`, `openJukebox` | Igual: `session::Jukebox` con `SessionJukeboxMusic::playSong` y `replayActive`; la fuente y la pista de cada canción, en `bgm_tracks` de `data/music.yaml` |
 | La portada (la pantalla de «Pulsa Start» y el menú principal) no tiene música: la partida acaba con `cleanupGame` y `finalizeMusic`, que paran su canción antes de la película del final y de volver a la portada | `main.c: main`, `runLandingScreen`, `runMainMenu` | Igual: la canción del juego para cuando el juego se desmonta (`SessionMusic` la para al destruirse), así que «Volver a la portada», el final y una carga fallida dejan la portada en silencio; cargar una partida desde la portada pone la canción de su mapa desde el principio. Test: `the game's song stops when the game ends, so the title screen is silent` |
 
@@ -408,8 +417,9 @@ ticks por segundo. Lo que es regla del juego queda igual en el ruleset `original
   puede cortar otro o una nota de la música en escenas muy cargadas. Aquí la música y los efectos no compiten y el
   límite es la guardia de §5 (pregunta Q9).
 - **La congelación al cargar una fuente** desde el CD.
-- **La interpolación del chip** (gaussiana de 4 puntos): la de aquí es lineal. Con los Opus cocinados a 48 kHz casi no
-  se nota; con los WAV del camino de desarrollo a 2–11 kHz, sí un poco.
+- **La tabla de pesos del chip.** Las canciones y las voces de un banco sí llevan su filtro gaussiano de 4 puntos
+  (`src/ChipInterpolation.hpp`), sacado de la fórmula y no de la tabla. Importa: casi todas las muestras suenan muy por
+  debajo de su frecuencia, y una línea recta entre dos puntos deja agudos falsos de 20 a 40 dB por encima de los del original.
 
 ### 7.4 Reverberación
 
@@ -483,7 +493,7 @@ historial de git.
   del `bank.sf2` por el sintetizador.
 - **Q3 y Q13, tabla tipo → entrada de `VLALL`/`VBALL`:** se lee de `used_by.types` y `used_by.fallback` de cada
   `bank_meta.yaml`, sin cambio de contrato (§6.4).
-- **Q4, ley de panorama:** potencia constante, la misma que usa TinySoundFont.
+- **Q4, ley de panorama:** potencia constante para los clips mono sueltos; la del original para canciones y voces de banco (§6.5).
 - **Q5, curva de volumen:** pasos de 0 a 10 con la ganancia al cuadrado de la fracción (5 → −12 dB, 1 → −40 dB, 0 →
   silencio); solo música y efectos, el maestro se queda en 1; valor por defecto 10 (el original).
 - **Q6, qué efectos:** las órdenes `play_sound` de los scripts y los sonidos del sistema y de los menús; los gritos de las

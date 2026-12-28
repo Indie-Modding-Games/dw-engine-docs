@@ -21,7 +21,11 @@ combate empieza debajo).
   haya una urgente, el HUD enseña un pequeño aviso sobre el botón del menú; un clic abre el menú.
 - **Filas.** El hambre abre la bolsa con la comida, la herida y la enfermedad con las medicinas, los PV y PM bajos con
   los objetos que los curan (`partner_menu.filter`; los tipos salen del efecto de cada objeto,
-  `screens::careKindsOf`). La fila de la regañina regaña. Sueño, baño y cansancio solo explican qué hacer.
+  `screens::careKindsOf`). La fila de la regañina regaña, con la misma escena que desde el menú de
+  pausa. La del baño gasta un baño portátil si la bolsa lleva alguno, y dice cuál y cuántos quedan; sin ninguno, y para
+  el sueño y el cansancio, la fila solo explica qué hacer.
+- **El baño portátil.** La fila usa el camino de la bolsa (`bag_use` con el hueco de la fila, `hud.care.<n>.slot`), así
+  que el compañero lo acepta o lo rechaza igual que al elegirlo en la bolsa.
 
 Se abre donde podría abrirse el mapa de la isla: en el campo, con el juego en marcha, sin menú ni escena por medio.
 

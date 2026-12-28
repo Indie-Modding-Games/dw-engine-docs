@@ -2,7 +2,7 @@
 
 `dwx extract` reads the user's disc and writes the **base package**: the assets in source format that the engine
 mounts ([asset pipeline](../architecture/assets-pipeline.md)). Alongside them it leaves a coverage report with what
-was extracted from each disc file and what is missing. The code is in `apps/dwx`; the readers, in `formats`.
+was extracted from each disc file and what is missing. The code is in `packages/extractor/dwx`; the readers, in `formats`.
 
 ## Usage
 
@@ -46,7 +46,7 @@ DWE_DISC="/path/to/disc.bin" packages/tooling/dev.sh test -R dwx   # includes th
    if an asset does not open, it lists it and ends with an error. Schemas, references and contracts are not looked at
    here; that is what `dwx validate` is for.
 6. It prints the summary: total, extracted, partial and pending files, bytes covered and number of outputs.
-7. It runs the **bundled recipes** (`packages/content/enhance/*.recipe.yaml`, built into `dwx` when it is compiled): today only
+7. It runs the **bundled recipes** (`packages/extractor/dwx/enhance/*.recipe.yaml`, built into `dwx` when it is compiled): today only
    `ui_original`, which enlarges ×4 with `index_scale` in `edge` mode the UI images drawn by the original look
    (icons, frames, clock, bars). The two title-screen images are not included: the look smooths them with the
    models' texture upscaler (`upscale: smooth` in `skin.yaml`; since version 14). It writes the `ui_original` package, of layer `remaster`, **next
@@ -70,7 +70,7 @@ dates or absolute paths in what is written.
 
 ## Extractors
 
-An extractor is an entry in the registry (`apps/dwx/src/extractors.cpp`) with a name and two functions: `handles`,
+An extractor is an entry in the registry (`packages/extractor/dwx/src/extractors.cpp`) with a name and two functions: `handles`,
 which says whether it accepts a file by its path in the volume, and `extract`, which reads the file from the disc and returns its
 outputs (asset id, extension and bytes), what it did not understand (`unknowns`) and notes for whoever reads the report
 (`notes`). The first one that accepts the file wins, so specific ones go before patterns. It receives the
@@ -146,7 +146,7 @@ collision in `data.yaml`: `width`, `height`, `encoding`, `legend` and `rows`.
 
 Each model is a `.glb` with everything inside (see [glTF](models.md#gltf)). The texture is not in the model file:
 each primitive reads VRAM at the page, the `u v` and the palette it says. The extractor builds a **VRAM scene**
-(`apps/dwx/src/model_textures.cpp`) with what the original has uploaded when it draws the model, each TIM in its
+(`packages/extractor/dwx/src/model_textures.cpp`) with what the original has uploaded when it draws the model, each TIM in its
 rectangle and later ones covering earlier ones. For each primitive it looks for the last image of its depth that
 contains its texels and the last palette at its `CBA`, and writes each used image with each used palette as an
 indexed PNG (color `0x0000` with alpha 0). Primitives that find no image or palette keep their `u v`
@@ -169,12 +169,12 @@ over their page, without an image, and go to `unknowns`.
   - Doors (`DOOR/DOOR<nn>.TMD`): the maps whose `DOOR_MAPDATA` entry includes the door
     (`map_object.c: loadDoors` loads them after the map's images).
   - Those in `ETCDAT`, `ETCHI`, `ETCNA` and `STDDAT` whose code is located: a table in
-    `apps/dwx/src/model_extractors.cpp` says with which TIM, which maps or which script routine the original draws
+    `packages/extractor/dwx/src/model_extractors.cpp` says with which TIM, which maps or which script routine the original draws
     them, with the decomp function that does it. `ETCDAT/ETCTIM.BIN` is in VRAM from boot and
     `STDDAT/STDTIM.BIN` during tournaments.
   - Those that a script sets (`BOSS_EFE`, `T_YAMA`, `GAND`, `BIGBOX`, `SMABOX` and `ABOX`) are loaded by a
     `CALL_ROUTINE` routine (`script_interp.c: scriptInstruction64to7E`) that uploads no image, so they read those of the
-    map. The extractor disassembles the disc's scripts (`apps/dwx/src/script_maps.cpp`) and looks for the maps where
+    map. The extractor disassembles the disc's scripts (`packages/extractor/dwx/src/script_maps.cpp`) and looks for the maps where
     the routine is called: those that `SET_SCRIPT` loads with the script that calls it, or with one that jumps to it with
     `JUMP_TO_FILE` or `JUMP_TO_FILE_AND_LINK`. Each map is a scene and goes to `notes`.
   - Maps are opened by name, like the original (`file.c: lookupFileTable`), and uploaded as `overworld.c`
@@ -270,12 +270,12 @@ says which one each follows ([`schemas` rules](../architecture/vfs.md#document-s
 | `movie` | `movie/*/movie` |
 | `coverage` | `dwx/coverage` |
 
-The rules come from `names::documentSchemas` (`apps/dwx/src/asset_names.cpp`). A new document type needs a
+The rules come from `names::documentSchemas` (`packages/extractor/dwx/src/asset_names.cpp`). A new document type needs a
 schema and a rule: without them, `dwx validate` fails in the disc test.
 
 ### Asset ids
 
-All ids come from `apps/dwx/src/asset_names.cpp`, so that the scheme can be changed in a single place. Each file
+All ids come from `packages/extractor/dwx/src/asset_names.cpp`, so that the scheme can be changed in a single place. Each file
 meets the rules of `packages/engine/assets`: segments of `[a-z0-9_]` and a single dot in the name.
 
 | Origin | Id | Example |
@@ -416,7 +416,7 @@ maps.
 The movies are most of the time: when extracting, each of the 13,089 frames only goes through the VLC stage
 (`decodeBitstream`, to check its bitstream); the IDCT runs only once, when writing the Y4M, and 1.1 GB is written.
 The movies' bitstreams and their WAVs (about 200 MB) stay in memory until the package is written.
-The MDEC decoder (`packages/formats/src/video/VideoMdec.cpp`, `VideoMdecBitstream.cpp`, `MdecVlc.cpp`) is compiled optimized in debug too, like `sha1.cpp`; without that it was almost 9 min.
+The MDEC decoder (`packages/extractor/formats/src/video/VideoMdec.cpp`, `VideoMdecBitstream.cpp`, `MdecVlc.cpp`) is compiled optimized in debug too, like `sha1.cpp`; without that it was almost 9 min.
 
 With `dwx` built in release (`linux-clang-release`), the whole extraction takes about 15 s. Measurements from the close of
 phase 1 (2026-10-20, host shared with other builds): 2 min 40 s to 3 min in `ci`, 15 s in release.

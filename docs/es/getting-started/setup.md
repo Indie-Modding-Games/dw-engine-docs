@@ -23,6 +23,13 @@ docker run --rm hello-world
 
 ## 2. Compilar
 
+Los menús y el lector del disco vienen de sus propios repositorios, fijados como submódulos. Tráelos después de clonar,
+y otra vez cuando un pull los mueva:
+
+```bash
+git submodule update --init         # packages/ui_classic y packages/extractor
+```
+
 ```bash
 packages/tooling/dev.sh image       # crea la imagen de desarrollo (una vez, o cuando cambie el Dockerfile)
 packages/tooling/dev.sh configure   # la primera vez vcpkg compila las dependencias: tarda un rato

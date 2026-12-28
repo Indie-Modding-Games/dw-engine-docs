@@ -56,8 +56,8 @@ Lua comments.
 The entities that are not NPCs are `story` constants: `story.PLAYER` (the player's character, `tamer` in the listing)
 and `story.PARTNER` (the partner).
 
-The table lives in a single place, `packages/formats/src/script/ScriptStoryApiNames.cpp`, and the words that no generated
-name may contain, in `ForbiddenNameWords` (`packages/formats/src/ScriptStoryApiNames.hpp`). A test
+The table lives in a single place, `packages/extractor/formats/src/script/ScriptStoryApiNames.cpp`, and the words that no generated
+name may contain, in `ForbiddenNameWords` (`packages/extractor/formats/src/ScriptStoryApiNames.hpp`). A test
 goes through all the commands and their operands, and the converter and disc tests look at each generated module.
 
 ## Text keys

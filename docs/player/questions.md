@@ -79,11 +79,15 @@ Then check that **Options → Game → Card packs** is on. See [card game and pa
 
 ## The menus are too big or too small
 
-**Options → Interface → Interface scale**. You can also change the whole look in **Interface style**.
+**Options → Interface → Interface scale**. You can also change the whole look in **Skin**.
 
 ## Can I change the keys?
 
-Not yet. The list of keys is in [Start here](index.md#keys).
+Yes, on the keyboard and on the gamepad: **Options → Interface → Controls**. Pick one, press the new one and that is it. If that key
+already does something else, the game offers to swap them. You can also put everything back there. The buttons of the
+touch screen do not change.
+
+The keys the game starts with are in [Start here](index.md#keys).
 
 ## I found a bug
 

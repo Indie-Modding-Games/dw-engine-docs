@@ -12,7 +12,7 @@ ones below it, never one above. From the bottom up:
 | Layer | Folder | What it is | It may not use |
 |---|---|---|---|
 | `core` | `packages/engine/core` | Types, logging, results, math | |
-| `base` | `packages/engine/{platform,rhi,net}`, `packages/formats` | The window and devices, the GPU, the network, the original game's formats | |
+| `base` | `packages/engine/{platform,rhi,net}`, `packages/extractor/formats` | The window and devices, the GPU, the network, the original game's formats | |
 | `systems` | `packages/engine/*` | Assets, render, audio, input, scene, animation… | |
 | `services` | `packages/engine/*` | Script, UI, ruleset, debug and the module framework (`packages/engine/modules`) | |
 | `game` | `packages/game/<system>` | The pure domain: the rules of each game system | `rhi`, `platform`, `modules` |

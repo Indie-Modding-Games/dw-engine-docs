@@ -186,8 +186,8 @@ Rules so that everything comes out in the chosen language:
 
 | Rule | How it is checked |
 |---|---|
-| No RML document writes words between tags (except `<title>`): it uses `text-key` | `dwe_ui_tests` (`literal_text_tests`) |
-| No UI Lua passes words in quotes to `set_text`: it uses `t(key)` | `dwe_ui_tests` (`literal_text_tests`) |
+| No RML document writes words between tags (except `<title>`): it uses `text-key` | dw-ui-classic (`literal_text_tests`) |
+| No UI Lua passes words in quotes to `set_text`: it uses `t(key)` | dw-ui-classic (`literal_text_tests`) |
 | The original's drawn words (MENU, COUNT, FINISH!!, PUSH...) only come out in English: the UI puts the `use-menu-art` class on each document's `body` while the language is that of those drawings, and the look paints the key's text without it | `dwe_ui_tests` (`menu_art_tests`) |
 | The banner that opens a battle draws the word of `battle.banner_shape` (`#` cells of the original's pieces); English gives the original's same pieces | `dwe_screens_tests` (`battle_intro_tests`) |
 | RmlUi's `text-transform: uppercase` only raises a-z: the font also raises accented letters and ñ in an already uppercase text (`finishUppercase`) | `dwe_ui_tests` (`uppercase_tests`) |

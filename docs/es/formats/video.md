@@ -143,7 +143,7 @@ lecturas vacías, así que la película que se ve puede acabar antes que el fich
 
 ## Restauración
 
-Una mejora del motor (`packages/formats/src/video/VideoRestore.cpp`): `dwx` limpia cada frame decodificado con precisión
+Una mejora del motor (`packages/extractor/formats/src/video/VideoRestore.cpp`): `dwx` limpia cada frame decodificado con precisión
 antes de escribirlo. Las películas están muy cuantizadas (escala 2 a 12 según el frame) y se ven los bordes de los
 bloques de 8 × 8 en degradados y cielos, y halos alrededor de los bordes fuertes. La escala del MDEC tiene el sentido
 del cuantizador de MPEG (un paso de AC de `escala · peso / 8`), así que sirven los filtros posteriores de MPEG-4
@@ -195,13 +195,13 @@ Para verlo o recodificarlo: `ffmpeg -i video.y4m -i audio.wav ...` (fuera del pr
 | `movie/<nombre>/audio.opus` | El WAV pasado por el cocinero de sonido ([Opus](opus.md)): 48 kHz, los mismos canales |
 | `movie/<nombre>/movie.yaml` | Copiado: describe la película tal como se extrajo (el motor toma la frecuencia del sonido decodificado) |
 
-El cocinero (`apps/dwx/src/video_cooker.cpp`, cocinero `video` versión 2) codifica con libaom en modo de buena
+El cocinero (`packages/extractor/dwx/src/video_cooker.cpp`, cocinero `video` versión 2) codifica con libaom en modo de buena
 calidad con calidad constante (`cq-level` 14) y ajustes fijos y un hilo, así que el mismo Y4M da siempre los mismos
 bytes. Lee Y4M de 8 bits (`C420jpeg`) y de 10 (`C420p10`); otra profundidad se rechaza.
 `assets::readIvfHeader` comprueba la cabecera (`dwx validate`, `dwe-game --check-content`) y `video::Av1Reader` la
 decodifica frame a frame. Los motivos y las medidas están en [películas](../architecture/movies.md#formato-cocinado-y-trabajo-posterior).
 
-`packages/formats/src/video/VideoMdec.cpp`, `VideoMdecBitstream.cpp`, `MdecVlc.cpp` y `VideoRestore.cpp` se compilan optimizados también en los builds de debug (como
+`packages/extractor/formats/src/video/VideoMdec.cpp`, `VideoMdecBitstream.cpp`, `MdecVlc.cpp` y `VideoRestore.cpp` se compilan optimizados también en los builds de debug (como
 `sha1.cpp`): sin eso, la extracción en `ci` (debug con sanitizers) llevaba casi 9 minutos con la decodificación del
 hardware. Al extraer, cada frame solo pasa por la etapa VLC (`decodeBitstream`, que comprueba su bitstream y su
 tamaño); la decodificación precisa y la restauración corren una sola vez, al escribir el Y4M. Con ellas, la
@@ -210,14 +210,14 @@ build optimizado de `dwx` tarda mucho menos.
 
 ## Pruebas
 
-- `packages/formats/tests/mdec_tests.cpp`, `xa_adpcm_tests.cpp`, `str_tests.cpp` y `movie_tests.cpp`: bitstreams y sectores
+- `packages/extractor/formats/tests/mdec_tests.cpp`, `xa_adpcm_tests.cpp`, `str_tests.cpp` y `movie_tests.cpp`: bitstreams y sectores
   sintéticos (DC, predictores, versión 2, AC de 15 y 16 bits, escape, fin de bloque, IDCT, IDCT precisa, macrobloques,
   todos los filtros XA, estéreo, 8 bits, intercalado de 8 sectores, entradas mal formadas, Y4M de 8 y 10 bits, WAV,
   `MOV_MOVIES` y esquema). `restore_tests.cpp`: el desbloqueo iguala un escalón pequeño y respeta un borde real, su
   fuerza sigue la escala, el deringing no mueve nada más de media escala y todo es determinista.
-- `apps/dwx/tests/video_extractors_tests.cpp`: una imagen en bruto sintética con un STR.
-- Con `DWE_DISC`: `packages/formats/tests/video_real_disc_tests.cpp` decodifica los primeros frames y el audio de cada
-  película, y `apps/dwx/tests/video_real_disc_tests.cpp` extrae las cuatro (sin `unknowns`) y decodifica entera la
+- `packages/extractor/dwx/tests/video_extractors_tests.cpp`: una imagen en bruto sintética con un STR.
+- Con `DWE_DISC`: `packages/extractor/formats/tests/video_real_disc_tests.cpp` decodifica los primeros frames y el audio de cada
+  película, y `packages/extractor/dwx/tests/video_real_disc_tests.cpp` extrae las cuatro (sin `unknowns`) y decodifica entera la
   más corta sin escribir nada. Decodificar las cuatro lleva minutos en una compilación con sanitizers; la prueba del
   paquete base entero (`real_disc_tests.cpp`) lo hace al escribirlas.
 

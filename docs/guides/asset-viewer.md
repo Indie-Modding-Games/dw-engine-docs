@@ -49,7 +49,7 @@ errors (a badly written `pack.yaml`, a missing dependency) appears with the virt
 - **Only PNG and KTX2 textures.** Models (`.glb`) and maps need the 3D render path, which this viewer does not use:
   it lists them and says which pack provides them, without a preview. To see them there are `--model-viewer` and
   `--map <id>` ([vertical slice](vertical-slice.md#playing)).
-- The engine decodes PNGs with its own code (`assets::decodePng`), not with `packages/formats/`, which only `dwx`
+- The engine decodes PNGs with its own code (`assets::decodePng`), not with `packages/extractor/formats/`, which only `dwx`
   uses ([dependency rules](../architecture/dependency-rules.md)). It does not accept images more than 16384 pixels on
   a side.
 - The viewer reads, decodes and uploads the texture when you select it, in the same frame. With textures the size of

@@ -17,7 +17,7 @@ releases.
 | Parte | En Android | De dónde sale |
 |---|---|---|
 | Launcher | `MainActivity`, la actividad de Tauri con la UI web del launcher | [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher) (el mismo crate que en PC, compilado como `libdwe_launcher.so`) |
-| Lector de discos | `libdwx.so`: el programa `dwx` con nombre de biblioteca, uno por ABI | `apps/dwx`, compilado con el NDK |
+| Lector de discos | `libdwx.so`: el programa `dwx` con nombre de biblioteca, uno por ABI | `packages/extractor/dwx`, compilado con el NDK |
 | Juego | `DweActivity` (SDL, proceso `:game`) con `libdwe-game.so` y los paquetes del equipo | `apps/game` y `java/game` de dw-android, preparado por su `tools/stage_game.sh` |
 
 Android solo deja que una app ejecute programas desde su propia carpeta de bibliotecas, así que `dwx` va empaquetado

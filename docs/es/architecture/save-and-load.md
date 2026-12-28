@@ -363,6 +363,10 @@ Claves nuevas; los textos son nuestros, no los del disco.
 | `save.quit_confirm` | Save the game before quitting? | ¿Guardar la partida antes de salir del juego? |
 | `common.yes`, `common.no` | Yes, No | Sí, No |
 
+Los avisos de una partida que no ha empezado (`save.start_failed`, `save.load_failed`, y `save.failed` en una partida
+nueva) enseñan bajo el texto el error que también va al registro, cortado a 160 caracteres: con una foto del aviso basta
+para saber qué ha pasado.
+
 El detalle técnico del error va en inglés al log; la interfaz enseña el texto traducido y, debajo, el nombre del
 fichero (`dialog.file`).
 

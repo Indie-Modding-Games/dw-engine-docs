@@ -12,7 +12,7 @@ abajo, nunca una de arriba. De abajo hacia arriba:
 | Capa | Carpeta | Qué es | No puede usar |
 |---|---|---|---|
 | `core` | `packages/engine/core` | Tipos, logs, resultados, matemáticas | |
-| `base` | `packages/engine/{platform,rhi,net}`, `packages/formats` | La ventana y los dispositivos, la GPU, la red, los formatos del juego original | |
+| `base` | `packages/engine/{platform,rhi,net}`, `packages/extractor/formats` | La ventana y los dispositivos, la GPU, la red, los formatos del juego original | |
 | `systems` | `packages/engine/*` | Assets, render, audio, entrada, escena, animación… | |
 | `services` | `packages/engine/*` | Script, UI, ruleset, debug y el marco de módulos (`packages/engine/modules`) | |
 | `game` | `packages/game/<sistema>` | El dominio puro: las reglas de cada sistema del juego | `rhi`, `platform`, `modules` |

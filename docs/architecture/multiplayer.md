@@ -554,6 +554,7 @@ applies a shared interaction to the world; the others' games ask, and are told t
 | Items lying on the ground (the map's random items, battle drops) | the host's ground | shared on the host's map: every game there shows the host's ground, and an item goes to one player only | `GroundItems` from the host; a guest's pick-up is an `ItemClaim` |
 | Doors and mechanisms a script moves while players watch | live map edits (object flags, closed cells) | shared with the players on that map; on the next visit the map's head script rebuilds them from the shared triggers | `WorldAsk` → host → `WorldChange` |
 | Medals, raised species, the player page's key items (rods) | story triggers | local: each player's own | never sent |
+| The bigger bags and the key items the story gives (the flute, the mansion's key, the tablet, the gear, the fridge's key) | each player's own bag and tools, from the `story_items` section of the rules | everybody gets one: once the shared story says it was given, each game gives it to its own player, and takes it back when the story does (`StoryKeyItems`) | nothing of its own: it follows the shared triggers and variables |
 | A script's freeze, the talk facing trigger, the next map's name | story variables and a trigger | local: they follow that player's own scripts | never sent |
 | Rewards a script gives once per player: the meat farm's days since its last meat (Palmon's and the farm's daily meat, #421) | story variables (`player_own_variables` in the story rules) | local: each player gets its own meat once a day | never sent |
 | The canyon shop's job: customers served, the tally and its meter, each turn's result, the halfway line (#423) | story variables and a trigger (`player_own_variables`, `player_own_triggers`), the tally and the haggle | local: each player runs its own job; one player opening the shop never moves the other's meter | never sent |
@@ -672,9 +673,9 @@ travel otherwise; anything else a script does on screen stays in the game that r
 Tests: `packages/game/coop/tests/world_state_tests.cpp`, `apps/game/tests/coop/world/CoopWorldState*Tests.cpp` (a host and two
 guests over encoded messages), `apps/game/tests/coop_npc_presence_tests.cpp` (a recruit on either side over a real
 `CoopLink`, the recruiter's own helper and a visitor the count leaves undecided),
-`packages/game/field/tests/npc_spawns_tests.cpp`, `apps/dwx/tests/script_warps_command_tests.cpp` (the spawns derived
+`packages/game/field/tests/npc_spawns_tests.cpp`, `packages/extractor/dwx/tests/script_warps_command_tests.cpp` (the spawns derived
 from the Lua, a mod's patch included), the MAPHEAD case of
-`packages/formats/tests/ScriptWarpsTests.cpp`, the co-op case of
+`packages/extractor/formats/tests/ScriptWarpsTests.cpp`, the co-op case of
 `packages/game/field/tests/field_items_tests.cpp` and of `packages/session/tests/StoryAdapterEventsTests.cpp`; the piles:
 `apps/game/tests/coop_poop_piles_tests.cpp` (a host and two guests over real links: piles left on either side, one
 pile eaten by two partners at once, a late joiner and a new map) and the shared piles case of

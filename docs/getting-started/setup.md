@@ -23,6 +23,13 @@ docker run --rm hello-world
 
 ## 2. Build
 
+The menus and the disc reader come from their own repositories, pinned as submodules. Bring them after cloning, and
+again when a pull moves them:
+
+```bash
+git submodule update --init         # packages/ui_classic and packages/extractor
+```
+
 ```bash
 packages/tooling/dev.sh image       # creates the development image (once, or when the Dockerfile changes)
 packages/tooling/dev.sh configure   # the first time vcpkg builds the dependencies: it takes a while

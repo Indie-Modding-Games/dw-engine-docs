@@ -15,7 +15,7 @@ encuentre jugando. Cada función del índice del decomp está en uno de cuatro e
 
 `packages/tooling/port_coverage.py` lee el índice de funciones del decomp (`functions.tsv`, fuera del repositorio; por
 defecto `../decomp-index/functions.tsv`, o `--index`) y busca cada nombre en el código del motor (`packages/`, `apps/`,
-`tests/`, `packages/content/packs/`). Lo que solo nombran la extracción y las herramientas (`apps/dwx`, `packages/formats/`)
+`tests/`, `packages/content/packs/`). Lo que solo nombran la extracción y las herramientas (`packages/extractor/dwx`, `packages/extractor/formats/`)
 cuenta como falta: nombran las funciones del original para encontrar sus tablas. Una cita que dice que algo aún no se
 hace («not drawn yet», «not ported», `TODO`) deja la función en parcial. Las citas solo por línea (`partner.c:906`) no
 se usan: el índice no tiene las funciones estáticas y la línea cae a menudo en la vecina.

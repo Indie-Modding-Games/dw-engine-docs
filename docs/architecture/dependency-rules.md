@@ -6,7 +6,7 @@ the long term: if they are broken, changing one piece forces you to touch many o
 ## Rules
 
 1. **Dependencies only go down.** A layer uses the ones below it, never the ones above it nor any in a cycle.
-2. **The runtime never depends on `formats`.** Only `apps/dwx` uses it. This way no PS1 limitation (fixed IDs, table
+2. **The runtime never depends on `formats`.** Only `packages/extractor/dwx` uses it. This way no PS1 limitation (fixed IDs, table
    sizes, palettes) reaches the game.
 3. **`packages/game/*` knows nothing about Vulkan or SDL.** It asks `render`, `audio`, `input`, `ui` or `scene` for
    things through their public APIs.
@@ -47,11 +47,11 @@ A module's folder also limits what it can use ([repository layout](repository-la
 | `packages/screens` | `packages/session`, `packages/game/*`, `ui`, `ruleset`, `localization`, `assets` and `core`; **not** `rhi`, `platform` or `render` (the screens' view models, tested without a window) |
 | `apps/game` | Everything except `formats` |
 | `packages/content` | `assets`, `platform` and `core` (`platform` for the user's data folder and for running `dwx`) |
-| `apps/dwx` | `formats`, `assets` and `core` |
+| `packages/extractor/dwx` | `formats`, `assets` and `core` |
 | `formats` | `core` |
 
 Since `packages/content` uses `platform`, `dwe-sim` links `platform` (and with it SDL3) through `packages/content`,
-although it still does not open windows. The `apps/dwx` tests also link `platform`, only to run `dwx` the way the game
+although it still does not open windows. The `packages/extractor/dwx` tests also link `platform`, only to run `dwx` the way the game
 does (`platform::runProcess`); the `dwx` program does not link it.
 
 ## How it is enforced

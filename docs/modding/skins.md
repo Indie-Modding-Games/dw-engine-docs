@@ -1,7 +1,7 @@
 # Skins
 
 A skin is the style of the whole interface: colors, fonts, sizes, frames and images of each screen. The game ships
-two, the original and the modern one, and the player switches them in "Interface style". A mod adds another with a
+four (Original, Ribbon, Pixel art and DevVago) and the player switches them in "Skin". A mod adds another with a
 `ui/skins/<id>/` folder. The full contract is in [UI, skins](../architecture/ui.md#skins); where each screen is
 and how it is tested, in [edit menus](../guides/edit-menus.md).
 

@@ -15,7 +15,7 @@ playing. Each function in the decomp index is in one of four states:
 
 `packages/tooling/port_coverage.py` reads the decomp's function index (`functions.tsv`, outside the repository; by default
 `../decomp-index/functions.tsv`, or `--index`) and looks for each name in the engine code (`packages/`, `apps/`,
-`tests/`, `packages/content/packs/`). What only extraction and the tools name (`apps/dwx`, `packages/formats/`) counts as
+`tests/`, `packages/content/packs/`). What only extraction and the tools name (`packages/extractor/dwx`, `packages/extractor/formats/`) counts as
 missing: they name the original's functions to find their tables. A citation that says something is not yet done
 ("not drawn yet", "not ported", `TODO`) leaves the function as partial. Citations by line only (`partner.c:906`) are
 not used: the index does not have static functions and the line often falls in the neighboring one.

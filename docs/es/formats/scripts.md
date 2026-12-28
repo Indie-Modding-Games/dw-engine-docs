@@ -264,7 +264,7 @@ La forma del módulo:
 `dwx convert-script <listado> -o <carpeta>` convierte un listado suelto (el YAML que edita un mod) con el mismo
 código, y `dwx validate` compila todo el Lua de los paquetes. Los tests corren cada sección en Lua, con una API
 `story` falsa, contra un intérprete de referencia del listado, y comparan las llamadas y cómo acaba
-(`packages/formats/tests/lua_emitter_tests.cpp` y `LuaEmitterParityTests.cpp`, y sobre el disco
+(`packages/extractor/formats/tests/lua_emitter_tests.cpp` y `LuaEmitterParityTests.cpp`, y sobre el disco
 `lua_emitter_disc_tests.cpp`). Los mismos tests comprueban
 que ningún nombre generado tiene una palabra prohibida (`ForbiddenNameWords`).
 
