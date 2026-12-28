@@ -16,6 +16,7 @@ How to find a sign and write its overlay: [signs guide](../../guides/signs.md).
 | `sign_font.hpp` | `SignFont`: a TrueType font from the pack rasterized with FreeType, without hinting and with kerning |
 | `sign_painter.hpp` | `paintSign` / `paintSigns`: erases and draws on a copy of the images and gives patches; `applySignPatches` applies them |
 | `map_signs.hpp` | `MapSigns`: reads the overlays from the VFS, loads the fonts (with the CJK faces as fallbacks, `SignFont::addFallback`) and keeps the patches by map, language and revision |
+| `SignWords.hpp` | The words of a renewed map, on a sheet that lies over its picture |
 
 ## Overlays
 
@@ -108,6 +109,29 @@ the CI of every PR, without a disc: `build/ci/packages/engine/signs/dwe_signs_te
    texels match the background). A
    sprite with its own palette (a sign that blinks with a lit copy) needs its own sign with
    `target: {page, bits, clut}`, like `shop_lit` in `gcan09`.
+
+## Words over a renewed map
+
+A renewed map is shown as a finished picture ([map layers](../../formats/map-layers.md)), so nothing painted in the original's
+images is seen there. Its picture leaves the boards blank and a pack of the renewed art (`style: map_art`) writes them:
+
+- `signs/<map>.yaml` of that pack, one file for every language. Only packs of that style are read this way, and only the
+  renewed map shows it; with the original art the overlays above still apply.
+- Positions are in background pixels of the map, as in the rest of its layers; the letters are drawn at the picture's own size.
+- `target`, `clear` and `colors` do nothing here: the words are drawn in full color on their own sheet, which lies on the ground,
+  under the characters and under the pieces in front.
+- The words are always in the player's language. **Translated signs** only touches the original art.
+
+Three more fields:
+
+| Field | What it is |
+|---|---|
+| `objects` | The map's sprites the words show with, by index: a lit board that takes turns between destinations keeps its rhythm. Without it they always show |
+| `lit` | `yes` for letters with their own light: they do not darken at night |
+| `on` | `{color, tolerance}`: write only on pixels of the day picture near that color (40 by default), so leaves, frames and worn paint stay in front |
+
+`SignWords.hpp` paints the sheet (`paintWords`) and adds its pieces to the map's layers; `FieldSigns` paints it again when the
+language changes. A text with only an arrow (`text: "→"`) is not a key and is written as it is; its `corners` turn it.
 
 ## In the game
 

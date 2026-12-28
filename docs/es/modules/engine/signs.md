@@ -16,6 +16,7 @@ Cómo encontrar un cartel y escribir su overlay: [guía de carteles](../../guide
 | `sign_font.hpp` | `SignFont`: una fuente TrueType del paquete rasterizada con FreeType, sin hinting y con kerning |
 | `sign_painter.hpp` | `paintSign` / `paintSigns`: borra y dibuja en una copia de las imágenes y da parches; `applySignPatches` los aplica |
 | `map_signs.hpp` | `MapSigns`: lee los overlays del VFS, carga las fuentes (con las caras CJK de respaldo, `SignFont::addFallback`) y guarda los parches por mapa, idioma y revisión |
+| `SignWords.hpp` | Los textos de un mapa renovado, en una hoja que va sobre su imagen |
 
 ## Overlays
 
@@ -108,6 +109,30 @@ corre solo esta.
    texels coinciden con el fondo). Un
    sprite con paleta propia (un cartel que parpadea con una copia iluminada) necesita su propio cartel con
    `target: {page, bits, clut}`, como `shop_lit` en `gcan09`.
+
+## Textos sobre un mapa renovado
+
+Un mapa renovado se ve como una imagen terminada ([capas de los mapas](../../formats/map-layers.md)), así que allí no aparece nada de
+lo pintado en las imágenes del original. Su imagen deja los tableros en blanco y un paquete del arte renovado (`style: map_art`) los
+escribe:
+
+- `signs/<mapa>.yaml` de ese paquete, un solo archivo para todos los idiomas. Solo se leen así los paquetes de ese estilo y solo se
+  ve en el mapa renovado; con el arte original siguen valiendo los overlays de arriba.
+- Las posiciones van en píxeles del fondo del mapa, como el resto de sus capas; las letras se dibujan al tamaño de la imagen.
+- `target`, `clear` y `colors` no hacen nada aquí: los textos se dibujan a todo color en su propia hoja, que va sobre el suelo, debajo
+  de los personajes y de las piezas de delante.
+- Los textos salen siempre en el idioma del jugador. **Carteles traducidos** solo afecta al arte original.
+
+Tres campos más:
+
+| Campo | Qué es |
+|---|---|
+| `objects` | Los sprites del mapa con los que se muestran, por índice: una placa luminosa que alterna destinos mantiene su ritmo. Sin él se ven siempre |
+| `lit` | `yes` para letras con luz propia: no se oscurecen de noche |
+| `on` | `{color, tolerance}`: escribe solo en los píxeles de la imagen de día cercanos a ese color (40 por defecto), y así las hojas, los marcos y la pintura gastada quedan delante |
+
+`SignWords.hpp` pinta la hoja (`paintWords`) y añade sus piezas a las capas del mapa; `FieldSigns` la vuelve a pintar cuando cambia
+el idioma. Un texto que solo es una flecha (`text: "→"`) no es una clave y se escribe tal cual; sus `corners` la giran.
 
 ## En el juego
 
