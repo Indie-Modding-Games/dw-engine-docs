@@ -39,7 +39,7 @@ points:
 
 ## Horas
 
-La imagen de día mide de una a cuatro veces el mapa; los mapas propios usan dos. El suelo es la imagen terminada menos
+La imagen de día mide de una a seis veces el mapa: con seis hay un píxel por cada uno de una pantalla 2K. El suelo es la imagen terminada menos
 lo que se mueve y lo que cuelga por delante. Cada una de las otras horas es de una de estas dos formas:
 
 - `relight` y `top`: una imagen de luz con la misma forma, como mucho del tamaño de la de día. La mitad basta en casi todos los
@@ -68,7 +68,7 @@ Donde se puede dar un número por hora (`strength`, `opacity`), la hora que no s
 
 ## Lo que tapa
 
-`cover` es lo que puede tapar a un personaje, una sola imagen para todas las horas, de una a cuatro veces el mapa y sin
+`cover` es lo que puede tapar a un personaje, una sola imagen para todas las horas, de una a seis veces el mapa y sin
 pérdida: el alfa es cuánto tapa, con bordes suaves si quiere, y el rojo su profundidad de vista, 0 en `near` y 255 en
 `far`. El juego vuelve a dibujar los píxeles del propio suelo sobre el personaje, así que la imagen no lleva colores.
 Los cuadros de 32 píxeles sin nada no se dibujan. Hay que guardarla conservando el color bajo los píxeles
@@ -137,7 +137,7 @@ Cualquier pieza puede llevar `hours`, las horas en que está (`day`, `dusk`, `ni
 para lo que tiene luz propia y la hora no oscurece. El límite de 64 piezas en movimiento es para cada hora. Con la vida del
 mapa apagada, no se dibuja una pieza que descansa, ni una que se mueve y solo está a algunas horas.
 
-`scale` es cuántos píxeles de su lámina van en uno del fondo, de 0.25 a 4, para una pieza con la lámina más pequeña que la
+`scale` es cuántos píxeles de su lámina van en uno del fondo, de 0.25 a 6, para una pieza con la lámina más pequeña que la
 del suelo: un brillo suave o una sombra se ven igual con `scale: 1` o `0.5` y ocupan 4 o 16 veces menos memoria que con 2.
 `box` y `from` siguen en píxeles del fondo.
 

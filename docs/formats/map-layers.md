@@ -39,7 +39,7 @@ points:
 
 ## Hours
 
-The day picture is one to four times the map's size; twice is what the game's own maps use. The ground is the finished
+The day picture is one to six times the map's size: six gives one pixel for each of a 2K screen. The ground is the finished
 picture less what moves and what hangs in front of it. Each other hour is one of two:
 
 - `relight` and `top`: a light picture of the same shape, up to the day's size. Half of it is enough for most maps; the day's
@@ -65,7 +65,7 @@ Where a number may be given per hour (`strength`, `opacity`), an hour that is no
 
 ## Cover
 
-What a character can walk behind, one picture for every hour, one to four times the map's size and lossless: alpha is
+What a character can walk behind, one picture for every hour, one to six times the map's size and lossless: alpha is
 how much it covers, with soft edges if it wants them, and red is its view depth, 0 at `near` and 255 at `far`. The game
 draws the ground's own pixels again over the character, so the picture has no colors of its own. The 32-pixel squares
 that hold nothing are not drawn. Save it with the colors under the transparent pixels kept (`exact` in libwebp). It
@@ -133,7 +133,7 @@ Any piece can carry `hours`, the hours it is there (`day`, `dusk`, `night`; all 
 has its own light and is not darkened by the hour. The limit of 64 moving pieces is for each hour. With the map's life
 turned off, a piece that rests, or that moves and is there only at some hours, is not drawn.
 
-`scale` is how many pixels of its sheet go in one of the background, from 0.25 to 4, for a piece whose sheet is smaller
+`scale` is how many pixels of its sheet go in one of the background, from 0.25 to 6, for a piece whose sheet is smaller
 than the ground's: a soft glow or a shadow looks the same at `scale: 1` or `0.5` and takes 4 or 16 times less memory than
 at 2. `box` and `from` stay in background pixels.
 
