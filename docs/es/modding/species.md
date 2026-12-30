@@ -230,7 +230,7 @@ slots que los bancos del original ([audio](../architecture/audio.md#64-los-efect
 
 `specialties:` lista de una a tres especialidades (0 fuego, 1 combate, 2 aire, 3 tierra, 4 hielo, 5 máquina, 6
 suciedad, o una que añada un ruleset de la 7 en adelante); la primera es de la que aprende técnicas al evolucionar. Sin
-ella la especie tiene fuego (0), como antes.
+ella el juego lee `special:` en el bloque `battle:` de la especie, y sin ninguna de las dos la especie tiene fuego (0).
 
 `finisher:` le da a la especie su propio remate. Su paquete añade el movimiento `<autor>:<nombre>_finisher` tras los
 `moves` de la especie (cuenta para los 16) y lo nombra con `finisher:` en `text/<idioma>.yaml` (el del inglés, si no

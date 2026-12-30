@@ -214,8 +214,8 @@ original's banks ([audio](../architecture/audio.md#64-effects-in-detail)).
 ## Specialties and finisher
 
 `specialties:` lists one to three specialties (0 fire, 1 battle, 2 air, 3 earth, 4 ice, 5 mech, 6 filth, or one a
-ruleset adds from 7 on); the first is the one it learns techniques from on evolving. Without it the species has fire
-(0), as before.
+ruleset adds from 7 on); the first is the one it learns techniques from on evolving. Without it the game reads
+`special:` in the species' `battle:` block, and with neither the species has fire (0).
 
 `finisher:` gives the species its own finisher. Its pack adds the move `<author>:<name>_finisher` after the species'
 `moves` (they count toward the 16) and names it with `finisher:` in `text/<lang>.yaml` (English's, else the species'
