@@ -65,8 +65,8 @@ Tiene su propio mostrador, en el coliseo de insectos, y sus propias reglas.
 | Inscribirte | El día 21 a cualquier hora, o el día 22 antes de las 10:00 |
 | Entrar y pelear | El día 22, de 10:00 a 22:59 |
 
-Solo pueden participar cuatro especies de insectos. Ganarla abre [un lugar
-nuevo](new-places.md#el-bosque-detrás-del-coliseo-de-insectos).
+Solo pueden participar insectos: cuatro especies originales y varias de las que añade el launcher.
+Ganarla abre [un lugar nuevo](new-places.md#el-bosque-detrás-del-coliseo-de-insectos).
 
 ## Por día
 

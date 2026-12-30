@@ -99,7 +99,8 @@ knows more, but only talks to champions.
 ::: details Show me how
 1. Put the **renewed maps** on and walk into the coliseum's entrance again.
 2. Win the **insects' cup**. It is held on **day 22**. Sign up at the desk on day 21 at any hour, or on day 22 before
-   10:00. Go in on day 22 between 10:00 and 22:59. Only four species of insects may enter.
+   10:00. Go in on day 22 between 10:00 and 22:59.
+   Only insects may enter: four of the original species, and more among the species the launcher adds.
 3. Talk to the host at the desk. They take the big branch away.
 4. Walk into the gap beside the coliseum.
 

@@ -64,8 +64,8 @@ It has its own desk, at the insect coliseum, and its own rules.
 | Sign up | Day 21 at any hour, or day 22 before 10:00 |
 | Go in and fight | Day 22, from 10:00 to 22:59 |
 
-Only four species of insects may enter. Winning it opens [a new
-place](new-places.md#the-forest-behind-the-insect-coliseum).
+Only insects may enter: four of the original species, and more among the species the launcher adds.
+Winning it opens [a new place](new-places.md#the-forest-behind-the-insect-coliseum).
 
 ## By day
 
