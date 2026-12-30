@@ -249,6 +249,25 @@ finisher:
 en los remates base (100, 0, 0, 360000, 1, 40). El remate va a la casilla de remate cuando el compañero evoluciona a la
 especie, como un remate base ([combate](../modules/game/battle.md#remates-de-paquete)). Un huevo no tiene.
 
+## De dónde salen los efectos de las técnicas
+
+El efecto de una técnica sabe de dónde salir en cada especie base: la boca, una mano, el pecho. Para tu especie el juego
+elige él solo uno de esos puntos, según el tamaño, así que toda técnica muestra su efecto y suena. Si alguno sale de un
+sitio equivocado, indica cuál es con `effects:` en el bloque `battle:`:
+
+```yaml
+battle:
+  effects:
+    like: gabu                                  # una especie base de la que la tuya toma los puntos de salida
+    origins:                                    # lleva esos puntos a tu modelo; vale la primera coincidencia
+      - { from: [3], to: [3, 1, -21, -47] }
+    origin: [3, 1, -27, -139]                   # el punto que se usa si nada más lo dice, por ejemplo la boca
+    always: true                                # los efectos que salen del sitio del luchador salen también de `origin`
+```
+
+Un punto es `[hueso, x, y, z]`, con y hacia abajo y -z hacia delante. `from: [hueso]` solo mueve todos los puntos de ese
+hueso. Las cuatro claves son opcionales.
+
 ## Instalar
 
 La pestaña **Especies** del launcher instala un zip (con la carpeta en su raíz, o la carpeta misma), activa y

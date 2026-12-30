@@ -235,6 +235,25 @@ finishers' most common numbers (100, 0, 0, 360000, 1, 40). The finisher goes in 
 evolves into the species, as a base finisher does ([battle](../modules/game/battle.md#pack-finishers)). An egg has
 none.
 
+## Where technique effects start
+
+A technique's effect knows where to start on each base species: its mouth, a hand, its chest. For your species the game
+picks one of those points by itself, by size, so every technique shows its effect and plays its sounds. If one leaves
+from the wrong place, say where with `effects:` in the `battle:` block:
+
+```yaml
+battle:
+  effects:
+    like: gabu                                  # a base species whose starting points yours borrows
+    origins:                                    # moves those points onto your model; the first match counts
+      - { from: [3], to: [3, 1, -21, -47] }
+    origin: [3, 1, -27, -139]                   # the point used when nothing else says, for example the mouth
+    always: true                                # effects that start on the fighter's place start at `origin` too
+```
+
+A point is `[joint, x, y, z]`, with y down and -z ahead. `from: [joint]` alone moves every point of that joint. All four
+keys are optional.
+
 ## Installing
 
 The launcher's **Species** tab installs a zip (the folder at its root, or the folder itself), turns species on and
