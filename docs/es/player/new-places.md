@@ -99,7 +99,8 @@ mostrador sabe más, pero solo se lo cuenta a los campeones.
 ::: details Muéstrame cómo
 1. Pon los **mapas renovados** y vuelve a entrar en la entrada del coliseo.
 2. Gana la **copa de insectos**. Es el **día 22**. Inscríbete en el mostrador el día 21 a cualquier hora, o el día 22
-   antes de las 10:00. Entra el día 22 entre las 10:00 y las 22:59. Solo pueden participar cuatro especies de insectos.
+   antes de las 10:00. Entra el día 22 entre las 10:00 y las 22:59.
+   Solo pueden participar insectos: cuatro especies originales y varias de las que añade el launcher.
 3. Habla con quien atiende el mostrador. Quita la rama grande.
 4. Camina hacia el hueco que está al lado del coliseo.
 
