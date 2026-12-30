@@ -28,14 +28,16 @@ entry: field                          # opcional: field (por defecto) o la panta
 options:                              # opcional: nombre de opción -> el valor que fijan sus partidas
   difficulty: normal
   rare_items: false
+start:                                # opcional: nombre de opción -> el valor con el que empiezan sus partidas nuevas
+  map_art: classic
 ```
 
-Todas las claves menos `options`, `randomizer`, `battle`, `battles` y `entry` son obligatorias y no admite otras.
+Todas las claves menos `options`, `start`, `randomizer`, `battle`, `battles` y `entry` son obligatorias y no admite otras.
 `randomizer: true` deja que las partidas nuevas del modo sean [partidas aleatorizadas](randomizer.md)
 (`GameMode::randomizer`, apagado por defecto); el juego lo enciende solo en el Modo Folder. El sistema de combate
 (`classic` o `folder`, [Sistemas de combate](../../architecture/folder-battle.md)) se guarda con la partida en su sección
 `mode`; una partida sin él juega `classic`. `options` se lee en `GameMode::options`
-(`OptionPin`: opción y valor como texto); el juego la aplica (`apps/game/src/mode_options.hpp`). Un paquete de encima reemplaza un modo dando la misma carpeta,
+(`OptionPin`: opción y valor como texto); el juego la aplica (`apps/game/src/mode_options.hpp`). `start` se lee igual en `GameMode::start`. Un paquete de encima reemplaza un modo dando la misma carpeta,
 como cualquier asset.
 
 ## Uso

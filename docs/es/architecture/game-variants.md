@@ -161,6 +161,18 @@ las técnicas potenciadas, los sobres de cartas, la limpieza de cacas, los efect
 los tratos justos (`fair_trades`, sin fila en las opciones) y el estilo del globo de necesidades (`FixableOptions`). Un valor fijo sobre otra opción, o con un valor que la opción no admite, se deja fuera con su motivo
 en el log, y los demás se mantienen.
 
+## Opciones de una partida
+
+El `start` de un modo da a sus partidas nuevas opciones propias (`StartOptions`: `map_art`, `item_art`,
+`weather_effects` y `shop_job_mode`). Así una partida nueva de Clásico Mejorado empieza con los mapas, los iconos, el
+clima y el trabajo de la tienda del original, y las partidas del Modo Folder del jugador conservan lo renovado.
+
+Se guardan con la partida (el mapa `options` de su sección `mode`) y van por encima de la configuración del jugador,
+como las fijas, pero la página de opciones las deja libres. Un cambio hecho mientras se juega vale solo para esa partida
+y se guarda con ella (`OwnOptions::keep`); el archivo de configuración nunca cambia. Un guardado anterior no tiene
+ninguna y juega con la configuración del jugador. En cooperativo, los valores del anfitrión van por encima de los
+propios del invitado.
+
 ## Clásico o Retail
 
 Donde el juego tiene la versión del original y una renovada, el jugador elige el lado de cada una. Las filas son el
@@ -284,7 +296,7 @@ La lógica de las variantes es deliberadamente delgada: está en los bordes del 
 
 | Capa | Dónde | Qué contiene |
 |---|---|---|
-| Reglas y datos | `packages/content/packs/game/modes/<id>/mode.yaml`, `packages/content/schemas/mode.schema.json` | Los rulesets que admite un modo, su ruleset inicial, su posición en la lista y sus opciones fijas. Sin código por modo |
+| Reglas y datos | `packages/content/packs/game/modes/<id>/mode.yaml`, `packages/content/schemas/mode.schema.json` | Los rulesets que admite un modo, su ruleset inicial, su posición en la lista, sus opciones fijas y con cuáles empiezan sus partidas nuevas. Sin código por modo |
 | Catálogo de modos | `packages/game/modes` (`ModeCatalog`, `parseGameMode`) | Lee y valida los manifiestos, comprueba que existen los rulesets y ordena la lista. Un modo roto se omite y se registra |
 | Partida nueva | `apps/game` (`title_screen`, `NewGameModes`) | Pregunta el modo al crear la partida nueva: esa elección define el tipo de guardado y reemplaza la activación de contenido oculto; la pantalla de reglas heredada aún debe integrarse en ella (tarea 10) |
 | Sesión de juego | `apps/game` (`PlaySession`, `ModeOptions`) | Aplica las fijaciones del modo sobre la configuración del jugador, las publica como bloqueadas, rechaza cambios y restaura los valores del jugador al salir |

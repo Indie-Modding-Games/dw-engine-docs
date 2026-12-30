@@ -20,9 +20,11 @@ rulesets: [mi_mod_arena]          # los que admite el modo; incluye ruleset
 order: 10                         # posición en la lista: Clásico Mejorado es 0, Modo Folder 1
 options:                          # opcional: opciones que sus partidas fijan en un valor
   difficulty: normal
+start:                            # opcional: opciones con las que empiezan sus partidas nuevas
+  map_art: classic
 ```
 
-Todas las claves menos `options`, `randomizer`, `battle`, `battles` y `entry` son obligatorias y no se admiten otras. El esquema es `packages/content/schemas/mode.schema.json`; el
+Todas las claves menos `options`, `start`, `randomizer`, `battle`, `battles` y `entry` son obligatorias y no se admiten otras. El esquema es `packages/content/schemas/mode.schema.json`; el
 paquete `game` ya lo declara para `modes/*/mode`, así que `dwx validate` comprueba también los de los mods.
 
 - **Ruleset.** Cada ruleset de `rulesets` tiene que existir en los paquetes montados; si no, el modo se deja fuera con
@@ -37,6 +39,10 @@ paquete `game` ya lo declara para `modes/*/mode`, así que `dwx validate` compru
   pueden fijar las opciones que una partida aplica desde su propia configuración (las reglas y opciones de juego de la
   pestaña de juego); otra, o un valor que la opción no admite, se deja fuera con el motivo en el log
   ([opciones fijas](../architecture/game-variants.md#opciones-fijas-mientras-se-juega)).
+- **Opciones de inicio.** `start` tiene la misma forma, pero el jugador las puede cambiar: una partida nueva del modo
+  empieza con esos valores y los guarda, igual que cualquier cambio posterior, en su propio guardado. La configuración y
+  las demás partidas del jugador quedan como estaban. Admite `map_art`, `item_art`, `weather_effects` y `shop_job_mode`
+  ([opciones de una partida](../architecture/game-variants.md#opciones-de-una-partida)).
 - **Sustituir.** Un paquete de encima con la misma carpeta (`modes/folder/mode.yaml`) sustituye el modo, como
   cualquier asset; así un mod puede, por ejemplo, admitir su propio ruleset en el Modo Folder.
 - **Pantalla propia.** `entry: <pantalla>` hace que un modo empiece en una de las pantallas de la UI en vez de en el

@@ -28,14 +28,16 @@ entry: field                          # optional: field (default) or the UI scre
 options:                              # optional: option name -> the value its games fix
   difficulty: normal
   rare_items: false
+start:                                # optional: option name -> the value its new games start with
+  map_art: classic
 ```
 
-All the keys but `options`, `randomizer`, `battle`, `battles` and `entry` are required and no others are accepted.
+All the keys but `options`, `start`, `randomizer`, `battle`, `battles` and `entry` are required and no others are accepted.
 `randomizer: true` lets the mode's new games be [randomized runs](randomizer.md) (`GameMode::randomizer`, off by
 default); the game sets it on Folder Mode only. The battle system (`classic` or `folder`,
 [Battle systems](../../architecture/folder-battle.md)) is saved with the game in its `mode` section; a save without it
 plays `classic`. `options` is read into `GameMode::options`
-(`OptionPin`: option and value as text); the game applies it (`apps/game/src/mode_options.hpp`). A pack on top replaces a mode by giving the same folder,
+(`OptionPin`: option and value as text); the game applies it (`apps/game/src/mode_options.hpp`). `start` is read the same way into `GameMode::start`. A pack on top replaces a mode by giving the same folder,
 like any asset.
 
 ## Usage

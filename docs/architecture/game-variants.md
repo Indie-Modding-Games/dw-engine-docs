@@ -154,6 +154,17 @@ job's mode, the co-op difficulty, the boosted techniques, the card packs, the po
 bits from battles, the fair trades (`fair_trades`, with no row in the options) and the need bubble's style (`FixableOptions`). A pin on another option, or with a value the setting cannot
 take, is left out with its reason in the log, and the others stay.
 
+## Options of one game
+
+A mode's `start` gives its new games options of their own (`StartOptions`: `map_art`, `item_art`, `weather_effects` and
+`shop_job_mode`). A new Classic Enhanced game starts with the original's maps, icons, weather and shop job this way,
+while the player's Folder Mode games keep the renewed ones.
+
+They are saved with the game (the `options` map of its `mode` section) and go over the player's settings, like the fixed
+ones, but the options page leaves them free. A change made while playing goes to that game only and is saved with it
+(`OwnOptions::keep`); the settings file never changes. A save from before them has none and plays with the player's
+settings. In co-op the host's values go over the guest's own.
+
 ## Classic or Retail
 
 Where the game has the original's version of something and a renewed one, the player picks each one's side. The rows
@@ -271,7 +282,7 @@ The variant logic is deliberately thin: it lives at the edges of the game, not i
 
 | Layer | Where | What it owns |
 |---|---|---|
-| Rules and data | `packages/content/packs/game/modes/<id>/mode.yaml`, `packages/content/schemas/mode.schema.json` | Which rulesets a mode admits, its default ruleset, its position in the list and its fixed options. No code per mode |
+| Rules and data | `packages/content/packs/game/modes/<id>/mode.yaml`, `packages/content/schemas/mode.schema.json` | Which rulesets a mode admits, its default ruleset, its position in the list, its fixed options and the ones its new games start with. No code per mode |
 | Mode catalog | `packages/game/modes` (`ModeCatalog`, `parseGameMode`) | Reads and validates manifests, checks that every ruleset exists and sorts the list. A broken mode is skipped and logged |
 | New game | `apps/game` (`title_screen`, `NewGameModes`) | Asks the mode at new-save creation: that choice defines the save type and replaces hidden-content activation; the legacy rules screen still needs to be folded into it (task 10) |
 | Play session | `apps/game` (`PlaySession`, `ModeOptions`) | Applies the mode's pins over the player's settings, publishes them as locked, refuses changes and restores the player's values on exit |
