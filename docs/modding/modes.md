@@ -19,9 +19,11 @@ rulesets: [my_mod_arena]          # the ones the mode accepts; includes ruleset
 order: 10                         # position in the list: Classic Enhanced is 0, Folder Mode 1
 options:                          # optional: options its games fix at one value
   difficulty: normal
+start:                            # optional: options its new games start with
+  map_art: classic
 ```
 
-All keys but `options`, `randomizer`, `battle`, `battles` and `entry` are required and no others are accepted. The schema is `packages/content/schemas/mode.schema.json`; the `game` pack
+All keys but `options`, `start`, `randomizer`, `battle`, `battles` and `entry` are required and no others are accepted. The schema is `packages/content/schemas/mode.schema.json`; the `game` pack
 already declares it for `modes/*/mode`, so `dwx validate` also checks those of mods.
 
 - **Ruleset.** Each ruleset in `rulesets` must exist in the mounted packs; if not, the mode is left out with the
@@ -35,6 +37,10 @@ already declares it for `modes/*/mode`, so `dwx validate` also checks those of m
   the player chose; the options page shows them locked. Only the options a game applies from its own settings can be
   fixed (the rules and play options of the game tab); another one, or a value the option cannot take, is left out with
   the reason in the log ([fixed options](../architecture/game-variants.md#fixed-options-while-playing)).
+- **Start options.** `start` has the same form, but its player may change them: a new game of the mode starts with those
+  values and keeps them, and any later change, in its own save. The settings and the player's other games stay as they
+  were. It takes `map_art`, `item_art`, `weather_effects` and `shop_job_mode`
+  ([options of one game](../architecture/game-variants.md#options-of-one-game)).
 - **Replace.** A pack on top with the same folder (`modes/folder/mode.yaml`) replaces the mode, like any asset; so a
   mod can, for example, admit its own ruleset in Folder Mode.
 - **Own first screen.** `entry: <screen>` makes a mode start at one of the UI's screens instead of the field: the game
