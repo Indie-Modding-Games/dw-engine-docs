@@ -441,6 +441,7 @@
       "command coop_trade_add": "Pone un objeto más de la bolsa (su id) sobre la mesa.",
       "command coop_trade_take": "Retira uno de un objeto ofrecido (su id).",
       "command coop_trade_confirm": "Dice que está listo (true) o se echa atrás (false).",
+      "command coop_trade_ask": "Le pide un intercambio al jugador más cercano que esté al alcance, como el control de intercambio.",
       "command coop_trade_cancel": "Cancela el intercambio (o la petición de este jugador)."
     },
     "coop_duel": {

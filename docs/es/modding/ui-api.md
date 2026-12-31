@@ -137,6 +137,7 @@ puede moverse entre versiones del juego.
 
 | Versión | Cambios |
 |---|---|
+| 0.76.0 | La orden `coop_trade_ask` le pide un intercambio al jugador cooperativo más cercano que esté al alcance; así la pista de su etiqueta se puede pulsar |
 | 0.74.0 | El minimapa dice adónde lleva la salida que el jugador tiene al lado: `field.minimap().exit` (una clave de texto, o nil), del ajuste `hud.minimap_exit`; el evento `field.minimap` llega cuando cambia. El documento puede tener las capas `minimap-doors`, `minimap-talkers` y `minimap-shops` |
 | 0.73.0 | El duelo de cartas enseña a jugar: `card_duel.lesson.*`, `card_duel.guide` y `card_duel.guide.<n>.*`, la vista `guide`, la entrada 3 del menú (Cómo se juega, tras la acción `guide_ready`) y, en el centro de cartas, `card_duel_hub.new` y las acciones `lesson` y `help`. La opción `card_motion` (`normal`, `fast` u `off`): cómo se mueven las cartas en la mesa. El comando `card_sound`: el sonido de una carta que se mueve, por su nombre en `duel/sounds`. El reporte `card_duel.fingers`: `own` cuando la mesa tiene todos los botones que un dedo necesita, y entonces los botones táctiles se esconden sobre ella |
 | 0.72.0 | El calendario: la pantalla `calendar` con un ajuste por día (`calendar.day.<n>.cups`) y por copa (`calendar.cup.<n>.*`: su estado, nombre, grado, estandarte y lo que aún pide), la copa en la que se inscribió el jugador y hasta cuándo, y `calendar.revision`, que sube cuando algo de eso cambia. La opción `reduced_motion`: el movimiento decorativo de las pantallas se queda quieto |

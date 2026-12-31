@@ -137,6 +137,7 @@ between game versions.
 
 | Version | Changes |
 |---|---|
+| 0.76.0 | The command `coop_trade_ask` asks the nearest co-op player in reach for a trade, so the hint on that player's tag can be pressed |
 | 0.74.0 | The minimap tells where the way out beside the player leads: `field.minimap().exit` (a text key, or nil) from the setting `hud.minimap_exit`; the event `field.minimap` comes when it changes. The document may have the layers `minimap-doors`, `minimap-talkers` and `minimap-shops` |
 | 0.73.0 | The card duel teaches: `card_duel.lesson.*`, `card_duel.guide` and `card_duel.guide.<n>.*`, the view `guide`, the menu entry 3 (How to play, after the action `guide_ready`) and, in the hub, `card_duel_hub.new` and the actions `lesson` and `help`. The option `card_motion` (`normal`, `fast` or `off`): how the cards move on the table. The command `card_sound`: the sound of a card that moves, by its name in `duel/sounds`. The report `card_duel.fingers`: `own` when the table has every button a finger needs, so the touch buttons hide over it |
 | 0.72.0 | The calendar: the screen `calendar` with a setting for each day (`calendar.day.<n>.cups`) and each cup (`calendar.cup.<n>.*`: its state, name, grade, banner and what it still asks for), the cup the player signed up for and until when, and `calendar.revision`, which goes up when any of them changes. The option `reduced_motion`: the decorative motion of the screens stands still |
