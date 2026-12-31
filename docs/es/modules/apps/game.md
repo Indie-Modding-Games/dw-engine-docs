@@ -1241,6 +1241,20 @@ cámara de script puesta a más de 500 unidades), un fotograma en el que el pers
 evolución). El campo ya tuvo una mezcla de 0,1 s, que se quitó porque estaba en el reproductor, para todos y sin forma de
 volver al cambio del original; esta vive en el dibujo y va con el ajuste.
 
+### Clips hechos en el primer arranque
+
+Las especies del original tienen pocas poses por clip. En el primer arranque el juego hace versiones más suaves de sus clips
+a partir del contenido del propio jugador (la biblioteca `polish` de dw-extractor) y las escribe en
+`<datos del usuario>/cache/drawn_clips.pak`, unos 29 MB. Mientras tanto la pantalla de inicio muestra una línea y una barra:
+unos segundos, una vez por versión del contenido. Solo las usa el dibujo (`actors/SmoothClips.hpp`): los tiempos, el
+movimiento de raíz, los sonidos, la pose que lee la lógica y las sumas de comprobación del versus siguen saliendo de los
+clips originales. Van con el ajuste «Movimiento suave». Un archivo dañado o viejo se vuelve a hacer; sin él las especies se
+quedan con sus clips.
+
+Si el juego se cierra dos veces mientras los hace (`DrawnClipsTries`, la cuenta está en `drawn_clips.pak.tries`), deja de
+intentarlo hasta que cambie el contenido. `--drawn-clips <archivo.pak>` lee y escribe otro archivo. El personaje del jugador,
+los mods y las especies añadidas se quedan como están.
+
 Para capturas entre dos ticks, el canal de control acepta `pause {"alpha": 0.5}`: con la lógica parada, cada imagen se
 dibuja esa fracción de tick después del último (ver `docs/guides/remote-control.md`).
 

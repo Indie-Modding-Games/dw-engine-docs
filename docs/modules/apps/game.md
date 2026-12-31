@@ -1224,6 +1224,19 @@ characters on screen, another view, or a script's camera put more than 500 units
 character was not drawn, or a new model (an evolution). The field had a 0.1 s blend once, removed because it was inside the
 player, for everyone and with no way back to the original's switch; this one lives in the drawing and goes with the setting.
 
+### Clips made on the first start
+
+The original's species have few poses per clip. On the first start the game makes smoother versions of their clips from the
+player's own content (the `polish` library of dw-extractor) and writes them to `<user data>/cache/drawn_clips.pak`, about
+29 MB. The start screen shows a line and a bar meanwhile: a few seconds, once per version of the content. Only the drawing
+uses them (`actors/SmoothClips.hpp`): times, root motion, sounds, the pose the logic reads and the versus checksums still
+come from the original clips. They go with the "Smooth motion" setting. A damaged or out-of-date file is made again; without
+one the species keep their own clips.
+
+If the game closes twice while making them (`DrawnClipsTries`, the count is in `drawn_clips.pak.tries`), it stops trying
+until the content changes. `--drawn-clips <file.pak>` reads and writes another file. The player's character, mods and added
+species are left as they are.
+
 For captures between two ticks, the control channel accepts `pause {"alpha": 0.5}`: with the logic stopped, each image is
 drawn that fraction of a tick after the last (see `docs/guides/remote-control.md`).
 

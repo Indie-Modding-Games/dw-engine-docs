@@ -25,6 +25,7 @@ Con la skin **Original**, las opciones también están en `Tab` → **Jugador** 
 | Skin | Opciones → Interfaz | Cuatro skins para los menús: Cinta, Original, Pixel art y DevVago |
 | Escala de la interfaz | Opciones → Interfaz | Menús y textos más grandes o más pequeños |
 | Mapas con vida | Opciones → Gráficos | Se mueven las hojas, las lámparas y el agua |
+| Movimiento suave | Opciones → Gráficos | Todos se mueven sin saltos entre poses. El primer arranque tarda unos segundos más en prepararlo |
 
 Un cambio en **Mapas de la isla** se ve al entrar en el próximo lugar.
 
