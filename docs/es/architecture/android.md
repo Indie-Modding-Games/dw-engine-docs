@@ -216,7 +216,7 @@ dw-android.
 ### En las releases
 
 Cada release (`release.yml`, [Publicar una versión](../modules/apps/launcher.md#publicar-una-versión)) lleva
-los paquetes del teléfono (`android-aarch64` en `game-manifest.json`); el paquete del juego lo publican las releases de
+los paquetes de los teléfonos con el lanzador 0.1.35 o anterior (`android-aarch64` en `game-manifest.json`); el paquete del juego lo publican las releases de
 dw-android.
 Los APK salen de la release `v<versión del launcher>` de dw-launcher: plan reutiliza los APK firmados de la release
 anterior o los baja, y solo el trabajo publish tiene el keystore: firma otra vez con la clave de release los APK

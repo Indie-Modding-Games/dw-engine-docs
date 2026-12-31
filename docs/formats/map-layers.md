@@ -59,8 +59,9 @@ dusk's light rises in the hour before it starts and is whole an hour after, the 
 the dusk's, cool at first and golden at the end. Nights are a little lighter or darker with the moon, which has a cycle
 of 16 days that starts full, and is seen on the open water nearest to the player. Shadows of clouds drift over the
 ground by day, the way the first `far` plane that repeats and drifts goes, but not over see-through ground, nor under a
-covered sky. A soft haze lies over the far part of the ground, stronger at dusk, at night and at dawn, and behind
-whatever the cover draws; indoor maps and maps whose own front planes are already a mist take none. The fog of the
+covered sky. A soft haze lies over the far part of the map, stronger at dusk, at night and at dawn: over the ground,
+what the cover draws and the pieces alike, but not over the characters nor the pieces with `glow`. Indoor maps and maps
+whose own front planes are already a mist take none. The fog of the
 game's own foggy maps is grey by day and dark blue at night; a pack has nothing to write for it. The rules of the game
 go on turning at the hours they always did. The shadows that are painted do not turn.
 Where a number may be given per hour (`strength`, `opacity`), an hour that is not named goes on as the one before it.

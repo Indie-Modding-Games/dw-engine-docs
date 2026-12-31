@@ -98,8 +98,8 @@ What `release.yml` does, in order:
    and is the file that was built (`packages/tooling/ci/packages.py verify`); tests that the key signs and that the
    public key verifies that signature (`.github/actions/release-signer`); signs the game packages and the fetched
    launcher files with the release key, after re-signing the fetched APKs with the release keystore (`sign_apks.sh`);
-   writes `game-manifest.json` with `main`'s commit (the phone's packs, `android-aarch64`, taken from the Linux
-   package) and `latest.json` as before; checks each signature, the sizes, the
+   writes `game-manifest.json` with `main`'s commit (the packs of phones on an old launcher, `android-aarch64`, taken from the Linux
+   package of their game) and `latest.json` as before; checks each signature, the sizes, the
    computers, the commit and that no package carries disc data; writes the notes (the titles of the pull requests
    since the previous version); creates the release as a draft, uploads the files, then `latest.json` and
    `game-manifest.json`, and only then publishes it as the repository's latest. A launcher never sees a half-uploaded release
@@ -139,9 +139,11 @@ for each ABI, `assets/EXTRACTOR_VERSION`, `assets/packs/*.pak` and the game's Ja
 release puts it into its APKs, and this repository's release re-signs those APKs with the release keystore
 ([Android](../../architecture/android.md)).
 
-The phone's packs (the `android-aarch64` package in `game-manifest.json`) still come from every dw-engine release, so
-the packs on a phone update with each release. The game code inside the APK only changes when dw-android and then
-dw-launcher publish a new release.
+The game on a phone only changes with the APK, when dw-android and then dw-launcher publish a new release, and its packs
+travel inside that APK. Launchers from 0.1.36 on take packs from a release only under the name of their own game,
+`android-aarch64-<game version>`, so a phone never gets packs its game cannot open. The plain `android-aarch64` package
+in `game-manifest.json` is for phones on an older launcher and stays at the packs of the game those APKs carry
+(`OLD_PHONES_GAME` in `release.yml`).
 
 ### Shipping a new launcher
 
