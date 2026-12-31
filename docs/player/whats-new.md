@@ -100,6 +100,9 @@ You need your own disc of the card game. In the launcher, open **Games** and rea
 - A deck uses up to four equal cards. You can sell the ones you have beyond four, or change them for points.
 - Win ten duels at the hardest level and you get a champion pack.
 
+The two creatures on the table are alive: they watch the cards and act out the duel, and answer if you click them. To leave
+them as painted, set **Options → Interface → Table creatures** to **Still**.
+
 Turn the packs off in **Options → Game → Card packs**. The row is there only when the card disc has been read.
 
 ## Medals and cups

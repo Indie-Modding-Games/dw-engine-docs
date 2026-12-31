@@ -135,6 +135,7 @@ Un paquete puede añadir esto; el disco no lo trae y `dwx extract` no lo escribe
 | `duel/music` | `duel_music` | la música de las mesas: las pistas (`tracks`), cada una con su parte tranquila (`calm`), la tensa que se le suma (`tense`) y los temas que la usan (`themes`), la pista por defecto (`default`) y los cierres `won` y `lost`. Ogg Opus o WAV, con el bucle en las etiquetas `LOOPSTART` y `LOOPLENGTH` |
 | `duel/sounds` | `duel_sounds` | cómo suena cada movimiento de una carta: su nombre (`name`), su volumen (`volume`) y sus archivos (`files`), que se turnan |
 | `duel/table/<theme>` | `image` | la mesa, 16:9 (1920x1080). Un tema sin imagen usa la habitual del rival |
+| `duel/figures` | `duel_figures` | las criaturas vivas de las mesas. `tables`, por tema: la cámara de la imagen (`view`, `field_of_view`) y, para el jugador (`player`) y el rival (`rival`), la especie (`species`), su sitio (`world`), su recuadro en la imagen en reposo (`box`, en sus píxeles de 1920x1080) y su luz (`ambient` y tres `lights`). `creatures`, por especie: cómo se mueve cada una (sus articulaciones, sus párpados y sus momentos, `moments`). Una mesa que no esté aquí conserva sus criaturas pintadas |
 | `duel/portrait/<name>`, `duel/face/NNN` | `image` | retratos redondos, y las caras de las cartas, sobre fondo transparente |
 | `duel/art/full/NNN` | `image` | la ilustración de una carta, 8:9 (640x720), antes que el arte del disco |
 

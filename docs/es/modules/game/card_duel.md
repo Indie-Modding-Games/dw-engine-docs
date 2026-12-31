@@ -306,6 +306,16 @@ El documento mueve las cartas por su cuenta (`ui/card_duel/motion/`): cada cambi
 
 El constructor de mazos (`ui/card_deck/deck_motion.lua`), la tienda de sobres (`ui/card_market/market_motion.lua`) y el centro de cartas se mueven con las mismas herramientas, sonidos y opción. Ahí nada espera a un movimiento: la carta está en el mazo en cuanto se elige, y su copia solo vuela hasta donde ya está.
 
+### Las dos criaturas
+
+Con un paquete de cartas que traiga [`duel/figures`](../../formats/card-duel.md#el-aspecto-de-la-mesa), las dos criaturas pintadas en la mesa son los modelos del propio juego, dibujados en el mismo sitio con la luz de esa mesa y una sombra suave. Respiran, se miran y miran las cartas, y actúan lo que pasa: una carta que cae, una evolución, un ataque, un golpe, un fuera de combate, la victoria y la derrota. Si haces clic o tocas una, responde.
+
+`DuelFigureDirector` elige los gestos. Los comunes a todas son del motor (`duel/figure_acts`, esquema `duel_figure_acts.schema.json`); los propios de cada una vienen en el paquete. `FigureActing` (módulo `animation`) los convierte en poses: clips con las esquinas suavizadas, cabeza y espalda que siguen la mirada, colas y orejas con muelles, y pies que se quedan donde pisan. Las reglas nunca las esperan, salvo que un ataque da a su criatura 0,3 segundos para tomar impulso.
+
+La opción `card_figures` (pestaña Interfaz, «Criaturas de la mesa», solo con el paquete de cartas) vale `live` (vivas) o `still` (quietas), y cuenta desde el próximo duelo. Con `still`, con el movimiento de las cartas en No, para una criatura sin modelo y para una mesa que el paquete no describe, se quedan las pintadas. Un `duel/figures` con un error se descarta entero, y el registro dice la línea.
+
+En una ventana más ancha que 16:9, los lados de la mesa muestran una imagen suya oscura y desenfocada.
+
 ### Música
 
 `duel/music` (esquema `duel_music.schema.json`, `CardDuelMusic.hpp`) da a cada tema de mesa una pista de dos partes con la misma duración y el mismo bucle: la tranquila suena siempre y la tensa se suma mientras a alguien le falta una victoria para ganar el duelo. `CardTableMusic` arranca las dos a la vez cuando ya están leídas. La canción del mapa se retira en 0,8 segundos y espera donde iba; al terminar el duelo la música de la mesa se apaga, suena una vez el cierre de victoria o de derrota y la canción vuelve en 1,5 segundos. Salir de la lección no tiene cierre. Todo va por el bus de música, así que sigue ese volumen, y con el volumen en cero no se lee nada. Las partes salen de la memoria con el duelo. Un paquete sin `duel/music` deja la canción del mapa.

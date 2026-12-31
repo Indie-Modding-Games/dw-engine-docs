@@ -130,6 +130,7 @@ A pack can add these; the disc has none of them and `dwx extract` does not write
 | `duel/music` | `duel_music` | the tables' music: the `tracks`, each with its `calm` part, the `tense` one that joins it and the `themes` that play it, the `default` track, and the endings `won` and `lost`. Ogg Opus or WAV, the loop in the tags `LOOPSTART` and `LOOPLENGTH` |
 | `duel/sounds` | `duel_sounds` | what each movement of a card sounds like: its `name`, its `volume` and its `files`, which take turns |
 | `duel/table/<theme>` | `image` | the table, 16:9 (1920x1080). A theme without a picture uses the rival's usual one |
+| `duel/figures` | `duel_figures` | the live creatures of the tables. `tables`, by theme: the camera of the picture (`view`, `field_of_view`) and, for the `player` and the `rival`, the `species`, its place (`world`), its box in the picture at rest (`box`, in its 1920x1080 pixels) and its light (`ambient`, three `lights`). `creatures`, by species: how each one moves (its joints, eyelids and `moments`). A table that is not here keeps its painted creatures |
 | `duel/portrait/<name>`, `duel/face/NNN` | `image` | round portraits, and the faces of cards, on a transparent ground |
 | `duel/art/full/NNN` | `image` | a card's illustration, 8:9 (640x720), shown before the disc's art |
 

@@ -100,6 +100,9 @@ Necesitas tu propio disco del juego de cartas. En el lanzador, abre **Juegos** y
 - Un mazo usa hasta cuatro cartas iguales. Las que tengas de más las puedes vender o cambiar por puntos.
 - Gana diez duelos en el nivel más difícil y te llega un sobre de campeón.
 
+Las dos criaturas de la mesa están vivas: miran las cartas, actúan el duelo y responden si les haces clic. Para dejarlas
+como están pintadas, pon **Opciones → Interfaz → Criaturas de la mesa** en **Quietas**.
+
 Los sobres se apagan en **Opciones → Juego → Sobres de cartas**. La fila solo está si ya se leyó el disco de cartas.
 
 ## Medallas y copas

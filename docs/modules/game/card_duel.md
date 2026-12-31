@@ -306,6 +306,16 @@ The document moves the cards itself (`ui/card_duel/motion/`): each change draws 
 
 The deck builder (`ui/card_deck/deck_motion.lua`), the pack shop (`ui/card_market/market_motion.lua`) and the hub move with the same tools, sounds and option. There nothing waits for a movement: a card is in the deck as soon as it is chosen, and its copy only flies to where it already is.
 
+### The two creatures
+
+With a card pack that brings [`duel/figures`](../../formats/card-duel.md#the-tables-look), the two creatures painted on the table are the game's own models, drawn in the same place with the light of that table and a soft shadow. They breathe, look at each other and at the cards, and act out what happens: a card that falls, an evolution, an attack, a hit, a knockout, the win and the defeat. A click or a finger on one makes it answer.
+
+`DuelFigureDirector` chooses the gestures. Those of every creature are the engine's (`duel/figure_acts`, schema `duel_figure_acts.schema.json`); the ones of its own come from the pack. `FigureActing` (module `animation`) turns them into poses: clips with their corners softened, head and back that follow a look, tails and ears on springs, and feet that stay where they stand. The rules never wait for them, except that an attack gives its creature 0.3 seconds to wind up.
+
+The option `card_figures` (Interface tab, "Table creatures", only with the card pack) is `live` or `still`, and counts from the next duel. With `still`, with the cards' movement off, for a creature without a model and for a table the pack does not describe, the painted ones stay. A `duel/figures` with a mistake is left out whole, and the log says the line.
+
+In a window wider than 16:9 the sides of the table show a dark, blurred picture of it.
+
 ### Music
 
 `duel/music` (schema `duel_music.schema.json`, `CardDuelMusic.hpp`) gives each table's theme a track of two parts with one length and one loop: the calm one always sounds, and the tense one joins it while somebody is one win away from the duel. `CardTableMusic` starts both in step once they are read. The map's song steps back in 0.8 seconds and waits where it was; when the duel ends the table's music goes out, the ending for a win or a defeat plays once, and the song comes back in 1.5 seconds. Leaving the lesson plays no ending. All of it is on the music bus, so it follows the music volume, and with that at zero nothing is read. The parts leave memory with the duel. A pack without `duel/music` keeps the map's song.
