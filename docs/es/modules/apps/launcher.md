@@ -145,9 +145,11 @@ para cada ABI, `assets/EXTRACTOR_VERSION`, `assets/packs/*.pak` y el Java del ju
 dw-launcher lo mete en sus APK, y la versión de este repositorio vuelve a firmar esos APK con el keystore de las
 versiones ([Android](../../architecture/android.md)).
 
-Los paquetes del móvil (el paquete `android-aarch64` de `game-manifest.json`) siguen saliendo en cada versión de
-dw-engine, así que los paquetes de un móvil se actualizan con cada versión. El código del juego dentro del APK solo
-cambia cuando dw-android y luego dw-launcher publican una versión nueva.
+El juego de un móvil solo cambia con el APK, cuando dw-android y luego dw-launcher publican una versión nueva, y sus
+paquetes van dentro de ese APK. Los lanzadores desde el 0.1.36 solo toman paquetes de una versión con el nombre de su
+propio juego, `android-aarch64-<versión del juego>`, así que un móvil nunca recibe paquetes que su juego no puede abrir.
+El paquete `android-aarch64` a secas de `game-manifest.json` es para los móviles con un lanzador anterior y se queda en
+los paquetes del juego que llevan esos APK (`OLD_PHONES_GAME` en `release.yml`).
 
 ### Sacar un lanzador nuevo
 

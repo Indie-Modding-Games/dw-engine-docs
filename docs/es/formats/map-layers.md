@@ -60,9 +60,10 @@ encendidos: la luz del atardecer sube en la hora anterior a su comienzo y está 
 también, y el amanecer pasa por la del atardecer, fría al principio y dorada al final. Las noches son algo más claras u
 oscuras según la luna, que tiene un ciclo de 16 días que empieza en luna llena y se ve en el agua abierta más cercana al
 jugador. De día pasan sombras de nubes por el suelo, hacia donde va el primer plano de `far` que se repite y se mueve,
-pero no sobre el suelo transparente ni con el cielo cubierto. Una neblina suave cubre la parte lejana del suelo, más
-fuerte al atardecer, de noche y al amanecer, y queda detrás de lo que dibuja `cover`; los interiores y los mapas que ya
-tienen una bruma en sus planos de `front` no la llevan. La niebla de
+pero no sobre el suelo transparente ni con el cielo cubierto. Una neblina suave cubre la parte lejana del mapa, más
+fuerte al atardecer, de noche y al amanecer: cubre por igual el suelo, lo que dibuja `cover` y las piezas, pero no a los
+personajes ni a las piezas con `glow`. Los interiores y los mapas que ya tienen una bruma en sus planos de `front` no la
+llevan. La niebla de
 los mapas del juego que la tienen es gris de día y azul oscura de noche; un pack no tiene que escribir nada para ello.
 Las reglas del juego siguen cambiando a las horas de siempre.
 Las sombras pintadas no giran.
