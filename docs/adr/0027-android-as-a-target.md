@@ -1,6 +1,6 @@
 # 0027. The launcher on Android, reading the disc on the device
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-29
 - **Amends:** [ADR 0013](0013-native-pc-game.md), which left mobile out
 

@@ -1,6 +1,6 @@
 # Combat system design
 
-> Design document for the combat system of Digimon World Project Folder (DWPF). Proposals not yet validated are marked as **provisional** or **pending balance**.
+> Design document for the combat system of Digimon World Project Folder (DWPF). Proposals not yet validated are marked as **provisional** or **pending balance**. What the game does today is in [Battle systems: Classic and Folder](folder-battle.md).
 
 ---
 

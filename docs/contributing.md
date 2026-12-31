@@ -12,7 +12,7 @@
   merge is always a *squash*: one commit per pull request, with the pull request title as the message (write it like
   a commit). The branch is deleted automatically on merge.
 - **A pull request is a batch.** Each pull request groups several functions and fixes that are already tested, not one
-  per small fix: every merge publishes a test release, so one pull request is one release. Inside the branch there can
+  per small fix: every merge publishes a release that reaches every player, so one pull request is one release. Inside the branch there can
   be as many commits as needed; the pull request description lists what it brings.
 - **Checks** (`.github/workflows/ci.yml`). `main` requires a single check, `checks`, which passes when every job
   below passed or had nothing to do, and pull requests go in through GitHub's **merge queue**: it squashes the pull
@@ -21,7 +21,7 @@
 
   | When | What runs |
   |---|---|
-  | Draft pull request | `linux`: format and lint of the changed files and the debug build (warnings as errors) of the packages the change reaches; `linux-test (1..6)`: their tests, in six parts on six machines |
+  | Draft pull request | `linux`: format and lint of the changed files and the debug build (warnings as errors) of the packages the change reaches; `linux-test (1..3)`: their tests, in three parts on three machines |
   | Pull request ready for review | the same, plus `windows` (the build cross-compiled with clang-cl, tests built but not run), `release-scripts` and `release-dry-run` when the release scripts change, and `perf` when the change touches what it measures or carries the `perf` label |
   | Merge queue | `package (<computer>)`: the release's game packages for Linux and Windows (the merge publishes those same files); macOS never holds a merge, and `platform-check.yml` checks it by hand. `linux` and `linux-test` run again on the squashed commit only when no run of the pull request passed that very tree (main moved since); `windows` only when no Windows package is built |
   | Every night (and by hand) | everything on `main`: every test and `perf` |
@@ -32,8 +32,8 @@
   (`packages/tooling/packages.py affected`); everything when it touches a global input (the build, the toolchain,
   `packages/testing/`), `ci.yml` or the scripts that build and split its tests, or carries the `full-ci` label. A
   change only to the release and packaging scripts runs just their own tests (the `repo` package and `release-scripts`). The
-  content packs' data is not a global input: a change there runs the packages that read the packs. A change that
-  cannot alter what a screen shows runs only the first slice of the `ui` tests (`packages.py ui-tests`). Pull requests
+  content packs' data is not a global input: a change there runs the packages that read the packs. The tests
+  of every screen in every skin and language are not here but in the UI's own repository ([dw-ui-classic](https://github.com/Indie-Modding-Games/dw-ui-classic), `tests/`). Pull requests
   and the merge queue compile in unity batches (`DWE_UNITY`), the night each source on its own; no run keeps a compiler
   cache, since ccache caches nothing with the precompiled headers.
   A new push repeats only what it can affect: the tests, `windows` and `perf` each compare the files with the ones they
@@ -42,15 +42,15 @@
   running them, so the packs' data never starts it. The format and lint still look at the whole pull request, and
   `full-ci` repeats everything.
   The Intel Mac game is never built for a pull request or in the merge queue: only in the full builds (by hand and
-  every Monday) and when a prerelease is promoted to stable
+  every Monday) and with the **Intel Mac** workflow, by hand
   ([Publishing a release](modules/apps/launcher.md#publishing-a-release)). The launcher still updates on Intel Macs from
-  every prerelease (the macOS bundle is universal) and keeps the newest game that has an Intel package.
-- **Test parts.** `linux` builds once and `linux-test` runs the tests on six machines at once.
+  every release (the macOS bundle is universal) and keeps the newest game that has an Intel package.
+- **Test parts.** `linux` builds once and `linux-test` runs the tests on three machines at once.
   `packages/tooling/ci/test_shards.py` deals the tests into the parts by the seconds each took on a runner
   (`packages/tooling/ci/test_timings.json`), longest first, and checks that every test runs exactly once. A long test
   suite is split in slices (`TEST_SHARDS` in its CMake call) so no single entry holds a part back. Every part keeps
   its JUnit file for 30 days (artifact `test-times-<n>`); to refresh the timings, download them from a recent run and
-  run `packages/tooling/ci/test_shards.py timings --junit junit-1.xml ... --junit junit-6.xml > new.json`, then
+  run `packages/tooling/ci/test_shards.py timings --junit junit-1.xml ... --junit junit-3.xml > new.json`, then
   replace `packages/tooling/ci/test_timings.json` with `new.json` (it starts from the current file).
   `packages/tooling/ci/ci_minutes.py` reports how long the workflows took from GitHub's run history (wall minutes,
   the slowest job, runner minutes per run).
@@ -58,9 +58,9 @@
   acquired (the annotation "The job was not acquired by Runner", common on macOS), `rerun.yml` waits five minutes and
   re-runs its failed jobs, up to two times (`packages/tooling/ci/rerun_unstarted.py`). A publish that failed only
   because such a job left a computer missing counts as part of it; any other failure is never re-run.
-- **Releases:** every merge into `main` publishes a test release on its own (the launcher's "Testing" channel); one that
-  has already been tested is promoted to stable by hand, with the same files. An urgent fix follows the same path.
-  Details in [Publishing a release](modules/apps/launcher.md#publishing-a-release).
+- **Releases:** every merge into `main` publishes a release on its own and every player gets it: there is no trial
+  channel. A bad one is withdrawn by hand and the fix goes out the same way. Details in
+  [Publishing a release](modules/apps/launcher.md#publishing-a-release).
 - **Commits:** [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), `type(scope): what changes` (see
   [commit conventions](conventions/commits.md)).
 
@@ -76,7 +76,9 @@
 - it raises the version when what it brings asks for it ([The versions](modules/apps/launcher.md#the-versions));
 - it brings tests for the behavior it changes;
 - it **updates the documentation** if an architecture, an API, a format or a rule changes: a second pull request in
-  [dw-engine-docs](https://github.com/Indie-Modding-Games/dw-engine-docs), linked from this one and merged right after it;
+  [dw-engine-docs](https://github.com/Indie-Modding-Games/dw-engine-docs), linked from this one and merged right after it.
+  The tables of the [Lua API](modding/lua-api.md) and the [interface API](modding/ui-api.md) follow the engine by themselves,
+  but a new Lua event needs its row written there, or the site stops being published;
 - it brings an ADR if it makes an architecture decision (see [how ADRs work](adr/index.md));
 - it adds no original asset ([legal policy](legal/assets.md)).
 

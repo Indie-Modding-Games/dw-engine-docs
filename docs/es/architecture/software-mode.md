@@ -22,13 +22,18 @@ Al arrancar el juego elige un nivel de calidad según los hilos con los que dibu
 puesto, si no los de la máquina): con 2 o menos empieza en 0, hasta 4 en 1, hasta 8 en 2, con más en 3. Cada nivel
 pone:
 
-| Nivel | Escala de renderizado | Sombras | Texturas de modelos | Luz mejorada, colores vivos | Clima |
-|---|---|---|---|---|---|
-| 0 | 50 % | No | Píxeles | No | No |
-| 1 | 75 % | No | Píxeles | No | No |
-| 2 | 100 % | Redondas | Píxeles | No | No |
-| 3 | 100 % | Redondas | Suaves | No | Sí |
-| 4 | 100 % | Del sol | Suaves | Sí | Sí |
+| Nivel | Escala de renderizado | Sombras | Texturas de modelos | Luz mejorada, colores vivos | Clima | Suelo en movimiento de los mapas por capas |
+|---|---|---|---|---|---|---|
+| 0 | 50 % | No | Píxeles | No | No | No |
+| 1 | 75 % | No | Píxeles | No | No | No |
+| 2 | 100 % | Redondas | Píxeles | No | No | Sí |
+| 3 | 100 % | Redondas | Suaves | No | Sí | Sí |
+| 4 | 100 % | Del sol | Suaves | Sí | Sí | Sí |
+
+La última columna es lo que más cuesta en los [mapas dibujados por capas](../formats/map-layers.md): apagada, el agua,
+las cascadas, la lava, la arena que cae, el parpadeo de las lámparas y las nubes del fondo se quedan quietos y el suelo
+se dibuja una sola vez; las piezas siguen moviéndose. No se escribe en `living_maps`, y quien haya elegido esa opción
+conserva lo que diga.
 
 En todos los niveles el suavizado de bordes está apagado, la calidad de escenarios es suave (no corre el ampliador) y
 el límite de fotogramas es 30. "Calidad automática" empieza activada.
@@ -50,7 +55,8 @@ campo en pantalla (sin película ni carga), y solo sobre las opciones automátic
   límite) en un 8 %, y **dos** cuando lo pasa en un 75 % (una máquina lenta llega a un nivel jugable en una ventana).
 - **Sube** un nivel cuando el percentil 90 deja sin usar el 40 % del presupuesto.
 - **Histéresis.** Tras un cambio no cuentan los primeros 2 s, y el nivel que el ajustador tuvo que dejar pasa a ser el
-  techo el resto de la partida, así que nunca oscila entre dos niveles. Entre los dos umbrales no cambia nada.
+  techo mientras el jugador siga en ese mapa, así que nunca oscila entre dos niveles. Otro mapa sube el techo en uno
+  (`enterMap`), porque no todos los mapas cuestan lo mismo. Entre los dos umbrales no cambia nada.
 
 La opción "Calidad automática" (`auto_quality`) lo enciende o lo apaga; solo viene activada en modo software.
 
@@ -80,8 +86,8 @@ título «Modo gráfico compatible», sale una vez por partida cuando la tarjeta
 
 ## Tarjetas gráficas poco potentes y ajustes gráficos
 
-Una tarjeta que mueve el juego pero puede ir justa, integrada o en el modo compatible de Vulkan 1.2 (`platform/AutoQuality.cpp`,
-`weakGpu`), empieza las opciones que el jugador no eligió desde el ajuste **Equilibrado** y activa la calidad
+Una tarjeta que mueve el juego pero puede ir justa, integrada o en el modo compatible de Vulkan 1.2 (`platform/GraphicsStart.cpp`,
+`startWeak`), empieza las opciones que el jugador no eligió desde el ajuste **Equilibrado** y activa la calidad
 automática salvo que el jugador la haya apagado. `SlowFrameWatch` (`software_mode.hpp`) mira ventanas de 5 s mientras
 hay un campo en pantalla: si la mayoría de imágenes tarda más de 25 ms (menos de 40 fps) baja un ajuste, espera 3 s y
 nunca vuelve a subir. Una tarjeta dedicada en la ruta Vulkan 1.3 o 1.4 empieza exactamente igual que antes, con el

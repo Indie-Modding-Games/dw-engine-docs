@@ -86,11 +86,11 @@ cells come from the dw1horizon mod (MIT, credited in [assets](../legal/assets.md
 
 | Bug in the original | What dwe does | Where |
 |---|---|---|
-| 268 collision cells in 73 maps are wrong: open cells inside rocks, walls and furniture, pockets the player's body cannot leave, a factory exit trigger that covers only part of its edge, broken stones that stay solid | The game pack's table `field/collision_fixes.yaml` sets each cell on top of the disc's collision, only where the disc holds the value the table expects; any other value is logged and left alone; `dwx validate`'s reach audit finds the rest and proves every arrival and exit stays reachable | [game](../modules/apps/game.md#collision-fixes), `packages/game/field`, `apps/dwx` |
+| 268 collision cells in 73 maps are wrong: open cells inside rocks, walls and furniture, pockets the player's body cannot leave, a factory exit trigger that covers only part of its edge, broken stones that stay solid | The game pack's table `field/collision_fixes.yaml` sets each cell on top of the disc's collision, only where the disc holds the value the table expects; any other value is logged and left alone; `dwx validate`'s reach audit finds the rest and proves every arrival and exit stays reachable | [game](../modules/apps/game.md#collision-fixes), `packages/game/field`, `packages/extractor/dwx` |
 | Five arrivals (ogre02, koda00, mgen01, mgen04, mgen09, exit 1) stand inside the body square of a character that talks on touch, so its section starts as the player arrives | The arrival moves just clear of the square in each map's `patch.yaml` | `packages/content/packs/game/map/{ogre02,koda00,mgen01,mgen04,mgen09}` |
 | The restaurant's counter (ROOM05A and ROOM05B) is drawn in front of the order cells behind it: its depth is 10657, nearer than theirs | The counter sprite's `z` moves to 1255 in each map's `patch.yaml`, so it sorts behind them | `packages/content/packs/game/map/room05a`, `room05b` |
 | Curling: two stones that overlap while moving apart get no push, so the last substep reruns for ever and the game hangs | The separation loops and the reruns are capped, and a hit exchanges the stones' motion along the line between their centres | [curling](../modules/game/curling.md) |
-| A scripted walk ends only in its point's cell; a point a few units from the cell's edge, like the File City steps' transport, can make every step overshoot the cell and the player turns in place for ever | A walk that would step past its point without entering the cell stops on the point, which also ends the six other stalls dw1horizon found (Freezeland, Lava Cave, Leomon's cave, Native Forest, Toy Mansion, File City) and any point of a cell; `dwx validate` warns about a mod's walk of the player to a point closer than half a step to its cell's edge | `packages/game/story`, `apps/dwx` |
+| A scripted walk ends only in its point's cell; a point a few units from the cell's edge, like the File City steps' transport, can make every step overshoot the cell and the player turns in place for ever | A walk that would step past its point without entering the cell stops on the point, which also ends the six other stalls dw1horizon found (Freezeland, Lava Cave, Leomon's cave, Native Forest, Toy Mansion, File City) and any point of a cell; `dwx validate` warns about a mod's walk of the player to a point closer than half a step to its cell's edge | `packages/game/story`, `packages/extractor/dwx` |
 | A battle's loot can land inside a wall or a pocket the player cannot reach | The drop moves to the nearest cell toward the player with room to stand | `packages/game/field` (`dropCell`) |
 | Deadly Bomb is thrown straight ahead and misses an enemy that is not in line | The throw flies to where the target stands | `packages/session` (`effect_fixes`) |
 | Giving the partner a Portable Potty from the item menu plays the eating clip (8) | It plays the toilet clip (10) and the item leaves the hand at once | `apps/game` (feeding scene) |
@@ -154,6 +154,17 @@ job's mode, the co-op difficulty, the boosted techniques, the card packs, the po
 bits from battles, the fair trades (`fair_trades`, with no row in the options) and the need bubble's style (`FixableOptions`). A pin on another option, or with a value the setting cannot
 take, is left out with its reason in the log, and the others stay.
 
+## Options of one game
+
+A mode's `start` gives its new games options of their own (`StartOptions`: `map_art`, `item_art`, `weather_effects` and
+`shop_job_mode`). A new Classic Enhanced game starts with the original's maps, icons, weather and shop job this way,
+while the player's Folder Mode games keep the renewed ones.
+
+They are saved with the game (the `options` map of its `mode` section) and go over the player's settings, like the fixed
+ones, but the options page leaves them free. A change made while playing goes to that game only and is saved with it
+(`OwnOptions::keep`); the settings file never changes. A save from before them has none and plays with the player's
+settings. In co-op the host's values go over the guest's own.
+
 ## Classic or Retail
 
 Where the game has the original's version of something and a renewed one, the player picks each one's side. The rows
@@ -161,7 +172,7 @@ are the style group at the top of the Game tab of the options page (`ui/api/opti
 
 | Row | Setting | Classic | Retail | Default |
 |---|---|---|---|---|
-| Island maps | `map_art` | the original's backgrounds | those of the `map_art` packs, map by map | Classic, until every map has new art |
+| Island maps | `map_art` | the original's backgrounds | those of the `map_art` packs, map by map | Retail |
 | Item icons | `item_art` | the original's | the renewed ones, in the skins that have them | Retail |
 | Island sounds | `island_nature` | the original's maps without nature sound | with [it](../modules/game/ambience.md) | Retail |
 | Weather effects | `weather_effects` | off | on | on |
@@ -197,10 +208,14 @@ its files apart: nothing else sees them, and they never replace the base's image
   and its `layers` folder. They are drawn only with this style, and the original's look keeps its background and its
   sprites. A map the base gives one light all day follows the clock while its layers bring other hours; the weather and
   the rules still go by the base.
+- It may also hold models under the ids of the base's (`model/<folders>/<name>.glb`) for the props and the doors. A map
+  drawn renewed shows them, posed by the same joints; a map that keeps the original's look shows the base's. A model that
+  does not load leaves the base's, and the log says why.
 - An image of a normal pack or of the player ([custom images](../guides/custom-images.md)) goes over both styles.
 - The choice is read as a map is entered: the one on screen keeps its look until the player leaves it.
 - The scaled pictures the game keeps on disk are named by their content, so each style has its own.
-- `dwx validate` checks that such a pack has only backgrounds and layers, that each map has every time of day the base
+- `dwx validate` checks that such a pack has only backgrounds, layers and models, that each model loads and stands
+  for one of the base's, that each map has every time of day the base
   has, and that they are the base's size times one whole number: a collision, an exit or an event in it is an error. It
   also lists the moving and hidden sprites each cover leaves out.
 
@@ -267,7 +282,7 @@ The variant logic is deliberately thin: it lives at the edges of the game, not i
 
 | Layer | Where | What it owns |
 |---|---|---|
-| Rules and data | `packages/content/packs/game/modes/<id>/mode.yaml`, `packages/content/schemas/mode.schema.json` | Which rulesets a mode admits, its default ruleset, its position in the list and its fixed options. No code per mode |
+| Rules and data | `packages/content/packs/game/modes/<id>/mode.yaml`, `packages/content/schemas/mode.schema.json` | Which rulesets a mode admits, its default ruleset, its position in the list, its fixed options and the ones its new games start with. No code per mode |
 | Mode catalog | `packages/game/modes` (`ModeCatalog`, `parseGameMode`) | Reads and validates manifests, checks that every ruleset exists and sorts the list. A broken mode is skipped and logged |
 | New game | `apps/game` (`title_screen`, `NewGameModes`) | Asks the mode at new-save creation: that choice defines the save type and replaces hidden-content activation; the legacy rules screen still needs to be folded into it (task 10) |
 | Play session | `apps/game` (`PlaySession`, `ModeOptions`) | Applies the mode's pins over the player's settings, publishes them as locked, refuses changes and restores the player's values on exit |
@@ -305,7 +320,7 @@ save, not a build target, a launcher setting or an install-time choice
   rulesets are additional data, not a second copy of the base pack. A mod ships its `modes/<id>/mode.yaml` and its
   rulesets in its own pack.
 - **Install and update:** the [launcher](../modules/apps/launcher.md#publishing-a-release) publishes one artifact for
-  every merge into `main` (Testing) and promotes the tested one to Stable. Both variants are updated together; they
+  every merge into `main` for every player. Both variants are updated together; they
   have no independent version numbers. Pack `version` and `dependencies`, together with `dwx validate`, keep a mod's
   ruleset and the manifest that uses it in step.
 - **Visual identity:** the new-game list names and describes each variant, the slot list shows the variant from the

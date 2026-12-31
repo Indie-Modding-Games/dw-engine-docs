@@ -79,7 +79,7 @@ el nombre de la pantalla no cambian.
 
 El motor y las pantallas están separados. El motor (`packages/engine/ui`) tiene el backend de RmlUi, el Lua en sandbox,
 la API Lua/DOM y el contrato; el paquete del juego guarda el Lua de la API de la interfaz (`ui/api/`) y las fuentes
-(`ui/fonts/`). Las pantallas, su Lua y los cuatro aspectos son la interfaz clásica, su propio paquete `ui_classic`, en
+(`ui/fonts/`). Las pantallas, su Lua y las cuatro skins son la interfaz clásica, su propio paquete `ui_classic`, en
 el repositorio `Indie-Modding-Games/dw-ui-classic`. dwe fija ese repositorio como submódulo en `packages/ui_classic`
 (`git submodule update --init packages/ui_classic`).
 
@@ -100,7 +100,11 @@ el repositorio `Indie-Modding-Games/dw-ui-classic`. dwe fija ese repositorio com
   de la interfaz (`UiScreens::takesDocuments`): el juego arranca, corre y se cierra con él, y recibe cada pantalla por
   su id del contrato.
 - **Los tests.** Los tests del propio motor usan la interfaz más pequeña, `packages/testing/ui_test_pack` (una
-  pantalla y su `addon.yaml`). Los tests de pantallas muestran la interfaz clásica desde `DWE_UI_PACKS` y enlazan
+  pantalla y su `addon.yaml`). Los del backend usan los documentos de la interfaz clásica como
+  muestra. Los tests de las pantallas mismas están en el repositorio de la interfaz
+  ([dw-ui-classic](https://github.com/Indie-Modding-Games/dw-ui-classic), `tests/`): su CI los compila contra este motor
+  (`-DDWE_SCREEN_TESTS=<carpeta>`, programa `dwe_ui_screen_tests`), cada noche también con `main`. Unos y otros
+  muestran la interfaz clásica desde `DWE_UI_PACKS` y enlazan
   `dwe_test_ui_packs` (`packages/testing/support/src/TestSupportUiPacks.hpp`); `DWE_UI_PACKS` y `DWE_GAME_PACK` del
   entorno apuntan un programa de tests compilado aquí a otro checkout, que es como los corre el CI de la interfaz
   clásica.
@@ -177,6 +181,11 @@ recorte de RmlUi (`EnableClipMask`) no están implementadas: solo hacen falta pa
   [input_touch](../modules/engine/input_touch.md#desplazamiento-con-inercia), compartida con la pantalla del primer
   arranque; `ui::TouchFling` (`ui/src/UiTouchFling.hpp`) le adapta la lista para `RmlTouchScroll`
   (`ui_rmlui/src/touch_scroll/`), con los números de arriba en `RmlFlingTuning`.
+- **Listas que mueve el juego:** las tiendas, el guardaobjetos y otros menús del original pintan una ventana de filas y
+  la mueve el juego, así que no hay nada que desplazar. Una lista así lleva `drag-wheel="54"`: cada 54dp de arrastre del
+  dedo son una vuelta de rueda para su `onmousescroll`. `common/game_taps.lua` convierte esas vueltas y los toques en
+  filas, respuestas y cantidades en las órdenes que mandan las teclas: tocar otra fila la elige, y tocar la elegida la
+  acepta.
 - **Acciones declaradas:** `element:set_prompt(acción)` deja además la acción en el elemento (`data-prompt-action`) y
   `Ui::promptActions()` da las visibles del documento modal superior, en orden y sin repetir: lo que la barra de ayudas
   del menú abierto pide al mando. El juego se lo pasa a los controles táctiles (docs/es/architecture/controls.md,
@@ -251,6 +260,11 @@ proporción es `min(alto/720, ancho/960)` (entre 0,5 y 8; una ventana más estre
 limita a `[Ui::MinScale, Ui::MaxScale]` = [0,5, 3]; un valor que no es un número se ignora. En una pantalla de alta
 densidad la ventana tiene más píxeles y la proporción crece con ellos: el HUD y los menús ocupan lo mismo.
 
+En un monitor los menús no crecen del todo con la ventana (`DpScale.hpp`): toman el mayor medio paso que no pase de un píxel por
+dp cada 960 líneas, nunca menos de 1 ni más que esa proporción. Es 1 de 720 a 1439 líneas, 1,5 a 1440 y 2 a 2160, por la escala
+del jugador. Los móviles y las tabletas conservan la proporción entera, y también una pantalla dibujada para toda la ventana,
+como la mesa de cartas, mientras se ve: su documento lo dice con `<body data-ui-fit="window">`.
+
 Las cajas que van en el sitio del original (el cuadro de diálogo `story_textbox`, en dp de 486 a 663 de los 720, y las
 notas que usan su caja: `field_item_notice` y `award_notice`) no se salen de la ventana con una escala grande:
 `ui/common/screen_fit.lua` mide la caja y la ventana en cada tick y, si la caja no cabe con 6 dp de margen, la dibuja
@@ -310,36 +324,53 @@ DigiBuddy cuando no hay menú abierto.
 ## Minimapa
 
 `MinimapGrid` es la rejilla del mapa con tres clases de celda: bloqueada (transparente), transitable y salida.
-`minimapGridOf(mapDocument)` la construye desde el `MapDocument`: las celdas con el bit `0x80` están bloqueadas y las de valor 110–119 son las
+`minimapGridOf(map)` la construye desde el `MapDocument`: las celdas con el bit `0x80` están bloqueadas y las de valor 110–119 son las
 salidas de los warps 0–9 que llevan a algún mapa (`tamer.c`). Una celda de rejilla cubre 100 unidades; la celda
 `(columna, fila)` empieza en `x = (columna − 50) · 100`, `z = (fila − 50) · 100` del mundo (`map_collision.c:
 getTileTrigger`, con `world-space.md`).
 
-`buildMinimap` recorta la imagen al rectángulo de las celdas transitables más un margen, rellena las celdas (azul
-claro translúcido), dibuja un borde claro donde tocan una pared y pinta las salidas en naranja. La imagen se registra
-como `generated:minimap/<n>`.
+`minimapGroundOf` quita los retazos (trozos de menos del 4 % del suelo transitable que no tocan ninguna salida) y
+`minimapStageOf` dice cómo enseña el disco lo demás: un mapa de hasta 14 celdas de radio cabe entero y se queda quieto, y el
+jugador camina por él; uno más grande va con el jugador, que queda entonces en el centro, sin salirse del suelo más de lo
+necesario, y sus huecos de hasta 16 celdas (un poste, una piedra) se rellenan, que a ese tamaño serían aros que no dicen nada. `paintMinimapGround` lo pinta como diga la skin (`MinimapGroundStyle`): un contorno suave en vez de los
+escalones de las celdas, las salidas con su color como un brillo en el borde y, debajo, la imagen del propio mapa. Esa
+imagen es `field().smallPicture()`, la del mapa de día a la mitad de su tamaño
+(`packages/engine/render/src/map/MapSmallPicture.*`, hecha mientras carga el mapa, con el arte original o el renovado, el
+que se dibuje), tendida sobre el suelo a través de la cámara del mapa (`MapViewpoint::groundToBackground`). No se extrae
+nada para ella.
 
-El HUD la enseña como un **minimapa redondo** (una mejora, encendida por defecto con los dos aspectos): un disco del
-mapa alrededor del jugador, con el norte (−Z) arriba, el nombre del mapa encima y el día y la hora debajo. Lo dibuja el
-decorador `minimap-disc` (`packages/engine/ui_rmlui/src/minimap_disc.*`), que rellena la caja de `#minimap-frame` con un abanico de
-triángulos cuyas coordenadas de textura son la ventana del disco sobre la imagen (`minimapDiscView`: centro en el
-jugador, radio `minimapViewRadius`, la mitad del lado mayor del mapa entre 800 y 1800 unidades) y dibuja fuera de esa
-caja el aro: `plain` es un aro con un brillo hacia fuera y una sombra hacia dentro (el aspecto moderno), `original`
-son cuatro franjas de un píxel del original con los colores del borde de sus ventanas (negro, cian claro, cian oscuro y
-negro, `ui.c: renderUIBoxBorder`). Fuera de la imagen el muestreador toma el color de su borde, que son celdas bloqueadas
-y por tanto transparentes.
+El HUD la enseña como un **minimapa redondo** (una mejora, encendida por defecto en todas las skins): una sola pieza arriba a
+la derecha, un disco con el norte (−Z) arriba y una placa con el nombre del mapa a su pie. Lo dibujan cuatro decoradores, y
+ninguno tiene un tamaño propio (el primero de la lista queda encima):
+
+- `minimap-ground(<back> <floor> <edge> <exit> <picture> <around> <dim> <gain>)` rellena la caja de `#minimap-frame` con el
+  suelo: los colores de lo de fuera, del suelo, de su contorno y de las salidas; cuánto se ve la imagen del mapa en el
+  suelo y alrededor, lo oscura que es alrededor y lo clara que es en el suelo. Con `picture` y `around` a 0 no se lee
+  ninguna imagen, como en la skin original.
+- `disc-band(<inner> <outer> <color> [<outer-color>])` es un aro fuera de esa caja; con dos colores se funde, para un brillo.
+- `day-arc(<inner> <outer> <gap> [<siete colores del cielo>])` es el día como un aro: medianoche abajo a la izquierda,
+  mediodía arriba.
+- `minimap-disc`, el de antes con su aro en una pieza, sigue funcionando para las skins que lo tengan.
+
+El suelo se pinta una vez por mapa y aspecto, en un hilo aparte (`MinimapPaintings`), así que un cambio de mapa no espera a
+nada; hasta que está listo el disco enseña su color de fondo. Un fotograma solo mueve la ventana sobre esa imagen.
 
 **Por qué con el norte arriba y no girando:** las cámaras del original son fijas por mapa y cambian de ángulo dentro
 de un mismo mapa; un minimapa que girara con la cámara saltaría en cada corte, y uno que girara con el jugador no
 coincidiría con la pantalla fija. Con el norte arriba cada mapa tiene siempre la misma forma.
 
-El marcador del jugador va siempre en el centro del disco y gira según hacia dónde mira; el del compañero va donde
-está respecto al jugador (`locateOnDisc`) y, si queda fuera de la vista, en el borde (al 90 % del radio) en su
-dirección, con la clase `pinned`. `setMinimapMarkers` se llama en cada frame, pero la UI guarda los elementos de los
-marcadores y lo que muestran: solo los vuelve a buscar cuando se cargan documentos, y solo les cambia las propiedades
-cuando el marcador se ha movido; el decorador rehace el abanico solo cuando la ventana cambia. El cálculo
-(`minimapViewRadius`, `minimapDiscView`, `locateOnDisc`, `minimapHeading`) está en `UiMinimap.hpp`, sin nada del
-HUD, para que otra vista del mapa (un mapa grande) pueda usarlo igual.
+Las marcas van en porcentaje del disco (`locateOnDisc`) y cada clase tiene su forma, así que nada depende de distinguir
+colores: una flecha para el jugador, una gota para el compañero, una cabeza con cuernos para un enemigo, un rombo para un
+objeto, un bocadillo para alguien con quien hablar, un puesto para quien vende y un arco para una salida. El compañero y las
+salidas que el jugador ya ha usado esperan en el borde (`MinimapMarkRim`, el 86 % del radio) con la clase `pinned` cuando
+quedan fuera de la vista; las demás se esconden. `setMinimapMarkers` se llama en cada fotograma, pero la UI guarda los
+elementos de las marcas y lo que muestran: solo les cambia las propiedades cuando se mueven. El cálculo está en
+`UiMinimap.hpp` y `UiMinimapGround.hpp`, sin nada del HUD, para que otra vista del mapa pueda usarlo igual.
+
+**No cuenta ningún secreto.** Una salida solo tiene marca mientras el campo la tomaría (`triggerTargetOf`: las
+condiciones de la historia y el filtro de salidas), y solo espera en el borde o dice adónde lleva cuando el jugador ya ha
+estado allí. A alguien se le marca después de que el jugador se haya acercado a menos de 1200 unidades con esa persona en la
+ventana, una vez por visita al mapa.
 
 ### La zona segura
 
@@ -367,14 +398,17 @@ un mod puede colocarlos y darles estilo como quiera, pero con estos ids y estos 
 
 | Id | Constante | Qué hace la UI |
 |---|---|---|
-| `minimap-frame` | `hud::MinimapFrame` | El disco: un aspecto le pone `decorator: minimap-disc(...)` y la UI le da la ventana del mapa; los marcadores van dentro, en porcentaje de su caja |
+| `minimap-frame` | `hud::MinimapFrame` | El disco: una skin le pone `decorator: minimap-ground(...)` y la UI le da el suelo del mapa; las marcas van dentro, en porcentaje de su caja |
 | `minimap-name` | `hud::MinimapName` | Su texto es el nombre del mapa, el texto de la clave que da `setMinimap`, en el idioma del juego. Solo se parte entre palabras: si una palabra es más ancha que la caja, la UI junta sus letras hasta 2dp o, si no basta, dibuja el nombre más pequeño hasta que cabe (`WholeWords`, `whole_words.hpp`; una fuente de mapa de bits encoge en pasos enteros), nunca lo corta dentro de una palabra |
-| `minimap-player`, `minimap-partner` | `hud::MinimapPlayer`, `hud::MinimapPartner` | Los marcadores: `left`, `top` (en porcentaje del disco; el jugador siempre al 50 %), `transform: rotate(...)`, la clase `pinned` en el compañero fuera de la vista, y `display: none` sin marcador |
-| `minimap-enemies` | `hud::MinimapEnemies` | La capa de los enemigos, dentro del disco y antes de los marcadores del compañero y del jugador (que quedan encima): la UI le crea un hijo `<img class="marker enemy" id="minimap-enemy-N">` por enemigo (`hud::MinimapEnemyPrefix`, imagen `generated:minimap_enemy`: disco blanco con borde oscuro que el aspecto tiñe con `image-color`), con `left`, `top` como el compañero, y `display: none` en los que sobran o quedan fuera de la vista |
-| `minimap-items` | `hud::MinimapItems` | La capa de los objetos del suelo, dentro del disco y antes de la de los enemigos (que queda encima): como la de los enemigos, un hijo `<img class="marker item" id="minimap-item-N">` por objeto (`hud::MinimapItemPrefix`, imagen `generated:minimap_item`: un rombo blanco con borde oscuro que el aspecto tiñe con `image-color`), con `left`, `top` y `display: none` en los que sobran o quedan fuera de la vista |
+| `minimap-player`, `minimap-partner` | `hud::MinimapPlayer`, `hud::MinimapPartner` | Los marcadores: `left`, `top` (en porcentaje del disco; el jugador al 50 % solo donde el mapa va con él), `transform: rotate(...)`, la clase `pinned` en el compañero fuera de la vista, y `display: none` sin marcador. Imágenes `generated:minimap_marker` y `generated:minimap_partner` |
+| `minimap-enemies` | `hud::MinimapEnemies` | La capa de los enemigos, dentro del disco y antes de los marcadores del compañero y del jugador (que quedan encima): la UI le crea un hijo `<img class="marker enemy" id="minimap-enemy-N">` por enemigo (imagen `generated:minimap_enemy`, blanca con borde oscuro; la hoja la tiñe con `image-color`), con `left` y `top`, y `display: none` en los que sobran o quedan fuera de la vista |
+| `minimap-items` | `hud::MinimapItems` | Lo mismo para los objetos del suelo: `<img class="marker item" id="minimap-item-N">`, imagen `generated:minimap_item` |
+| `minimap-doors`, `minimap-talkers`, `minimap-shops` | `hud::MinimapDoors`, `hud::MinimapTalkers`, `hud::MinimapShops` | Lo mismo para las salidas (clase `door`, y `pinned` en el borde), para quien tiene algo que decir (`talker`) y para quien vende (`shop`), con las imágenes `generated:minimap_door`, `minimap_talker` y `minimap_shop`. Un documento sin el elemento no las enseña |
 
-El script del HUD (`ui/hud/view.lua`) escribe además el día y la hora en `#minimap-day` y `#minimap-time`, y la
-marca del norte es el texto `hud.minimap.north` de `#minimap-north`.
+El script del HUD (`ui/hud/view.lua`) escribe además el día y la hora en `#minimap-day` y `#minimap-time`, mueve el sol o, de
+noche, la luna (`#minimap-sun`, `#minimap-moon`, clase `night` en `#minimap`) por `#minimap-orbit` con la hora, y enseña en
+`#minimap-exit` adónde lleva la salida que el jugador tiene al lado (`field.minimap().exit`, una clave de texto). Las
+imágenes `generated:minimap_north`, `minimap_sun` y `minimap_moon` están para las skins que las dibujen.
 
 **El minimapa es una diferencia opcional: el original no tiene minimapa.** El ajuste `minimap` vale `on` (al
 empezar) u `off`; lo cambian la fila «Mostrar minimapa» de las opciones en partida (`ui/common/game_options.lua`), la
@@ -389,14 +423,11 @@ autopruebas no lo tocan), y la partida siguiente empieza con ella (`startMinimap
 
 Los enemigos del mapa son otra opción: `setMinimapMarkers` recibe además la lista de enemigos (vacía con el ajuste
 `minimap_enemies` en `false`, fila «Enemigos en el minimapa»), que el juego saca de los personajes del mapa que
-pueden pelear ([game.md](../modules/apps/game.md#enemigos-en-el-minimapa)). Cada uno va donde está respecto al
-jugador (`locateOnDisc`, hasta el 92 % del radio, `MinimapEnemyRim`); uno fuera de la vista se esconde. El disco va
-con el norte arriba y los puntos son redondos, así que no giran. Igual que los demás marcadores, la UI solo les
-cambia las propiedades cuando se mueven.
+pueden pelear ([game.md](../modules/apps/game.md#enemigos-en-el-minimapa)). Uno fuera de la vista se esconde.
 
 Los objetos tirados en el suelo son una tercera lista de `setMinimapMarkers`, con su propia opción (`minimap_items`,
-fila «Objetos en el minimapa», [game.md](../modules/apps/game.md#objetos-en-el-minimapa)): se colocan igual que los
-enemigos, en su capa `minimap-items`, con rombos en vez de puntos.
+fila «Objetos en el minimapa», [game.md](../modules/apps/game.md#objetos-en-el-minimapa)). Las salidas y las personas llegan
+con `setMinimapMarks`, una lista de lugares con su clase.
 
 Una capa solo cuenta dentro del disco (`#minimap-frame`): la página de opciones da a sus filas el id de su opción, y
 las filas «Objetos en el minimapa» (`minimap-items`) y «Enemigos en el minimapa» (`minimap-enemies`) se llaman igual que
@@ -445,7 +476,7 @@ con valor entero.
 | `hud.pool.<i>.label` | clave | Una vez: las etiquetas del original, `main.stat_labels.0000` (HP) y `.0001` (MP) |
 | `hud.partner.area` | 0, 1, 2 | Lo que le parece al compañero el mapa en el que está, con los números del original (`MAP_TILE_DATA.partnerAreaResponse`): 0 nada en especial, 1 le gusta, 2 no le gusta. Va con `hud.revision`, como el resto del estado. El original lo calcula al cargar el mapa (`map.c: loadMapSetup`): recorre a la vez, casilla a casilla, las dos listas de regiones del mapa (`regions.a` y `regions.b` de `map/<id>/data.yaml`) y la primera casilla de cualquiera de las dos que tenga la región favorita de la especie (`favored_region` de `data/raise`) decide: la lista `a` da 1 y la `b` da 2. La sesión lo calcula igual al entrar en cada mapa (`packages/game/partner`: `areaResponseOf`; `SessionField::areaResponse`), y lo usan también las reglas del cuidado (`CareContext::area`, `SleepContext::area`) |
 | `hud.partner.revision` | número | Sube en uno cada vez que cambia alguno de los tres de abajo. Va aparte de `hud.revision` porque cambia mientras el compañero anda, y así el resto del estado no se redibuja con él |
-| `hud.partner.x`, `hud.partner.y` | 0–100, centésimas | Dónde se asienta la burbuja del original sobre el compañero, en porcentaje del ancho y el alto de la ventana desde la esquina de arriba a la izquierda, redondeado a centésimas (un quinto de píxel en una ventana de 1920, para que el HUD ponga la burbuja en el píxel entero más cercano). La burbuja nace a la altura de la especie menos 20 unidades sobre la posición del compañero (`bubble.c: addConditionBubble`; la altura es `height` de `data/digimon`) y en sus 10 primeros frames sube 65 más, donde se queda (`bubble.c: tickConditionBubble`); ese es el punto publicado (`BubbleDrop` y `BubbleRise` en `apps/game/src/play/session/PlayPresenter.cpp: partnerBubbleOf`). Su vaivén de 12 unidades arriba y abajo alrededor de él es animación del aspecto y no se publica |
+| `hud.partner.x`, `hud.partner.y` | 0–100, centésimas | Dónde se asienta la burbuja del original sobre el compañero, en porcentaje del ancho y el alto de la ventana desde la esquina de arriba a la izquierda, redondeado a centésimas (un quinto de píxel en una ventana de 1920, para que el HUD ponga la burbuja en el píxel entero más cercano). La burbuja nace a la altura de la especie menos 20 unidades sobre la posición del compañero (`bubble.c: addConditionBubble`; la altura es `height` de `data/digimon`) y en sus 10 primeros frames sube 65 más, donde se queda (`bubble.c: tickConditionBubble`); ese es el punto publicado (la altura de la especie por su escala de campo, con `PartnerBubbleDrop` y `PartnerBubbleRise` en `apps/game/src/evolving_bubble.hpp`, que usa `partnerBubbleOf`). Su vaivén de 12 unidades arriba y abajo alrededor de él es animación del aspecto y no se publica |
 | `hud.partner.visible` | booleano | `false` con el campo parado (como `hud.shown`; el original no dibuja las burbujas en un menú), salvo mientras sale el globo de la evolución, en una escena de cuidado (`handleConditionBubble` solo corre en el estado normal del compañero) o con el punto fuera de la ventana o detrás de la cámara; entonces `x` e `y` valen 0 |
 | `hud.partner.evolving` | 0–51 | El cuadro del globo de la evolución (`bubble.c: CONDITION_ICON_EVOLVING`, que `main/evl.c: tickEvoSequenceLoading` crea al empezar el clip `ready` de la escena), de 1 a 51 (el estallido); 0 sin globo (`apps/game: evolving_bubble.hpp`) |
 
@@ -715,7 +746,7 @@ Otros ajustes los publica el juego sin que un menú los pida:
 
 Un **aspecto** (skin) es el estilo de toda la UI: colores, tipos, tamaños, marcos e imágenes de cada pantalla. Hay
 un solo ajuste global, `ui_skin`, que vale para todas las pantallas y se cambia en vivo; por defecto, el aspecto
-original (`original`), y el moderno (`modern`) es una opción en «Aspecto de la interfaz». Los mods pueden añadir
+original (`original`); Cinta (`ribbon`), Pixel art (`pixel`) y DevVago (`devvago`) son opciones en «Skin», y `modern` es la base oculta de la que parten. Los mods pueden añadir
 aspectos: este es su contrato, y es estable.
 
 **CAMBIO DE CONTRATO: el juego se ve como el original por defecto.** Decidido por el usuario (2026-10-21). Hasta
@@ -900,7 +931,7 @@ layout:                             # opcional: opciones de maquetación que lee
   de verdad.
 - **El ajuste `ui_skin`** sigue el camino de `text_font`: al arrancar manda `--ui-skin <id>`, luego el guardado en
   `settings.yaml` y luego el de los paquetes (`ui/ui_skin.yaml`); un id que no existe deja el de los paquetes con
-  un aviso. La página de opciones (desde el título o desde el menú de pausa) tiene la fila «Aspecto de la interfaz»
+  un aviso. La página de opciones (desde el título o desde el menú de pausa) tiene la fila «Skin»
   (`ui/common/ui_skin_choice.lua`, compartido), que recorre `ui.skins()` y manda el comando `ui_skin`; la app lo
   aplica, lo guarda y lo publica. En la consola de depuración, `ui_skin("modern")`.
 - **Un mod que añade un aspecto** trae `ui/skins/<id>/skin.yaml`, sus hojas y el nombre en un archivo de textos
@@ -1059,8 +1090,8 @@ el modo de juego y la máquina de guardado).
   `#f2f0e1` (texto), apagado `#93a6bc`, atenuado `#5f6f82`, verde `#5fd36a`, rojo `#e2483d`.
 - Avisos de botones: como teclas (`nb-key`), también el de la caja de historia mientras espera, en lugar del icono
   animado del original.
-- HUD: sin el reloj de esfera de la izquierda; la hora va en la caja bajo el minimapa, con el icono de la parte del
-  día (mañana, día, tarde, noche) delante. Los aspectos original y moderno conservan su reloj.
+- HUD: sin el reloj de esfera de la izquierda; la hora va en la placa del minimapa, bajo el nombre, y el sol o la luna
+  recorre su aro. Las skins original y cinta conservan su reloj.
 
 Como el aspecto original, necesita los sprites que `dwx extract` saca del disco del jugador; sin ellos queda fuera y
 el juego arranca con el aspecto de reserva. RmlUi no tiene sombras, contornos ni degradados libres en este motor, así
@@ -1219,7 +1250,7 @@ cercano sin más, a una proporción que no es entera (3dp por píxel del origina
 ×4 de 1,125 o 1,5 píxeles) los texels salen de uno o dos píxeles a turnos y la imagen tiembla al moverse o al crecer
 la burbuja. Se comprobó con capturas a 1920 × 1080 (1,5) y 2560 × 1440 (2), fuera del repositorio porque llevan arte
 del disco; el resto de imágenes de la UI se siguen filtrando. El atlas de la fuente de mapa de bits también se muestrea
-nítido (`FontEngine::setBeforeBitmapAtlas` pide `RenderBridge::generateNextSharp`): filtrado, un glifo en una posición
+nítido (`BitmapFaces::setBeforeAtlas` pide `RenderBridge::generateNextSharp`): filtrado, un glifo en una posición
 fraccionaria cogía una columna de la tinta de la celda vecina, una barra tenue tras la última letra de un título grande.
 
 | Pantalla | Qué dibuja | Fuente |

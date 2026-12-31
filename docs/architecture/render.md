@@ -288,7 +288,9 @@ opaque and what is alpha-cut) and `translucent()` (what is semitransparent, with
 order is **background → opaque models → map layers → semitransparent models**: the map layers cover the opaque models
 by depth, and what is semitransparent blends over everything opaque. `opaque()` always goes first: its `prepare` takes
 the instances and uploads the matrices, and `translucent()` draws from that; on its own, `translucent()` draws
-nothing. What is semitransparent is sorted **per instance** (the view-space depth of its origin), not per triangle.
+nothing. A third one, `again()`, is optional: it draws the instances that ask for it once more, blended by
+`ModelInstance::again`, over what was laid on the models without depth, such as a thick mist.
+What is semitransparent is sorted **per instance** (the view-space depth of its origin), not per triangle.
 How it paints light, transparency and faces is in [models](models.md#drawing-modelrenderer).
 
 ## GPU requirements

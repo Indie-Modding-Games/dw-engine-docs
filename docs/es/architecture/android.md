@@ -17,7 +17,7 @@ releases.
 | Parte | En Android | De dónde sale |
 |---|---|---|
 | Launcher | `MainActivity`, la actividad de Tauri con la UI web del launcher | [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher) (el mismo crate que en PC, compilado como `libdwe_launcher.so`) |
-| Lector de discos | `libdwx.so`: el programa `dwx` con nombre de biblioteca, uno por ABI | `apps/dwx`, compilado con el NDK |
+| Lector de discos | `libdwx.so`: el programa `dwx` con nombre de biblioteca, uno por ABI | `packages/extractor/dwx`, compilado con el NDK |
 | Juego | `DweActivity` (SDL, proceso `:game`) con `libdwe-game.so` y los paquetes del equipo | `apps/game` y `java/game` de dw-android, preparado por su `tools/stage_game.sh` |
 
 Android solo deja que una app ejecute programas desde su propia carpeta de bibliotecas, así que `dwx` va empaquetado
@@ -63,7 +63,7 @@ instalación que ya tenía los datos del juego los conserva (decisión del 2026-
 
 | Ruta (dentro de `files/`) | Qué |
 |---|---|
-| `config/indie-modding-games/dwe-launcher/settings.json` | Los ajustes del launcher (y el estado de add-ons y de la clave de la beta) |
+| `config/indie-modding-games/dwe-launcher/settings.json` | Los ajustes del launcher (y el estado de add-ons y de la clave de acceso) |
 | `content/base.pak` | El contenido extraído del jugador, cocinado (ADR 0017) |
 | `content/install.yaml` | El registro de instalación: la versión del extractor y el disco del que se leyó |
 | `packs/` | Los paquetes del equipo, copiados del APK por `DweActivity` |
@@ -195,7 +195,7 @@ referencias locales. Una llamada fallida da lo que leen los sensores sin bisagra
 | La comprobación de la GPU, los pasos gráficos, el modo de arranque y las páginas de controladores | Sustituido: la versión de Vulkan que declara el teléfono y el nombre de su GPU dan la comprobación, y un preajuste gráfico automático (`graphics_preset/`) las opciones; sin páginas de controladores ni pasos |
 | Argumentos y variables de entorno extra para el juego | Los argumentos llegan al juego; las variables de entorno no (el juego arranca por un intent) |
 | Mover la carpeta de datos, abrir la carpeta de registros | Desactivado: el almacenamiento es privado y fijo |
-| La clave de la beta guardada en el llavero del sistema por launchers antiguos | No se lee: Android no tiene ese llavero; funciona una clave incluida en el launcher |
+| La clave de acceso guardada en el llavero del sistema por launchers antiguos | No se lee: Android no tiene ese llavero; funciona una clave incluida en el launcher |
 | Noticias, la búsqueda de versiones, los ajustes, los idiomas | Como en PC |
 | Add-ons | Se listan, se activan y desactivan y funcionan como en PC; instalar uno desde un archivo necesita la misma copia que el disco y llega después |
 | Las imágenes propias del jugador | Después: necesitan un selector de carpetas |
@@ -220,8 +220,7 @@ los paquetes del teléfono (`android-aarch64` en `game-manifest.json`); el paque
 dw-android.
 Los APK salen de la release `v<versión del launcher>` de dw-launcher: plan reutiliza los APK firmados de la release
 anterior o los baja, y solo el trabajo publish tiene el keystore: firma otra vez con la clave de release los APK
-bajados (`sign_apks.sh`, `apksigner`) y después los firma para la release como los demás archivos. Promoverla a la
-release estable los conserva. Siguen siendo compilaciones de depuración (el tipo `debug` de
+bajados (`sign_apks.sh`, `apksigner`) y después los firma para la release como los demás archivos. Siguen siendo compilaciones de depuración (el tipo `debug` de
 Gradle, depurable) con otra firma: el tipo `release` activa R8, que necesitaría reglas para conservar el Java al que SDL y el
 juego llaman por JNI y una prueba en un teléfono.
 

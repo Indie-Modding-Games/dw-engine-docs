@@ -23,6 +23,10 @@ auto rival = dwe::game::tournament::makeRival(*rules, cupNumber, species, random
   `apps/game/src/tournament/bracket/TournamentScheduleScreen.cpp`: calendario de cinco días con las copas abiertas, texto de la copa
   con P y, al elegir una, la pregunta y la elección de entrar. `TournamentRegistration::openSchedule` arma el calendario
   (`buildSchedule`, `cupOpen`) y `TournamentRegistration::enter` deja la inscripción (disparadores y variables 2 a 4).
+- **Calendario**: el calendario del menú del campo (`apps/game/src/calendar/CalendarPage.cpp`, pantalla `calendar`)
+  muestra los días del año con las copas de cada uno. `session::TournamentOutlook` lee las listas de las copas lejos de un
+  mostrador, de los guiones que nombra `schedule.counters`, y dice de cada copa si se ganó, si está abierta, si está
+  cerrada (con cuántos rivales y reclutas faltan) o si no se conoce. De una copa desconocida solo se ven sus días.
 - **Combates**: `apps/game/src/tournament/medals/StoryTournament.cpp` juega los tres combates como batallas de tipo `Tournament` con
   reloj (`BattleSetup::timeLimit`): sin huida, sin bolsa, sin premios ni cuidados al acabar. Se juegan en la arena
   (sección `arena` del ruleset): `FieldFeature` dibuja su modelo con una cámara propia (`FieldStage::view`,

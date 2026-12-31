@@ -1,13 +1,8 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { parts } from "./map.mjs";
+import { labelsOf, sidebarOf } from "./site-map.mjs";
 
-const docsRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const engineUrl = "https://github.com/Indie-Modding-Games/dw-engine";
 const docsUrl = "https://github.com/Indie-Modding-Games/dw-engine-docs";
-// The pages dw-engine writes (tools/engine-pages.mjs brings them): they are edited there.
-const enginePages = JSON.parse(readFileSync(join(docsRoot, "..", "tools", "engine-pages.json"), "utf8"));
-const indexPage = "index.md";
 // The path the site is served under: "/", at its own address (docs.project-folder.com) and locally.
 const sitePath = process.env.DOCS_BASE || "/";
 
@@ -19,23 +14,10 @@ const locales = {
     lang: "en",
     text: {
       home: "Home",
-      start: "Get started",
+      player: "Player guide",
       downloads: "Downloads",
-      architecture: "Architecture",
-      adr: "Decisions (ADR)",
-      modules: "Modules",
-      engine: "Engine (packages/engine/)",
-      game: "Game (packages/game/)",
-      shared: "Shared libraries (packages/)",
-      apps: "Applications (apps/)",
-      other: "Other",
-      formats: "Formats and files",
-      guides: "Guides",
-      reference: "Original game reference",
-      modding: "Modding",
-      conventions: "Conventions",
-      legal: "Legal",
-      plan: "Plan",
+      status: "Status",
+      parts: "Parts",
       description: "Technical documentation of dwe, the native reimplementation of a classic raising RPG",
       outline: "On this page",
       editLink: "Edit this page",
@@ -55,23 +37,10 @@ const locales = {
     lang: "es",
     text: {
       home: "Inicio",
-      start: "Empezar",
+      player: "Guía del jugador",
       downloads: "Descargas",
-      architecture: "Arquitectura",
-      adr: "Decisiones (ADR)",
-      modules: "Módulos",
-      engine: "Motor (packages/engine/)",
-      game: "Juego (packages/game/)",
-      shared: "Librerías compartidas (packages/)",
-      apps: "Aplicaciones (apps/)",
-      other: "Otros",
-      formats: "Formatos y archivos",
-      guides: "Guías",
-      reference: "Referencia del original",
-      modding: "Modding",
-      conventions: "Convenciones",
-      legal: "Legal",
-      plan: "Plan",
+      status: "Estado",
+      parts: "Partes",
       description: "Documentación técnica de dwe, la reimplementación nativa de un clásico RPG de crianza",
       outline: "En esta página",
       editLink: "Editar esta página",
@@ -87,79 +56,22 @@ const locales = {
   },
 };
 
-// The pages of one language: `file` is relative to the language's folder.
-function pagesOf(locale) {
-  // The text of a page in the sidebar: its first level-one heading, without inline code marks. The
-  // home page has none: its layout draws the title.
-  function pageTitle(file) {
-    if (file === indexPage) {
-      return locale.text.home;
-    }
-    const heading = readFileSync(join(docsRoot, locale.dir, file), "utf8").match(/^# (.+)$/m);
-    return heading ? heading[1].replaceAll("`", "") : file;
-  }
+// The first page of each part, in the order of the sidebar.
+const partPages = {
+  game: "parts/game",
+  interface: "parts/interface",
+  engine: "parts/engine",
+  content: "parts/content",
+  modding: "modding/",
+  launcher: "parts/launcher",
+  android: "architecture/android",
+};
 
-  function pageLink(file) {
-    return "/" + locale.dir + file.replace(/(^|\/)index\.md$/, "$1").replace(/\.md$/, "");
-  }
-
-  function pageItem(file) {
-    return { text: pageTitle(file), link: pageLink(file) };
-  }
-
-  // The pages of a folder: its index first, then the rest by file name, leaving out the given names.
-  function folderItems(folder, { exclude = [] } = {}) {
-    const files = readdirSync(join(docsRoot, locale.dir, folder))
-      .filter((name) => name.endsWith(".md") && name !== indexPage && !exclude.includes(name))
-      .sort()
-      .map((name) => `${folder}/${name}`);
-    const index = `${folder}/${indexPage}`;
-    return (existsSync(join(docsRoot, locale.dir, index)) ? [index, ...files] : files).map(pageItem);
-  }
-
-  return { pageItem, folderItems, pageLink };
-}
-
-function group(text, items, collapsed = true) {
-  return { text, collapsed, items };
-}
-
-function sidebarOf(locale) {
-  const { pageItem, folderItems } = pagesOf(locale);
-  const text = locale.text;
-  return [
-    group(
-      text.start,
-      ["index.md", "downloads.md", "getting-started/setup.md", "contributing.md", "glossary.md"].map(pageItem),
-      false,
-    ),
-    group(text.architecture, [
-      pageItem("architecture/overview.md"),
-      ...folderItems("architecture", { exclude: ["overview.md"] }),
-    ]),
-    group(text.adr, folderItems("adr", { exclude: ["template.md"] })),
-    group(text.modules, [
-      pageItem("modules/index.md"),
-      group(text.engine, folderItems("modules/engine")),
-      group(text.game, folderItems("modules/game")),
-      group(text.shared, [
-        ...["session", "screens", "content"].map((name) => pageItem(`modules/apps/${name}.md`)),
-        pageItem("modules/formats.md"),
-      ]),
-      group(text.apps, [
-        ...folderItems("modules/apps", { exclude: ["session.md", "screens.md", "content.md"] }),
-        ...folderItems("modules/services"),
-      ]),
-      group(text.other, [pageItem("modules/shaders.md"), ...folderItems("modules/tests")]),
-    ]),
-    group(text.formats, folderItems("formats")),
-    group(text.guides, folderItems("guides")),
-    group(text.reference, folderItems("reference")),
-    group(text.modding, folderItems("modding")),
-    group(text.conventions, folderItems("conventions")),
-    group(text.legal, folderItems("legal")),
-    group(text.plan, [pageItem("roadmap.md"), ...folderItems("plan")]),
-  ];
+function partLinks(locale) {
+  return Object.entries(partPages).map(([part, page]) => ({
+    text: parts[part][locale.lang],
+    link: "/" + locale.dir + page,
+  }));
 }
 
 function themeOf(locale) {
@@ -167,13 +79,12 @@ function themeOf(locale) {
   const link = (path) => "/" + locale.dir + path;
   return {
     nav: [
+      { text: text.player, link: link("player/") },
       { text: text.downloads, link: link("downloads") },
-      { text: text.start, link: link("getting-started/setup") },
-      { text: text.architecture, link: link("architecture/overview") },
-      { text: text.modules, link: link("modules/") },
-      { text: text.guides, link: link("guides/vertical-slice") },
+      { text: text.status, link: link("roadmap") },
+      { text: text.parts, items: partLinks(locale) },
     ],
-    sidebar: sidebarOf(locale),
+    sidebar: sidebarOf(locale.dir, text.home),
     outline: { level: [2, 3], label: text.outline },
     // The page carries its own address (transformPageData): VitePress runs this in the browser, without this file.
     editLink: { pattern: (page) => page.editUrl, text: text.editLink },
@@ -239,10 +150,8 @@ export default {
   cacheDir: "../build/cache",
   cleanUrls: true,
   transformPageData(page) {
-    const file = page.relativePath;
-    page.editUrl = enginePages.pages.includes(file)
-      ? `${engineUrl}/edit/main/${enginePages.folder}/${file}`
-      : `${docsUrl}/edit/main/docs/${file}`;
+    page.editUrl = `${docsUrl}/edit/main/docs/${page.relativePath}`;
+    page.labels = labelsOf(page.relativePath);
   },
   // Mermaid is one large chunk, loaded only by the pages with a diagram.
   vite: { build: { chunkSizeWarningLimit: 4096 } },

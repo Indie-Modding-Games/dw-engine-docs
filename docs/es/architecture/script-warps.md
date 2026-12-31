@@ -103,7 +103,7 @@ misma que usan la conversión a Lua y el intérprete de historia.
    - `WalkMonitor` (opcional): cuenta mezclas, llamadas resumidas, recorridos de resumen y recursiones cortadas
      (`recursionCuts`), y para el recorrido en una hora límite (para las pruebas que lo miden).
    - `GuardedInstruction::state` lista solo los disparadores que el camino conoce.
-   - **Prueba en el disco** (opcional: `DWE_WALK_PROOF`, `packages/formats/tests/script_walk_proof_disc_tests.cpp`):
+   - **Prueba en el disco** (opcional: `DWE_WALK_PROOF`, `packages/extractor/formats/tests/script_walk_proof_disc_tests.cpp`):
      script a script, comprueba que todo `warp_to` y `teleport` sale en el resultado o no lo alcanza el flujo de
      ninguna sección (salvo `StaticUnreachable`), hace la comprobación de mezclas y compara el recorrido con
      resúmenes con el completo, con 10 minutos por script. Si el completo no acaba, el script se prueba con el
@@ -269,8 +269,8 @@ dwx script-warps <carpeta de contenido> [--with <carpeta>]... [--rules <id>] [-o
 
 Con el paquete base del disco americano y el paquete del equipo, el Lua da `field/script_warps` **byte a byte**: los
 1870 registros de los 222 módulos (`MAPHEAD` y los 221 scripts). Sin los mapas de líneas sale lo mismo sin las
-líneas `offset`. Un test con `DWE_CONTENT` (`apps/dwx/tests/script_warps_command_tests.cpp`) lo comprueba; los demás
-usan Lua sintético (`packages/formats/tests/lua_reader_tests.cpp`: ida y vuelta con y sin mapa de líneas y un mapa
+líneas `offset`. Un test con `DWE_CONTENT` (`packages/extractor/dwx/tests/script_warps_command_tests.cpp`) lo comprueba; los demás
+usan Lua sintético (`packages/extractor/formats/tests/lua_reader_tests.cpp`: ida y vuelta con y sin mapa de líneas y un mapa
 de líneas viejo; `LuaModuleReaderTests.cpp`: módulos escritos a mano y sus errores; `LuaPatchReaderTests.cpp`: los
 parches de historia y los suyos).
 
@@ -361,7 +361,7 @@ Lo que añade sobre la parte (a):
   falta deja la prueba desconocida, y la política de vainilla solo deja pasar lo desconocido en pruebas de
   disparador. Azar, elecciones y conversaciones siguen sin decidirse (cerradas y registradas).
 - **`sets_flags` y la sección `story` de la partida** (pregunta 8). Al tomar un warp, el campo escribe sus
-  `sets_flags` por su escritor de disparadores y vuelve a decidir las casillas del mapa (`refreshScriptWarps`), así
+  `sets_flags` por su escritor de disparadores y vuelve a decidir las casillas del mapa (`ScriptWarpRouter::refresh`), así
   que solo el campo decide qué warps están activos. `packages/game/story` guarda 800 disparadores y 256 variables; la
   partida los escribe en una sección nueva y aditiva, `story` versión 1, con test de migración: una partida sin ella
   carga la historia como la deja una partida nueva y lo registra.

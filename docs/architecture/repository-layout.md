@@ -12,9 +12,7 @@ to build or test it on its own (`packages/tooling/dev.sh build --filter <package
 dw-engine/
 ├─ apps/                    what runs (modules/apps/)
 │  ├─ game/                 dwe-game, the game executable
-│  ├─ dwx/                  extract · validate · cook · pack · export-images · evolution-guide · upscale
-│  ├─ sim/                  dwe-sim: balance simulations without graphics
-│  └─ docs/                 the few pages the engine's tests and generators write, and features.yaml
+│  └─ sim/                  dwe-sim: balance simulations without graphics
 ├─ packages/                our own libraries and data, grouped by layer
 │  ├─ engine/               engine modules (modules/engine/)
 │  │  ├─ core/              Result, log, YAML, JSON Schema, math
@@ -50,11 +48,12 @@ dw-engine/
 │  │  │                     and the data it mounts, kept apart from the library
 │  │  ├─ schemas/           JSON Schema for each document type
 │  │  ├─ packs/             the team's text packages: game (data, rulesets, UI and Lua) and es-translation
-│  │  ├─ enhance/           image upscaling recipes (dwx extract and dwx upscale)
 │  │  ├─ ui_original/       the original interface's pictures, grown by dwx upscale
 │  │  └─ examples/          example UI addons (ui-addons/)
-│  ├─ formats/              readers for the original disc's formats: images, models, maps, audio, video,
-│  │                        scripts (only dwx uses them)
+│  ├─ ui_classic/           the classic interface (dw-ui-classic, a submodule)
+│  ├─ extractor/            the disc reader (dw-extractor, a submodule)
+│  │  ├─ dwx/               extract · validate · cook · pack · export-images · evolution-guide · upscale
+│  │  └─ formats/           readers for the original disc's formats (only dwx uses them)
 │  ├─ testing/              what the tests share, outside every package
 │  │  ├─ autotest/          routes that actually play the game (and training/, the training check)
 │  │  ├─ mods/              synthetic packages for the mod tests
@@ -73,8 +72,8 @@ dw-engine/
 ├─ .devcontainer/           development Docker images: Clang, libc++, CMake and vcpkg (ADR 0015);
 │                           and the Wine one
 ├─ .github/
-│  ├─ workflows/            ci.yml (pull request checks), release.yml (test version on every
-│  │                        merge), promote.yml (stable version),
+│  ├─ workflows/            ci.yml (pull request checks), release.yml (a release on every
+│  │                        merge), intel-mac.yml (by hand),
 │  │                        platform-check.yml
 │  ├─ actions/              steps shared by the workflows
 │  ├─ CONTRIBUTING.md       link to the contributing page of this site
@@ -97,8 +96,11 @@ modules, only build wrappers for external libraries that vcpkg installs without 
 ## Moved to their own repositories
 
 - [dw-engine-docs](https://github.com/Indie-Modding-Games/dw-engine-docs): this documentation.
+- [dw-extractor](https://github.com/Indie-Modding-Games/dw-extractor): `dwx` and `formats`. The engine pins it at `packages/extractor` and builds it with the game.
+- [dw-ui-classic](https://github.com/Indie-Modding-Games/dw-ui-classic): the classic interface and the tests of all its screens, pinned at `packages/ui_classic`.
+- [dw-languages](https://github.com/Indie-Modding-Games/dw-languages): the game's texts in every language. The engine still ships its own copy while they move.
 - [dw-mapper](https://github.com/Indie-Modding-Games/dw-mapper): the map editor `dwe-mapper` and its MCP server, with the map, pack and story crates.
-- [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher): the launcher and the beta gateway. This repository's releases still ship the launcher
+- [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher): the launcher and the download gateway. This repository's releases still ship the launcher
   ([Publishing a release](../modules/apps/launcher.md#publishing-a-release)).
 - [dw-signal](https://github.com/Indie-Modding-Games/dw-signal): the signaling server for online versus and the co-op rooms.
 - [dw-studio](https://github.com/Indie-Modding-Games/dw-studio): DWE Studio, archived.

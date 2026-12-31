@@ -78,8 +78,8 @@ Cómo funciona un Mega (reglas en `rules/original/evolution.yaml`, `mega`; dise�
 - **En el árbol** va a la caja Mega, a la derecha de la de Ultra, y su etapa se muestra como "Mega" (o su nombre en
   cada idioma: "Supremo" en español).
 - **Partidas y cooperativo.** Una partida guarda solo el id de la especie del compañero, así las partidas viejas cargan
-  igual y un Mega quitado cae como cualquier especie (ver abajo). El hash del catálogo del cooperativo lo cubre como a
-  cualquier archivo de especie.
+  igual y un Mega quitado cae como cualquier especie (ver abajo). En línea se compara como
+  cualquier especie instalada.
 - **Launcher.** La pestaña Especies muestra el nivel con su nombre: "Nivel 6 · Supremo".
 
 ## Huevos
@@ -145,8 +145,9 @@ de fuego).
 Al abrir los paquetes del motor, las carpetas se juntan en memoria en las tablas que leen los sistemas
 (`data/digimon`, `data/raise`, `data/evolution`, `data/evolution_chart` y los nombres, `species.digimon_names.<id>`),
 como un paquete generado `species`. El juego guarda ese catálogo cocinado en `<data>/cache/species/<hash>/`, con el
-hash de todos los archivos de especie como clave, y lo lee de ahí mientras nada cambie. El mismo hash va en el saludo
-del cooperativo: un anfitrión rechaza a un invitado con otro catálogo.
+hash de todos los archivos de especie como clave, y lo lee de ahí mientras nada cambie. En línea cada
+jugador puede tener instaladas especies distintas: solo se comparan las que están en juego
+([especies instaladas](../architecture/multiplayer.md#511-especies-instaladas)).
 
 Los números del disco solo quedan donde los datos del original aún los usan (personajes de mapa, variables de
 historia, scripts de historia antiguos). `species::OriginalIndex` es el único mapa entre un número y un id. Los
@@ -229,7 +230,7 @@ slots que los bancos del original ([audio](../architecture/audio.md#64-los-efect
 
 `specialties:` lista de una a tres especialidades (0 fuego, 1 combate, 2 aire, 3 tierra, 4 hielo, 5 máquina, 6
 suciedad, o una que añada un ruleset de la 7 en adelante); la primera es de la que aprende técnicas al evolucionar. Sin
-ella la especie tiene fuego (0), como antes.
+ella el juego lee `special:` en el bloque `battle:` de la especie, y sin ninguna de las dos la especie tiene fuego (0).
 
 `finisher:` le da a la especie su propio remate. Su paquete añade el movimiento `<autor>:<nombre>_finisher` tras los
 `moves` de la especie (cuenta para los 16) y lo nombra con `finisher:` en `text/<idioma>.yaml` (el del inglés, si no
@@ -247,6 +248,25 @@ finisher:
 `accuracy`, `status`, `status_chance`, `distance`, `iframes` y `mp_cost` también son opcionales y valen lo más común
 en los remates base (100, 0, 0, 360000, 1, 40). El remate va a la casilla de remate cuando el compañero evoluciona a la
 especie, como un remate base ([combate](../modules/game/battle.md#remates-de-paquete)). Un huevo no tiene.
+
+## De dónde salen los efectos de las técnicas
+
+El efecto de una técnica sabe de dónde salir en cada especie base: la boca, una mano, el pecho. Para tu especie el juego
+elige él solo uno de esos puntos, según el tamaño, así que toda técnica muestra su efecto y suena. Si alguno sale de un
+sitio equivocado, indica cuál es con `effects:` en el bloque `battle:`:
+
+```yaml
+battle:
+  effects:
+    like: gabu                                  # una especie base de la que la tuya toma los puntos de salida
+    origins:                                    # lleva esos puntos a tu modelo; vale la primera coincidencia
+      - { from: [3], to: [3, 1, -21, -47] }
+    origin: [3, 1, -27, -139]                   # el punto que se usa si nada más lo dice, por ejemplo la boca
+    always: true                                # los efectos que salen del sitio del luchador salen también de `origin`
+```
+
+Un punto es `[hueso, x, y, z]`, con y hacia abajo y -z hacia delante. `from: [hueso]` solo mueve todos los puntos de ese
+hueso. Las cuatro claves son opcionales.
 
 ## Instalar
 

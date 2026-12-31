@@ -1,6 +1,6 @@
 # Diseño del sistema de combate
 
-> Documento de diseño del sistema de combate de Digimon World Project Folder (DWPF). Las propuestas aún no validadas se identifican como **provisionales** o **pendientes de balance**.
+> Documento de diseño del sistema de combate de Digimon World Project Folder (DWPF). Las propuestas aún no validadas se identifican como **provisionales** o **pendientes de balance**. Lo que el juego hace hoy está en [Sistemas de combate: Classic y Folder](folder-battle.md).
 
 ---
 

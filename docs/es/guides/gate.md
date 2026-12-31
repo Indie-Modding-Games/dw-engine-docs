@@ -215,7 +215,7 @@ se pasa entero si ha cambiado alguno de estos:
 - un `.clang-tidy`;
 - el build o el toolchain: `.devcontainer/`, `packages/tooling/cmake/`, `packages/tooling/triplets/`, el `CMakeLists.txt` raíz, `CMakePresets.json`,
   `vcpkg.json` o `packages/tooling/dev.sh` (que es quien corre clang-tidy);
-- una plantilla `*.in` de `configure_file` (como `apps/dwx/src/bundled_recipes.hpp.in`). La cabecera que genera vive
+- una plantilla `*.in` de `configure_file` (como `packages/extractor/dwx/src/bundled_recipes.hpp.in`). La cabecera que genera vive
   en la carpeta de build, y el grafo de includes no ve quién la incluye.
 
 Si no, se revisan:
@@ -251,10 +251,10 @@ Con `--cook incremental` (`DWE_GATE_COOK=incremental`), `check-gate` reutiliza u
 
 - el contenido extraído del paquete `base`: la ruta y el sha256 de cada fichero;
 - el árbol de git de cada módulo con el que se compila `dwx`, lo que incluye el extractor y los cocineros. Los
-  módulos salen de `ninja -t inputs apps/dwx/dwx` y de las cabeceras que `ninja -t deps` lista para sus objetos; así
+  módulos salen de `ninja -t inputs packages/extractor/dwx/dwx` y de las cabeceras que `ninja -t deps` lista para sus objetos; así
   entra también un módulo que solo tiene cabeceras;
 - el `CMakeLists.txt` de cada carpeta por encima de esos módulos (por ejemplo `packages/engine/CMakeLists.txt`);
-- el árbol de git de `.devcontainer/`, `packages/tooling/cmake/`, `packages/tooling/triplets/`, `packages/content/enhance/` (las recetas que `dwx` lleva
+- el árbol de git de `.devcontainer/`, `packages/tooling/cmake/`, `packages/tooling/triplets/`, `packages/extractor/dwx/enhance/` (las recetas que `dwx` lleva
   dentro), el `CMakeLists.txt` raíz, `CMakePresets.json`, `vcpkg.json` y `packages/tooling/dev.sh`;
 - la imagen de Docker y el preset.
 

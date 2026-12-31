@@ -61,7 +61,7 @@ The rules of all mounted packages apply to all: a mod that overrides `data/digim
 its document is checked with the same schema as the base's. The schema is declared in the manifest and not guessed
 from the path, so that a new document type never goes unchecked: [`dwx validate`](assets-pipeline.md#dwx-validate)
 gives an error if a document fits no rule or fits rules of two different schemas. `dwx extract` writes into the base's
-`pack.yaml` a rule for each document type it generates (`names::documentSchemas` in `apps/dwx/src/asset_names.cpp`).
+`pack.yaml` a rule for each document type it generates (`names::documentSchemas` in `packages/extractor/dwx/src/asset_names.cpp`).
 
 ## Asset IDs
 

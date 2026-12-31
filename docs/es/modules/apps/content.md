@@ -11,7 +11,7 @@ paquetes a `content/` al terminar, con un `install.yaml` (`InstallRecord`: versi
 otra vez sin preguntar cuando cambia el extractor (`installIsOutdated`). Sin `--content`, `defaultContentFolder` usa
 un `./content` con paquete base o, si no hay, el instalado; `teamPacksFolder` busca los paquetes del equipo junto al
 ejecutable (`packs/`, o `Resources/packs/` en macOS), en `files/packs/` de una app de Android (su actividad los copia
-ahí desde el APK) o, en un build de desarrollo, en el árbol de fuentes ([beta en Linux](../../guides/beta-linux.md)). `uiPacksFolder` es la carpeta de los paquetes
+ahí desde el APK) o, en un build de desarrollo, en el árbol de fuentes ([Ejecutar el juego](../../getting-started/play.md)). `uiPacksFolder` es la carpeta de los paquetes
 de la interfaz que un build de desarrollo monta con ellos (el submódulo dw-ui-classic, o `DWE_UI_PACKS` del entorno);
 un paquete trae los paquetes de la interfaz entre los del equipo
 ([Dónde vive la interfaz](../../architecture/ui.md#dónde-vive-la-interfaz)).

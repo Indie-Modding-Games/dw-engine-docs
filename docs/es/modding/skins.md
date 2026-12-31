@@ -1,7 +1,7 @@
 # Aspectos
 
 Un aspecto (skin) es el estilo de toda la interfaz: colores, fuentes, tamaños, marcos e imágenes de cada pantalla. El
-juego trae dos, el original y el moderno, y el jugador los cambia en «Aspecto de la interfaz». Un mod añade otro con
+juego trae cuatro (Original, Cinta, Pixel art y DevVago) y el jugador las cambia en «Skin». Un mod añade otro con
 una carpeta `ui/skins/<id>/`. El contrato completo está en [UI, aspectos](../architecture/ui.md#aspectos); dónde está
 cada pantalla y cómo se prueba, en [editar menús](../guides/edit-menus.md).
 

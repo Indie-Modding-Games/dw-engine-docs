@@ -1,6 +1,6 @@
 # 0029. Un sexto nivel, Mega, solo para especies de la comunidad
 
-- **Estado:** Propuesta
+- **Estado:** Aceptada
 - **Fecha:** 2026-12-06
 
 ## Contexto

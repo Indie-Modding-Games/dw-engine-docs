@@ -1,7 +1,7 @@
 # Sonido Ogg Opus de `dwx cook`
 
 `dwx cook` convierte cada WAV de un paquete en un fichero [Ogg Opus](https://www.rfc-editor.org/rfc/rfc7845) con el
-mismo id (`sound/sb/sample_001.wav` → `sound/sb/sample_001.opus`). Lo escribe `apps/dwx/src/audio_cooker.cpp` con
+mismo id (`sound/sb/sample_001.wav` → `sound/sb/sample_001.opus`). Lo escribe `packages/extractor/dwx/src/audio_cooker.cpp` con
 libopusenc y lo lee `packages/engine/assets` (`dwe::assets::decodeOpus`) con libopus. La decisión está en el
 [ADR 0017](../adr/0017-cooking-and-pak-files.md).
 

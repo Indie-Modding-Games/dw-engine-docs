@@ -303,13 +303,13 @@ entrada neutral. No se envía `OwnPose` ni `PoseFix` en esta versión.
 **Los jugadores no chocan entre sí (#438).** Un jugador atraviesa a los demás jugadores y a sus compañeros, y ellos a
 él, en todas las vistas: nadie puede bloquear a otro poniéndose delante, y un cuerpo oculto (un invitado en una escena
 privada) no detiene a nadie. Cada jugador sigue chocando con su propio compañero, con los NPC, con los enemigos y con
-las paredes (`Field::touchesOwnPartner`, `Field::playerTouchesSomeone`).
+las paredes (`PlayerWalk`, `NpcWalk::blocks`; la prueba del compañero está en `HostPlayer`).
 
 ### 5.3 Unirse a una partida
 
 1. El host abre sala: código de 4 letras por el Worker de señalización, igual que el versus.
-2. El cliente entra con el código. Saludo cooperativo con campos equivalentes a `Identity`: si la versión del juego o el contenido no coinciden, se corta
-   con un motivo claro.
+2. El cliente entra con el código. Saludo cooperativo con campos equivalentes a `Identity`: si la versión del juego o el contenido de la base no
+   coinciden, se corta con un motivo claro. Las especies instaladas se comparan aparte (§5.11).
 3. El host espera al siguiente **punto seguro**: campo libre, sin script, diálogo, combate, transición ni fundido;
    `savesWait` no debe indicar bloqueos. El `JoinState` incluirá un snapshot inicial completo de entidades dinámicas
    (posición, rumbo y animación actuales), así que el estado pasajero de NPCs que el cliente necesita dibujar no se
@@ -546,7 +546,7 @@ salto del lado del invitado (un `place` de un script) es uno de esos rechazos: s
 
 **Mapas (decisión 2 de §6).** En «Juntos» el grupo va adonde va el anfitrión;
 «Exploración libre», la opción por defecto de la sala, está en [exploración libre en cooperativo](coop-free-roam.md). Las salidas propias del invitado quedan retenidas
-(`Field::holdExits`); cuando el anfitrión cambia de mapa, cada invitado recibe una corrección con el mapa nuevo, la
+(`ExitGate::hold`); cuando el anfitrión cambia de mapa, cada invitado recibe una corrección con el mapa nuevo, la
 salida y el punto de aparición del anfitrión, y llega justo allí. Su compañero llega a su lado, como en cualquier
 entrada a un mapa, y una corrección en el mapa en el que ya está (al unirse, un reinicio) también lo trae
 (`ActorSpacing::placePlayerWithPartner`). Los estados del mapa o la época anteriores se rechazan, y el invitado no informa nada
@@ -554,7 +554,7 @@ mientras viaja. Cada jugador sigue teniendo su propio mapa actual: un jugador
 remoto en otro mapa no se dibuja ni se mueve, y vuelve a mostrarse cuando llega.
 
 **El aviso de zona (#356).** Antes de seguir al anfitrión a otro mapa, el juego del invitado espera
-`CoopGuestWorld::ZoneLeadTicks` (45 ticks, 0,75 s) con el aviso `online.coop.host_changed_zone` («{name} cambió de
+`CoopZoneLeadTicks` (45 ticks, 0,75 s) con el aviso `online.coop.host_changed_zone` («{name} cambió de
 zona», el nombre del anfitrión) en pantalla, y luego hace el fundido. La espera empieza una vez por cambio
 (`CoopGuestWorld::takeZoneChange` da el mapa y la época de la corrección, para una skin que quiera su propio aspecto) y
 aguarda mientras corre un cambio de mapa propio del invitado. Unirse, un reinicio de sala en el mismo mapa y volver
@@ -659,6 +659,7 @@ el resultado.
 | Objetos en el suelo (los objetos al azar del mapa, lo que sueltan las batallas) | el suelo del anfitrión | compartida en el mapa del anfitrión: toda partida allí muestra el suelo del anfitrión, y un objeto es de un solo jugador | `GroundItems` desde el anfitrión; la recogida de un invitado es un `ItemClaim` |
 | Puertas y mecanismos que un script mueve mientras los jugadores miran | ediciones en vivo del mapa (flags de objetos, celdas cerradas) | compartida con los jugadores de ese mapa; en la siguiente visita el script de cabecera del mapa las reconstruye desde los triggers compartidos | `WorldAsk` → anfitrión → `WorldChange` |
 | Medallas, especies criadas, los objetos clave de la página del jugador (cañas) | triggers de historia | local: de cada jugador | nunca se envían |
+| Las bolsas más grandes y los objetos clave que da la historia (la flauta, la llave de la mansión, la tableta, el engranaje, la llave del refrigerador) | la bolsa y las herramientas de cada jugador, según la sección `story_items` de las reglas | cada uno recibe el suyo: cuando la historia compartida dice que ya se dio, cada partida se lo da a su propio jugador, y se lo quita cuando lo hace la historia (`StoryKeyItems`) | nada propio: sigue los triggers y variables compartidos |
 | La congelación de un script, el trigger de encarar en una charla, el nombre del mapa siguiente | variables de historia y un trigger | local: siguen los scripts propios de ese jugador | nunca se envían |
 | Recompensas que un script da una vez por jugador: los días desde la última carne de la granja (la carne diaria de Palmon y de la granja, #421) | variables de historia (`player_own_variables` en las reglas de la historia) | local: cada jugador recibe su carne una vez al día | nunca se envían |
 | El trabajo de la tienda del cañón: los clientes atendidos, la cuenta y su medidor, el resultado de cada turno, la frase de la mitad (#423) | variables de historia y un trigger (`player_own_variables`, `player_own_triggers`), la cuenta y el regateo | local: cada jugador hace su propio trabajo; que un jugador abra la tienda nunca mueve el medidor del otro | nunca se envían |
@@ -788,9 +789,9 @@ script haga en pantalla se queda en la partida que lo corrió.
 Pruebas: `packages/game/coop/tests/world_state_tests.cpp`, `apps/game/tests/coop/world/CoopWorldState*Tests.cpp` (un anfitrión
 y dos invitados con mensajes codificados), `apps/game/tests/coop_npc_presence_tests.cpp` (un reclutamiento en cada lado
 sobre un `CoopLink` real, el ayudante propio de quien recluta y un visitante que la cuenta deja sin decidir),
-`packages/game/field/tests/npc_spawns_tests.cpp`, `apps/dwx/tests/script_warps_command_tests.cpp` (los NPC sacados
+`packages/game/field/tests/npc_spawns_tests.cpp`, `packages/extractor/dwx/tests/script_warps_command_tests.cpp` (los NPC sacados
 del Lua, con el parche de un mod), el caso MAPHEAD de
-`packages/formats/tests/ScriptWarpsTests.cpp`, el caso cooperativo de
+`packages/extractor/formats/tests/ScriptWarpsTests.cpp`, el caso cooperativo de
 `packages/game/field/tests/field_items_tests.cpp` y el de `packages/session/tests/StoryAdapterEventsTests.cpp`; las cacas:
 `apps/game/tests/coop_poop_piles_tests.cpp` (un anfitrión y dos invitados con enlaces reales: cacas dejadas en cada
 lado, una caca que se comen dos compañeros a la vez, uno que entra tarde y un mapa nuevo) y el caso de cacas compartidas
@@ -923,6 +924,40 @@ Pruebas: `packages/protocol/tests/codec/CoopCheckTests.cpp` (ida y vuelta de los
 `apps/game/tests/coop/connection/` (entrar de 2 a 3, caer y volver por clave, sin plaza de vuelta sin la clave, recuperar una plaza aún abierta, una partida cerrada,
 la ventana de gracia), `packages/engine/net/tests/signal_tests.cpp` y las pruebas de partidas en curso de
 [dw-signal](https://github.com/Indie-Modding-Games/dw-signal) (`test/`).
+
+### 5.11 Especies instaladas
+
+Jugadores con packs de especies distintos pueden jugar juntos (protocolo 28). Las filas que añade un pack de especie
+quedan fuera de `contentHash`; cada una tiene su propia huella (`session::onlineContentOf`: sus filas, su remate, sus
+efectos, sus animaciones y su modelo). Las reglas de la base siguen en la suma, y una diferencia ahí se rechaza como
+antes. Los archivos de una especie nunca se envían.
+
+Solo se comparan las especies en juego (`game::coop::SpeciesDesk`): el compañero de cada jugador y las salvajes del mapa
+del anfitrión.
+
+| Tipo | Nombre | Dirección | Campos |
+|---|---|---|---|
+| `0xD6` | `SpeciesBrought` | cliente → anfitrión → todos | Una especie en juego: de quién, id, nombre, nivel y huella. |
+| `0xD7` | `SpeciesAnswer` | cliente → anfitrión | A este juego le falta esa especie, o tiene otra versión. |
+| `0xD8` | `SpeciesGaps` | anfitrión → todos | Todas las especies en juego que le faltan a alguien; se manda cuando cambia. |
+
+- **En la sala.** La primera vez que el anfitrión pulsa Empezar se enseña qué especies faltan y no empieza nada; el botón
+  dice entonces que otra pulsación empieza igual. El aviso vuelve si la lista cambia. El compañero del propio anfitrión
+  solo se conoce cuando elige su partida, así que una falta ahí se avisa una vez ya en el juego.
+- **En la partida** no se expulsa a nadie. A quien le falta una especie ve un sustituto: la primera especie del original de
+  la misma etapa, igual para todos. El aviso sale una vez por especie.
+- **Combates.** Un compañero con una falta combate aparte: los combates de su jugador corren en su máquina, y no entra en
+  los de los demás. Lo que vence en el mapa del anfitrión se le dice con `NpcsGone`. Los duelos amistosos con él se
+  rechazan.
+- **Otra vez juntos.** Cuando el compañero pasa a una especie que todos tienen, al evolucionar o renacer, vuelve a los
+  combates compartidos sin reconectar. Quien vuelve a la partida, o una partida cooperativa cargada, se compara de nuevo.
+- **Salvajes.** Solo los mapas o las reglas de un mod pueden traer una especie instalada como salvaje. Los invitados ven
+  el sustituto, y el randomizador deja las especies instaladas fuera de sus salvajes en una partida cooperativa.
+
+Un juego anterior se rechaza en el saludo por la versión del protocolo.
+
+Pruebas: `packages/game/coop/tests/SpeciesTests.cpp`, `packages/session/tests/OnlineContentTests.cpp` y
+`apps/game/tests/CoopSpeciesTests.cpp`.
 
 ## 6. Decisiones de juego
 
@@ -1295,7 +1330,7 @@ tras cada cambio y la regresión amplia solo al cerrar cada fase.
 
 ## 10. Cómo retomarlo
 
-Lo hecho, por ticket (las issues #351 a #362 son las historias de jugador; siguen abiertas como referencia):
+Lo hecho, por ticket (las issues #351 a #362 son las historias de jugador, todas cerradas):
 
 | Área | Dónde |
 |---|---|

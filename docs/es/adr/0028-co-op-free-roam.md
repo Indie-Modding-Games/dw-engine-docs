@@ -1,6 +1,6 @@
 # 0028. Exploración libre en cooperativo: cada mapa lo simulan las partidas que están en él, un único mundo en el anfitrión
 
-- **Estado:** Propuesta
+- **Estado:** Aceptada
 - **Fecha:** 2026-11-28
 
 ## Contexto

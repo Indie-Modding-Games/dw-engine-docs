@@ -202,24 +202,32 @@ el del disco).
 
 Mejora opcional, apagada por defecto, que propuso un probador para no tener que volver siempre al mismo baño. El
 ajuste `extra_toilets` (fila «Baños extra», «Extra toilets» en inglés, pestaña Juego, guardado en los ajustes del
-usuario) llega a `game::field::Field::setExtraToiletsOn`. Las casetas salen de `field/extra_toilets.yaml` del paquete
+usuario) llega a `game::field::ExtraToiletPlaces::setOn` (`Field::terrain().toilets()`). Las casetas salen de `field/extra_toilets.yaml` del paquete
 del juego (esquema `field_extra_toilets.schema.json`). Cada entrada da todo lo necesario:
 
-- **La caseta dibujada.** `FieldProps::showExtraToilets` la pone con `setProps`, el mismo camino que los objetos de la
-  historia: un modelo 3D en la escena del mapa, con profundidad frente a los personajes y a las capas del fondo, y la
-  luz del mapa. El modelo es `props/toilet_booth`, nuestro: una caseta de madera de pocos polígonos, abierta por
-  delante, con el asiento a la vista, tejado inclinado hacia atrás y una placa con un dibujo de un váter (sin texto). Lo genera `packages/tooling/art/make_toilet_booth.py` (solo biblioteca
-  estándar, siempre igual); está en el espacio del mundo, +Y arriba, sobre 200 × 200 y con el frente hacia +Z.
+- **La caseta dibujada.** `ToiletBooths` la pone con `setProps`, el mismo camino que los objetos de la historia: un
+  modelo 3D en la escena del mapa, con profundidad frente a los personajes y a las capas del fondo, y la luz del mapa.
+  Los modelos son `props/toilet_booth*`, nuestros: una caseta de tablas gastadas con tejado de tejuelas a dos aguas,
+  abierta por delante con la cortina corrida, el váter a la vista, una placa con el dibujo de un váter (sin texto), y
+  un farol y una luna que conservan su luz de noche. Los hornea `packages/tooling/art/toilet_booth` con Blender,
+  siempre iguales; están en el espacio del mundo, +Y arriba, con el frente hacia +Z.
+- **Su tamaño.** La caseta viene en cuatro tamaños (260, 320, 385 y 450 unidades de lado), cada uno con su modelo, con
+  más tablas y tejuelas, para que ninguno se vea estirado. La que está es la más pequeña en la que cabe el compañero,
+  según la caja de su modelo en el primer cuadro de su clip de reposo y su escala en el campo, sea cual sea su nivel o
+  su especie; en cooperativo cuenta el compañero más grande del mapa. El que no cabe en ninguna recibe la mayor y
+  sobresale. El tamaño sigue a una evolución, una muerte o un huevo nuevo con un crecimiento corto, y espera mientras
+  alguien esté a menos de una casilla de donde va la caseta nueva. En trai00 crece lejos del arbusto y de la valla, hacia la
+  hierba libre.
 - **Las casillas.** Al entrar en el mapa (y al encender la opción), las casillas libres bajo la caseta se vuelven
   sólidas y las de la franja de delante (dos casillas de fondo, tan ancha como la caseta) toman el valor del baño
   (120, `field/triggers`). Las paredes, los warps y los demás disparadores quedan como están. Al apagarla vuelven a
   estar libres y la caseta deja de dibujarse.
-- **La rutina del baño.** `FieldToilet` ve la casilla; si es de una caseta (`Field::extraToiletAt`), el compañero
-  corre al punto justo delante del frente (`ExtraToiletFront`, 200) y entra hasta el centro, en vez de ir a los puntos
+- **La rutina del baño.** `FieldToilet` ve la casilla; si es de una caseta (`ExtraToiletPlaces::at`), el compañero
+  corre al punto justo delante del frente (`ExtraToiletApproach`, a 100) y entra hasta quedar bajo el tejado, en vez de ir a los puntos
   del mapa. Esa carrera no choca con el mapa (`CareWalks::walkTo`), así que entra aunque la caseta sea sólida.
 
 La lista trae una caseta: trai00 (el gimnasio verde), en la hierba junto a la valla, a la izquierda del cartel, en
-(−800, −3400) y abierta hacia la cámara y el camino (3584). Comprobado en vivo: se ve desde la cámara del mapa, el
+(−757, −3443), (−623, −3577) la mayor, y abierta hacia la cámara y el camino (3584). Comprobado en vivo: se ve desde la cámara del mapa, el
 jugador choca con ella y el compañero que necesita ir corre delante, entra y queda tapado por la caseta.
 
 **Añadir una caseta.** Basta una línea más en `toilets` de `packages/content/packs/game/field/extra_toilets.yaml` (o en el mismo
@@ -230,15 +238,20 @@ archivo de un mod):
 ```
 
 - `position` es el centro de la caseta, en los ejes del original (los de `place()` en la consola y los de la tabla de
-  mapas). En una esquina de casillas (múltiplos de 100) ocupa justo 2 × 2.
+  mapas). En una esquina de casillas (múltiplos de 100) ocupa justo 2 × 2 con una caseta de 200.
+- `largest` (opcional) es el centro de la caseta mayor, cuando debe crecer hacia un lado; los tamaños intermedios
+  quedan entre los dos puntos.
 - `facing` es la rotación Y del original hacia la que mira el frente abierto. Con un cuarto de vuelta (0, 1024, 2048,
   3072) encaja en la rejilla; en diagonal, 512 por ejemplo, también ocupa cuatro casillas y deja cinco delante.
-- `model` (opcional) cambia el modelo de esa caseta. El de todas es la clave `model` de arriba.
+- `model` (opcional) cambia el modelo de esa caseta. El de todas es la clave `model` de arriba, con
+  su lado `size` (200 si falta), la altura libre bajo el tejado `clear` y las mayores en orden en `larger`. Una caseta
+  con `model` propio tiene un solo tamaño.
 - Para buscar el sitio, el MCP `dwe` (`start` con `scene`, luego `place` y `screenshot`) o la consola sirven: el sitio
   debe estar libre en la rejilla y tener libre la franja de delante.
 
 Pruebas: «an extra toilet's booth is solid and its front takes the toilet trigger only while on» (`NpcTalkTests.cpp`);
-«extra toilets read their booth's map, place, facing and model, and refuse a bad one», «an extra toilet's booth stands
+«an extra toilet's booth takes the partner's size once nobody stands where it grows» (el mismo archivo); «the toilet
+booth of the green gym is the smallest its partner fits in»; «extra toilets read their booth's map, place, facing and model, and refuse a bad one», «an extra toilet's booth stands
 on 2 x 2 cells and its trigger strip is in front» y «the game pack's field data is valid», que además carga cada
 modelo (`rules_tests.cpp`).
 
@@ -378,7 +391,7 @@ original sea cual sea el ajuste. Solo cuenta el valor del anfitrión: su juego c
 
 ## Felicitar y regañar
 
-«Felicitar» y «Regañar» del menú del campo (Tab) juegan la escena del original (`partner.c: partnerTickPraiseScold`,
+«Felicitar» y «Regañar» del menú del campo (Tab), la pestaña de cuidados del menú del compañero y la fila del regaño del menú de cuidados (C) juegan la escena del original (`partner.c: partnerTickPraiseScold`,
 `tamer.c: tamerTickPraiseScold`, en `partner/field/PraiseScoldCall.cpp`). El menú se cierra, el jugador queda quieto mientras
 corre el tiempo y el compañero se acerca hasta quedar a su lado; los dos se miran. Como al dormir, el campo sujeta al
 jugador (`FieldHolds::holdForCare`) y, si el compañero no está ya a su lado, lo lleva andando en línea recta hasta menos de
@@ -611,7 +624,7 @@ cambiar de mapa.
   al pasar de x 160, los pone en la entrada 10 de la tabla de orden (`MapDepthLayers::setOrderValue`) y los esconde a
   los 60 cuadros.
 - Niebla de Misty Trees y de dos pantallas de la cloaca (`overworld.c: renderMist`, que llama `renderMapOverlays` en
-  las pantallas 115-119, 121, 0xa3 y 0xdc): `MistLayers` (`field_mist.cpp`) y `FieldMistLayer::addMist`. Dos capas de la
+  las pantallas 115-119, 121, 0xa3 y 0xdc): `MistLayers` (`weather/FieldMist.cpp`) y `FieldMistLayer::advanceMist`. Dos capas de la
   misma imagen, los 256 x 200 téxeles de la página de 4 bits en x 0x2c0 de la VRAM (la segunda imagen de 4 bits del
   mapa, o la única en la cloaca), estiradas sobre la pantalla de 320 x 240 y repetidas: la de atrás (paleta 0, tono
   0x96, B + F/4) se mueve con la cámara y deriva 1 px a la izquierda cada dos cuadros; la de delante, en espejo
@@ -622,6 +635,16 @@ cambiar de mapa.
   mistThisFrame`): el disparador 0x94 la deja en 8 / 12, sin color, y solo queda la capa de atrás; en la cloaca las dos
   usan la paleta 0 y el disparador 0x155 quita la niebla. Entre dos cuadros del original las capas siguen a la cámara
   para no temblar contra el fondo; en una ventana más ancha la niebla llega a sus bordes y no a las barras.
+  En un mapa con dibujo terminado la misma imagen se suaviza una vez (`softMist`) y se lee sin puntos, y la niebla gris
+  de día se pone con `ScenePrimBlend::Screen` en vez de B + F, un poco cálida, así un suelo claro no se quema a
+  blanco. De noche es azul oscura y se suma con menos fuerza, para que la noche quede más oscura que el día y se siga
+  viendo lo que hay dentro (`mistShare`, `NightAir`); un humo de
+  color como el de la cloaca (`mistGrey`) se suma como siempre. Ahí la niebla se dibuja antes que las demás
+  primitivas, y el jugador, su compañero y, en una batalla, los que pelean se dibujan una vez más encima
+  (`ModelRenderer::again`), solo con la fuerza necesaria para que la niebla nunca les tape más de la mitad
+  (`shownOverMist`). Solo salen adelante los personajes: la niebla a su alrededor queda igual y lo sólido que tengan
+  delante los sigue tapando. La fuerza sale de lo espesa que sea la niebla del mapa (`mistCover`), así que con una niebla
+  fina no cambia nada.
 
 | Niebla | Original (medido 2026-11-03, mist01 y mist05) | dwe | Estado |
 |---|---|---|---|
@@ -1241,7 +1264,7 @@ Horizon 0.0.11 (el mod dw1horizon) enumera lo que dibuja entre fotogramas a 60 i
 | Aguja del reloj | Ya suave con o sin la opción: la interfaz la desliza con una transición en tiempo real (`transition: left`, el estilo del HUD de cada aspecto); la aguja se mueve una vez por minuto de juego |
 | Barras de cuidado | Ya suaves con o sin la opción: su relleno se desliza con una transición en tiempo real (`transition: right`) |
 | Objetos lanzados | Interpolados (nuevo, arriba) |
-| Puertas y tapas | Aún sin portar: `Field::turnMapObjectByScript` registra `TurnNotPorted`, así que no hay nada que deslizar |
+| Puertas y tapas | Sin interpolar: `MapObjects::turnByScript` las mueve un paso por fotograma del original y se dibujan donde las deja ese paso |
 | Nieve | Ya suave: el clima mueve los copos con el tiempo real de cada imagen (`updateWeather`) |
 | Mariposas | Interpoladas (nuevo, arriba) |
 | Números de daño | Interpolados, en combate y en el campo (nuevo, arriba) |
@@ -1367,7 +1390,7 @@ El punto de recuperación de un teléfono se lista igual ([save](../../architect
 evento en un ordenador.
 Tests: `the autosave option is published ...` (`save_indicator_tests.cpp`), `the pause menu's autosave row ...`
 (`core/display/GraphicsOptionsTests.cpp`), `over the title the options page keeps its tabs and rows ...`
-(`packages/engine/ui_rmlui/tests/OptionsNavigationTests.cpp`), `continue starts
+(dw-ui-classic, `tests/OptionsNavigationTests.cpp`), `continue starts
 on the newest save ...` (`save_flow_tests.cpp`) y los de la sesión ([session](session.md)).
 
 ## Hora en dígitos
@@ -1394,7 +1417,7 @@ clase `digital` en `#field-clock`.
 La ruta `route-digital-time.yaml` hace capturas por la mañana a 1280x720, 1920x1080 y 1024x768, por la noche, con el
 menú de pausa y con la opción apagada; cada captura con la caja pasa `expect_clear: hud#field-time` (no pisa nada del
 HUD ni de otro documento, ver [UI](../engine/ui.md)) y `text_fit`. Tests: `the field clock tells the game time in
-digits as HH:MM while the option is on` (`packages/engine/ui_rmlui/tests/FieldHudTests.cpp`), `one part of a document is checked against
+digits as HH:MM while the option is on` (dw-ui-classic, `tests/FieldHudTests.cpp`), `one part of a document is checked against
 the rest of it but the panel round it` (`packages/engine/ui_rmlui/tests/text_fit_tests.cpp`) y los ajustes del usuario
 (`apps/game/tests/core/settings/UserSettingsTests.cpp`).
 
@@ -1436,7 +1459,7 @@ and shows a moment after it leaves` y `the HUD draws no minimap under a window, 
 
 Mejora opcional, encendida por defecto: el ajuste `bulk_trades` (fila «Cambios en lote» de [más
 opciones](#más-opciones) del menú de desarrollo, guardado en los ajustes del usuario) llega desde
-`PlaySession::setBulkTrades` a `TradeScreen::setBulk` y a `CardPacks::setBulkPacks` y `MeritShopScreen::setBulk`.
+`BulkTrades::change` a `TradeScreen::setBulk` y a `CardPacks::setBulkPacks` y `MeritShopScreen::setBulk`.
 Encendido, el trueque de objetos, los sobres de la tienda de cartas y el canje de méritos (cartas que da y objetos que
 toma) preguntan cuántos de una vez, y la granja de carne vende en un puesto en cualquier cantidad (mejora de historia
 3, `StoryImprovement::BulkTrades`; [puestos](../../modding/story.md#puestos)); apagado, van de uno en uno como el
@@ -1717,7 +1740,7 @@ El menú de desarrollo (`ui/dev_menu`, `DevMenuScreen`) está oculto: solo Ctrl+
 partida o sobre el menú principal de la portada (`TitleMenu::onTop`: no sobre su lista de ranuras, sus preguntas, sus
 opciones ni las pantallas en línea, ni en «Pulsa Start»). Cancelar (Ctrl) lo cierra, así que la combinación sobre el menú abierto lo cierra y F9 no
 lo vuelve a abrir hasta soltar Ctrl. Ningún menú del jugador lo nombra, enlaza ni sugiere, y no depende de las herramientas de
-desarrollo. Su primera entrada, «Ajustes de desarrollo», guarda los interruptores de desarrollo, que salieron de todos
+desarrollo. Su página «Ajustes» guarda los interruptores de desarrollo, que salieron de todos
 los menús del jugador (pausa, opciones, opciones de la portada, partida nueva y configuración del aleatorizador):
 
 - `dev_tools` («Herramientas de desarrollo»): la consola (F1 o `) y la capa del mapa (F3). Apagado, esas teclas no
@@ -1728,8 +1751,10 @@ los menús del jugador (pausa, opciones, opciones de la portada, partida nueva y
 
 Un archivo de ajustes que tenía alguno encendido desde la antigua página de opciones lo apaga una vez
 (`migrateDevOptions`, la clave `dev_options_moved`); encendido otra vez desde este menú, se queda. Sobre la portada el
-menú solo ofrece esa página y las opciones a las que lleva (`dev_menu.game` falso). Sobre una partida es un menú modal que además escribe líneas de
-consola: dar objetos (de 1, 10 o 99), fijar el dinero, la velocidad del reloj, las estadísticas, los cuidados
+menú solo ofrece esa página y las opciones a las que lleva (`dev_menu.game` falso). Sobre una partida es una sola ventana: las secciones a la izquierda
+(rápido, día y hora, objetos, compañero, especies, mapas, ajustes), la página de la elegida a la derecha y, al pie, lo que
+hizo la última acción. El día, la hora, la estación y el año están siempre en la cabecera. El menú escribe líneas de
+consola, y el juego vuelve a publicar los valores que muestra tras cada respuesta (`DevMenuFeed`, `dev_menu.revision`): dar objetos (de 1, 10 o 99), fijar el dinero, la velocidad del reloj, las estadísticas, los cuidados
 (felicidad, disciplina, cansancio, errores, dormir, baño), hacer evolucionar, aprender todas las técnicas, viajar a un
 mapa ya visitado y guardar (con el `quick_save` del menú de pausa). Las listas (objetos, especies, mapas) salen de las tablas del jugador con sus claves de nombre
 (`dev_menu.<lista>.count`, `.N.id`, `.N.name`, `.N.form`, `.N.number`). La de evolucionar es la de todas las especies con modelo
@@ -1760,6 +1785,13 @@ luego del mismo nivel y tipo, luego del mismo nivel y si no la de un Novato. As�
   de reposo y cuenta como terminado. En combate, un clip que falta deja el que estaba sonando. Antes de eso, una
   especie con receta en `animations/partner_clips.yaml` (los modelos de personaje) recibe todos sus clips de compañero
   y de combate ([clips de compañero](../engine/animation.md#clips-de-compañero)), así que no le falta ninguno.
+
+La página de día y hora escribe `date`: `date days N` (en los dos sentidos), `date to AÑO DÍA`, `date hour H` y
+`date hours N`. El salto (`SessionDateJump`) mueve el reloj y lo que lo sigue (objetos del día, tiendas, copas, tiempo, luz,
+luna) y no toca la edad, el hambre, el cansancio ni la vida del compañero (`PartnerActivities::crossDays`); con `ages` al
+final de la línea esos días también pasan para él. En una sala cooperativa la página dice por qué está apagada. Su
+calendario muestra los días del año con la copa de cada uno (`TournamentOutlook`): la corona brilla si el compañero puede
+entrar tal como va la partida y se ve oscura si no, y «Próxima copa» va a la siguiente que brilla.
 
 `Game` solo ejecuta una línea `dev_menu_run` mientras el menú está abierto sobre una partida y la orden es de las que ofrece el menú (`devMenuLineAllowed`). Para ello la consola ganó:
 
@@ -1823,7 +1855,7 @@ llega como ajuste de la UI desde `PlaySession` (`RecruitBarSetting`, `recruit_ba
 |---|---|---|---|---|
 | Barra del trabajo en la tienda | No existe: el final (sección 0x52) paga por la variable 243, el byte alto de la cuenta que deja la rutina 56: hasta 6, 500 bits; de 7 a 11, 1500; desde 12, se une (2000 bits y el disparador 247) | `ShopJobBar` (`packages/features/shop_job/src/ShopJobBar.hpp`) lee la regla `story_scenes.shop_job` (mapa, variable 123 de clientes, 20 clientes, `better_pay_from: 7`, `joins_from: 12`) y la cuenta (`StoryAdapter::shopTally`); la barra va de 0 a 3072 (12 × 256, `ShopJobRules::tallyFrom`) con la marca en 1792 (7 × 256). Sale desde el primer cliente (la variable 123 sube en el mapa de la tienda) hasta que el jugador sale del mapa (el salto del final); una cuenta de un trabajo anterior no la enseña hasta el primer cliente del siguiente. Publica `shop_job.*` y sube `shop_job.revision`; el HUD (`ui/hud/view.lua`, `#shop-job`) dibuja el relleno, la marca y los textos (los clientes, que no pasan de 20 aunque algún cliente cuente dos al irse, y la próxima marca a la derecha), con las clases `better` y `joins` al pasar cada marca, en las dos pieles | `ShopJobBarTests.cpp` («the shop job's bar shows from the first customer…», «a count left over…», «…hidden with the option off…»); `the game pack's shop job joins from a tally of 3072…` (`StoryRoutinePropsTests.cpp`); captura a media partida en las dos pieles | Mejora (opción) |
 | Trabajo en la tienda mejorado: mostrador, reglas y barra | El original elige el precio en menús («Subir» tira el recargo al azar) y la barra no existe | `ShopHaggleScreen` (`shop/shops/ShopHaggleScreen.hpp`) toma la pantalla `ShopHaggle` de la rutina 259: publica `shop_haggle.*` (`shopHaggleSettings`: cliente, objeto, las 9 filas con lo que suman, la probabilidad y la cara probable, las ofertas y la cuenta), enseña `ui/shop_haggle` y con `shop_haggle_offer`, `shop_haggle_talk` o `shop_haggle_dismiss` juega el turno (`ShopJobCounter::play`), quita la pantalla y la historia sigue. `ShopJobRulesPanel` (`packages/features/shop_job/src/ShopJobRulesPanel.hpp`) enseña `ui/shop_job_rules` con `shop_job_rules` (el **?** de la barra o el botón de menú del mostrador) y solo en el primer cliente de cada trabajo; `shop_job_rules_close` lo cierra. Con el modo mejorado la barra va de 0 a la puntuación perfecta de la fila (`shop_job.top`) con la marca del premio y su icono (`shop_job.bonus`), y `shop_job.tier` da la clase del relleno (`tier-lowest`…`tier-bonus`); en el original va de 0 a la meta. Opción `shop_job_mode` (pestaña Juego) | `ShopJobBarTests.cpp` («the improved job's bar runs to the line's perfect score…», «the original job's bar keeps its goal…»), `ShopHaggleScreenTests.cpp`, `FieldHudTests.cpp` («the improved shop job's bar runs to the perfect score with the bonus mark») | Mejora (opción) |
-| Barra de la partida de las piedras | No existe: el guion 206 (sección 0x0a, al volver a frzl15) lee el resultado que deja `KAR_finishMatch` en la variable 121: 0 pierde o empata (sin unión), 1 gana, 2 gana con 10 puntos o más (además la medalla, disparador 372); con 1 o 2 `species_l` se une a la ciudad (disparador 257, prosperidad +1). Solo el primer rival se une | `curlingRecruitOf` (`curling_recruit_bar.hpp`) lee la partida (`Match::teams`: puntos y tiradas hechas); la puntuación perfecta sigue al alcance mientras las piedras del jugador que siguen en juego (en el soporte, en la mano o en el hielo) puedan sumar los 10 en el anillo que más vale (2), es decir, mientras ninguna haya salido. `CurlingScreen::showRecruitBar` publica `curling_recruit.*` y sube `curling_recruit.revision`; el documento `curling_hud` (`#recruit`) la dibuja en y 222 a 240 del original, en las dos pieles (la original con su caja). Sale solo en la partida del primer rival y se quita al acabar | `curling_recruit_bar_tests.cpp` («…shows only during a match, and not with the option off», «…follows the score and the throws left», «the perfect score shows while…»); capturas a media partida en las dos pieles | Mejora (opción) |
+| Barra de la partida de las piedras | No existe: el guion 206 (sección 0x0a, al volver a frzl15) lee el resultado que deja `KAR_finishMatch` en la variable 121: 0 pierde o empata (sin unión), 1 gana, 2 gana con 10 puntos o más (además la medalla, disparador 372); con 1 o 2 `species_l` se une a la ciudad (disparador 257, prosperidad +1). Solo el primer rival se une | `curlingRecruitOf` (`curling_recruit_bar.hpp`) lee la partida (`Match::teams`: puntos y tiradas hechas); la puntuación perfecta sigue al alcance mientras las piedras del jugador que siguen en juego (en el soporte, en la mano o en el hielo) puedan sumar los 10 en el anillo que más vale (2), es decir, mientras ninguna haya salido. `CurlingHud::updateRecruitBar` publica `curling_recruit.*` y sube `curling_recruit.revision`; el documento `curling_hud` (`#recruit`) la dibuja en y 222 a 240 del original, en las dos pieles (la original con su caja). Sale solo en la partida del primer rival y se quita al acabar | `curling_recruit_bar_tests.cpp` («…shows only during a match, and not with the option off», «…follows the score and the throws left», «the perfect score shows while…»); capturas a media partida en las dos pieles | Mejora (opción) |
 
 ## Burbuja con varias necesidades
 
@@ -1878,7 +1910,8 @@ del menú, y se esconde bajo cualquier ventana (más arriba, «Minimapa bajo las
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
-| Minimapa redondo en el HUD | No existe | Disco del mapa alrededor del jugador, con el norte (−Z) arriba, el nombre del mapa encima y el día y la hora debajo; el jugador en el centro con su orientación, el compañero donde está (en el borde si queda fuera); con los dos aspectos y la misma disposición: el moderno con aro brillante y pastillas; el original con el nombre y la hora en sus ventanas (borde cian con esquinas, fondo negro y su letra), el aro de cuatro franjas de sus bordes y la N y el jugador en su amarillo; un nombre largo se parte en líneas centradas. Se ve con `on` y fuera de combates, escenas y minijuegos | `minimap_setting_tests.cpp` («the minimap shows only while the field runs…», «the options page's minimap row hides the HUD's minimap at once and saves the choice», modos y guardado); `OptionsToggleRowsTests.cpp` («the options page shows and hides the minimap with either look»); `HudMinimapTests.cpp` («the HUD shows the minimap unless it is off…», «…round the player, north-up»); `minimap_tests.cpp` y `minimap_disc_tests.cpp` (cálculo del disco y del aro); ruta `route-minimap-clear.yaml` | Mejora (opción) |
+| Minimapa redondo en el HUD | No existe | Una sola pieza arriba a la derecha: un disco del mapa con el norte (−Z) arriba y una placa con el nombre del mapa a su pie. Un mapa pequeño cabe entero y se queda quieto mientras el jugador camina por él; uno grande va con el jugador. El suelo tiene un contorno suave y, salvo en la skin original, la imagen del propio mapa. DevVago y pixel escriben la hora en la placa y mueven el sol o la luna por el aro; la original (que lleva la placa encima del disco, en su ventana, y sus azules) y la cinta dejan la hora en su reloj. Un nombre largo ocupa dos líneas. Se ve con `on` y fuera de combates, escenas y minijuegos | `minimap_setting_tests.cpp` (cuándo se ve, la fila, los modos y el guardado); `OptionsToggleRowsTests.cpp` ("the options page shows and hides the minimap with either look"); `HudMinimapTests.cpp` ("the HUD shows a small map whole…", "the HUD's disc goes with the player over a wide map"); `minimap_tests.cpp` y `minimap_disc_tests.cpp` (el suelo, el disco y los aros); `HudLabelFitTests.cpp`; ruta `route-minimap-clear.yaml` | Mejora (opción) |
+| Salidas y personas en el minimapa | No existe | Un arco por cada salida que el campo tomaría ahora, en el borde cuando el jugador ya ha estado allí y queda fuera de la vista; al lado de una de esas, una etiqueta dice adónde lleva. Un bocadillo para quien tiene algo que decir y un puesto para quien vende, cuando el jugador ya se ha cruzado con esa persona en esta visita al mapa | `MinimapMarksTests.cpp`; `HudMinimapTests.cpp` ("the minimap marks the ways out, who talks and who sells…"); `ScriptWarpStoryTests.cpp` ("a way out leads somewhere only while the story and the filter leave it open") | Mejora |
 
 ## Enemigos en el minimapa
 
@@ -1895,7 +1928,7 @@ saltos, condiciones, elecciones, `switch` y llamadas, y la sección pelea si lle
 seguimiento no sirve: muchos salvajes solo se giran hacia el jugador y algunos que persiguen solo hablan (en todos los
 mapas: modo 2, 102 que pelean y 73 que no; modo 12, 352 y 89). `MinimapEnemyFinder` lee el listado una vez por guion.
 `PlaySession::minimapEnemyMarkers` pone un punto por cada personaje del mapa que está en el campo
-(`NpcSet::positionOf`) y cuya sección pelea, una vez por id de guion; en cada frame lee dónde está, así que el punto
+(`NpcRoster::positionOf`) y cuya sección pelea, una vez por id de guion; en cada frame lee dónde está, así que el punto
 sigue al personaje y desaparece cuando se descarga, se va del mapa o cae en combate (el combate lo quita del campo).
 
 Decisiones: un jefe de la historia o un reclutable cuya sección puede empezar un combate también lleva punto (el
@@ -1906,7 +1939,7 @@ no. Un enemigo fuera de la vista del disco no se pinta (no se clava en el borde 
 
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
-| Enemigos en el minimapa | No existe | Un punto rojo anaranjado con borde oscuro por cada personaje del mapa que puede pelear, donde está, bajo la flecha del jugador; con los dos aspectos. Medido en dwe: en el segundo mapa de la niebla salen los tres salvajes y se mueven con ellos, uno sale de la vista; en el túnel (dos que persiguen pero solo hablan) y en el pueblo, ninguno. Apagado, ninguno | `minimap_enemies_tests.cpp` (secciones que pelean, amigos fuera, posiciones vivas, apagado, lector del listado); `HudMinimapTests.cpp` («the minimap marks the enemies in view round the player, under the player's arrow»); `minimap_tests.cpp` (el punto); `OptionsToggleRowsTests.cpp` («the options page turns the enemies on the minimap on and off…»); `UserSettingsTests`; ruta `route-minimap-enemies.yaml` | Mejora (opción) |
+| Enemigos en el minimapa | No existe | Una marca roja con cuernos por cada personaje del mapa que puede pelear, donde está, bajo la flecha del jugador; con los dos aspectos. Medido en dwe: en el segundo mapa de la niebla salen los tres salvajes y se mueven con ellos, uno sale de la vista; en el túnel (dos que persiguen pero solo hablan) y en el pueblo, ninguno. Apagado, ninguno | `minimap_enemies_tests.cpp` (secciones que pelean, amigos fuera, posiciones vivas, apagado, lector del listado); `HudMinimapTests.cpp` («the minimap marks the enemies in view round the player, under the player's arrow»); `minimap_tests.cpp` (el punto); `OptionsToggleRowsTests.cpp` («the options page turns the enemies on the minimap on and off…»); `UserSettingsTests`; ruta `route-minimap-enemies.yaml` | Mejora (opción) |
 
 ## Aviso de peligro
 
@@ -1938,7 +1971,7 @@ Mejoras opcionales, activas por defecto, descritas en [la guía de calidad de vi
 
 | Qué | Original | dwe | Test | Estado |
 |---|---|---|---|---|
-| Menú de cuidados (`care_menu`) | No existe | C o la cruceta arriba listan lo que necesita el compañero ahora, lo más urgente primero; una fila abre la bolsa con los objetos que lo atienden, regaña o explica; un aviso se ve mientras algo es urgente | `CareMenuViewTests.cpp`; `CareMenuUiTests.cpp`; `title_options_tests.cpp`; `action_map_tests.cpp` | Mejora (opción) |
+| Menú de cuidados (`care_menu`) | No existe | C o la cruceta arriba listan lo que necesita el compañero ahora, lo más urgente primero; una fila abre la bolsa con los objetos que lo atienden, usa un baño portátil, regaña con su escena o explica; un aviso se ve mientras algo es urgente | `CareMenuViewTests.cpp`; `CareMenuUiTests.cpp`; `title_options_tests.cpp`; `action_map_tests.cpp` | Mejora (opción) |
 | Burbujas de cuidado (`care_bubbles`) | Solo las seis necesidades | PV y PM bajos (menos del 30%) con el icono de un objeto que cura, y un "!" mientras una regañina cuenta más, tras las necesidades | `CareMenuViewTests.cpp` (las alertas del HUD) | Mejora (opción) |
 | Esprintar (`sprint`) | No existe | Alt izquierdo o el gatillo derecho mantenidos al correr: 1,4 veces la velocidad de carrera | `PlayerMotionTests.cpp`; `player_commands_tests.cpp` | Mejora (opción) |
 | Filtro de la bolsa en combate (`battle_bag_filter`) | Toda la bolsa, lo inútil atenuado | Solo los objetos que el combate puede usar, juntos | `CareMenuUiTests.cpp` (combate, opción apagada) | Mejora (opción) |
@@ -2066,7 +2099,7 @@ usuario) se aplica al momento; apagado, se ven los píxeles del original exactos
 | Escenarios ampliados (`scenery_quality`) | No existe | `render::upscaleScenery` dobla el fondo en cada variante de paleta (interpolación dirigida por bordes propia, tramado fundido, enfoque adaptativo suave) en un hilo, con caché en disco (`render::UpscaleCache`); `map.slang` (`SamplingUpscaledPrefilter`) lo remuestrea a la ventana con Catmull-Rom sujeto, mezcla las variantes con los pesos del fundido y toma la clase de cada píxel del texel original más cercano | `scenery_upscale_tests.cpp` de `packages/engine/render` (bordes, diagonales sin escalones, degradados, fundidos, clases, tramado, caché); `GraphicsOptionsTests.cpp` («the sharpness options start on their best…»); capturas del mismo frame original / HD de antes / nuevo en siete mapas | Mejora (opción) |
 | Suavizado de bordes (`antialiasing`) | No existe | `Renderer::setMultisampling`: el pase de escena con 4 muestras (`GraphicsPipeline` con variante multimuestreada), resuelto en la ventana o en la textura del paso de luz | `pipeline_test.cpp` de `packages/engine/rhi`; capturas | Mejora (opción) |
 | Texturas de modelos (`texture_filter`) | Texels cuadrados | `ModelRenderer::setTextureFilter`: filtrado con mipmaps y anisotropía (`FlagSmooth` en `skinned_model.slang`), sobre las texturas dobladas por `upscaleRgba` (alfa interpolado, sin borde oscuro) | `scenery_upscale_tests.cpp` («a model texture's cut-out edge takes no dark fringe…»); `pipeline_test.cpp` (niveles de mip); capturas | Mejora (opción) |
-| Películas restauradas | El MDEC decodifica con su IDCT entera de 8 bits y repite el croma de cada cuadro de 2 × 2: bloques en los degradados, halos en los bordes, bandas en lo oscuro | `dwx` decodifica con la IDCT exacta en dieciseisavos de nivel (`decodePreciseFrame`), quita bloques y halos con los filtros de MPEG-4 según la escala del frame (`deblock`, `dering`) y escribe 10 bits; `dwx cook` cocina AV1 de 10 bits; `video::toRgba` interpola el croma y usa la BT.601 exacta ([vídeo](../../formats/video.md#restauración)) | `mdec_tests.cpp` y `restore_tests.cpp` de `packages/formats`; `MovieCookTests.cpp` de `apps/dwx` («a 10-bit movie cooks…», «pictures convert to RGB with full-range BT.601…»); capturas `video-before-*` / `video-after-*` de OP1 | Mejora |
+| Películas restauradas | El MDEC decodifica con su IDCT entera de 8 bits y repite el croma de cada cuadro de 2 × 2: bloques en los degradados, halos en los bordes, bandas en lo oscuro | `dwx` decodifica con la IDCT exacta en dieciseisavos de nivel (`decodePreciseFrame`), quita bloques y halos con los filtros de MPEG-4 según la escala del frame (`deblock`, `dering`) y escribe 10 bits; `dwx cook` cocina AV1 de 10 bits; `video::toRgba` interpola el croma y usa la BT.601 exacta ([vídeo](../../formats/video.md#restauración)) | `mdec_tests.cpp` y `restore_tests.cpp` de `packages/extractor/formats`; `MovieCookTests.cpp` de `packages/extractor/dwx` («a 10-bit movie cooks…», «pictures convert to RGB with full-range BT.601…»); capturas `video-before-*` / `video-after-*` de OP1 | Mejora |
 | Películas ampliadas (`texture_filter`) | La imagen de 320 × 176 ampliada | Con «Ampliadas», `MovieDrawer` amplía la imagen a los píxeles de la ventana con un escalado adaptativo a los bordes (`movie_upscale.slang`) y la enfoca en el pase posterior con un enfoque adaptativo al contraste (`movie_sharpen.slang`); con «Suaves» o «Píxeles», estirada con filtro lineal como siempre ([películas](../../architecture/movies.md#escalado)) | capturas `video-compare-*` (recortes 1:1 del mismo frame antes y después) | Mejora (opción) |
 
 ## Personajes en 3D
@@ -2113,6 +2146,7 @@ original. La consola y las rutas lo cambian para la partida con `model_character
 |---|---|---|---|---|
 | Personajes en 3D | Dibujos prerenderizados, objetos del mapa (`renderMapOverlays`, `buildMapOverlayPrim`), mostrados y ocultados por los guiones (`setMapObjectsFlag`) | `field/sprite_characters.yaml`; `sprite_characters.hpp` (`placeOf`, `standInFor`); `ActorPoses::drawSpriteCharacters` dibuja el modelo de la especie con su reposo donde estaba el dibujo; `MapDepthLayers::setStoodIn` | `SpriteCharactersTests.cpp` (tabla con `additive`, postura, pies, sitio en el suelo, cuándo se ve, ajuste); `map_layers_tests.cpp` («an instance stood in for is not drawn…»); `OptionsTabsTests.cpp`; capturas antes y después en `topn01`, `tend01`, `tend02`, `twna02`, `room08` y `twnb02` a `twnb09` | Mejora (opción) |
 | Hacia dónde miran los bebés de la apertura | Sus dibujos (`topn01`, objetos 0 a 17) están girados hacia el jugador que despierta en medio, tumbado en (266, −2330) al empezar la escena (medido con el original: savestate `00_intro_arrival`; el de la izquierda se ve de lado mirando a la derecha, el de la derecha mirando a la izquierda, los de abajo de espaldas). El guion (193, sección 0x36) no gira a ninguno de ellos: no son entidades; solo gira a la entidad 10 con `entity_look_at_entity` | Los seis llevan `look_at: [266, -2330]` en `field/sprite_characters.yaml` y sus modelos giran hacia ese punto, como sus dibujos. Antes miraban todos a la cámara | `SpriteCharactersTests.cpp` («a character with a point to look at faces it, not the camera», la tabla del pack); capturas antes/después y del original | Igual (con la opción) |
+| Hacia dónde miran los residentes del final | Sus dibujos (`tend01`, `tend02`, objetos 0 a 30, nueve residentes) están girados hacia el jugador, que entra por la salida 0 en (302, −2261) y se queda ahí; los dos más cercanos a la cámara se ven de espaldas. El guion (192, sección 0x33) solo gira a las entidades 5, 6 y 7 con `entity_look_at_entity`; el compañero mira hacia donde caminó hasta las últimas frases, cuando el guion lo gira hacia el jugador | Los nueve llevan `look_at: [302, -2261]` en `field/sprite_characters.yaml`. Antes miraban todos a la cámara (issue 608) | `SpriteCharactersTests.cpp` (la tabla del pack; «only the characters drawn towards the camera are left facing it» falla si una entrada nueva olvida su dirección) | Igual (con la opción) |
 | La postura del tendero del puesto | Un dibujo prerenderizado (objeto del mapa, instancia en el píxel 279, 86 de `twnb02` a `twnb09`, cuadros de 48×48, 12 ticks cada uno, igual de día y de noche): tumbado boca abajo sobre la alfombra, la cabeza hacia la cámara y a la derecha, junto a la caja registradora | `animation: 41`, `frame: 7`, `facing: 3584`, `feet: [305, 118]` en las ocho entradas de `field/sprite_characters.yaml`; el modelo se queda quieto en ese tick. Antes flotaba de pie con su reposo delante de la alfombra | `SpriteCharactersTests.cpp` («a sprite character holds the pose its drawing shows…», la tabla del pack); capturas del original, antes y después | Igual (con la opción) |
 | El sonido de la celebración de la apertura | Tras la primera frase del anciano las dos entidades que saltan (10 y 12, clip 11) suenan `playSound(3, 49)` desde su animación (`tickAnimation`, instrucción 0x4000), una vez por salto; los seis bebés dibujados no suenan (son objetos del mapa) y el guion no pide ningún sonido (medido con el original: savestate `00_intro_arrival`, parada en `playSound`) | Las mismas dos llamadas, desde los sonidos del clip (`FieldCamera::playClipSounds`, log `[port:anim] … playSound(3, 49)`); los modelos de los bebés no suenan, como sus dibujos | Ruta de la apertura con el log de depuración | Igual |
 
@@ -2188,6 +2222,8 @@ título, ver [Desde el título](#desde-el-título)) y, debajo, las opciones prop
 | Desde el menú (aspecto moderno) | Tab, «Opciones» | Botón norte, «Opciones» |
 | Desde el menú (aspecto original) | Tab, «Jugador», Tab, «Opciones» | Botón norte, «Jugador», botón norte, «Opciones» |
 
+La fila «Controles» de la pestaña Interfaz abre la página donde el jugador [cambia los controles](../../architecture/controls.md#cambiar-los-controles).
+
 La pestaña Juego empieza con el grupo de estilo: **Estilo** y las filas que pone en el lado Clásico o en el Retail, con
 una imagen de los dos junto a la lista ([Clásico o Retail](../../architecture/game-variants.md#clásico-o-retail)). En
 una ventana de 1200x700 o más todas las pestañas tienen la lista a la izquierda y el texto de la fila a la derecha; en
@@ -2212,7 +2248,7 @@ La página se divide en cuatro pestañas; cada fila sale en una sola:
 | Juego | Estilo, Mapas de la isla, Iconos de objetos, Sonidos de la isla, Efectos del clima, Sobres de cartas, Técnicas potenciadas, Recoger cacas, Trabajo en la tienda, Bits de combate, Raros errantes, Caminar con, Autoguardado, Objetos en el minimapa, Requisitos de evolución, Etapas canónicas, Extras de la ficha, Objetos raros, Combates rápidos, Velocidad del juego, Pausa automática, Vida de los rivales, Sesiones de gimnasio, Combates sin espera, Dificultad, Sistema de batalla, Postura inicial, Saltar evoluciones, Recuentos rápidos, Encuadrar compañeros grandes, Caminar como Rookie, Efectos de stream, Evolución al azar entre las válidas, Info del tiempo de evolución, Elegir el huevo al perder las vidas, Baños extra, Evolución salvaje, Dificultad cooperativa, Abierto a nuevos jugadores, Exploración en cooperativo |
 | Gráficos | Pantalla, Sincronización vertical, Ajuste gráfico, Calidad automática, Escala de renderizado, Límite de fotogramas ([modo software](../../architecture/software-mode.md)), Movimiento suave, Escenarios en alta definición, Mapas con vida, Profundidad al mover la cámara, Calidad de escenarios, Suavizado de bordes, Texturas de modelos, Luz mejorada, Colores vivos, Sombras, Clima, Estaciones |
 | Sonido | Volumen de música, Volumen de efectos, Volumen de naturaleza |
-| Interfaz | Aspecto de la interfaz, Escala de la interfaz, Idioma, ??text-font, Carteles traducidos, Mostrar minimapa, Enemigos en el minimapa, Hora en dígitos, Estilo del globo de necesidades, Medidores de necesidades, Aviso de peligro, Flechas de daño, Mostrar la comida favorita, Reducir destellos |
+| Interfaz | Skin, Escala de la interfaz, Idioma, ??text-font, Carteles traducidos, Mostrar minimapa, Enemigos en el minimapa, Hora en dígitos, Estilo del globo de necesidades, Medidores de necesidades, Aviso de peligro, Flechas de daño, Mostrar la comida favorita, Reducir destellos |
 
 Las opciones que todos tienen puestas no están aquí: salen en el menú de desarrollo ([más opciones](#más-opciones)).
 
@@ -2744,7 +2780,7 @@ en inglés, pestaña Juego de las opciones del menú de pausa y del título, gua
 | Qué | Original | dwe | Prueba | Estado |
 |---|---|---|---|---|
 | Espera antes del combate | `battle_setup.c: BTL_handleBattleIntro`: 20 fotogramas de marcas de enfado y luego el rótulo, que dura 200 fotogramas o dos más desde que el domador llega a su sitio, a 20 por segundo (medido, ver [battle](../game/battle.md)): de 1,1 a 11 segundos sin poder dar órdenes | Igual sin la opción | — | Igual |
-| Con la opción | — | En un combate del campo (no en las copas, que guardan su apertura) la apertura se salta el mismo fotograma en que empezaría (`BattleScreen::skipIntro`): la tira de órdenes se abre, el domador se queda donde estaba en su postura de combate con su camino guardado intacto (una huida corre por él como siempre), suena el estallido y el combate empieza. El combate en sí es el del original | en vivo | Mejora (opción) |
+| Con la opción | — | En un combate del campo (no en las copas, que guardan su apertura) la apertura se salta el mismo fotograma en que empezaría (`BattleScreen::skipIntro`): la tira de órdenes se abre, el domador se queda donde estaba en su postura de combate con su camino guardado intacto (una huida corre por él como siempre), suena el estallido y el combate empieza. El combate en sí es el del original | en vivo, `BattleOpeningTests` (el HUD se ve tras el salto) | Mejora (opción) |
 
 ## Dificultad
 
@@ -2773,7 +2809,8 @@ ruleset original:
 | Parte de la probabilidad de enfermar que crece con las ocasiones | 5 (`care.sickness.tries_percent`) | 2 | 5 |
 
 Los dos porcentajes de combate y el de entrenamiento son valores nuevos del ruleset, a 100 en el original: el daño de
-`attack_hits.cpp` (`damageOf`) y las ganancias de `strategies.cpp` se multiplican por ellos (redondeo hacia abajo, con
+`attackDamageOf` (`classic/attack_resolution.cpp`) y `defendedDamageOf`
+(`folder/defense/defense.cpp`) y las ganancias de `PartnerStrategies.cpp` se multiplican por ellos (redondeo hacia abajo, con
 los límites de daño de siempre). Pruebas: `rule_options_tests.cpp` (los cambios de Fácil existen en el ruleset, se
 aplican, se mantienen tras recargar y se deshacen).
 
@@ -2932,6 +2969,24 @@ Necesita contenido extraído con `ExtractorVersion` 13 o posterior (módulos `--
 disco del jugador sola cuando su contenido es de otra versión. Un contenido más viejo (`-- dwx lua 3`) sigue cargando y
 se juega como el original.
 
+## La cornisa que se cae
+
+En la segunda visita a la cornisa de la zona alta del Gran Cañón (`gcan08_1`, guion 43, sección 0x35) el suelo cede bajo
+el jugador y el compañero. Una mejora del motor, con los mismos textos y más o menos la misma duración.
+
+| Momento | Original | dwe |
+|---|---|---|
+| Antes | La cornisa pasa de golpe a una imagen inclinada | Tiembla 0,7 s con polvo y piedritas, y luego se agrieta y se ladea |
+| La caída | Una segunda imagen y luego ninguna; los dos quedan en el aire cerca de un segundo y bajan 5000 unidades a velocidad fija | La cornisa cae en tres partes que giran, cada vez más rápido, y los dos caen con ella (`motion::Fall`) por detrás del frente del mapa, con una nube de polvo y la imagen 16 píxeles tras ellos |
+| La llegada (`gcan07`, guion 42, sección 0x33) | Ya están tirados en el suelo | Bajan desde arriba y caen levantando polvo, con su sombra esperándolos en el suelo; después sigue la sección del original. Junto a un compañero que vuela, el jugador cae solo |
+
+Los parches `ledge_fall_043.lua` y `ledge_fall_042.lua` del paquete del juego dicen los momentos a la rutina 270 del motor
+con la variable 254 (`LedgeMoment`): la sesión ordena las caídas y `LedgeFall` mueve las partes, las piedras, el polvo y
+la cámara por tiempo real. Las partes se recortan del propio sprite del original; en un mapa por capas son las piezas con
+`part` ([capas de mapa](../../formats/map-layers.md)).
+
+Pruebas: `LedgeFallTests.cpp`, `LedgeFallPatchTests.cpp`, `StoryRoutinePropsTests.cpp`, `ScriptSlideTests.cpp`.
+
 ## Opciones de reglas
 
 Mejora opcional, apagada por defecto: una fila de la pestaña Juego, guardada en los ajustes del usuario, que apaga una
@@ -3050,7 +3105,7 @@ herramientas de desarrollo (o `--online-sample`), la tecla del menú cambia a la
 `SampleRoomBackend`): siete salas de ejemplo de hasta cuatro jugadores y una sala propia a la que entran dos invitados
 de ejemplo que se ponen listos, marcadas «Datos de ejemplo» en pantalla; nunca inicia una partida. Tests:
 `apps/game/tests/online_rooms_tests.cpp`, `apps/game/tests/online_profile_tests.cpp`,
-`packages/engine/ui_rmlui/tests/Online*ScreensTests.cpp`.
+`tests/Online*ScreensTests.cpp`.
 
 ### En la partida cooperativa
 
@@ -3060,8 +3115,8 @@ mientras tiene algo que enseñar:
 - **Etiqueta con el nombre**: el nombre del otro jugador flota sobre su cabeza mientras el campo corre (se oculta con
   los paneles del HUD en menús, charlas y combates, y fuera de la ventana). Es el nombre en línea del otro jugador: el
   del invitado por el `Hello` del enlace cooperativo, el del anfitrión por su `Welcome`; sin uno, «Invitado 1» en el
-  anfitrión y «Anfitrión» en el invitado. `FieldScene::coopPeerHeadInWindow` proyecta el personaje del invitado
-  (anfitrión) o el anfitrión presentado (invitado) con la cámara del mapa.
+  anfitrión y «Anfitrión» en el invitado. `CoopViews::coopHeadInWindow` proyecta el personaje de cada otro
+  jugador con la cámara del mapa.
 - **«`<nombre>` se desconectó.»**: cuando el enlace del invitado se cierra durante la partida, el anfitrión ve este aviso
   unos segundos y la etiqueta se va; el hueco del invitado se queda para que vuelva a conectarse.
 - **El anfitrión se fue**: cuando el enlace del anfitrión se cierra durante la partida, la partida del invitado acaba
@@ -3075,10 +3130,9 @@ La sincronía de pares del co-op (`net/CoopPeerSync.cpp`) engancha los dos donde
 un combate a la vez en el juego del anfitrión. En el invitado, `StoryBattles::handBattlesOver` pasa al anfitrión cada
 combate que pide su historia como un `BattleAsk`; el anfitrión lo comprueba (`game::coop::BattleReferee`), lo empieza
 con el compañero del invitado como `session::BattleRequest::visitor` (`PlaySession::startVisitorBattle`;
-`FieldScene::BattlePartner::CoopGuest` lo dibuja sobre el compañero del invitado) y le cuenta al invitado cada combate
+se dibuja sobre el compañero del invitado) y le cuenta al invitado cada combate
 que corre (`BattleBegin`, un `BattleFrame` cada 3 ticks, `BattleEnd`). El campo del invitado se detiene
-(`PlaySession::holdForCoopBattle`) y sus actores toman las figuras de los frames (`FieldFighters::holdFighter`; el
-compañero del anfitrión es `BattlePartner::CoopHost`). El documento `battle` dibuja el combate como el HUD del propio
+(`PlaySession::holdForCoopBattle`) y sus actores toman las figuras de los frames (`FieldFighters::holdFighter`). El documento `battle` dibuja el combate como el HUD del propio
 anfitrión en la piel del jugador (`coopBattleViewOf`, `GuestBattleHud::publish`): la tarjeta de su compañero, los demás
 compañeros como filas de aliados, los enemigos y su tira; la tira da órdenes a su compañero, la carga anima y la bolsa
 lanza objetos de su propia bolsa. El documento `coop_battle` solo es la caja final que cierra el que empezó. En el
@@ -3095,8 +3149,9 @@ compañero pelea y anima al ayudante. Tests: `packages/game/coop/tests/Battle*Te
 **Intercambio de objetos** ([multijugador, §6.2](../../architecture/multiplayer.md)): `CoopTrades`
 (`coop/trades/CoopTrades.hpp`) corre el `game::coop::TradeBroker` del anfitrión y el `TradeParty` propio de cada
 jugador. La acción `trade` (T) se lo pide al jugador más cercano dentro de `CoopTradeReach`; cada etiqueta del HUD
-cooperativo enseña la pista de la tecla (`coop_hud.tag.trade`, `coop_hud.tag.<n>.trade`) mientras se le puede pedir. El
-documento `coop_trade` enseña la petición y después la bolsa del jugador, las dos ofertas y las dos marcas de listo, y
+cooperativo enseña la pista de la tecla (`coop_hud.tag.trade`, `coop_hud.tag.<n>.trade`) mientras se le puede pedir. La
+pista también se puede pulsar con el ratón o el dedo, y entonces manda `coop_trade_ask`; con el dedo es un botón sin la
+tecla. El documento `coop_trade` enseña la petición y después la bolsa del jugador, las dos ofertas y las dos marcas de listo, y
 manda `coop_trade_answer`, `coop_trade_add`, `coop_trade_take`, `coop_trade_confirm` y `coop_trade_cancel`. Cada juego
 cambia su propia bolsa con `InventoryTradeBag` (`Inventory::canSwap` e `Inventory::swap`, todo o nada; deshacer cambia
 de vuelta), y solo se pueden dar los objetos que el original deja tirar. El puente de cada invitado entrega sus mensajes

@@ -6,7 +6,7 @@ modificable a largo plazo: si se rompen, cambiar una pieza obliga a tocar muchas
 ## Reglas
 
 1. **Las dependencias solo bajan.** Una capa usa las de abajo, nunca las de arriba ni ninguna en ciclo.
-2. **El runtime nunca depende de `formats`.** Solo `apps/dwx` lo usa. Así ninguna limitación de PS1 (IDs fijos,
+2. **El runtime nunca depende de `formats`.** Solo `packages/extractor/dwx` lo usa. Así ninguna limitación de PS1 (IDs fijos,
    tamaños de tabla, paletas) llega al juego.
 3. **`packages/game/*` no conoce Vulkan ni SDL.** Pide cosas a `render`, `audio`, `input`, `ui` o `scene` a través de sus APIs públicas.
 4. **Los módulos de `packages/game/` no se usan entre sí directamente.** Se comunican por eventos de `scene` o a través de
@@ -47,11 +47,11 @@ La carpeta de un módulo también limita lo que puede usar ([estructura del repo
 | `packages/screens` | `packages/session`, `packages/game/*`, `ui`, `ruleset`, `localization`, `assets` y `core`; **no** `rhi`, `platform` ni `render` (los modelos de vista de las pantallas, probados sin ventana) |
 | `apps/game` | Todo excepto `formats` |
 | `packages/content` | `assets`, `platform` y `core` (`platform` para la carpeta de datos del usuario y para ejecutar `dwx`) |
-| `apps/dwx` | `formats`, `assets` y `core` |
+| `packages/extractor/dwx` | `formats`, `assets` y `core` |
 | `formats` | `core` |
 
 Como `packages/content` usa `platform`, `dwe-sim` enlaza `platform` (y con él SDL3) a través de `packages/content`, aunque
-sigue sin abrir ventanas. Los tests de `apps/dwx` enlazan además `platform`, solo para ejecutar `dwx` como lo hace el
+sigue sin abrir ventanas. Los tests de `packages/extractor/dwx` enlazan además `platform`, solo para ejecutar `dwx` como lo hace el
 juego (`platform::runProcess`); el programa `dwx` no lo enlaza.
 
 ## Cómo se hace cumplir

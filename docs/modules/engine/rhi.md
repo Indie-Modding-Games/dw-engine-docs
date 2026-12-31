@@ -63,6 +63,9 @@ exits with code 114, which the launcher reads as "this graphics step does not st
 ([launcher](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/docs/launcher.md#computer-requirements)). `--check-system` follows the same chain and prints
 `floor=1.2` when only the compatible floor passed.
 
+Both choose the GPU with `selectRendererGpu`, which counts a feature the driver says nothing about as missing: Android
+13's emulator does not know Vulkan 1.3's features and answers nothing for them, although it reports Vulkan 1.3.
+
 `chooseVulkanPath` and `nextVulkanAttempt` are pure functions (versions and feature bits in, path out) with their
 tests in `tests/vulkan_path_test.cpp`. `Device::vulkanPath` says which one runs, and the graphics report adds it to the driver
 line. `NativeHandles::apiVersion` and VMA get the version of the path.
@@ -71,8 +74,9 @@ line. `NativeHandles::apiVersion` and VMA get the version of the path.
 
 **Graphics report** (`gpu_report.hpp`). A process-wide record of the GPU, its driver, the current activity and the last
 12 Vulkan calls (`gpuCheck`). A failed call writes it to the log, and the game's crash handlers print it to stderr when
-the game dies of an uncaught exception or a fatal signal. Two optional breadcrumbs are turned on when the GPU has them,
-at almost no cost, and the log says which (`gpu report: device fault details on, GPU markers off`):
+the game dies of an uncaught exception or a fatal signal. They then hand the signal, whole, to the handler that was
+there before, so Android's crash dump still says the address of the fault. Two optional breadcrumbs are turned on when
+the GPU has them, at almost no cost, and the log says which (`gpu report: device fault details on, GPU markers off`):
 
 - `VK_EXT_device_fault`: once the device is lost, the driver's description, the faulting address ranges and its vendor
   records are added to the report.

@@ -112,7 +112,7 @@ script/maphead.yaml ┴→ readScriptListing → buildScriptFlow → structureSc
 ### `ExtractorVersion` y huella
 
 - Escribir `story/**` y `text/*/story_*.yaml` cambia lo que extrae `dwx`: **sube `ExtractorVersion`**
-  (`apps/dwx/src/disc_cache.hpp`) en el incremento que lo introduce, y el test de huella de la caché lo exige.
+  (`packages/extractor/dwx/src/disc_cache.hpp`) en el incremento que lo introduce, y el test de huella de la caché lo exige.
 - El emisor declara su propia versión (`LuaEmitterVersion`), escrita en la cabecera de cada fichero
   (`-- dwx lua 4: script 49, ...`). Cambiar el emisor sube las dos. Así un Lua de mod generado con un emisor viejo se
   reconoce en el log.
@@ -262,7 +262,7 @@ pendientes de todas las secciones en espera pasan de **256**; el disco no pasa d
 - El original corre la lógica a **20 fotogramas por segundo** (`main.c: gameLoop`, `VSync(3)`; ficha de
   [campo](../reference/field.md)). `delay 20` es un segundo.
 - El motor hace tick fijo a 60 Hz. El runner cuenta **ticks enteros** y da un fotograma del original cada 3 ticks
-  (`OriginalFrameTicks = 3`, constante del ruleset `original`, no del código). Nada de acumular segundos en coma
+  (`ticks_per_frame: 3` en `rules/original/story.yaml`, parte del ruleset `original`, no del código). Nada de acumular segundos en coma
   flotante: así un fotograma del runner cae siempre en el mismo tick y las trazas se alinean.
 - El orden dentro de un fotograma del original, como `tickScript`: (1) avanzar cajas de texto y los 22 huecos de
   movimiento, (2) avanzar el cambio de mapa en curso, (3) mirar la espera, (4) si no espera, reanudar. El sitio del

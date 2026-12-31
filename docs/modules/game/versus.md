@@ -10,12 +10,14 @@ the game ([game](../apps/game.md), "Online versus").
 0. The two connect over WebRTC: the host creates a room on the signaling server and shows its four-character
    code, the guest types it and the two open a direct connection ([net](../engine/net.md),
    [dw-signal](https://github.com/Indie-Modding-Games/dw-signal)).
-1. The guest sends `Hello` with their identity: protocol version (2), dwe version and the content checksum.
+1. The guest sends `Hello` with their identity: protocol version (4), dwe version and the content checksum.
 2. The host compares it with their own. If anything differs it answers `Leave` with the reason (version, protocol or
    content) and both show it; if not, `Welcome` with the series: number of battles, arena, seed and input
    delay (3 frames, 150 ms).
 3. Each side sends its `Lineup`: one record per battle (name, species, HP, MP, offense, defense, speed,
-   brains, discipline and three techniques), as the registration machine stores it.
+   brains, discipline and three techniques), as the registration machine stores it,
+   and the print of each installed species among them. A species the other side lacks, or has in another version, ends it
+   before the first battle, and both say which one.
 4. Each battle runs on both machines at once with `net::Lockstep`: only the players' commands travel. With
    the same seed, the same records and the same commands the two simulations are equal; the per-tick checksum
    verifies it and a difference stops the series as a desync.
@@ -26,9 +28,10 @@ the game ([game](../apps/game.md), "Online versus").
 
 `VersusLink` carries all of this over a `net::PeerLink`: the versus messages and the checksums on the reliable lane, the
 lockstep inputs on the unreliable one (every 50 ms and on each new input it repeats the ones the other has not
-confirmed, until the battle ends). Its phases are `Connecting`, `Lineups`, `Playing`, `BetweenRounds`, `Finished`
+confirmed, until the battle ends). Its phases are `Connecting`, `Lineups`, `Playing`, `Finished`
 and `Failed`; the failure says why: the protocol ones (`NoAnswer`, `Silence`, `Left`, `ProtocolMismatch`,
-`VersionMismatch`, `ContentMismatch`, `BadLineup`, `Desync`, `Damaged`) and the connection ones, which come from
+`VersionMismatch`, `ContentMismatch`, `BadLineup`, `Desync`, `Damaged`,
+`SpeciesMissingHere`, `SpeciesMissingThere`, `SpeciesDiffers`) and the connection ones, which come from
 `net::PeerFailure` (`NoServer`, `ServerUnreachable`, `WrongCode`, `RoomFull`, `TimedOut`, `NoRoute`, `Disconnected`).
 Times (`LinkTimeouts`): 10 s waiting for the host's answer from when the connection opens and 8 s of silence once
 they are talking.
@@ -47,9 +50,13 @@ one game (to test one). None of this goes in the saved game.
 
 ## The content checksum
 
-`session::versusContentHash` is a SHA-1 over the id, the version and the ruleset's string, the YAML of each section and
+`session::onlineContentOf` gives a SHA-1 over the id, the version and the ruleset's string, the YAML of each section and
 the bytes of each table. If the two players do not have the same content (another extracted disc, another mod, another
 version of the rules), the host rejects it before starting: none of the content travels, only the checksum.
+
+The rows of installed species are left out of it, and each species gets a print of its own (its rows, finisher, effects,
+animations and model). Only the species in the lineups are compared, so two players with different species packs can
+play. Before protocol 4 any installed species changed the checksum; an older game is refused for its protocol.
 
 ## Risks
 

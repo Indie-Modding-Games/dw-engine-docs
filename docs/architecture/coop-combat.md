@@ -1,18 +1,20 @@
 # Co-op combat with every partner (design document)
 
-Status: **partly implemented** (2026-11-20, #351, #361). Proposed 2026-11-19 (ticket #362) as the step after the first
-version of co-op battles (#351, PR #363), where only the starter's partner fights. Section 12 says what is built. It
+Status: **in the game**, except what section 12 lists as not built: two battles at once on one world and the optional
+mechanics of §8. Every partner on the map fights, with either battle system. It was proposed on 2026-11-19 (#362), as the
+step after the first co-op battles (#351, PR #363), where only the starter's partner fought: sections 2 to 11 are that
+proposal, and where they differ from section 12, section 12 wins. It
 builds on [online co-op](multiplayer.md), [ADR 0024](../adr/0024-co-op-with-authoritative-host.md), sessions of up to
 four players (#352, [room browser and four players](coop-browser-4p.md)) and the scaling in [co-op
 difficulty](coop-difficulty.md).
 
 **Design base:** the base of all combat documentation in the project is the [Combat system
-design](combat-design.md) —the DWPF system to build toward: orders and the queue, techniques and arsenal, INT/VEL,
+design](combat-design.md) —the DWPF system, which plays as the Folder battle: orders and the queue, techniques and arsenal, INT/VEL,
 positioning, co-op and balance— with its companion [technique costs](costo-mp.md) and [technique
 catalogue](tecnicas.md). This document specifies the co-op layer over the already-implemented `original` ruleset; for
 the redesign, chapter 8 of the base is the reference.
 
-**Rule zero:** with one partner on the players' side the battle is exactly today's: same fighter layout, same AI, same
+**Rule zero:** with one partner on the players' side the battle is exactly the single-player one: same fighter layout, same AI, same
 commands, same results. Everything new only runs with two or more partners, and every extra mechanic in §8 is an
 optional, documented improvement.
 
@@ -70,9 +72,9 @@ their own.
 The bag opens with Triangle. The item is always thrown **at the partner**: it flies 24 steps and writes to the partner
 (`startThrowingItem`). No item targets an enemy. An item in the air pauses the death countdown.
 
-## 2. What blocks co-op today
+## 2. What blocked co-op before this
 
-| Assumption | Original | dwe today |
+| Assumption | Original | dwe then |
 |---|---|---|
 | One partner | `fighter[0]`, `PARTNER_ENTITY` | `PartnerId = 0` in `state.hpp`, used 57 times in 14 battle files; `partner()` = `fighters.front()`; `enemyCount() = fighters.size() − 1` |
 | One command menu | `currentCommand[0]` | One `CommandState commands` in `BattleState` |
@@ -413,9 +415,10 @@ These reuse existing commands and moves; none is a new technique (out of scope f
 | Late joins and leaves | Scaling keeps HP fraction; joining off by default |
 | Battle time with weak parties | Scaling tables and dwe-sim targets in difficulty §10 |
 
-## 12. Implementation tasks
+## 12. What is built, and the tasks
 
-Ready to become issues, in order; each one keeps single player unchanged and is tested alone.
+First what each round built, by task number; the numbered list of the tasks, as they were planned, comes after it. Each
+one keeps single player unchanged and is tested alone.
 
 **Built (2026-11-20, protocol version 6, UI API 0.20.0).** When the guest's partner is on the map where the host's
 encounter starts and not busy, it fights beside the host's partner in the host's battle; otherwise the guest helps as in

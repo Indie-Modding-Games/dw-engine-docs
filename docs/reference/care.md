@@ -41,6 +41,9 @@ lifespan in hours: when it runs out, it dies and is reborn as a Fresh Digimon wi
     American version) **(verified)**.
   - If it was not hungry (overfeeding): happiness −3, discipline −2.
   - The species' favorite food gives 40% more energy and +2 happiness.
+  - **Improvement in dwe:** the favorite food never makes the partner sick (`favorite_sickness_percent: 0`), and eating
+    it while hungry raises maximum HP and MP by 10 and the other four stats by 1 for good (`favorite_hp_mp_gain`,
+    `favorite_stat_gain` in `care.yaml`). In the original it can sicken like any other food and gives no stats.
   - When hungry, if it eats its favorite or is already eating enough, it celebrates with animation 0xb
     (`startAnimation`).
   - Energy has a cap per species.

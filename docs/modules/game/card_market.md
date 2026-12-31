@@ -15,6 +15,7 @@ The card shops by packs (`dwe::game::card_market`, `game` layer): what each pack
 | `shelf` | how many packs a shop has at most (`size`), all kinds together, and how many more come each day of the game (`per_day`). Without it the shops never run out |
 | `spares` | the copies a deck uses (`keep`) and what each one past them gives, in bits or points |
 | `exchange` | the points a chosen card costs. A set with `exchange: false` gives none |
+| `collectors` | the characters of the story who also take duel cards, by the number of their script (`id`): the cards they take (`takes`), the `bits` or the `card` they give, and the `days` before they take more. Without `bits` or `card` the script gives the prize; without `days` they never wait |
 | `history` | how many of the last packs a save remembers |
 | `album` | the collection's steps: a `set`, or a `count` of different cards, and the prize |
 
@@ -44,6 +45,22 @@ The original gives three cards for 500 bits, each rolled on its own, so the last
 ## The exchange
 
 A shop with `exchange` has no rack: it opens on the collection's missing cards and gives the one up close for the points of the spare copies (`MarketCounter::exchange`). It is the merit exchange: its keeper asks whether the player wants merit points or duel cards (`story/patches/card_market_135.lua`). It is the only place for the cards of the set `story`, which are in no pack.
+
+## The collectors
+
+Three characters of the story ask for cards of the original: scripts 121 (bits), 138 (an item) and 159 (another card). While the shops sell packs they take duel cards too (`story/patches/card_market_121.lua`, `_138.lua`, `_159.lua`), and with both kinds in hand they ask which. The old cards work as always, and with the option off, or without the card pack, their scripts are the original's.
+
+`session::MarketCollectors` says what can be handed in (`CollectorOffer`, routine 268) and does the trade (routine 269); the operand variable holds the collector and then the answer. It takes spare copies only: never the last one, nor one of the deck that has the most of that card, whether or not it is in use. When the player needs its only copies the collector says so.
+
+| Collector | Takes | Gives | Wait |
+|---|---|---|---|
+| 121 | 18 | 1,500 bits | a day |
+| 138 | 166, 167 and 115 | the script's item | a week |
+| 159 | 154, as the set has no card of the one it asks for | 150, of the same rarity | none |
+
+The waits are there because the trades pay. The spare copies of about 1.2 packs give the 25 points card 18 costs, some 370 bits, and 121 pays 1,500; the three of 138 cost some 610 and its item sells for about 5,000. The swap of 159 gains nothing.
+
+In the collectors' lines `{collector_takes:<id>}` and `{collector_gives:<id>}` are the names of the cards in the rules (`CollectorText`), as the card itself shows them in the player's language. In co-op a guest hands in its own cards and waits its own days.
 
 ## The shelves
 
@@ -77,6 +94,7 @@ The section `card_market`. The copies themselves are in `card_duel`. An older sa
 | `free_packs` | `pack` and `count` of the packs won and not opened |
 | `duel_packs` | `pack` and `count` of the packs already given for duels won; a save without it has had none |
 | `shelves` | `[shop, packs]` left in the shops that are not full; a save without it has them all full |
+| `collectors` | `[collector, days]` left until a collector takes more cards; absent while none waits |
 | `points` | from spare copies |
 | `steps` | the steps already given |
 | `shiny_choices` | the rarities of the shiny cards still to choose |

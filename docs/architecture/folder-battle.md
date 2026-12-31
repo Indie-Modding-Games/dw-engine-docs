@@ -156,11 +156,10 @@ Vanilla is checked with the battle package's tests, the session's battle tests a
 
 ## Audit
 
-The audit compares the current battle (until now the only one, which both variants played) with the design, mechanic
-by mechanic. **Implemented**: the current battle does it as designed; **partial**: it has a version of it;
+The audit was made before Folder's battle was built. It compares the original battle, today's Classic, with the design, mechanic by mechanic, and says nothing about what Folder has now: that is in the [plan](#plan) and the [remaining gaps](#remaining-gaps). **Implemented**: Classic does it as designed; **partial**: it has a version of it;
 **missing**: nothing like it; **contradicts**: it does the opposite. The last column says where Folder stands.
 
-| § | Mechanic | Current battle | Notes | Folder |
+| § | Mechanic | Classic battle | Notes | Folder |
 |---|---|---|---|---|
 | 2.2 | Technique order | Partial | `Technique1..3` commands exist, but they are standing commands, and disobedience (discipline) can ignore them | Orders |
 | 2.3 | AI never swaps the ordered technique | Contradicts | `YourCall`, `Attack` and `Moderate` let the partner pick; disobedience idles; confusion picks at random | Orders |

@@ -1,19 +1,20 @@
 # Combate cooperativo con todos los compañeros (documento de diseño)
 
-Estado: **implementado en parte** (2026-11-20, #351, #361). Propuesto el 2026-11-19 (ticket #362) como el paso
-siguiente a la primera versión de los combates cooperativos (#351, PR #363), donde solo pelea el compañero de quien
-inicia el combate. La sección 12 dice qué está hecho. Se apoya en el [cooperativo en línea](multiplayer.md), el [ADR
+Estado: **en el juego**, salvo lo que la sección 12 da por no hecho: dos combates a la vez en un mismo mundo y las
+mecánicas opcionales de §8. Pelean todos los compañeros del mapa, con cualquiera de los dos sistemas de combate. Se
+propuso el 2026-11-19 (#362), como el paso siguiente a los primeros combates cooperativos (#351, PR #363), donde solo
+peleaba el compañero de quien empezaba: las secciones 2 a 11 son esa propuesta, y donde difieren de la 12, manda la 12. Se apoya en el [cooperativo en línea](multiplayer.md), el [ADR
 0024](../adr/0024-co-op-with-authoritative-host.md), las sesiones de hasta cuatro jugadores (#352, [navegador de salas y
 cuatro jugadores](coop-browser-4p.md)) y el escalado de la [dificultad
 cooperativa](coop-difficulty.md).
 
 **Base de diseño:** la base de toda la documentación de combate del proyecto es el
-[Diseño del sistema de combate](combat-design.md) —el sistema DWPF al que se llega: órdenes y cola, técnicas y arsenal,
+[Diseño del sistema de combate](combat-design.md) —el sistema DWPF, que se juega como el combate Folder: órdenes y cola, técnicas y arsenal,
 INT/VEL, posicionamiento, cooperativo y balance—, con sus complementos [costes de técnicas](costo-mp.md) y
 [catálogo de técnicas](tecnicas.md). Este documento especifica el cooperativo sobre el ruleset `original` ya
 implementado; para el rediseño, el capítulo 8 de la base es la referencia.
 
-**Regla cero:** con un solo compañero del lado de los jugadores, el combate es exactamente el de hoy: la misma
+**Regla cero:** con un solo compañero del lado de los jugadores, el combate es exactamente el de un jugador: la misma
 disposición de luchadores, la misma IA, las mismas órdenes, los mismos resultados. Todo lo nuevo solo se activa con dos
 o más compañeros, y cada mecánica extra de §8 es una mejora opcional y documentada.
 
@@ -74,9 +75,9 @@ Los enemigos lanzan los suyos por su cuenta.
 La bolsa se abre con Triángulo. El objeto siempre se lanza **al compañero**: vuela 24 pasos y se aplica al compañero
 (`startThrowingItem`). Ningún objeto apunta a un enemigo. Un objeto en el aire pausa la cuenta atrás de la derrota.
 
-## 2. Qué bloquea hoy el cooperativo
+## 2. Qué bloqueaba el cooperativo antes de esto
 
-| Suposición | Original | dwe hoy |
+| Suposición | Original | dwe entonces |
 |---|---|---|
 | Un compañero | `fighter[0]`, `PARTNER_ENTITY` | `PartnerId = 0` en `state.hpp`, usado 57 veces en 14 archivos del combate; `partner()` = `fighters.front()`; `enemyCount() = fighters.size() − 1` |
 | Un menú de órdenes | `currentCommand[0]` | Un solo `CommandState commands` en `BattleState` |
@@ -442,9 +443,10 @@ Reutilizan órdenes y técnicas existentes; ninguna es una técnica nueva (fuera
 | Entradas y salidas tardías | El escalado conserva la fracción de HP; sumarse desactivado por defecto |
 | Duración del combate con grupos débiles | Tablas de escalado y objetivos de dwe-sim en dificultad §10 |
 
-## 12. Tareas de implementación
+## 12. Qué está hecho, y las tareas
 
-Listas para convertirse en issues, en orden; cada una deja el modo de un jugador sin cambios y se prueba por separado.
+Primero lo que hizo cada ronda, por número de tarea; después viene la lista numerada de las tareas, como se planearon.
+Cada una deja el modo de un jugador sin cambios y se prueba por separado.
 
 **Hecho (2026-11-20, versión 6 del protocolo, API de la interfaz 0.20.0).** Cuando el compañero del invitado está en el
 mapa donde empieza el encuentro del anfitrión y no está ocupado, pelea junto al compañero del anfitrión en el combate

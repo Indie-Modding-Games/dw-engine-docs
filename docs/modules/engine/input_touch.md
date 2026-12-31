@@ -24,7 +24,8 @@ appears where the finger lands on the left half; a short push walks, a push to t
 on the right. The fingers on them become `platform::GamepadAxisMoved` and `GamepadButtonChanged` events of one virtual
 gamepad (`TouchPadId`, named `TouchPadName`; `connected()` announces it), so the game reads them like any other
 gamepad. A finger anywhere else is left to the pointer, and `holdsFinger()` tells the game when a touch belongs to a
-button so its pointer events are not passed on.
+button so its pointer events are not passed on. A screen with every button a finger needs (the world map, the card
+table) reports `own` in `<screen>.fingers` and the round buttons hide over it.
 
 - **Construction.** `TouchControls(haptic)` takes the tick played when a button is pressed (a `std::function<void()>`);
   the default one plays nothing, which is what the tests use.
@@ -92,7 +93,7 @@ layout; a turn of the phone shows the other one.
 - **File.** `app.touch_layout` in the settings file, one line: `touch1`, then `L` and `P`, each with the three groups
   (`x y scale`), the three split flags (`0`/`1`) and the six own tweaks (hub, Back, bubble, fight bag, Select, Start). A line
   that does not read is logged and the fixed layout is used; no line is the fixed layout.
-- **Game side.** `TouchHud::startEditing` routes fingers to `TouchLayoutEditor` instead of the controls (mouse events
+- **Game side.** `TouchHudEdit::start` routes fingers to `TouchLayoutEditor` instead of the controls (mouse events
   are dropped while a control is held); `TouchLayoutController` (`apps/game/src/touch_hud/TouchLayoutController.cpp`)
   answers the bar's commands (`touch_layout_edit`, `_resize`, `_split`, `_reset`, `_done`). The bar is the
   `touch_layout_editor` document, with a look in each skin.

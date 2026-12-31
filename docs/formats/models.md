@@ -244,7 +244,7 @@ partner use and how fast they walk is in [models and animation in the engine](..
 
 ## Tests
 
-- Synthetic fixtures in `packages/formats/tests/model_fixtures.hpp`: a TMD with two objects (triangle and quadrilateral, with and
+- Synthetic fixtures in `packages/extractor/formats/tests/model_fixtures.hpp`: a TMD with two objects (triangle and quadrilateral, with and
   without a texture, with and without light, and a line that is skipped), and an MMD with two animations that use all the instructions,
   a loop with a count, a forever one and per-bone scale.
 - The GLBs are read back with cgltf (`cgltf_parse`, `cgltf_validate`) and nodes, accessors, channels and

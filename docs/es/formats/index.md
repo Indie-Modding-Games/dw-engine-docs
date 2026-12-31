@@ -2,7 +2,7 @@
 
 Para identificar qué archivo editar, empieza por [Extensiones y archivos del juego](extensions.md): modelos, mapas, UI, audio y contenido cocinado.
 
-Referencia de los formatos del original tal como los lee `packages/formats/`. Cada página describe lo que está **implementado**:
+Referencia de los formatos del original tal como los lee `packages/extractor/formats/`. Cada página describe lo que está **implementado**:
 la estructura, las comprobaciones que hace el lector y dónde lo lee el original en el decomp (`dw_decomp`). El plan
 general está en [Formatos del original y `dwx`](../architecture/formats.md).
 
@@ -20,7 +20,7 @@ Ninguna página contiene datos del juego: solo estructuras, nombres de fichero y
 | [Efectos](effects.md) | `ETCHI/EFEDAT.EFE`: ranuras por técnica, cabecera, scripts y sus 97 subopcodes, área de datos, texturas en VRAM y modelos | `formats/effect` |
 | [Audio](audio.md) | VHB, VAB, ADPCM, SEQ, bancos empaquetados y escritura en SF2, WAV y MIDI | `formats/audio` |
 | [Vídeo](video.md) | STR (`StHEADER` y XA), bitstream MDEC v2/v3, IDCT del MDEC, ADPCM XA, `MOV_MOVIES`, salida Y4M + WAV | `formats/video`, `packages/content/schemas/movie.schema.json` |
-| [`dwx extract`](extract.md) | Paquete base, ids de asset, extractores e informe de cobertura | `apps/dwx` |
+| [`dwx extract`](extract.md) | Paquete base, ids de asset, extractores e informe de cobertura | `packages/extractor/dwx` |
 | [Textos y fuente](texts.md) | Juego de caracteres, cadenas de bytes y texto de script a UTF-8 con etiquetas, fuente a atlas PNG y manifiesto de cadenas | `formats/text` |
 | [Scripts de eventos](scripts.md) | `MAPHEAD.SCN`, `DG.SCN`, cabecera, desensamblador, barrido, listado YAML y módulos Lua | `formats/script` |
 | [Disco del juego de cartas](card-duel.md) | Las unidades (`*.DRV`) del juego de cartas, tablas de cartas y mazos, arte de las cartas, tablas del ejecutable y de los overlays, el paquete `duel_base` | `formats/drv`, `formats/duel`, `packages/content/schemas/duel_*.schema.json` |
@@ -32,5 +32,5 @@ Los formatos propios del motor, los que escribe `dwx` para el estado cocinado:
 |---|---|---|
 | [Archivo `.pak`](pak.md) | Un paquete en un solo fichero: cabecera, tabla de contenidos, SHA-1 por entrada, cómo se monta | `packages/engine/assets` |
 | [Capas de un mapa](map-layers.md) | La imagen terminada de un mapa en capas: horas, lo que tapa a los personajes, piezas que se mueven, lámparas y planos | `packages/engine/assets`, `packages/content/schemas/map_layers.schema.json` |
-| [Texturas KTX2](ktx2.md) | Las texturas UASTC con zstd que escribe `dwx cook`, qué PNG se convierten, los mipmaps y la transcodificación al cargar | `apps/dwx`, `packages/engine/assets` |
-| [Sonido Ogg Opus](opus.md) | El Ogg Opus que escribe `dwx cook` a partir de cada WAV, sus comentarios de bucle y lo que comprueba el lector | `apps/dwx`, `packages/engine/assets` |
+| [Texturas KTX2](ktx2.md) | Las texturas UASTC con zstd que escribe `dwx cook`, qué PNG se convierten, los mipmaps y la transcodificación al cargar | `packages/extractor/dwx`, `packages/engine/assets` |
+| [Sonido Ogg Opus](opus.md) | El Ogg Opus que escribe `dwx cook` a partir de cada WAV, sus comentarios de bucle y lo que comprueba el lector | `packages/extractor/dwx`, `packages/engine/assets` |

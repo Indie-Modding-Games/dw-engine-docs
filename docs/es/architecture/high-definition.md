@@ -133,7 +133,7 @@ un pre-escalado de índices no añade nada que el filtro no haga ya y gastaría 
 **Fundido y paletas.** El filtro mezcla colores después de aplicar la paleta, igual que el fundido mezcla paletas
 (`lerp(paleta_a[i], paleta_b[i], t)` en cada texel es lo mismo que mezclar las dos imágenes; ver [Restricciones
 del juego](#restricciones-del-juego)): todas las variantes y los escalones de 1/6 a 1/2 del fundido se ven como antes, solo más
-finos. La textura RGBA se rehace con la misma cuenta que `snapshotPalette` (redondeada a 8 bits; como mucho medio
+finos. La textura RGBA se rehace con la misma cuenta que `MapColors::shownPalette` (redondeada a 8 bits; como mucho medio
 nivel de diferencia con la mezcla en coma flotante del camino de índices). Las capas de profundidad usan ahora el
 mismo escalón del fundido que el fondo (`timeOfDayFadeShown`); antes usaban el progreso lineal y durante un fundido sus
 colores se adelantaban un poco a los del fondo.
@@ -282,7 +282,7 @@ No tiene proveedores, ni modelos, ni red: los mismos bytes en todas las máquina
 
 ### Recetas
 
-Una receta es un archivo `<nombre>.recipe.yaml` (`apps/dwx/src/upscale_recipe.*`). Lo que acepta `parseUpscaleRecipe`:
+Una receta es un archivo `<nombre>.recipe.yaml` (`packages/extractor/dwx/src/upscale_recipe.*`). Lo que acepta `parseUpscaleRecipe`:
 
 ```yaml
 recipe: 1
@@ -306,7 +306,7 @@ recetas se pueden compartir; lo que escriben nunca se comparte ([Legal](#legal))
 
 ### La receta incluida
 
-`packages/content/enhance/ui_original.recipe.yaml` va dentro de `dwx` (`bundled_recipes.hpp.in`). `dwx extract` la ejecuta después
+`packages/extractor/dwx/enhance/ui_original.recipe.yaml` va dentro de `dwx` (`bundled_recipes.hpp.in`). `dwx extract` la ejecuta después
 de escribir el paquete base, y escribe el paquete `ui_original` junto al base. Amplía ×4 en modo `edge` las imágenes de
 las que el aspecto de interfaz original dibuja sus iconos; una imagen que el disco no trae se omite. El aspecto mide sus
 sprites en píxeles del original y los ve más nítidos al mismo tamaño en pantalla ([extract](../formats/extract.md),
@@ -317,7 +317,7 @@ Cambiar la receta cambia lo que escribe `dwx extract`: hay que subir `ExtractorV
 
 ### El paso `index_scale`
 
-`apps/dwx/src/index_scale.*` amplía una imagen por un factor entero de 1 a 8 **en el espacio de índices de paleta**: la
+`packages/extractor/dwx/src/index_scale.*` amplía una imagen por un factor entero de 1 a 8 **en el espacio de índices de paleta**: la
 paleta es la misma, cada índice nuevo se toma de la fuente, y el resultado depende solo de los índices, el factor y el
 modo.
 
@@ -382,7 +382,7 @@ Extensión de la [política legal](../legal/assets.md#salida-mejorada-remaster).
   clases, tramado, la caché, el borde recortado de una textura de modelo.
 - **`map_cutouts_tests.cpp`**, **`texture_upscale_job_tests.cpp`**: qué sprites de capa son recortes del fondo, y el hilo
   de fondo de las texturas de modelos.
-- **`index_scale_tests.cpp`**, **`upscale_tests.cpp`** (`apps/dwx`): las reglas de borde, los factores, la receta, el
+- **`index_scale_tests.cpp`**, **`upscale_tests.cpp`** (`packages/extractor/dwx`): las reglas de borde, los factores, la receta, el
   paquete que escribe `dwx upscale` y cuándo se niega a reemplazar una carpeta.
 - **Capturas:** las capturas y las rutas no leen ajustes guardados, así que `--graphics` los fija para una ejecución y se
   puede comparar el mismo fotograma con cada opción.

@@ -12,7 +12,7 @@ abajo, nunca una de arriba. De abajo hacia arriba:
 | Capa | Carpeta | Qué es | No puede usar |
 |---|---|---|---|
 | `core` | `packages/engine/core` | Tipos, logs, resultados, matemáticas | |
-| `base` | `packages/engine/{platform,rhi,net}`, `packages/formats` | La ventana y los dispositivos, la GPU, la red, los formatos del juego original | |
+| `base` | `packages/engine/{platform,rhi,net}`, `packages/extractor/formats` | La ventana y los dispositivos, la GPU, la red, los formatos del juego original | |
 | `systems` | `packages/engine/*` | Assets, render, audio, entrada, escena, animación… | |
 | `services` | `packages/engine/*` | Script, UI, ruleset, debug y el marco de módulos (`packages/engine/modules`) | |
 | `game` | `packages/game/<sistema>` | El dominio puro: las reglas de cada sistema del juego | `rhi`, `platform`, `modules` |
@@ -34,15 +34,15 @@ Otras reglas: `packages/engine/` solo usa el motor; los módulos de `packages/ga
 de `packages/features/` en la capa `features`; ningún paquete usa `apps/`; solo `dwx` usa `formats`. El marco de
 módulos de `packages/engine/modules` es genérico: no sabe nada del juego, cosa que ya hace cumplir la regla del motor.
 
-El paquete de una feature se llama `<feature>_feature` (`packages/features/battle` es `battle_feature` en
+El paquete de una feature se llama `<feature>_feature` (`packages/features/shop_job` es `shop_job_feature` en
 `packages/tooling/dev.sh --filter` y en las etiquetas de ctest), para distinguirlo de su módulo de juego; su módulo se nombra
 igual.
 
 ## Exports {#exports}
 
 Un paquete plano (D14) exporta los headers de la raíz de su `src/`, con el nombre de su sistema adelante
-(`BattleFeature.hpp`, `BattleStarter.hpp`) y únicos en todo el repositorio, así que los demás los incluyen por nombre:
-`#include <BattleStarter.hpp>`. Sus subsistemas son carpetas simples dentro de `src/` (`src/rules/`, `src/turns/`), y
+(`BirdTransportFeature.hpp`, `BirdTransportPort.hpp`) y únicos en todo el repositorio, así que los demás los incluyen por nombre:
+`#include <BirdTransportPort.hpp>`. Sus subsistemas son carpetas simples dentro de `src/` (`src/screen/`, `src/talk/`), y
 son suyas: ningún otro paquete las incluye. Sus dobles de test van en `src/testing/` y solo los incluyen los tests. Otro
 paquete solo incluye lo exportado, y lista el paquete en sus `DEPS`:
 
@@ -59,7 +59,7 @@ error: packages/game/battle/src/core/Battle.cpp:3 includes packages/game/field/s
 - Los módulos de juego no se usan entre sí, ni siquiera sus exports: declara la interfaz que necesitas en tu módulo y
   deja que `session` (más adelante, la feature) los una.
 - Las features se usan entre sí solo por los puertos que una feature exporta; exporta puertos chicos (`FieldQueries`,
-  `BattleStarter`), nunca la clase entera.
+  `BirdTransportPort`), nunca la clase entera.
 
 ## Plataforma {#platform}
 
@@ -69,8 +69,7 @@ moverse.
 
 ## Carpetas {#folders}
 
-La raíz del repositorio tiene tres carpetas (D15): `apps/` para todo lo que se ejecuta o se despliega (más `apps/docs`, las
-páginas que el motor escribe para este sitio), `packages/` para las librerías y los datos (`packages/content` separa la librería C++ de
+La raíz del repositorio tiene tres carpetas (D15): `apps/` para todo lo que se ejecuta o se despliega, `packages/` para las librerías y los datos (`packages/content` separa la librería C++ de
 `src/` de sus datos, `packages/testing` guarda el soporte de los tests y `packages/tooling` el build y el CI) y
 `vendors/` para el código de terceros. Fuera de ellas en la raíz solo van archivos de configuración; cualquier otra
 cosa hace fallar el lint.
@@ -81,20 +80,20 @@ subsistema tiene unos 12 archivos. Cada paquete tiene un `README.md` de forma fi
 empezar:
 
 ````markdown
-# battle
+# bird_transport
 
 Para qué sirve el paquete, en cinco líneas como mucho.
 
 ## Public files
 
-- `BattleFeature.hpp`: arma la feature y la hace avanzar
-- `BattleStarter.hpp`: el puerto que empieza una batalla
+- `BirdTransportFeature.hpp`: arma la feature y la hace avanzar
+- `BirdTransportPort.hpp`: lo que el juego le pide al transporte
 
 ## Diagram
 
 ```mermaid
 graph LR
-  BattleFeature --> rules & turns
+  BirdTransportFeature --> screen & talk
 ```
 ````
 
@@ -376,7 +375,7 @@ cuenta el límite «tests que pasan sin comprobar nada».
 
 ## Mapa de features {#feature-map}
 
-`apps/docs/features.yaml` lista cada feature a la que llega el jugador, el módulo dueño, cómo llegar a ella y los tests que
+`packages/tooling/ci/features.yaml` lista cada feature a la que llega el jugador, el módulo dueño, cómo llegar a ella y los tests que
 la prueban. Un pull request que agrega o cambia una feature actualiza su entrada y muestra la evidencia que nombra.
 
 ```yaml

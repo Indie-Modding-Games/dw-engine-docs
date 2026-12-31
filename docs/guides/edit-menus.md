@@ -12,7 +12,7 @@ reloads them by itself when they are saved. Architecture in
 ```
 packages/ui_classic/packs/ui_classic/ui/
   common/base.rcss           the common structure, the same in all looks: display, size, navigation
-  common/ui_skin_choice.lua  the "Interface style" row of the options
+  common/ui_skin_choice.lua  the "Skin" row of the options
   skins/modern/skin.yaml     the modern look: which sheets it puts on each screen
   skins/modern/theme.rcss    its common style: font, buttons, button prompts
   skins/modern/<screen>/style.rcss
@@ -47,7 +47,7 @@ the look changes.
 A look's sprite sheets name images of the base pack by their asset id (`texture/etcdat/system_w`), their palette and
 their size in the original (`original_size`); if a remaster layer pack brings the same image larger (its `_meta.yaml`
 says `scale`), the look uses it without changing anything and it looks sharper. This is how the original look's
-arrive: `dwx extract` enlarges them ×4 with the included recipe `packages/content/enhance/ui_original.recipe.yaml`. A sheet
+arrive: `dwx extract` enlarges them ×4 with the included recipe `packages/extractor/dwx/enhance/ui_original.recipe.yaml`. A sheet
 with `upscale: smooth` (the two of the cover) is drawn smoothed instead by the models' texture upscaler
 (`render::upscaleRgba`, the alpha interpolated like a color, so the cut-out edge does not make steps), from the
 original's pixels up to 2560 wide, when the player's texture filter is "upscaled"; with the other filters it is drawn
@@ -69,10 +69,11 @@ RML is almost HTML and RCSS almost CSS; the reference is the [RmlUi documentatio
 What is specific to this project:
 
 - Measurements, in `dp` (one dp is one pixel at 720 lines; the UI scales by itself with the window and the player's
-  option).
+  option). On a monitor menus stay smaller than the window allows; a screen that fills it takes `<body data-ui-fit="window">`
+  ([Scale](../architecture/ui.md#scale)).
 - Paths are relative to the document (`href="../common/base.rcss"`) or to the root of the packs
   (`/ui/skins/modern/theme.rcss`). Images are requested without depending on the extension (`.png` finds the `.ktx2`
-  of a remaster) and with `?palette=N` they use another palette of an indexed image.
+  or `.webp` of a remaster) and with `?palette=N` they use another palette of an indexed image.
 - An element can be selected with the keyboard and the controller if it has `tab-index: auto; focus: auto; nav: auto;`
   (`button`s already have it in `base.rcss`). `nav-up: #id` and friends set where each direction goes, for example to
   wrap around in a list. The selected element's style is `:focus`; the mouse also moves the focus.

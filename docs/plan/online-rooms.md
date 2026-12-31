@@ -1,15 +1,13 @@
-# Online: rooms, matchmaking and profile (proposal)
+# Online: rooms, matchmaking and profile
 
-Design proposal for issue #289 ("Online Mode"): what was agreed before programming, ending with the cards it is split
-into. It belongs to phase 5 (what is not from the original) and all of it goes in as an **optional Improvement**:
+The design of the online rooms, from issue #289 ("Online Mode"): what was agreed before programming, ending with the cards it was split into. **It is built and in the game**, except watching a match as a spectator. It belongs to phase 5 (what is not from the original) and all of it goes in as an **optional Improvement**:
 today's versus, with a room code, stays as it is and is the usual one.
 
-**Progress.** Done: the server's public room directory with its limits (card 1, #291), the explicit room state in
+**What was built:** the server's public room directory with its limits (card 1, #291), the explicit room state in
 the client (card 2, #292: `net::RoomSession`, used by the versus and the co-op room; the guest sees the host's name),
 the rooms screens and the online profile (cards 3 and 4) and TURN with short-lived credentials plus the profile's
 "relay only" (card 5, #295; it works once the server has its TURN secrets, see the
-[server](https://github.com/Indie-Modding-Games/dw-signal/blob/main/docs/signal.md#relay-turn)). Left: spectators (card 6). The "Current status" table
-below is how things were before.
+[server](https://github.com/Indie-Modding-Games/dw-signal/blob/main/docs/signal.md#relay-turn)). Not built: spectators (card 6). The table below is how things were before the design.
 
 ## Summary
 
@@ -25,14 +23,14 @@ below is how things were before.
 - It fits in Cloudflare's free plan with plenty of margin (numbers below). TURN, for networks that do not allow a
   direct route, has 1000 GB free per month and goes in its own card.
 
-## Current status
+## How it was before
 
-| Piece | What it is like today |
+| Piece | What it was like |
 |---|---|
 | Matchmaking | By room code: the host creates the series and gets a four-character code; the guest types it ([versus-signal](../modules/services/versus-signal.md)) |
 | Server | A Cloudflare Worker with one Durable Object per room ([dw-signal](https://github.com/Indie-Modding-Games/dw-signal)). It forwards WebRTC's offer, answer and candidates and closes the room when both are connected. A room lives for 5 minutes at most; there is no room list and no stored data |
 | Connection | Peer-to-peer WebRTC with libdatachannel ([net](../modules/engine/net.md)): one reliable lane and one without guarantees, Cloudflare STUN, no TURN. The server's certificate is checked (#273) |
-| Match | Lockstep: each machine sends only its inputs and both simulate the same thing. Before starting, the protocol version and a sum of the content (`versusContentHash`) are checked: two players with different content do not play |
+| Match | Lockstep: each machine sends only its inputs and both simulate the same thing. Before starting, the protocol version and a sum of the content (`onlineContentOf`) are checked: two players with different rules do not play |
 | Client | `VersusFlow` (`apps/game/src/versus/match/VersusFlow.hpp`) is the flow without UI, with an explicit enum of screens (`View`: menu, set up the room, wait, code, pick match and partners, battle, result, error). `VersusScreen` puts it in the `ui/versus` document |
 | Profile | There is none: each player carries the name and the partners of the save they pick. The versus writes nothing to the save, like the original |
 

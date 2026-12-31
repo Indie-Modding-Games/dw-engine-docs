@@ -41,6 +41,9 @@ se acaba, muere y renace como bebé con parte de sus stats.
     americana) **(comprobado)**.
   - Si no tenía hambre (sobrealimentar): felicidad −3, disciplina −2.
   - La comida favorita de la especie da un 40 % más de energía y +2 de felicidad.
+  - **Mejora de dwe:** la comida favorita nunca enferma al compañero (`favorite_sickness_percent: 0`) y, si la come con
+    hambre, sube para siempre 10 los HP y MP máximos y 1 en los otros cuatro atributos (`favorite_hp_mp_gain`,
+    `favorite_stat_gain` en `care.yaml`). En el original puede enfermar como cualquier otra y no da atributos.
   - Con hambre, si come su favorita o ya come bastante, celebra con la animación 0xb (`startAnimation`).
   - La energía tiene un tope por especie.
   - Todo **(comprobado)**.

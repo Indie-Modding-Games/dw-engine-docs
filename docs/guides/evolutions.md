@@ -224,7 +224,7 @@ To turn it on or off:
    Esc goes back to the game.
 
 The tree only exists with the interface's original look (the one that comes by default: "Options", "Interface" tab,
-"Interface style").
+"Skin").
 
 To see it:
 
@@ -257,7 +257,7 @@ same one that decides the evolution, so what the panel says is what the check wi
 ### Outside the game: `dwx evolution-guide`
 
 To have the complete table of all the species, including those you have not discovered yet, the `dwx` tool that comes
-with the game (in the Linux beta, `bin/dwx`) writes it in Markdown from your extracted content:
+with the game (on Linux, `bin/dwx`) writes it in Markdown from your extracted content:
 
 ```sh
 dwx evolution-guide <content folder> <new file.md> [--language <en|es>]

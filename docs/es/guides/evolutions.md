@@ -219,7 +219,7 @@ Para encenderla o apagarla:
    apagarla. Esc vuelve al juego.
 
 El árbol solo existe con el aspecto original de la interfaz (el que viene por defecto: «Opciones», pestaña
-«Interfaz», «Aspecto de la interfaz»).
+«Interfaz», «Skin»).
 
 Para verla:
 
@@ -251,7 +251,7 @@ la misma que decide la evolución, así que lo que dice el panel es lo que hará
 ### Fuera del juego: `dwx evolution-guide`
 
 Para tener la tabla completa de todas las especies, incluidas las que aún no has descubierto, la herramienta `dwx`
-que viene con el juego (en la beta de Linux, `bin/dwx`) la escribe en Markdown desde tu contenido extraído:
+que viene con el juego (en Linux, `bin/dwx`) la escribe en Markdown desde tu contenido extraído:
 
 ```sh
 dwx evolution-guide <carpeta de contenido> <archivo nuevo.md> [--language <en|es>]

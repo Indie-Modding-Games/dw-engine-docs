@@ -102,7 +102,7 @@ same one that the Lua conversion and the story interpreter use.
    - `WalkMonitor` (optional): counts merges, summarized calls, summary walks and cut recursions
      (`recursionCuts`), and stops the walk at a deadline (for the tests that measure it).
    - `GuardedInstruction::state` lists only the triggers that the path knows.
-   - **Proof on the disc** (optional: `DWE_WALK_PROOF`, `packages/formats/tests/script_walk_proof_disc_tests.cpp`):
+   - **Proof on the disc** (optional: `DWE_WALK_PROOF`, `packages/extractor/formats/tests/script_walk_proof_disc_tests.cpp`):
      script by script, it checks that every `warp_to` and `teleport` comes out in the result or is not reached by the flow of
      any section (except `StaticUnreachable`), performs the merge check and compares the walk with
      summaries against the full one, with 10 minutes per script. If the full one does not finish, the script is proven with the
@@ -267,8 +267,8 @@ dwx script-warps <content folder> [--with <folder>]... [--rules <id>] [-o <file>
 
 With the American disc's base pack and the team's pack, the Lua gives `field/script_warps` **byte for byte**: the
 1870 records of the 222 modules (`MAPHEAD` and the 221 scripts). Without the line maps the same comes out without the
-`offset` lines. A test with `DWE_CONTENT` (`apps/dwx/tests/script_warps_command_tests.cpp`) checks it; the others
-use synthetic Lua (`packages/formats/tests/lua_reader_tests.cpp`: round trip with and without a line map and an old
+`offset` lines. A test with `DWE_CONTENT` (`packages/extractor/dwx/tests/script_warps_command_tests.cpp`) checks it; the others
+use synthetic Lua (`packages/extractor/formats/tests/lua_reader_tests.cpp`: round trip with and without a line map and an old
 line map; `LuaModuleReaderTests.cpp`: hand-written modules and their errors; `LuaPatchReaderTests.cpp`: the story
 patches and theirs).
 
@@ -357,7 +357,7 @@ What it adds on top of part (a):
   is missing leaves the test unknown, and the vanilla policy only lets the unknown through on trigger
   tests. Chance, choices and conversations are still not decided (closed and logged).
 - **`sets_flags` and the game's `story` section** (question 8). When a warp is taken, the field writes its
-  `sets_flags` through its trigger writer and decides the map's tiles again (`refreshScriptWarps`), so
+  `sets_flags` through its trigger writer and decides the map's tiles again (`ScriptWarpRouter::refresh`), so
   only the field decides which warps are active. `packages/game/story` stores 800 triggers and 256 variables; the
   game writes them in a new, additive section, `story` version 1, with a migration test: a game without it
   loads the story as a new game leaves it and logs it.

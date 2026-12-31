@@ -87,8 +87,9 @@ them"), and it still jumps the world for players who are not training.
   - **a guest far ahead** (its own sleep or its own skip) goes back to the world's time. Its partner already lived
     those hours, so it does not live them again: the session remembers how far the partner lived and gives it no
     frames until the world passes that point.
-  - **a skip while the partner leads the world** (§10.4) is played as frames, so the hours the partner already lived
-    on a course are not paid again as skipped hours.
+  - **a skip while the partner leads the world** (§10.4) uses up the lead first, so the hours the partner already lived
+    on a course are not paid again. The whole hours past the lead are skipped like any other, and what is left is played
+    as frames.
 - Before the host's first word, a guest runs its own clock as before. The first word only sets the guest's clock: whole
   hours it is behind (a guest joining a world that is days ahead) are not a time skip, because its partner was not in
   that world for them (#459). Its age, lifespan, evolution timer and care keep counting from where its own save left
@@ -303,8 +304,8 @@ The cases the issue lists:
 | Clock sharing, follow and tell | `packages/session` (`shared_clock.hpp`, `SessionWorldClock::shareClock`, `hearWorldClock`, `worldTime`, `holdForCourse`) |
 | Messages `0xC0`, `0xC1`, protocol 11 | `packages/game/coop` (`protocol.hpp`, `CoopLink.cpp` `directionAllowed`) |
 | Robust sessions: the table, the spots, the watchdogs, `0xC8`-`0xCB`, protocol 17 | `packages/game/coop` (`training_session.hpp`: `TrainingHost`, `TrainingClient`) |
-| The partner's lead | `packages/session` (`SessionPartnerLead::holdForCourse`, `partnerLeadFrames`, `jumpWorld`, `startSkippedDays`), `packages/game/partner` (`PartnerActivities::startWorldDay`) |
-| The course's gate and side spots | `apps/game` (`GymGate`, `GymScreen::followGate`, `CoopTraining`), `packages/session` (`GymFieldActors::setSpot`, `gymSpotOffset`) |
+| The partner's lead | `packages/session` (`SessionPartnerLead::holdForCourse`, `leadFrames`, `jumpWorld`, `startSkippedDays`), `packages/game/partner` (`PartnerActivities::startWorldDay`) |
+| The course's gate and side spots | `apps/game` (`GymGate`, `GymCoopGate::follow`, `CoopTraining`), `packages/session` (`GymFieldActors::setSpot`, `gymSpotOffset`) |
 | Routing and the game loop | `apps/game` (`coop_gameplay_bridge`, `coop_training`, `loop/`, `net/`, `play_session`) |
 | The host held by its own script or screen | `packages/session` (`SessionWorldClock.cpp: heldByOwnScript`, `SessionHostClock::runPastHeldPlayer`, `SessionHostClock::liveStood`, `tickHeldPlayer`), `apps/game` (`PlaySession::tickSystems`) |
 | A guest's course drawn on the host's field | `apps/game` (`CoopHostWorld::showHeld`, `presentCoopPlayers`) |
@@ -446,7 +447,7 @@ Messages (protocol 17, reliable, their own block `0xC8`-`0xCB`):
 | Releasing | 10 s |
 
 On expiry the host releases the seat (`TrainingEnd::Watchdog`) and logs why. The trainer's game hears it in the table,
-lets its course go (`GymScreen::followGate`: the field hold ends, the course's sounds stop) and its partner walks back to
+lets its course go (`GymCoopGate::follow`: the field hold ends, the course's sounds stop) and its partner walks back to
 it. Nothing can stay under **Training** past its bound. The same path ends a session on a lost link
 (`TrainingHost::leave`), a replaced one, or a course the game cancelled. A battle is refused while a player trains (as
 before), and a sleeper or a dead partner cannot start a course.

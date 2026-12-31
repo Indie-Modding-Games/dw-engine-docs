@@ -32,7 +32,7 @@ Además, dos reglas prácticas para el teclado:
   disparan `alt`/`extra` en esa caja (ver la nota bajo el mapa).
 
 Los avisos en pantalla se generan a partir de la acción (`ui::promptControl`), no del botón, así que reasignar
-no rompe las pistas del jugador. El dispositivo usado por última vez decide el glifo que se muestra. Un
+([más abajo](#cambiar-los-controles)) no rompe las pistas del jugador. El dispositivo usado por última vez decide el glifo que se muestra. Un
 modificador asignado a sus dos lados (cancelar con los dos Ctrl, caminar con los dos Mayús) se nombra como el par:
 el aviso dice «Ctrl», no «Ctrl izq.», que además cabe en las filas de avisos estrechas (la del árbol de evolución).
 
@@ -85,6 +85,36 @@ Los botones del mando se identifican por posición (`south`, `east`, `west`, `no
 `right_shoulder`, `start`, `back`, `dpad_*`, stick). El glifo que ve el jugador (X/Cross, ○/Circle, □/Square,
 △/Triangle, A/B/X/Y, etc.) lo decide la fila de la familia en la tabla de familias de mando ([abajo](#paquetes-de-entrada)),
 que leen los avisos (`packages/engine/ui/src/prompts/PromptGlyphs.cpp`).
+
+## Cambiar los controles
+
+La fila «Controles» de las opciones, en el título y en el menú de pausa, abre la página de controles (`ui/controls`): las
+acciones por grupos (movimiento, menús, campo, combate, en línea, mapa del mundo, cartas, general), una columna para el
+teclado y el ratón y otra para el mando. Confirmar en una casilla espera unos segundos el control nuevo y lo pone el
+primero de la acción, así que todos los avisos lo enseñan al momento. Los demás alias siguen (con confirmar en la V, la
+Intro y el clic izquierdo también valen).
+
+- **Dónde se lee cada acción.** `packages/engine/input/src/rebind/RebindableActions.cpp` lo dice de cada una: su grupo en
+  la página y los sitios que la leen (campo, menú, combate, mapa del mundo...). Dos acciones chocan si comparten un sitio
+  y el mapa por defecto no les da ya el mismo control. Así, la `Q` puede seguir siendo la acción extra y la pestaña
+  anterior, pero la tecla de cuidados no puede quitarle la suya al mapa.
+- **Un control ya usado.** La página dice qué acciones lo tienen y ofrece intercambiarlo: los dos
+  controles cambian de sitio, también en las acciones que si no chocarían (en el mando un botón hace varias cosas). Si la
+  acción no tiene control en ese lado, no hay nada que devolver y la página solo dice quién lo tiene.
+- **Nadie se queda sin salida.** Un control solo se cambia por otro, así que una acción nunca queda sin ninguno en un lado
+  donde el mapa por defecto le da uno. Las flechas de los menús, la cruceta del mando, la consola y las teclas de
+  desarrollo son fijas y ninguna acción las puede tomar (`Kept`). `Esc` siempre termina la espera y sale de la página, y
+  también el Start del mando; un control que ya estaba pulsado, o el que abrió la espera, no cuenta como respuesta.
+- **Restablecer.** Una acción, o todas tras una pregunta.
+- **Se guarda en el archivo de ajustes**, no en la partida, como los cambios sobre el mapa por defecto y una línea por lado:
+  `keyboard_controls: "care=key:k"`, `gamepad_controls: "confirm=gamepad:north"`. Un archivo sin ellas tiene los de
+  siempre, y una acción o un control que esta versión no conoce se deja fuera (`ControlRebinding::apply`).
+- **Los controles táctiles conservan el mapa por defecto** (`InputState::touchActionMap`): sus botones están dibujados para
+  él.
+
+Algunas teclas no son acciones y siguen fijas: la escritura de las cajas de nombre y del buscador del mapa del mundo, con su
+Intro y su Retroceso, la consola, el visor de mapas y el Ctrl+Mayús+F9 del menú de desarrollo, el botón izquierdo que
+arrastra el mapa del mundo o camina con el ratón, y Select + Start para el informe de error.
 
 ## Paquetes de entrada
 

@@ -53,7 +53,7 @@ Sus shaders están en `shaders/` y se compilan con `dwe_add_shaders` ([ADR 0018]
 `FrameDesc::region` deja la escena, el pase de post y la UI en la parte superior izquierda de la ventana (la mitad de
 arriba del formato DS), maquetados como en una ventana de ese tamaño, mientras `FrameDesc::screen` dibuja 2D sobre toda
 la ventana después de la UI (los botones táctiles, el panel DS). Una textura puesta en cola mientras se graba un frame
-se crea en el acto: en cola, el frame la muestrearía antes de que `applyPendingWrites` del siguiente frame la
+se crea en el acto: en cola, el frame la muestrearía antes de que `TextureUploads::apply` del siguiente frame la
 inicialice, lo que es indefinido y pierde el dispositivo en drivers con imágenes comprimidas (AFBC de Mali, DCC de AMD).
 
 ## Mapas de campo
@@ -93,21 +93,21 @@ política para cualquier resolución, en el [ADR 0020](../../adr/0020-map-camera
   cámara al tamaño del fotograma en `prepare`. Da dos `Drawer`: el fondo (sin profundidad, primero) y las capas (los
   sprites de lejos a cerca con prueba de profundidad `LessOrEqual` y su mezcla, y las bandas negras al final). Lo que
   haya entre los dos (los modelos) usa `camera().view()` y `camera().projection()` y queda tapado por las capas que
-  tiene delante. `setMarkers` dibuja rectángulos de prueba de pie en el suelo. `setBillboards` dibuja cuadros con textura (de `addBillboardTexture`, que duran entre mapas) de pie y de cara a la cámara o tumbados en el suelo, opacos o semitransparentes como los sprites de las capas: los objetos del suelo y sus sombras (`item.c: renderDroppedItem`). Dibujar no reserva memoria: los
+  tiene delante. `MapBillboards::setMarkers` dibuja rectángulos de prueba de pie en el suelo. `MapBillboards::set` dibuja cuadros con textura (de `MapBillboards::addTexture`, que duran entre mapas) de pie y de cara a la cámara o tumbados en el suelo, opacos o semitransparentes como los sprites de las capas: los objetos del suelo y sus sombras (`item.c: renderDroppedItem`). Dibujar no reserva memoria: los
   búferes de cada fotograma se reutilizan. `setGrade` (`MapGrade`, mejora para las estaciones de
   [packages/game/weather](../game/weather.md#estaciones)) colorea el fondo, las capas y los cuadros en el shader: los verdes
   giran hacia otro tono, luego saturación, ganancia por canal y `lift`; las bandas nunca. Neutro por defecto: los
   colores salen tal cual.
 - `MapHdScenery::setEnabled` (por defecto encendido): el fondo y las capas se filtran en `map.slang` siguiendo los
   bordes a la resolución de la ventana (`SamplingSmooth`); el fondo y los sprites que siguen la hora se leen como
-  texturas RGBA con la paleta que se ve (`resolveBackgroundColors`, rehechas solo cuando cambia la paleta).
+  texturas RGBA con la paleta que se ve (`MapResolvedColors::resolve`, rehechas solo cuando cambia la paleta).
   `hdSceneryScene()` da el pase del fondo para `FrameDesc::textureScenes`: guarda el fondo filtrado en una textura
   del tamaño de la ventana que da la vuelta al desplazarse la cámara (`<RenderHdSceneryWrap.hpp>`), así que
   cada frame filtra solo la franja que el desplazamiento descubre, y entera cuando cambian los colores, el tamaño de
   la ventana o el mapa. El fondo (`SamplingScreen`) y los recortes (`SamplingCutoutScreen`) la leen con una lectura
   por píxel; sin el pase filtran al vuelo, con el mismo resultado. Apagado, cada cuadro usa `SamplingSharp` y la
   imagen es la del original exacta. Ver [Alta definición en el motor](../../architecture/high-definition.md#alta-definición-en-el-motor).
-  `setSceneryQuality` (`SceneryQuality::Upscaled` por defecto, el ajuste `scenery_quality`): el pase del fondo
+  `MapHdScenery::setQuality` (`Quality::Upscaled` por defecto, el ajuste `scenery_quality`): el pase del fondo
   remuestrea el fondo doblado por `upscaleScenery` (`SamplingUpscaledPrefilter`), hecho en un hilo al cargar el mapa
   y guardado en la caché (`setUpscaleCache`); hasta que está subido, y si no se puede hacer, se usa el filtro de
   siempre. Ver [Nitidez](../../architecture/high-definition.md#nitidez).

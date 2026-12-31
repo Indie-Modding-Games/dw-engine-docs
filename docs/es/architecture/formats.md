@@ -1,13 +1,13 @@
 # Formatos del original: la librería `formats` y `dwx`
 
-Qué lee `packages/formats/`, cómo se organiza y qué hace cada
-comando de `apps/dwx`. Lo que sabemos de cada formato sale del decomp (`dw_decomp`); se cita el fichero y la función
+Qué lee `packages/extractor/formats/`, cómo se organiza y qué hace cada
+comando de `packages/extractor/dwx`. Lo que sabemos de cada formato sale del decomp (`dw_decomp`); se cita el fichero y la función
 que lo lee para poder comprobarlo. Este documento no contiene datos del juego, solo estructuras.
 
 Las reglas que no cambian ([dependencias](dependency-rules.md), [tubería de assets](assets-pipeline.md),
 [política legal](../legal/assets.md)):
 
-- `formats` solo depende de `core`, y solo lo usa `apps/dwx`. El runtime nunca lee un formato de PS1.
+- `formats` solo depende de `core`, y solo lo usa `packages/extractor/dwx`. El runtime nunca lee un formato de PS1.
 - La extracción va en un sentido: original → fuente. No se reconstruye el disco.
 - Ningún fichero del disco ni nada derivado de él entra en un repositorio. Los tests usan fixtures hechos por el equipo
   (discos sintéticos y los `tests/fixtures/` de cada módulo), nunca recortes del disco.
@@ -18,14 +18,14 @@ Las reglas que no cambian ([dependencias](dependency-rules.md), [tubería de ass
   decomp tiene una tabla de ficheros por versión.
 - `dwx extract` identifica la versión por el SHA-1 de su ejecutable (los de las imágenes completas faltan, abajo). El decomp solo tiene SHA-1 del
   ejecutable y de los overlays (`config/<ver>/*.yaml`); la lista de SHA-1 de cada fichero de datos la generamos
-  nosotros la primera vez, desde un disco verificado, y se guarda en `packages/formats/` como tabla (solo hashes y nombres).
+  nosotros la primera vez, desde un disco verificado, y se guarda en `packages/extractor/formats/` como tabla (solo hashes y nombres).
 - Ya existe la primera pieza: `dwx verify <fichero>` calcula el SHA-1 de un fichero y lo busca en la tabla de
   `formats/disc` (`known_releases.cpp`). Solo se soportan las versiones comerciales: **US, EU y JP** (la original y la revisión 1). Las
   demás versiones del decomp (la demo y `jp_bombom`) quedan fuera. Hoy la tabla tiene esos cuatro ejecutables; **faltan
   los hashes de las imágenes completas** (pistas de Redump), que se añaden desde la ficha de Redump o desde un volcado
   verificado, nunca a ojo.
 
-## Organización de `packages/formats/`
+## Organización de `packages/extractor/formats/`
 
 ```
 formats/
@@ -238,7 +238,7 @@ Salida: un PNG del fondo por paleta, YAML con cámara, luces, warps, NPC y colis
 
 - 652 bytes del área de datos de 33 ranuras de los EFE que ningún script direcciona ([detalle](../formats/effects.md)).
 
-## `apps/dwx`
+## `packages/extractor/dwx`
 
 | Comando | Entrada → salida | Qué comprueba |
 |---|---|---|

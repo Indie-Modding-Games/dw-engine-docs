@@ -23,6 +23,10 @@ Otras acciones del mapa por defecto: `pause` (P, Start en el mando), `world_map`
 L1: abre el [mapa del mundo](../apps/game.md#mapa-del-mundo)), `tab_previous` y `tab_next` (Q y E, L1 y R1) para pasar de
 pestaña en los menús, `battle_speed` (R o el gatillo derecho: cambia un combate entre la velocidad del original y el doble, con la [opción de combates rápidos](../apps/game.md#opciones-en-partida)), `help` (H o el gatillo izquierdo: las reglas del [trabajo en la tienda](../../reference/shop-job.md)) y `debug_console` (`º` o F1) para la [consola de desarrollo](debug.md).
 
+## Los controles del jugador
+
+`ControlRebinding` guarda los cambios del jugador sobre `defaultActionMap`: `rebind` pone un control el primero de una acción, `reset` y `resetAll` devuelven los de siempre, y `changes`/`apply` los escriben y los leen para el archivo de ajustes. `RebindableActions.hpp` dice dónde se lee cada acción, que es lo que decide qué choca, y `ControlName.hpp` da nombre a cada control (`key:space`, `gamepad:south`) para los avisos, la página y el archivo. `InputState::controls().setPlayer` pone el mapa; `revision` avisa a la UI de que vuelva a dibujar sus avisos, y `touch` es el de por defecto, que los controles táctiles conservan. Las reglas están en [Controles, «Cambiar los controles»](../../architecture/controls.md#cambiar-los-controles).
+
 ## Andar en una pantalla táctil
 
 `walk` también está vinculado al clic del stick izquierdo del mando: el stick de los controles táctiles lo pulsa para un empuje suave. No pueden mantener el botón superior derecho (R1) para eso, porque en los menús ese botón es la pestaña siguiente.

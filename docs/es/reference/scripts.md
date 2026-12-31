@@ -27,7 +27,7 @@ juego se congela (si la sección lo pide) y el jugador solo responde a cajas de 
   otro script en marcha **se pierde**, no se encola (comprobado, `tamer.c: checkMapInteraction`, `partner_impl.c`,
   `tournament.c`, `item.c`). La única excepción es el final de la pesca, que llama sin mirar (comprobado,
   `fish.c: tamerTickFishing`).
-- **Arranque:** `callScriptSection(script, sección, esEvento)` solo prepara: carga el fichero, apunta a la sección,
+- **Arranque:** `callScriptSection(scriptId, section, param)` solo prepara: carga el fichero, apunta a la sección,
   pone el modo de cierre de texto a 0, el dueño del diálogo al domador, libera los 22 huecos de movimiento, guarda la
   variable 0 (la velocidad del reloj) para restaurarla al final y apunta como rival por defecto la entidad con la que se
   habló. **No** vacía la pila de llamadas (comprobado). La primera orden corre en el siguiente fotograma, salvo con

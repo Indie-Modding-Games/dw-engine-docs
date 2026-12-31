@@ -292,7 +292,8 @@ MP = (40 + 40) × 1.25 = 100
 
 **Version:** MP Cost Formula v0.2
 
-This system is an initial design base. Values must be tuned through combat testing, considering:
+**In the game:** the trainer's techniques cost this in a Folder battle; the values are `folder.mp_costs` of the battle
+ruleset, and the cost of each technique is in the [technique catalog](folder-battle.md#technique-catalog). Values must still be tuned through combat testing, considering:
 
 - Each Digimon's maximum MP.
 

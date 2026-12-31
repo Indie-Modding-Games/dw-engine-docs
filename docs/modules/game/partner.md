@@ -137,7 +137,7 @@ The partner's [species traits](../../architecture/rulesets.md#traits-traits) liv
 `Partner::traits()`. `PartnerLineage::refreshTraits` works them out from `formsInForce()` and the current level on
 start, restore, every species change (evolution, devolution, hatching) and rebirth; nothing of them is saved. The care
 hooks: `PartnerHunger` (`food_fill_percent`, and the food's happiness), `PartnerActivities` (training tiredness and
-happiness), `PartnerHealth` (bad food, the hourly `SicknessRollStrategy::fallsSick` with the trait's percent, the
+happiness), `PartnerHealth` (bad food, the hourly `SicknessRoll::fallsSick` with the trait's percent, the
 happiness of falling sick), `PartnerSchedule` (`sleep_later_hours` and the toilet interval), `PartnerToilet` and
 `needGaugesOf` (`toilet_interval_percent`), and `PartnerCore::happinessChange`, through which every care event's
 happiness loss passes (`happiness_loss_percent`). Tests: `tests/TraitTests.cpp`.
@@ -194,6 +194,7 @@ Same: does the same as the decomp. Fixed: an original bug dwe corrects. Approved
 | Energy and weight without energy | `partner_impl.c: tickHungerMechanics` | `tickHunger` | `hunger_tests`: energy falls | Same |
 | Tiredness brings hunger forward | `partner_impl.c: tickTirednessMechanics` | `tickTiredness`, `tickHunger` | `hunger_tests`: long tiredness | Same |
 | Eating: fed, overfed, favorite, cap | `partner_impl.c: partnerHandleFoodFeed`; `item.c: handleFood` | `eat`, `applyFood`, `answerHunger` | `hunger_tests` | Fixed: `handleFood` clears the training boost with any food; dwe only sets it with a food that has one |
+| The favorite food never sickens and raises every stat when hungry | none | `applyFood` (`hunger.favoriteSicknessPercent`, `hunger.favoriteGain`) | `hunger_tests` | Improvement in dwe |
 | Cheers when eating while hungry if it eats enough or its favorite (clip 0xb) | `partner_impl.c: partnerHandleFoodFeed` | `answerHunger` → `EventKind::Cheered`; `FeedScene::cheer` | `hunger_tests`: a hungry partner cheers... | Same |
 | Item refusal; the favorite mark lasts one offer; the discipline check follows the favorite one | `partner_impl.c: partnerWillRefuseItem` | `OriginalItemRefusal` | `hunger_tests`, `mood_tests` | Same |
 | Sleep schedule | `partner_impl.c: setSleepTimes` | `setSleepTimes`, `scheduleNextSleep` | `sleep_tests`: pattern, baby | Fixed: the original's young schedule never varies (`randomLimit(1)`); dwe adds 0 or 1 hour |

@@ -708,6 +708,7 @@ son (b) y no están aquí: son `data/fishing`, que `dwx` extrae del overlay FISH
 | `timing.combat_area_width` | 280 | a | Número de la lógica del original (map.c: entityCheckCollision, 0x118), no datos del disco. |
 | `timing.combat_area_height` | 200 | a | Número de la lógica del original (map.c: entityCheckCollision, 0xc8), no datos del disco. |
 | `timing.combat_area_corner_height` | 200 | a | Número de la lógica del original (map.c: entityCheckCombatArea), no datos del disco. |
+| `timing.unseen_return_step` | 40 | a | Número propio, no está en el original. |
 | `timing.retreat_step` | 50 | a | Paso por fotograma de la carrera del domador al empezar el combate, medido en el original (battle_setup.c: BTL_handleBattleIntro, animación 3), no datos del disco. |
 | `timing.retreat_radius` | 100 | a | Radio del domador en la prueba del área (DIGIMON_DATA[0].radius), número de la lógica, no datos del disco. |
 | `timing.retreat_trail_area_width` | 310 | a | Número de la lógica del original (battle_setup.c: BTL_handleBattleIntro, 0x136), no datos del disco. |
@@ -722,7 +723,7 @@ son (b) y no están aquí: son `data/fishing`, que `dwx` extrae del overlay FISH
 
 ## Otras constantes del original fuera de los rulesets
 
-Búsqueda en `packages/engine/`, `packages/game/`, `apps/`, `packages/formats/`, `content/` (fuera de `rules/original/`) y `tests/` de comentarios
+Búsqueda en `packages/engine/`, `packages/game/`, `apps/`, `packages/extractor/formats/`, `content/` (fuera de `rules/original/`) y `tests/` de comentarios
 que citan el decomp, de tablas de constantes y de asserts de tests que repiten valores del ruleset `original`. Un
 assert que repite un valor (b) es (b); uno que solo mira un tamaño o que algo existe es (a). La mayoría de las citas en `packages/game/` y `packages/session` explican
 comportamiento y no guardan valores; esas no se listan. Una línea por constante o grupo de constantes del mismo tipo.
@@ -746,32 +747,32 @@ ejecutable del usuario; no contienen sus datos. Son (a), como `ExecutableLayout`
 
 ### Cómo localiza `dwx` las tablas por versión
 
-La versión sale del SHA-1 del ejecutable (`packages/formats/src/disc/DiscKnownReleases.cpp`: us, eu, jp, jp_rev1). Con ella,
-`formats::exe::findExecutableLayout` (`packages/formats/src/exe/ExecutableLayout.cpp`) da la dirección y el número de entradas
-de cada tabla (`TableLocation`), y `apps/dwx/src/game_tables.cpp: readGameTables` las lee. Los valores que están en el
+La versión sale del SHA-1 del ejecutable (`packages/extractor/formats/src/disc/DiscKnownReleases.cpp`: us, eu, jp, jp_rev1). Con ella,
+`formats::exe::findExecutableLayout` (`packages/extractor/formats/src/exe/ExecutableLayout.cpp`) da la dirección y el número de entradas
+de cada tabla (`TableLocation`), y `packages/extractor/dwx/src/game_tables.cpp: readGameTables` las lee. Los valores que están en el
 código y no en una tabla de datos se leen ejecutando un switch de constantes (`ConstantSwitch`,
-`packages/formats/src/exe/ConstantSwitch.hpp`: `handleFood`, `handleChips`). Los overlays tienen su propio
-layout (`packages/formats/src/exe/ExeOverlay.cpp`, `overlay_tables.cpp`). Solo la versión americana está localizada; las otras
+`packages/extractor/formats/src/exe/ConstantSwitch.hpp`: `handleFood`, `handleChips`). Los overlays tienen su propio
+layout (`packages/extractor/formats/src/exe/ExeOverlay.cpp`, `overlay_tables.cpp`). Solo la versión americana está localizada; las otras
 fallan con un error claro hasta que alguien rellene sus direcciones desde `config/<versión>/symbols.txt` del decomp.
 
 | Dónde | Qué | Clase | Motivo |
 |---|---|---|---|
-| `packages/formats/src/exe/ExecutableLayout.cpp` | direcciones y número de entradas de unas 37 tablas, 9 manejadores de objetos y los índices del primer objeto de cada tabla de efectos (US) | a | Formato (D9). |
-| `packages/formats/src/exe/ExecutableLayout.cpp: UsFoodValues, UsChipValues` | dónde están los valores locales de `handleFood` y `handleChips` (18 y 7 registros o huecos de pila) | a | Formato (D9): dice dónde leer, no qué vale. |
-| `packages/formats/src/exe/ExeTables.cpp` | tamaño de cada registro (DigimonPara, Move, Item, EvoRequirements...) | a | Formato. |
-| `packages/formats/src/exe/ExeOverlay.cpp`, `overlay_tables.cpp` | cabeceras, direcciones de carga, rangos de `SHOP_REL.BIN`, tablas de los overlays (US) | a | Formato (D9). |
-| `packages/formats/src/disc/DiscFileTable.cpp`, `packages/formats/src/video/VideoMovie.cpp`, `packages/formats/src/text/TextFont.cpp`, `packages/formats/src/image/ImageTimPacks.cpp`, `packages/formats/src/audio/AudioVhb.cpp` | direcciones, capacidades y pasos de tablas de ficheros, vídeos, fuente, TIM y sonido | a | Formato. |
-| `packages/formats/src/effect/EffectEfeScript.cpp`, `efe_subops.cpp`, `efe_file.cpp`, `efe_analysis.cpp` | 18 opcodes y 0x61 subórdenes de efectos con sus argumentos; disposición de VRAM | a | Formato del lenguaje de efectos. |
-| `packages/formats/src/script/ScriptDisassembly.cpp` | 105 opcodes de guion con sus operandos | a | Formato del lenguaje de guiones. |
-| `packages/formats/src/script/NewGameStats.cpp` | el guion 193 y 4 opcodes | a | Formato: dónde leer los stats iniciales (los valores salen del disco). |
-| `packages/formats/src/text/TextGameText.cpp` | bytes de control del texto | a | Formato. |
-| `packages/formats/src/map/MapFile.cpp` | topes de un mapa (35 tiles, 188 instancias, 8 NPC) y la ruta `MAP<id/15+1>` | a | Formato. |
-| `packages/formats/src/text/StringManifest.cpp` | US: 25 bloques de cadenas y unas 24 listas de direcciones de mensajes concretos | a | D9. «Decidido por el coordinador (2026-10-21)»: localizadores por mensaje (formato). |
-| `packages/formats/src/text/TextCharset.cpp: NonKanjiRows` | tabla cp932 | a | Estándar de codificación, no del juego. |
-| `packages/formats/src/exe/ExeItemEffects.hpp` y sus copias en `packages/engine/assets`, `packages/game/inventory` | nombres de 10 manejadores, 18 valores de comida y 7 de chip | a | Nombres propios de campos (esquema). |
-| `apps/dwx/src/audio_extractors.cpp` | huecos VAB, nota base, tipos con música de enemigo, pistas que suenan una vez | a | Formato del sonido. |
-| `apps/dwx/src/model_extractors.cpp: KnownScenes, RuntimeTextures` | unos 30 modelos → TIM, mapa o rutina donde los muestra el original | a | D9. «Decidido por el coordinador (2026-10-21)»: localizadores por fichero (formato). |
-| `apps/dwx/src/model_extractors.cpp`, `map_extractors.cpp`, `image_extractors.cpp`, `padding_extractor.cpp` | filas de CLUT, sectores por modelo, TIM apilados, rangos de relleno de `MMM.DAT` | a | Formato. |
+| `packages/extractor/formats/src/exe/ExecutableLayout.cpp` | direcciones y número de entradas de unas 37 tablas, 9 manejadores de objetos y los índices del primer objeto de cada tabla de efectos (US) | a | Formato (D9). |
+| `packages/extractor/formats/src/exe/ExecutableLayout.cpp: UsFoodValues, UsChipValues` | dónde están los valores locales de `handleFood` y `handleChips` (18 y 7 registros o huecos de pila) | a | Formato (D9): dice dónde leer, no qué vale. |
+| `packages/extractor/formats/src/exe/ExeTables.cpp` | tamaño de cada registro (DigimonPara, Move, Item, EvoRequirements...) | a | Formato. |
+| `packages/extractor/formats/src/exe/ExeOverlay.cpp`, `overlay_tables.cpp` | cabeceras, direcciones de carga, rangos de `SHOP_REL.BIN`, tablas de los overlays (US) | a | Formato (D9). |
+| `packages/extractor/formats/src/disc/DiscFileTable.cpp`, `packages/extractor/formats/src/video/VideoMovie.cpp`, `packages/extractor/formats/src/text/TextFont.cpp`, `packages/extractor/formats/src/image/ImageTimPacks.cpp`, `packages/extractor/formats/src/audio/AudioVhb.cpp` | direcciones, capacidades y pasos de tablas de ficheros, vídeos, fuente, TIM y sonido | a | Formato. |
+| `packages/extractor/formats/src/effect/EffectEfeScript.cpp`, `efe_subops.cpp`, `efe_file.cpp`, `efe_analysis.cpp` | 18 opcodes y 0x61 subórdenes de efectos con sus argumentos; disposición de VRAM | a | Formato del lenguaje de efectos. |
+| `packages/extractor/formats/src/script/ScriptDisassembly.cpp` | 105 opcodes de guion con sus operandos | a | Formato del lenguaje de guiones. |
+| `packages/extractor/formats/src/script/NewGameStats.cpp` | el guion 193 y 4 opcodes | a | Formato: dónde leer los stats iniciales (los valores salen del disco). |
+| `packages/extractor/formats/src/text/TextGameText.cpp` | bytes de control del texto | a | Formato. |
+| `packages/extractor/formats/src/map/MapFile.cpp` | topes de un mapa (35 tiles, 188 instancias, 8 NPC) y la ruta `MAP<id/15+1>` | a | Formato. |
+| `packages/extractor/formats/src/text/StringManifest.cpp` | US: 25 bloques de cadenas y unas 24 listas de direcciones de mensajes concretos | a | D9. «Decidido por el coordinador (2026-10-21)»: localizadores por mensaje (formato). |
+| `packages/extractor/formats/src/text/TextCharset.cpp: NonKanjiRows` | tabla cp932 | a | Estándar de codificación, no del juego. |
+| `packages/extractor/formats/src/exe/ExeItemEffects.hpp` y sus copias en `packages/engine/assets`, `packages/game/inventory` | nombres de 10 manejadores, 18 valores de comida y 7 de chip | a | Nombres propios de campos (esquema). |
+| `packages/extractor/dwx/src/audio_extractors.cpp` | huecos VAB, nota base, tipos con música de enemigo, pistas que suenan una vez | a | Formato del sonido. |
+| `packages/extractor/dwx/src/model_extractors.cpp: KnownScenes, RuntimeTextures` | unos 30 modelos → TIM, mapa o rutina donde los muestra el original | a | D9. «Decidido por el coordinador (2026-10-21)»: localizadores por fichero (formato). |
+| `packages/extractor/dwx/src/model_extractors.cpp`, `map_extractors.cpp`, `image_extractors.cpp`, `padding_extractor.cpp` | filas de CLUT, sectores por modelo, TIM apilados, rangos de relleno de `MMM.DAT` | a | Formato. |
 | `packages/engine/assets/src/MapImages.hpp`, `map_document.hpp` | páginas y filas de VRAM, orden del mapa, colisión 100 × 100, 3 luces, 10 warps | a | Formato. |
 | `packages/engine/ui/src/UiMinimap.cpp`, `packages/game/field/src/triggers/FieldTriggers.cpp` | triggers de warp 110 a 119 | a | Rango de mecánica. |
 | `packages/engine/render/src/MapCamera.hpp`, `map_layers.hpp`, `map_renderer.hpp` | 320 × 240, plano cercano 100, paso de OT 16, 20 fps, fundido de 25 | a | Mecánica de presentación. |
@@ -793,7 +794,7 @@ fallan con un error claro hasta que alguien rellene sus direcciones desde `confi
 | `packages/content/packs/game/save/settings.yaml: manual_slots` | 15 | a | Tamaño. |
 | `packages/ui_classic/packs/ui_classic/ui/battle/`, `ui/partner_menu/` | 11 órdenes como máximo, 30 huecos | a | Tamaños; repiten el ruleset. |
 | `packages/content/packs/es-translation/text/es/*.yaml` | traducción propia, por bloque e índice del original, con los SHA-1 del texto fuente | — | Fuera de esta auditoría: texto derivado. «Decidido por el coordinador (2026-10-21)»: pasa a un repositorio de contenido aparte (paquete `p4-translation-split`). No cuenta en el recuento. |
-| Tests que repiten direcciones y recuentos US (`packages/formats/tests/exe_tables_tests.cpp`, `file_table_tests.cpp`, `overlay_tables_tests.cpp`, `packages/game/evolution/tests/extracted_tests.cpp`) | direcciones, recuentos (44 objetos desde 0x47) | a | Formato (D9). |
+| Tests que repiten direcciones y recuentos US (`packages/extractor/formats/tests/exe_tables_tests.cpp`, `file_table_tests.cpp`, `overlay_tables_tests.cpp`, `packages/game/evolution/tests/extracted_tests.cpp`) | direcciones, recuentos (44 objetos desde 0x47) | a | Formato (D9). |
 | `packages/content/schemas/*.json` | descripciones que citan funciones del decomp | a | Sin valores. |
 | `packages/game/partner/tests/rules_tests.cpp:51-52, 60-63` | horas de cuatro horarios de `SLEEP_PATTERN` | **b** | Repite valores (b) (D3). |
 | `packages/game/partner/tests/rules_tests.cpp:65` | stats del primer bebé al renacer | **b** | Repite valores (b). |
@@ -946,8 +947,8 @@ Objetivo: que ninguna tabla (b) esté en git, sin cambiar el juego.
 
 Tres mecanismos, todos por versión. Las direcciones salen de `config/<versión>/symbols*.txt` del decomp; los valores,
 del disco del usuario. Lo que está en el ejecutable principal se localiza con `ExecutableLayout`
-(`packages/formats/src/exe/ExecutableLayout.cpp`); lo que está en un overlay (EVL_REL, BTL_REL, STD_REL, VS_REL), con el layout
-de overlays de `packages/formats/src/exe/OverlayLayouts.cpp` (`findOverlayTablesLayout`), que gana las entradas de EVL_REL y
+(`packages/extractor/formats/src/exe/ExecutableLayout.cpp`); lo que está en un overlay (EVL_REL, BTL_REL, STD_REL, VS_REL), con el layout
+de overlays de `packages/extractor/formats/src/exe/OverlayLayouts.cpp` (`findOverlayTablesLayout`), que gana las entradas de EVL_REL y
 BTL_REL. Una versión sin localizar falla con un error claro, como hoy.
 
 1. **Tabla de datos** (`TableLocation`, ya existe): `REINCARNATE_BABY_TYPE` y (D3) `TYPE_FACTORS`,
@@ -997,7 +998,7 @@ funcionando ([herramientas externas](../architecture/external-tools.md)).
 - `formats/exe`: un ejecutable de prueba (`makeExecutableFixture`) con valores inventados en las direcciones del layout
   y, para los switches y las constantes de código, instrucciones MIPS escritas a mano con inmediatos inventados. Casos
   de error: versión sin localizar, instrucción inesperada, switch que hace algo más que asignar.
-- `apps/dwx`: el documento generado valida contra su esquema y los ids son los de las tablas.
+- `packages/extractor/dwx`: el documento generado valida contra su esquema y los ids son los de las tablas.
 - `packages/game/*` y `apps/sim`: los paquetes de sustitución (`apps/sim/tests/stand-in/`) ganan las tablas nuevas, con
   valores inventados que no coinciden con los reales.
 - Prueba con disco (nombre `the user's disc, extracted: ...`, etiqueta `slow`) por tabla: la tabla extraída tiene las

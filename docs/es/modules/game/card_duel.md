@@ -254,7 +254,8 @@ El juego muestra los duelos en el documento `card_duel` (`apps/game/src/card_due
 | `CardDuelPages` | Las páginas que se leen antes de la siguiente elección (lo que hizo la computadora, golpes, K.O., la etapa que empieza), cada una con el tablero como estaba |
 | `CardDuelSight` | Todas las cartas a la vista, en el orden en que las pasa el panel de carta |
 | `CardDuelPanel`, `CardDuelMenu` | La carta vista de cerca, que pasa a las demás, y el menú sobre el duelo |
-| `CardDuelTable` | Un duelo o un mazo, con el panel y el menú encima |
+| `CardDuelLesson` | [La lección](#la-leccion): la línea que se dice ahora y las únicas jugadas que deja pasar |
+| `CardDuelTable` | Un duelo, un mazo o Cómo se juega, con el panel, el menú y la lección encima |
 | `CardDuelLook` | Las imágenes del paquete: arte, mesa, dorsos y retratos; lo que falta queda vacío |
 | `CardDuelPresenter` | Publica la mesa como ajustes `card_duel.*`, vista desde el lado del jugador; el ataque de la computadora queda oculto hasta el combate, pasados los dos apoyos, como en el original (`renderAttackChoiceIcons`, paso 32) |
 | `CardDuelScreen` | Enruta `card_duel_action`, publica tras cada una y guarda el resultado cuando se cierra un duelo |
@@ -278,7 +279,7 @@ Los ajustes (`side.0` es el jugador, `side.1` la computadora):
 
 | Ajustes | Significado |
 |---|---|
-| `view`, `revision` | `closed`, `duel` o `deck`; un contador que sube con cada cambio |
+| `view`, `revision` | `closed`, `duel`, `deck` o `guide`; un contador que sube con cada cambio |
 | `stage`, `step`, `turn`, `round`, `result` | La etapa, el paso de las reglas dentro de ella, de quién es el turno, su número y cómo va el duelo |
 | `choosing`, `spot`, `spot.slot` | Si el jugador elige ahora y dónde está el cursor |
 | `button`, `goal` | Qué hace el botón (`next`, `attack`, `skip`, `blocked`) y qué viene después |
@@ -292,10 +293,46 @@ Los ajustes (`side.0` es el jugador, `side.1` la computadora):
 | `side.<n>.active.*`, `.discard_top.*`, `.played.*`, `.points_card.<i>.*`, `.below.<i>.*` | Sus cartas en la mesa (`points_card.count` y `below.count` dicen cuántas) |
 | `hand.<i>.*`, más `.use`, `.useful`, `.charge`, `.evolvable`, `.divisor` | Una carta de la mano y lo que puede hacer ahora |
 | `deck.<i>.*`, `cursor` | El mazo mostrado carta por carta |
+| `guide`, `guide.<i>.*` | Si se muestra Cómo se juega, y las cuatro cartas con que se dibujan sus páginas |
+| `lesson.line`, `.zone`, `.do`, `.step`, `.steps`, `.portrait` | La línea de la lección, la parte de la mesa de la que habla, lo que el jugador tiene que hacer, su paso y cuántos hay (0 en un duelo que no enseña), y la cara del maestro |
 
 Los campos propios de una carta son `card` (su id, -1 si no hay), `kind`, `picture`, `level`, `specialty`, `hp`, `points`, `cost`, `attack.<k>`, `cross` y `effect`. Los nombres y textos vienen del texto `duel_cards` del paquete.
 
 Las imágenes son del paquete: la ilustración `duel/art/full/NNN`, si no la del disco `duel/art/large/NNN`, si no un marco simple. El mazo del rival elige la mesa, el dorso y el retrato en [`duel/seats`](../../formats/card-duel.md#el-aspecto-de-la-mesa); sin ellos la mesa es la propia del motor y el emblema del dorso ocupa el sitio del retrato.
+
+### Lo que se mueve
+
+El documento mueve las cartas por su cuenta (`ui/card_duel/motion/`): cada cambio dibuja la mesa como está ahora y lleva las cartas hasta ahí desde donde estaban. Las reglas nunca esperan a un movimiento, así que dos jugadores pueden jugar el mismo duelo a ritmos distintos. Cualquier botón termina lo que se está moviendo. La opción `card_motion` (pestaña Interfaz, solo con el paquete de cartas) vale `normal`, `fast` (la mitad del tiempo) u `off`. Con Reducir movimiento (`reduced_motion`) activado, las cartas se comportan como con `off` y la fila lo dice; lo elegido se conserva.
+
+El constructor de mazos (`ui/card_deck/deck_motion.lua`), la tienda de sobres (`ui/card_market/market_motion.lua`) y el centro de cartas se mueven con las mismas herramientas, sonidos y opción. Ahí nada espera a un movimiento: la carta está en el mazo en cuanto se elige, y su copia solo vuela hasta donde ya está.
+
+### Las dos criaturas
+
+Con un paquete de cartas que traiga [`duel/figures`](../../formats/card-duel.md#el-aspecto-de-la-mesa), las dos criaturas pintadas en la mesa son los modelos del propio juego, dibujados en el mismo sitio con la luz de esa mesa y una sombra suave. Respiran, se miran y miran las cartas, y actúan lo que pasa: una carta que cae, una evolución, un ataque, un golpe, un fuera de combate, la victoria y la derrota. Si haces clic o tocas una, responde.
+
+`DuelFigureDirector` elige los gestos. Los comunes a todas son del motor (`duel/figure_acts`, esquema `duel_figure_acts.schema.json`); los propios de cada una vienen en el paquete. `FigureActing` (módulo `animation`) los convierte en poses: clips con las esquinas suavizadas, cabeza y espalda que siguen la mirada, colas y orejas con muelles, y pies que se quedan donde pisan. Las reglas nunca las esperan, salvo que un ataque da a su criatura 0,3 segundos para tomar impulso.
+
+La opción `card_figures` (pestaña Interfaz, «Criaturas de la mesa», solo con el paquete de cartas) vale `live` (vivas) o `still` (quietas), y cuenta desde el próximo duelo. Con `still`, con el movimiento de las cartas en No, para una criatura sin modelo y para una mesa que el paquete no describe, se quedan las pintadas. Un `duel/figures` con un error se descarta entero, y el registro dice la línea.
+
+En una ventana más ancha que 16:9, los lados de la mesa muestran una imagen suya oscura y desenfocada.
+
+### Música
+
+`duel/music` (esquema `duel_music.schema.json`, `CardDuelMusic.hpp`) da a cada tema de mesa una pista de dos partes con la misma duración y el mismo bucle: la tranquila suena siempre y la tensa se suma mientras a alguien le falta una victoria para ganar el duelo. `CardTableMusic` arranca las dos a la vez cuando ya están leídas. La canción del mapa se retira en 0,8 segundos y espera donde iba; al terminar el duelo la música de la mesa se apaga, suena una vez el cierre de victoria o de derrota y la canción vuelve en 1,5 segundos. Salir de la lección no tiene cierre. Todo va por el bus de música, así que sigue ese volumen, y con el volumen en cero no se lee nada. Las partes salen de la memoria con el duelo. Un paquete sin `duel/music` deja la canción del mapa.
+
+### Sonidos
+
+El documento pide un sonido por su nombre cuando llega cada movimiento (comando `card_sound`; un nombre vacío solo los prepara). `duel/sounds` (esquema `duel_sounds.schema.json`) da a cada nombre sus archivos, que se turnan, y un volumen. `CardSoundPlayer` los toca en el bus de efectos: el mismo nombre en menos de 60 ms es un solo sonido, y un cuarto sonido a la vez ocupa el lugar del más viejo. La música nunca baja por ellos. Los nuestros quedan de 9 a 12 dB por debajo de la música de las mesas, y un golpe, un K.O. y una victoria, de 5 a 7. Con `card_motion` en off nada se mueve y nada suena.
+
+## La lección {#la-leccion}
+
+"Aprender a jugar", en el centro de cartas, es un duelo con los dos mazos en un orden fijo contra el asiento de un mazo de la lista. Dice una línea cada vez, ilumina la parte de la mesa de la que habla y solo acepta la jugada que pide; después de la última línea el jugador termina el duelo solo. Se puede dejar desde el menú y repetir cuando se quiera.
+
+`rules/<id>/card_lesson.yaml` (esquema `ruleset_card_lesson.schema.json`, `CardLesson.hpp`) guarda la semilla, el nivel y el mazo del maestro, los dos mazos tal como se roban y los pasos: el turno del duelo, la línea (`card_duel.lesson.<línea>` de los textos), la zona y qué hacer con qué carta. Un paso cuyo turno ya pasó se omite, así que un duelo que se sale del guion sigue adelante. `LessonTests.cpp` comprueba que cada carta pedida ya se haya robado.
+
+## Cómo se juega
+
+Ocho páginas sobre el objetivo, la mesa, una carta, el turno, la evolución, los ataques, el apoyo y el final. Se abren desde el centro de cartas y desde el menú de cualquier duelo, y solas sobre el primer duelo de quien nunca las vio (`card_guide_shown` en el archivo de ajustes). Una interfaz que las dibuja manda `guide_ready` al mostrarse un duelo; sin eso el menú no tiene su entrada y nunca se abren solas. Las cartas que enseñan son `guide` en `rules/<id>/card_duel.yaml`. El documento pasa las páginas; cualquier acción que llegue al juego las cierra.
 
 ## El constructor de mazos
 
@@ -315,11 +352,11 @@ Cada cambio se guarda al momento. Un mazo puede quedarse a medias: no se puede p
 
 ## Dónde empiezan los duelos
 
-- **Modo cartas** (`--mode cards`): la pantalla `card_duel_hub` ofrece un duelo rápido (el mazo en uso, al principio el inicial, contra un mazo de entrenamiento al azar), el constructor de mazos y salir. Sin el paquete de cartas las dos primeras quedan apagadas.
+- **Modo cartas** (`--mode cards`): la pantalla `card_duel_hub` ofrece un duelo rápido (el mazo en uso, al principio el inicial, contra un mazo de entrenamiento al azar), la lección, Cómo se juega, el constructor de mazos y salir. Sin el paquete de cartas solo queda salir.
 - **Juego base**: la máquina de cartas de la Tienda de objetos (guion 219, sección 0x33, parcheada por `story/patches/card_duel_219.lua`) pregunta «comprar una carta» o «duelo de cartas». El menú de duelo ofrece práctica, entrenamiento (fácil, normal, difícil) y los mazos de la partida, en el constructor, mediante la rutina 265, y dice la respuesta: ganó, perdió, se fue, o que falta el disco del juego de cartas.
 
 ## Pendiente
 
 - La armadura de compañero (evolucionar a armadura un compañero al colocarlo, y el lado de armadura de los efectos 5 a 7) y el mazo especial que manda los compañeros al fondo.
-- Las marcas de bonificación y experiencia (`KAW_checkHandBonuses` y las bonificaciones de criatura de `kaw_bonus.c`) y el tutorial.
+- Las marcas de bonificación y experiencia (`KAW_checkHandBonuses` y las bonificaciones de criatura de `kaw_bonus.c`).
 - Un simulador de línea de órdenes de computadora contra computadora para medir el equilibrio (`card_duel_sim`).

@@ -38,9 +38,12 @@ schemas:                   # qué esquema sigue cada YAML nuevo del paquete (ver
 - **`species/`.** Una carpeta en la raíz del paquete no es un recurso: cada `species/<autor>.<nombre>/` dentro es una
   carpeta de especie que el juego carga mientras el paquete está montado ([expansiones](expansions.md#especies-dentro)).
 - **`style`.** El pack trae el aspecto renovado que enciende la opción del jugador con ese nombre, nunca algo que
-  reemplace lo del juego: `map_art`, los fondos o capas de mapas enteros y, en `style/map_art/classic.png` y `retail.png`, las
+  reemplace lo del juego: `map_art`, los fondos o capas de mapas enteros, los modelos de sus
+  objetos y puertas y, en `style/map_art/classic.png` y `retail.png`, las
   dos imágenes que enseña la página de opciones ([un estilo de arte como
   pack](../architecture/game-variants.md#un-estilo-de-arte-como-pack)).
+  Un pack sin estilo que se carga por encima (con más `priority`, o que depende de él) y trae sus propias capas de un mapa
+  dibuja ese mapa en su lugar, sea cual sea el aspecto que eligió el jugador.
 - **`schemas`.** Las reglas de todos los paquetes valen para todos: un YAML que sustituye uno del juego ya tiene su
   esquema. Solo hace falta declarar los tipos de documento nuevos.
 

@@ -187,8 +187,8 @@ Reglas para que todo salga en el idioma elegido:
 
 | Regla | Cómo se comprueba |
 |---|---|
-| Ningún documento RML escribe palabras entre etiquetas (salvo `<title>`): usa `text-key` | `dwe_ui_tests` (`literal_text_tests`) |
-| Ningún Lua de la UI pasa palabras entre comillas a `set_text`: usa `t(clave)` | `dwe_ui_tests` (`literal_text_tests`) |
+| Ningún documento RML escribe palabras entre etiquetas (salvo `<title>`): usa `text-key` | dw-ui-classic (`literal_text_tests`) |
+| Ningún Lua de la UI pasa palabras entre comillas a `set_text`: usa `t(clave)` | dw-ui-classic (`literal_text_tests`) |
 | Las palabras dibujadas del original (MENU, COUNT, FINISH!!, PUSH...) solo salen en inglés: la UI pone la clase `use-menu-art` en el `body` de cada documento mientras el idioma es el de esos dibujos, y el aspecto pinta el texto de la clave sin ella | `dwe_ui_tests` (`menu_art_tests`) |
 | El rótulo que abre un combate dibuja la palabra de `battle.banner_shape` (celdas `#` de las piezas del original); el inglés da las mismas piezas del original | `dwe_screens_tests` (`battle_intro_tests`) |
 | `text-transform: uppercase` de RmlUi solo sube a-z: la fuente sube también las letras con tilde y la ñ de un texto ya en mayúsculas (`finishUppercase`) | `dwe_ui_tests` (`uppercase_tests`) |

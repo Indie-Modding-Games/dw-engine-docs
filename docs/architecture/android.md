@@ -16,7 +16,7 @@ and the Android paths of the platform and render layers) and signs the APKs in i
 | Part | On Android | From |
 |---|---|---|
 | Launcher | `MainActivity`, Tauri's activity with the launcher's web UI | [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher) (the same crate as on PC, built as `libdwe_launcher.so`) |
-| Disc reader | `libdwx.so`: the `dwx` program under a library's name, one per ABI | `apps/dwx`, cross-compiled with the NDK |
+| Disc reader | `libdwx.so`: the `dwx` program under a library's name, one per ABI | `packages/extractor/dwx`, cross-compiled with the NDK |
 | Game | `DweActivity` (SDL, process `:game`) with `libdwe-game.so` and the team's packs | `apps/game` and dw-android's `java/game`, staged by its `tools/stage_game.sh` |
 
 Android only lets an app run programs from its own library folder, so `dwx` is packaged as `lib/<abi>/libdwx.so` and
@@ -60,7 +60,7 @@ install that already held the game's data keeps it (decision of 2026-11-30, see 
 
 | Path (under `files/`) | What |
 |---|---|
-| `config/indie-modding-games/dwe-launcher/settings.json` | The launcher's settings (and the add-on and beta-key state) |
+| `config/indie-modding-games/dwe-launcher/settings.json` | The launcher's settings (and the add-on and access-key state) |
 | `content/base.pak` | The player's extracted content, cooked (ADR 0017) |
 | `content/install.yaml` | The install record: the extractor version and the disc it was read from |
 | `packs/` | The team's packs, copied from the APK by `DweActivity` |
@@ -189,7 +189,7 @@ every call says there is no activity:
 | The GPU check, the graphics steps, the launch mode and the driver pages | Replaced: the phone's declared Vulkan version and its GPU name give the check, and an automatic graphics preset (`graphics_preset/`) the flags; no driver pages, no steps |
 | Extra arguments and environment variables for the game | The arguments reach the game; environment variables do not (the game starts through an intent) |
 | Moving the data folder, opening the logs folder | Disabled: the storage is private and fixed |
-| The beta key kept in the system keyring by older launchers | Not read: Android has no such keyring; a key built into the launcher works |
+| The access key kept in the system keyring by older launchers | Not read: Android has no such keyring; a key built into the launcher works |
 | News, the release check, settings, languages | As on PC |
 | Add-ons | Listed, turned on and off and run as on PC; installing one from a file needs the same copy as the disc and comes later |
 | The player's custom images | Later: they need a picker for folders |
@@ -212,8 +212,7 @@ Every release (`release.yml`, [Publishing a release](../modules/apps/launcher.md
 phone's packs (`android-aarch64` in `game-manifest.json`); the game bundle is published by dw-android's releases.
 The APKs come from dw-launcher's release `v<launcher version>`: plan either reuses the previous release's signed APKs
 or fetches them, and only the publish job holds the keystore: it signs fetched APKs again with the release key
-(`sign_apks.sh`, `apksigner`) and then signs them for the release like the other files. Promoting a release to
-stable keeps them. They stay debug builds (Gradle's
+(`sign_apks.sh`, `apksigner`) and then signs them for the release like the other files. They stay debug builds (Gradle's
 `debug` type, debuggable) with another signature: the `release` type turns on R8, which would need keep rules for the
 Java that SDL and the game call through JNI and a test on a phone.
 

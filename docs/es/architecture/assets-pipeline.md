@@ -104,7 +104,7 @@ fichero pasado por el **cocinero de su extensión**. Lo decide el [ADR 0017](../
 | Vídeo de película (`movie/<nombre>/video.y4m`) | AV1 en un IVF, con libaom ([vídeo](../formats/video.md)) | `video` |
 | Cualquier otro (YAML, MIDI, SF2…) | Copiado tal cual | — |
 
-- Un tipo nuevo es una entrada más en el registro (`apps/dwx/src/cook.cpp`) y la función que cocina. Antes de
+- Un tipo nuevo es una entrada más en el registro (`packages/extractor/dwx/src/cook.cpp`) y la función que cocina. Antes de
   cocinar, el plan del cocinero lee el fichero y su **YAML lateral** (el asset `<id>_meta.yaml`, si existe) y decide
   las opciones: dejarlo pasar tal cual o el espacio de color (`color_space: srgb | linear`). Las reglas de las texturas
   están en [KTX2](../formats/ktx2.md).
@@ -151,7 +151,7 @@ solo pueden declarar las capas `mods` o `user` y no tienen los derechos de la ba
 `index` de las tablas). Con `--engine` se comprueban como paquetes del propio juego, y los de `--with` lo son siempre.
 Así se comprueba el paquete `game` del repositorio sobre una extracción de `base`:
 `dwx validate --engine --schemas packages/content/schemas --with <contenido>/base packages/content/packs/game`, y un mod:
-`dwx validate --with <contenido>/base <mod>`. El código está en `apps/dwx/src/validate.cpp`.
+`dwx validate --with <contenido>/base <mod>`. El código está en `packages/extractor/dwx/src/validate.cpp`.
 
 Qué comprueba:
 
@@ -204,14 +204,14 @@ sitio del YAML), ordenadas por fichero, sitio y mensaje, y un resumen. La misma 
 con 0 si no hay problemas, 1 si los hay y 2 si no se puede comprobar (no hay paquetes o no se pueden montar).
 
 Con el disco US, recién extraído: 1 paquete, 4813 assets, 2078 documentos, 9271 referencias, 178 contratos y ningún
-problema. El test del disco (`DWE_DISC`, en `apps/dwx/tests/real_disc_tests.cpp`) extrae, valida y abre el paquete
+problema. El test del disco (`DWE_DISC`, en `packages/extractor/dwx/tests/real_disc_tests.cpp`) extrae, valida y abre el paquete
 base con el mismo resultado; sin disco se salta. En el build `ci`, `dwx validate` sobre ese paquete tarda alrededor de
 un minuto: abrir los assets (`checkContent`, que los reparte entre hilos, como mucho 16) son unos 13 s y el resto es
 comprobar los documentos contra sus esquemas, en un hilo.
 
 Sin disco, en CI, los tests de los extractores que montan un disco sintético (imágenes, mapas, tablas, sonido,
 scripts y películas) escriben el paquete base de lo extraído y lo pasan por `validatePacks` con los esquemas de `packages/content/schemas`
-(`apps/dwx/tests/written_pack.hpp`): así se comprueba siempre que el motor carga lo que escribe `dwx extract`.
+(`packages/extractor/dwx/tests/written_pack.hpp`): así se comprueba siempre que el motor carga lo que escribe `dwx extract`.
 
 ## Dónde vive cada cosa
 

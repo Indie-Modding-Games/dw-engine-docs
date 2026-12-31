@@ -268,7 +268,9 @@ opaco y lo recortado por alfa) y `translucent()` (lo semitransparente, sin escri
 escena del juego es **fondo → modelos opacos → capas del mapa → modelos semitransparentes**: las capas del mapa
 tapan a los modelos opacos por profundidad, y lo semitransparente se mezcla sobre todo lo opaco. `opaque()` va
 siempre antes: su `prepare` toma las instancias y sube las matrices, y `translucent()` dibuja de eso; solo,
-`translucent()` no dibuja nada. Lo semitransparente se ordena **por instancia** (la profundidad en espacio de vista
+`translucent()` no dibuja nada. Hay un tercero opcional, `again()`: dibuja otra vez las instancias que lo piden,
+mezcladas según `ModelInstance::again`, encima de lo que se puso sobre los modelos sin profundidad, como una
+niebla espesa. Lo semitransparente se ordena **por instancia** (la profundidad en espacio de vista
 de su origen), no por triángulo. Cómo pinta luz, transparencias y caras está en
 [modelos](models.md#dibujar-modelrenderer).
 

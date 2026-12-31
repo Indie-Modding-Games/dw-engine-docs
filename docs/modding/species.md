@@ -75,7 +75,7 @@ How a Mega works (rules in `rules/original/evolution.yaml`, `mega`; design in
 - **On the chart** it goes to the Mega box, right of the Ultimate one, and its stage is shown as "Mega" (each
   language's name for it).
 - **Saves and co-op.** A save keeps the partner's species id, nothing more, so old saves load as they were and a
-  removed Mega falls back like any species (see below). The co-op catalog hash covers it like any species file.
+  removed Mega falls back like any species (see below). Online it is compared like any installed species.
 - **Launcher.** The Species tab shows the level with its name: "Level 6 · Mega".
 
 ## Eggs
@@ -137,8 +137,8 @@ Other packs add files to a base species' folder: a translation its `text/<lang>.
 When the engine's packs open, the folders are joined in memory into the tables the systems read (`data/digimon`,
 `data/raise`, `data/evolution`, `data/evolution_chart` and the names, `species.digimon_names.<id>`), as a generated
 `species` pack. The game keeps that cooked catalog in `<data>/cache/species/<hash>/`, keyed by the hash of every
-species file, and reads it from there while nothing changes. The same hash goes in the co-op hello: a host refuses a
-guest with another catalog.
+species file, and reads it from there while nothing changes. Online, players may have different species
+installed: only the ones in play are compared ([installed species](../architecture/multiplayer.md#511-installed-species)).
 
 The disc's numbers only stay where the original's data still uses them (map characters, story variables, old story
 scripts). `species::OriginalIndex` is the one map between a number and an id. Story scripts name species by id:
@@ -214,8 +214,8 @@ original's banks ([audio](../architecture/audio.md#64-effects-in-detail)).
 ## Specialties and finisher
 
 `specialties:` lists one to three specialties (0 fire, 1 battle, 2 air, 3 earth, 4 ice, 5 mech, 6 filth, or one a
-ruleset adds from 7 on); the first is the one it learns techniques from on evolving. Without it the species has fire
-(0), as before.
+ruleset adds from 7 on); the first is the one it learns techniques from on evolving. Without it the game reads
+`special:` in the species' `battle:` block, and with neither the species has fire (0).
 
 `finisher:` gives the species its own finisher. Its pack adds the move `<author>:<name>_finisher` after the species'
 `moves` (they count toward the 16) and names it with `finisher:` in `text/<lang>.yaml` (English's, else the species'
@@ -234,6 +234,25 @@ finisher:
 finishers' most common numbers (100, 0, 0, 360000, 1, 40). The finisher goes in the finisher slot when the partner
 evolves into the species, as a base finisher does ([battle](../modules/game/battle.md#pack-finishers)). An egg has
 none.
+
+## Where technique effects start
+
+A technique's effect knows where to start on each base species: its mouth, a hand, its chest. For your species the game
+picks one of those points by itself, by size, so every technique shows its effect and plays its sounds. If one leaves
+from the wrong place, say where with `effects:` in the `battle:` block:
+
+```yaml
+battle:
+  effects:
+    like: gabu                                  # a base species whose starting points yours borrows
+    origins:                                    # moves those points onto your model; the first match counts
+      - { from: [3], to: [3, 1, -21, -47] }
+    origin: [3, 1, -27, -139]                   # the point used when nothing else says, for example the mouth
+    always: true                                # effects that start on the fighter's place start at `origin` too
+```
+
+A point is `[joint, x, y, z]`, with y down and -z ahead. `from: [joint]` alone moves every point of that joint. All four
+keys are optional.
 
 ## Installing
 

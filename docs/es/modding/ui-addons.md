@@ -182,8 +182,8 @@ Estas pantallas tienen en la [API de la interfaz](ui-api.md) todo lo que leen y 
 | `dialog` | El diálogo de guardar: una pregunta de sí o no, o un aviso, sobre las partidas guardadas |
 | `naming_box` | La caja que pide un nombre, del jugador o del compañero |
 
-El resto de pantallas de `packages/ui_classic/packs/ui_classic/ui/addon.yaml` también se pueden nombrar en `screens`, pero lo que leen
-todavía no está en el contrato y puede cambiar entre versiones del juego.
+El resto de pantallas de `packages/ui_classic/packs/ui_classic/ui/addon.yaml` se nombran igual en `screens`, y lo que lee
+y manda cada una está en la [API de la interfaz](ui-api.md#referencia).
 
 ### El combate
 
@@ -235,7 +235,8 @@ Las cajas de la historia se leen con tres espacios ([API de la interfaz](ui-api.
   opciones de una pregunta y `story.input()` lo que la caja espera del jugador: `"page"` (que pase la página),
   `"choice"` (que elija) o `""` (nada).
 - `dialog.state()` y `dialog.options()` son el diálogo de guardar: su texto, la partida de la que habla y sus
-  opciones (sí y no, o aceptar).
+  opciones (sí y no, o aceptar). Si una partida no ha empezado, `file` dice también por qué, en inglés: deja sitio para
+  dos o tres líneas.
 - `naming.state()` y `naming.cell(fila, columna)` son la caja del nombre: lo escrito, la rejilla de letras y el
   cursor.
 
@@ -279,7 +280,7 @@ Antes de repartirla:
 - Si la repartes en `.zip`, que pase los límites de [Interfaces en un .zip](#interfaces-en-un-zip): sin enlaces ni
   cifrado, y con nombres de archivo en minúsculas.
 - Que `ui_api` sea la versión con la que la probaste.
-- Que funcione con todos los aspectos del juego (Original, Moderno, Pixel art...): la interfaz trae sus propios
+- Que funcione con todas las skins del juego (Original, Cinta, Pixel art...): la interfaz trae sus propios
   estilos, pero los documentos del juego que no cambias siguen con el aspecto elegido.
 - Que no lleve material de otros juegos (imágenes, textos o música) que no puedas repartir.
 

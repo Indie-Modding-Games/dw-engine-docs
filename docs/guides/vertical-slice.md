@@ -55,7 +55,8 @@ The game starts where `field/warps` in the `game` pack says (`start`: `twna01`, 
 
 The development views are still available: `--test-scene`, `--map <id>`, `--model-viewer`, `--ui-demo`,
 `--check-content <folder>` and `--dump-signs <map>[,<map>...] --shots <folder>` (the images of a map with a grid for
-writing the [signs](signs.md)).
+writing the [signs](signs.md)). The test `game.test-scene` starts the first one, without a display and on the software
+Vulkan driver, until it has drawn a frame.
 
 ### Controls
 
@@ -606,8 +607,7 @@ packages/tooling/dev.sh run --content <folder> --start twna02 --lang en --seed 1
   and story clear the fog (148, routine 37); it follows on to Toy Town.
   `route-stage7-toy-cards.yaml` (`--start omoc01`) gives with `story_set` the three cards the Toy Town collector asks
   for, who keeps them (`take_card`) and gives an item. `route-stage7-fishing.yaml` (`--start mayo06`) takes out the
-  rod at the lake (trigger 45 and Meat as bait), casts and puts it away with Ctrl: fishing is not in the beta, but it
-  breaks nothing. `route-stage7-stic.yaml` (`--start stic01`): until trigger 319 the swamp's center (stic02) is closed
+  rod at the lake (trigger 45 and Meat as bait), casts and puts it away with Ctrl. `route-stage7-stic.yaml` (`--start stic01`): until trigger 319 the swamp's center (stic02) is closed
   and Volume Villa cannot be reached; `species_aw` (one time in three it comes out, the route goes in and out until it
   sees it with `field.npc.9`) fights, the `species_ax` take the player to gkyo02, their boss opens the swamp (319) and
   the fog's straight path (114), and the route goes back through gkyo01 and the open swamp to mist01.

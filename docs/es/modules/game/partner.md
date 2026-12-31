@@ -138,7 +138,7 @@ Los [rasgos de especie](../../architecture/rulesets.md#rasgos-traits) del compa�
 empezar, al restaurar, en cada cambio de especie (evolución, involución, eclosión) y al renacer; no se guarda nada de
 ellos. Los ganchos de cuidado: `PartnerHunger` (`food_fill_percent`, y la felicidad de la comida), `PartnerActivities`
 (cansancio y felicidad del entrenamiento), `PartnerHealth` (comida en mal estado, la tirada de cada hora
-`SicknessRollStrategy::fallsSick` con el porcentaje del rasgo, la felicidad al enfermar), `PartnerSchedule`
+`SicknessRoll::fallsSick` con el porcentaje del rasgo, la felicidad al enfermar), `PartnerSchedule`
 (`sleep_later_hours` y el intervalo del baño), `PartnerToilet` y `needGaugesOf` (`toilet_interval_percent`), y
 `PartnerCore::happinessChange`, por el que pasa la pérdida de felicidad de cada suceso de cuidado
 (`happiness_loss_percent`). Tests: `tests/TraitTests.cpp`.
@@ -196,6 +196,7 @@ Igual: hace lo mismo que el decomp. Corregido: un bug del original que dwe arreg
 | Energía y peso sin energía | `partner_impl.c: tickHungerMechanics` | `tickHunger` | `hunger_tests`: energy falls | Igual |
 | Cansancio adelanta el hambre | `partner_impl.c: tickTirednessMechanics` | `tickTiredness`, `tickHunger` | `hunger_tests`: long tiredness | Igual |
 | Comer: alimentado, sobrealimentado, favorita, tope | `partner_impl.c: partnerHandleFoodFeed`; `item.c: handleFood` | `eat`, `applyFood`, `answerHunger` | `hunger_tests` | Corregido: `handleFood` borra el bonus de entrenamiento con cualquier comida; dwe solo lo fija con una comida que lo tenga |
+| La comida favorita nunca enferma y sube todos los atributos si hay hambre | ninguna | `applyFood` (`hunger.favoriteSicknessPercent`, `hunger.favoriteGain`) | `hunger_tests` | Mejora de dwe |
 | Celebra al comer con hambre si come bastante o su favorita (clip 0xb) | `partner_impl.c: partnerHandleFoodFeed` | `answerHunger` → `EventKind::Cheered`; `FeedScene::cheer` | `hunger_tests`: a hungry partner cheers... | Igual |
 | Rechazo de objetos; la marca de favorita dura un ofrecimiento; el chequeo de disciplina sigue al de la favorita | `partner_impl.c: partnerWillRefuseItem` | `OriginalItemRefusal` | `hunger_tests`, `mood_tests` | Igual |
 | Horario de sueño | `partner_impl.c: setSleepTimes` | `setSleepTimes`, `scheduleNextSleep` | `sleep_tests`: pattern, baby | Corregido: el horario del bebé del original nunca varía (`randomLimit(1)`); dwe suma 0 o 1 hora |

@@ -57,9 +57,9 @@ superseded.
 | [0021](0021-cpu-animation-and-gpu-skinning.md) | Animation sampled on the CPU, skinning on the GPU, in an `animation` module | Accepted |
 | [0022](0022-first-ruleset-faithful-to-the-original.md) | The first ruleset reproduces the original; the new design arrives as rulesets | Accepted |
 | [0023](0023-remaster-pipeline.md) | Remaster by recipes, with interchangeable providers, content cache and local by default | Superseded by 0025 |
-| [0024](0024-co-op-with-authoritative-host.md) | Online co-op with an authoritative host and players driven by controllers | Proposed |
+| [0024](0024-co-op-with-authoritative-host.md) | Online co-op with an authoritative host and players driven by controllers | Accepted |
 | [0025](0025-high-definition-in-the-engine.md) | High definition in the engine, with only deterministic steps offline | Accepted |
 | [0026](0026-game-variants-as-modes.md) | Game variants as game modes with fixed options | Accepted |
-| [0027](0027-android-as-a-target.md) | The launcher on Android, reading the disc on the device | Proposed |
-| [0028](0028-co-op-free-roam.md) | Co-op free roam: each map run by the games on it, one world on the host | Proposed |
-| [0029](0029-mega-level-for-community-species.md) | A sixth level, Mega, for community species only | Proposed |
+| [0027](0027-android-as-a-target.md) | The launcher on Android, reading the disc on the device | Accepted |
+| [0028](0028-co-op-free-roam.md) | Co-op free roam: each map run by the games on it, one world on the host | Accepted |
+| [0029](0029-mega-level-for-community-species.md) | A sixth level, Mega, for community species only | Accepted |

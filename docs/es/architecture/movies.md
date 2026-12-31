@@ -31,7 +31,7 @@ MDEC, VRAM y el doble búfer, el modo de 24 bits. La versión EU (otra tabla y o
 | `MOV_readFrame`, `MOV_decodeFrame`, `MOV_startStream`, `MOV_startRead`, `MOV_onSliceDecoded`, `MOV_waitForFlip` | `packages/engine/video`: `Y4mReader` (frame a frame, por trozos) + `toRgba`; el resto es máquina y desaparece |
 | `MOV_initEnvironment` (y = 32 en 240) | `MovieScreen`: rectángulo con la proporción 320 × 240 y la película centrada, escalado a la ventana; con «Imágenes a pantalla ancha» (encendida por defecto), la imagen de 320 × 176 sola, ajustada a la ventana con su proporción (`movieFrame`; [game](../modules/apps/game.md#imágenes-a-pantalla-ancha)) |
 | `DecDCTvlc2`/`DecDCTin` + audio XA | ya en `formats/video` (`mdec`, `xa_adpcm`); `dwx` los usa al extraer |
-| `startMovie`, `playMovie` (parar y reiniciar música, fundido) | `apps/game`: `MovieScreen` con `GameAudio` y `ScreenFade` |
+| `startMovie`, `playMovie` (parar y reiniciar música, fundido) | `apps/game`: `MovieScreen` (sonido en el bus de música) y `MovieFlow` (retiene la música de la partida: `PlaySession::holdMusicForMovie`) |
 | `main` (qué película y cuándo), `runLandingScreen` (600) | `apps/game`: estados de la app (`flow/MovieFlow.cpp`, `flow/TitleFlow.cpp`, `AppFlow`); números y reglas en el ruleset (`movies`) |
 | Rutinas 53 (fin) y 54 (`gameClearSave`) | ED2 (`ClearedLoad`): `GameStarts` pregunta `PlaySession::loadedFinishedGame` al empezar la partida; EDR (`Ending`): la historia publica `GameEnded`, que `FrameUpdate` lee tras vaciar el bus de eventos después de la actualización de la partida, en el mismo fotograma |
 
@@ -88,7 +88,7 @@ un enfoque adaptativo al contraste, escritos para este caso (no hay código de t
   textura del tamaño de la ventana): una cruz de 5 tomas con un peso limitado por píxel (sin pasarse del mínimo ni del
   máximo de los vecinos), menos fuerte donde hay ruido; fuerza 0,8.
 
-Con «Suaves» o «Píxeles» la película se estira con filtro lineal, como siempre. El marco (`showPicture`, el
+Con «Suaves» o «Píxeles» la película se estira con filtro lineal, como siempre. El marco (`MoviePicture::place`, el
 rectángulo de la imagen) no cambia, ni el reloj: el frame sigue siendo `floor(t · 30)` con `t` la posición del sonido.
 
 ## Cambios de contrato

@@ -101,7 +101,7 @@ such a `switch` (additions, comparisons, loads and stores, jumps with their *del
 call, an instruction it does not know, a jump on an unknown value or a variable with no value stops the read and the
 case is noted instead of guessed. In the US, all 35 food cases and 14 of the 16 chips are read: the Auto Pilot (it
 calls the script) and the Portable Potty (it calls `handlePortaPotty`) are left without values and their logic is
-given by the ruleset. `packages/formats/tests/item_effects_disc_tests.cpp` checks it against the disc.
+given by the ruleset. `packages/extractor/formats/tests/item_effects_disc_tests.cpp` checks it against the disc.
 
 ## Texts
 
@@ -156,7 +156,7 @@ lists, `enum`, `const` and local `$ref`) written in the tests themselves, withou
 
 ## Check with the disc
 
-`packages/formats/tests/real_data_tests.cpp` runs only if `DWE_EXE_SAMPLE` points to the US executable (and `DWE_MAP_DIR` to the
+`packages/extractor/formats/tests/real_data_tests.cpp` runs only if `DWE_EXE_SAMPLE` points to the US executable (and `DWE_MAP_DIR` to the
 `MAP` folder for the maps). With the US executable extracted from the disc: all tables are read, the fifteen documents
 meet their schema and no text has escaped bytes. One out-of-table reference remains: a `-2` in
 `EVOLUTION_PATHS`, which is neither a type nor the `-1` of "none".

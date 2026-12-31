@@ -25,7 +25,8 @@ Lo que un teléfono o una tableta muestra en pantalla como un mando propio: un s
 redondos a la derecha. Los dedos sobre ellos se vuelven eventos `platform::GamepadAxisMoved` y `GamepadButtonChanged`
 de un mando virtual (`TouchPadId`, con nombre `TouchPadName`; `connected()` lo anuncia), así que el juego los lee como
 cualquier otro mando. Un dedo en otro sitio queda para el puntero, y `holdsFinger()` le dice al juego cuándo un toque es
-de un botón para que no pase sus eventos de puntero.
+de un botón para que no pase sus eventos de puntero. Una pantalla con todos los botones que un dedo necesita (el mapa
+del mundo, la mesa de cartas) reporta `own` en `<pantalla>.fingers` y los botones redondos se esconden sobre ella.
 
 - **Construcción.** `TouchControls(haptic)` recibe la vibración que suena al pulsar un botón (una
   `std::function<void()>`); el constructor por defecto no vibra, que es lo que usan las pruebas.
@@ -96,7 +97,7 @@ el diseño en el archivo de ajustes. Horizontal y vertical guardan cada una su d
 - **Archivo.** `app.touch_layout` en el archivo de ajustes, una línea: `touch1`, luego `L` y `P`, cada una con los tres
   grupos (`x y escala`), las tres marcas de separado (`0`/`1`) y los seis ajustes propios (hub, Atrás, burbuja, bolsa
   de combate, Select, Start). Una línea que no se lee queda en el registro y se usa el diseño fijo; sin línea, el diseño fijo.
-- **Lado del juego.** `TouchHud::startEditing` manda los dedos a `TouchLayoutEditor` en vez de a los controles (los
+- **Lado del juego.** `TouchHudEdit::start` manda los dedos a `TouchLayoutEditor` en vez de a los controles (los
   eventos del ratón se descartan mientras se sujeta un control); `TouchLayoutController`
   (`apps/game/src/touch_hud/TouchLayoutController.cpp`) responde a los comandos de la barra (`touch_layout_edit`,
   `_resize`, `_split`, `_reset`, `_done`). La barra es el documento `touch_layout_editor`, con un aspecto en cada skin.

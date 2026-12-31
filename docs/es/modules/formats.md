@@ -1,6 +1,6 @@
 # formats
 
-Lectores de los formatos del original. Solo lo usa `apps/dwx`; el runtime nunca depende de este módulo
+Lectores de los formatos del original. Solo lo usa `packages/extractor/dwx`; el runtime nunca depende de este módulo
 ([reglas de dependencias](../architecture/dependency-rules.md), [plan de la librería](../architecture/formats.md)).
 
 - `ByteReader`: lectura little-endian con comprobación de límites, para todos los lectores.

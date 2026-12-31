@@ -167,7 +167,7 @@ not known what the rhythm field means, so it is left in the YAML as it comes.
 
 ## Extraction
 
-The `sound_bank` extractor (`apps/dwx/src/audio_extractors.cpp`) takes the seven files. For each bank:
+The `sound_bank` extractor (`packages/extractor/dwx/src/audio_extractors.cpp`) takes the seven files. For each bank:
 
 | Bank | Output |
 |---|---|

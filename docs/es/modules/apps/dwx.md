@@ -2,7 +2,9 @@
 
 La herramienta de assets: lee la imagen del disco del usuario, extrae el paquete `base` y lo comprueba, cocina y
 empaqueta paquetes y los valida ([tubería de assets](../../architecture/assets-pipeline.md)). Es el único
-programa que lee imágenes de disco (regla 2 de [dependencias](../../architecture/dependency-rules.md)). El código
+programa que lee imágenes de disco (regla 2 de [dependencias](../../architecture/dependency-rules.md)). Vive en su
+propio repositorio, [dw-extractor](https://github.com/Indie-Modding-Games/dw-extractor), que el motor fija en
+`packages/extractor`. El código
 es un módulo (`dwe::dwx`) para que lo enlacen los tests; `src/main.cpp` es la línea de comandos (`dwx` sin argumentos
 la explica).
 
@@ -115,7 +117,7 @@ paquete tapa a la base sin tocar nada más. Lee un formato pequeño de receta
   de la receta; cualquier otra se rechaza sin tocarla.
 - Si no hay ninguna imagen que agrandar no escribe nada.
 
-**Las recetas incluidas.** `packages/content/enhance/ui_original.recipe.yaml` va dentro de `dwx` al compilarlo
+**Las recetas incluidas.** `packages/extractor/dwx/enhance/ui_original.recipe.yaml` va dentro de `dwx` al compilarlo
 (`src/bundled_recipes.hpp.in`) y `dwx extract` la ejecuta al terminar el paquete base, también para la caché de
 desarrollo. Escribe `ui_original` junto al paquete base y se salta las imágenes que el disco no traiga. Cambiar la
 receta cambia la salida de `dwx extract`: sube `ExtractorVersion` en el mismo commit (el disco sintético trae una
@@ -189,7 +191,7 @@ el cuerpo del jugador (su radio de `field/rules`) por una retícula de 10 unidad
 desde cada llegada a la que algo lleva. Avisa de celdas trampa (libres, junto a una pared, nunca recorridas, con un
 punto del que el cuerpo no puede salir), de llegadas bloqueadas, dentro del cuadrado de un NPC que habla al tocarlo,
 sin poder dar un paso o sin alcanzar ninguna salida, y de salidas cuyo disparador ningún recorrido alcanza
-(`apps/dwx/src/map_reach.cpp`, `map_reach_tests`). La idea viene del comprobador de alcance de dw1horizon (MIT). Los
+(`packages/extractor/dwx/src/map_reach.cpp`, `map_reach_tests`). La idea viene del comprobador de alcance de dw1horizon (MIT). Los
 hallazgos que dwe no puede arreglar se permiten en `map_reach.cpp` con su razón: hoy solo las llegadas 3 a 5 de
 twna01, a las que ninguna puerta lleva mientras sus warps están activos.
 

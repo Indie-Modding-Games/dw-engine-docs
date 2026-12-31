@@ -89,11 +89,11 @@ colisión vienen del mod dw1horizon (MIT, con crédito en [recursos](../legal/as
 
 | Fallo del original | Qué hace dwe | Dónde |
 |---|---|---|
-| 268 celdas de colisión en 73 mapas están mal: celdas abiertas dentro de rocas, muros y muebles, huecos de los que el cuerpo del jugador no puede salir, un disparador de salida de la fábrica que cubre solo parte de su borde, piedras rotas que siguen siendo sólidas | La tabla del pack del juego `field/collision_fixes.yaml` pone cada celda sobre la colisión del disco, solo donde el disco tiene el valor que la tabla espera; cualquier otro valor se registra y se deja como está; la auditoría de alcance de `dwx validate` encuentra las demás y prueba que toda llegada y salida sigue alcanzable | [juego](../modules/apps/game.md#arreglos-de-colisión), `packages/game/field`, `apps/dwx` |
+| 268 celdas de colisión en 73 mapas están mal: celdas abiertas dentro de rocas, muros y muebles, huecos de los que el cuerpo del jugador no puede salir, un disparador de salida de la fábrica que cubre solo parte de su borde, piedras rotas que siguen siendo sólidas | La tabla del pack del juego `field/collision_fixes.yaml` pone cada celda sobre la colisión del disco, solo donde el disco tiene el valor que la tabla espera; cualquier otro valor se registra y se deja como está; la auditoría de alcance de `dwx validate` encuentra las demás y prueba que toda llegada y salida sigue alcanzable | [juego](../modules/apps/game.md#arreglos-de-colisión), `packages/game/field`, `packages/extractor/dwx` |
 | Cinco llegadas (ogre02, koda00, mgen01, mgen04, mgen09, salida 1) caen dentro del cuadrado del cuerpo de un personaje que habla al tocarlo, así que su sección empieza al llegar | La llegada se aparta justo fuera del cuadrado en el `patch.yaml` de cada mapa | `packages/content/packs/game/map/{ogre02,koda00,mgen01,mgen04,mgen09}` |
 | El mostrador del restaurante (ROOM05A y ROOM05B) se dibuja delante de las celdas de pedido que tiene detrás: su profundidad es 10657, más cercana que la de ellas | La `z` del sprite del mostrador pasa a 1255 en el `patch.yaml` de cada mapa, así queda detrás | `packages/content/packs/game/map/room05a`, `room05b` |
 | Curling: dos piedras que se solapan mientras se separan no reciben empuje, así que el último subpaso se repite para siempre y el juego se cuelga | Los bucles de separación y las repeticiones tienen tope, y un choque intercambia el movimiento de las piedras a lo largo de la línea entre sus centros | [curling](../modules/game/curling.md) |
-| Una caminata del guion termina solo en la celda de su punto; un punto a pocas unidades del borde de la celda, como el del transporte de las escaleras de File City, puede hacer que cada paso se pase de la celda y el jugador gire en el sitio para siempre | Una caminata que pasaría su punto sin entrar en la celda se detiene en el punto, lo que también acaba los otros seis atascos que encontró dw1horizon (Freezeland, Lava Cave, cueva de Leomon, Native Forest, Toy Mansion, File City) y cualquier punto de una celda; `dwx validate` avisa de una caminata del jugador en un mod hacia un punto a menos de medio paso del borde de su celda | `packages/game/story`, `apps/dwx` |
+| Una caminata del guion termina solo en la celda de su punto; un punto a pocas unidades del borde de la celda, como el del transporte de las escaleras de File City, puede hacer que cada paso se pase de la celda y el jugador gire en el sitio para siempre | Una caminata que pasaría su punto sin entrar en la celda se detiene en el punto, lo que también acaba los otros seis atascos que encontró dw1horizon (Freezeland, Lava Cave, cueva de Leomon, Native Forest, Toy Mansion, File City) y cualquier punto de una celda; `dwx validate` avisa de una caminata del jugador en un mod hacia un punto a menos de medio paso del borde de su celda | `packages/game/story`, `packages/extractor/dwx` |
 | El botín de un combate puede caer dentro de un muro o de un hueco al que el jugador no llega | El objeto pasa a la celda más cercana hacia el jugador con sitio para estar de pie | `packages/game/field` (`dropCell`) |
 | Deadly Bomb se lanza recto hacia delante y falla a un enemigo que no está en línea | El lanzamiento vuela hasta donde está el objetivo | `packages/session` (`effect_fixes`) |
 | Dar al compañero un Portable Potty desde el menú de objetos reproduce la animación de comer (8) | Reproduce la del baño (10) y el objeto sale de la mano enseguida | `apps/game` (escena de dar de comer) |
@@ -161,6 +161,18 @@ las técnicas potenciadas, los sobres de cartas, la limpieza de cacas, los efect
 los tratos justos (`fair_trades`, sin fila en las opciones) y el estilo del globo de necesidades (`FixableOptions`). Un valor fijo sobre otra opción, o con un valor que la opción no admite, se deja fuera con su motivo
 en el log, y los demás se mantienen.
 
+## Opciones de una partida
+
+El `start` de un modo da a sus partidas nuevas opciones propias (`StartOptions`: `map_art`, `item_art`,
+`weather_effects` y `shop_job_mode`). Así una partida nueva de Clásico Mejorado empieza con los mapas, los iconos, el
+clima y el trabajo de la tienda del original, y las partidas del Modo Folder del jugador conservan lo renovado.
+
+Se guardan con la partida (el mapa `options` de su sección `mode`) y van por encima de la configuración del jugador,
+como las fijas, pero la página de opciones las deja libres. Un cambio hecho mientras se juega vale solo para esa partida
+y se guarda con ella (`OwnOptions::keep`); el archivo de configuración nunca cambia. Un guardado anterior no tiene
+ninguna y juega con la configuración del jugador. En cooperativo, los valores del anfitrión van por encima de los
+propios del invitado.
+
 ## Clásico o Retail
 
 Donde el juego tiene la versión del original y una renovada, el jugador elige el lado de cada una. Las filas son el
@@ -168,7 +180,7 @@ grupo de estilo, arriba en la pestaña Juego de la página de opciones (`ui/api/
 
 | Fila | Ajuste | Clásico | Retail | Por defecto |
 |---|---|---|---|---|
-| Mapas de la isla | `map_art` | los fondos del original | los de los packs `map_art`, mapa a mapa | Clásico, hasta que todos los mapas tengan arte nuevo |
+| Mapas de la isla | `map_art` | los fondos del original | los de los packs `map_art`, mapa a mapa | Retail |
 | Iconos de objetos | `item_art` | los del original | los renovados, en los skins que los tienen | Retail |
 | Sonidos de la isla | `island_nature` | los mapas del original sin sonido de la naturaleza | con [él](../modules/game/ambience.md) | Retail |
 | Efectos del clima | `weather_effects` | no | sí | sí |
@@ -204,11 +216,15 @@ los de la base (`map/<id>/background_day.png` y sus versiones de atardecer y noc
   su carpeta `layers`. Solo se dibujan con este estilo; el aspecto del original conserva su fondo y sus sprites. Un mapa
   al que la base da una sola luz sigue el reloj mientras sus capas traigan otras horas; el clima y las reglas siguen
   yendo por la base.
+- También puede traer modelos con los ids de la base (`model/<folders>/<name>.glb`) para los objetos y las puertas. Un
+  mapa que se dibuja renovado los enseña, movidos por los mismos huesos; un mapa que conserva el aspecto del original
+  enseña los de la base. Si un modelo no carga se queda el de la base, y el log dice por qué.
 - Una imagen de un pack normal o del jugador ([imágenes propias](../guides/custom-images.md)) va por encima de los dos
   estilos.
 - La elección se lee al entrar en un mapa: el que está en pantalla conserva su aspecto hasta que el jugador sale.
 - Las imágenes escaladas que el juego guarda en disco se nombran por su contenido, así que cada estilo tiene las suyas.
-- `dwx validate` comprueba que un pack así solo tenga fondos y capas, que cada mapa tenga todos los momentos del día que
+- `dwx validate` comprueba que un pack así solo tenga fondos, capas y modelos, que cada modelo cargue y sea el de uno
+  de la base, que cada mapa tenga todos los momentos del día que
   tiene la base y que midan lo de la base por un mismo número entero: una colisión, una salida o un evento es un error.
   También enumera los sprites con movimiento u ocultos que cada `cover` deja fuera.
 
@@ -280,7 +296,7 @@ La lógica de las variantes es deliberadamente delgada: está en los bordes del 
 
 | Capa | Dónde | Qué contiene |
 |---|---|---|
-| Reglas y datos | `packages/content/packs/game/modes/<id>/mode.yaml`, `packages/content/schemas/mode.schema.json` | Los rulesets que admite un modo, su ruleset inicial, su posición en la lista y sus opciones fijas. Sin código por modo |
+| Reglas y datos | `packages/content/packs/game/modes/<id>/mode.yaml`, `packages/content/schemas/mode.schema.json` | Los rulesets que admite un modo, su ruleset inicial, su posición en la lista, sus opciones fijas y con cuáles empiezan sus partidas nuevas. Sin código por modo |
 | Catálogo de modos | `packages/game/modes` (`ModeCatalog`, `parseGameMode`) | Lee y valida los manifiestos, comprueba que existen los rulesets y ordena la lista. Un modo roto se omite y se registra |
 | Partida nueva | `apps/game` (`title_screen`, `NewGameModes`) | Pregunta el modo al crear la partida nueva: esa elección define el tipo de guardado y reemplaza la activación de contenido oculto; la pantalla de reglas heredada aún debe integrarse en ella (tarea 10) |
 | Sesión de juego | `apps/game` (`PlaySession`, `ModeOptions`) | Aplica las fijaciones del modo sobre la configuración del jugador, las publica como bloqueadas, rechaza cambios y restaura los valores del jugador al salir |
@@ -318,7 +334,7 @@ cada partida, no un objetivo de compilación, un ajuste del launcher ni una elec
   rulesets extra del Modo Folder son datos adicionales, no una segunda copia del pack base. Un mod lleva su
   `modes/<id>/mode.yaml` y sus rulesets en su propio pack.
 - **Instalación y actualización:** el [launcher](../modules/apps/launcher.md#publicar-una-versión) publica un artefacto
-  por cada fusión en `main` (Testing) y promueve el probado a Stable. Ambas variantes se actualizan juntas y no tienen
+  por cada fusión en `main` para todos los jugadores. Ambas variantes se actualizan juntas y no tienen
   números de versión independientes. La `version` y las `dependencies` del pack, junto con `dwx validate`, mantienen
   coordinados el ruleset de un mod y el manifiesto que lo usa.
 - **Identidad visual:** la lista de partida nueva nombra y describe cada variante, la lista de ranuras muestra la

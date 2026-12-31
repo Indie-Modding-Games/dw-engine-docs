@@ -240,7 +240,7 @@ In the first version, **each client moves its own player** and sends the host it
 - **Players do not collide with each other (#438).** A player passes through the other players and their partners, and
   they through it, in every view: no one can block another by standing in the way, and a hidden body (a guest in a
   private scene) stops no one. Each player still stops at its own partner, at NPCs, at enemies and at walls
-  (`Field::touchesOwnPartner`, `Field::playerTouchesSomeone`).
+  (`PlayerWalk`, `NpcWalk::blocks`; the partner test is in `HostPlayer`).
 
 Later it can move to full host authority with prediction and reconciliation on the client, without changing the
 rest of the pieces.
@@ -248,8 +248,8 @@ rest of the pieces.
 ### 5.3 Joining a game
 
 1. The host opens a room: a 4-letter code through the signaling Worker, same as versus.
-2. The client enters with the code. Handshake with `Identity`: if the game version or the content does not match, it is cut
-   off with a clear reason.
+2. The client enters with the code. Handshake with `Identity`: if the game version or the base's content does not match,
+   it is cut off with a clear reason. Installed species are compared apart (§5.11).
 3. The host waits for the next **safe point** (field free, `savesWait` with no blocks). Meanwhile, the client sees
    "Waiting for the host…".
 4. The host sends its `SaveFile` over the reliable channel, plus the map and the current positions.
@@ -451,14 +451,14 @@ agree again. A guest-side jump (a script's `place`) is one of those refusals: it
 
 **Maps (decision 2 of §6).** In «Together» the group goes where the host goes; «Free roam», the room's default, is in
 [co-op free roam](coop-free-roam.md). The guest's own exits are held
-(`Field::holdExits`); when the host changes map, every guest gets a correction with the new map, the exit and the
+(`ExitGate::hold`); when the host changes map, every guest gets a correction with the new map, the exit and the
 host's spawn spot, and arrives there exactly. Its partner arrives next to it, as on any map entry, and a correction on
 the map it already stands on (a join, a reset) brings the partner along too (`ActorSpacing::placePlayerWithPartner`). States
 from the old map or epoch are refused, and the guest reports nothing while it travels. Each player still has its own current map: a remote player on another map is neither drawn
 nor driven, and is shown again when it arrives.
 
 **The zone notice (#356).** Before a guest follows the host to another map, its game waits
-`CoopGuestWorld::ZoneLeadTicks` (45 ticks, 0.75 s) with the notice `online.coop.host_changed_zone` ("{name} went to
+`CoopZoneLeadTicks` (45 ticks, 0.75 s) with the notice `online.coop.host_changed_zone` ("{name} went to
 another area", the host's name) up, then fades. The lead starts once per change (`CoopGuestWorld::takeZoneChange`
 gives the map and the correction's epoch for a skin that wants its own look) and waits while the guest's own map
 change runs. Joining, a room reset on the same map and being brought back after a guest's own story warp show no
@@ -554,6 +554,7 @@ applies a shared interaction to the world; the others' games ask, and are told t
 | Items lying on the ground (the map's random items, battle drops) | the host's ground | shared on the host's map: every game there shows the host's ground, and an item goes to one player only | `GroundItems` from the host; a guest's pick-up is an `ItemClaim` |
 | Doors and mechanisms a script moves while players watch | live map edits (object flags, closed cells) | shared with the players on that map; on the next visit the map's head script rebuilds them from the shared triggers | `WorldAsk` → host → `WorldChange` |
 | Medals, raised species, the player page's key items (rods) | story triggers | local: each player's own | never sent |
+| The bigger bags and the key items the story gives (the flute, the mansion's key, the tablet, the gear, the fridge's key) | each player's own bag and tools, from the `story_items` section of the rules | everybody gets one: once the shared story says it was given, each game gives it to its own player, and takes it back when the story does (`StoryKeyItems`) | nothing of its own: it follows the shared triggers and variables |
 | A script's freeze, the talk facing trigger, the next map's name | story variables and a trigger | local: they follow that player's own scripts | never sent |
 | Rewards a script gives once per player: the meat farm's days since its last meat (Palmon's and the farm's daily meat, #421) | story variables (`player_own_variables` in the story rules) | local: each player gets its own meat once a day | never sent |
 | The canyon shop's job: customers served, the tally and its meter, each turn's result, the halfway line (#423) | story variables and a trigger (`player_own_variables`, `player_own_triggers`), the tally and the haggle | local: each player runs its own job; one player opening the shop never moves the other's meter | never sent |
@@ -672,9 +673,9 @@ travel otherwise; anything else a script does on screen stays in the game that r
 Tests: `packages/game/coop/tests/world_state_tests.cpp`, `apps/game/tests/coop/world/CoopWorldState*Tests.cpp` (a host and two
 guests over encoded messages), `apps/game/tests/coop_npc_presence_tests.cpp` (a recruit on either side over a real
 `CoopLink`, the recruiter's own helper and a visitor the count leaves undecided),
-`packages/game/field/tests/npc_spawns_tests.cpp`, `apps/dwx/tests/script_warps_command_tests.cpp` (the spawns derived
+`packages/game/field/tests/npc_spawns_tests.cpp`, `packages/extractor/dwx/tests/script_warps_command_tests.cpp` (the spawns derived
 from the Lua, a mod's patch included), the MAPHEAD case of
-`packages/formats/tests/ScriptWarpsTests.cpp`, the co-op case of
+`packages/extractor/formats/tests/ScriptWarpsTests.cpp`, the co-op case of
 `packages/game/field/tests/field_items_tests.cpp` and of `packages/session/tests/StoryAdapterEventsTests.cpp`; the piles:
 `apps/game/tests/coop_poop_piles_tests.cpp` (a host and two guests over real links: piles left on either side, one
 pile eaten by two partners at once, a late joiner and a new map) and the shared piles case of
@@ -797,6 +798,39 @@ Tests: `packages/protocol/tests/codec/CoopCheckTests.cpp` (fields round trip), `
 (admission through real `CoopLink`s),
 `apps/game/tests/coop/connection/` (join at 2→3, drop and rejoin by key, no seat back without the key, taking a seat over, a closed game, the grace
 window), `packages/engine/net/tests/signal_tests.cpp` and the game-in-progress tests of [dw-signal](https://github.com/Indie-Modding-Games/dw-signal) (`test/`).
+
+### 5.11 Installed species
+
+Players with different species packs can play together (protocol 28). The rows a species pack adds stay out of
+`contentHash`; each one has a print of its own instead (`session::onlineContentOf`: its rows, finisher, effects,
+animations and model). The base's rules are still in the hash, and a difference there is refused as before. Species files
+are never sent.
+
+Only the species in play are compared (`game::coop::SpeciesDesk`): each player's partner and the wild ones on the host's
+map.
+
+| Type | Name | Direction | Fields |
+|---|---|---|---|
+| `0xD6` | `SpeciesBrought` | client → host → all | A species in play: whose, id, name, level and print. |
+| `0xD7` | `SpeciesAnswer` | client → host | This game lacks that species, or has another version of it. |
+| `0xD8` | `SpeciesGaps` | host → all | Every species in play that some game lacks, sent when that changes. |
+
+- **In the room.** The host's first press of Start shows which species are missing and starts nothing; the button then
+  says that another press starts anyway. The warning comes back if the list changes. The host's own partner is known
+  only when it picks its save, so a gap there is told once in the game.
+- **In the game** nobody is dropped. Whoever lacks a species sees a stand-in: the first of the original's species of the
+  same stage, the same for everybody. The notice comes once per species.
+- **Battles.** A partner with a gap fights apart: its player's battles run on its own machine, and it stays out of the
+  others'. What it beats on the host's map is told to the host with `NpcsGone`. Friendly duels with it are refused.
+- **Back together.** When the partner becomes a species everybody has, by evolving or being reborn, it joins the shared
+  battles again without reconnecting. A player who comes back, or a co-op save that is loaded, is compared again.
+- **Wild ones.** Only a mod's maps or rules can bring an installed species as a wild one. The guests see the stand-in, and
+  the randomizer leaves installed species out of its wild pools in a co-op game.
+
+An older game is refused at the handshake with the protocol mismatch.
+
+Tests: `packages/game/coop/tests/SpeciesTests.cpp`, `packages/session/tests/OnlineContentTests.cpp` and
+`apps/game/tests/CoopSpeciesTests.cpp`.
 
 ## 6. Game decisions
 
@@ -1016,7 +1050,7 @@ over the players (`coop_hud.tag`) and the guest's progress back to its own game 
 
 ## 10. How to resume
 
-What is built, by ticket (the issues #351 to #362 are the player stories; they stay open as reference):
+What is built, by ticket (the issues #351 to #362 are the player stories, all closed):
 
 | Area | Where |
 |---|---|

@@ -94,8 +94,9 @@ ticket no quiere ("sin esperarlos"), y además salta el mundo para quienes no en
   - **un invitado muy adelantado** (su propio sueño o salto) vuelve a la hora del mundo. Su compañero ya vivió esas
     horas, así que no las vive otra vez: la sesión recuerda hasta dónde vivió y no le da frames hasta que el mundo pase
     ese punto.
-  - **un salto mientras el compañero va por delante del mundo** (§10.4) se juega como frames, así que las horas que el
-    compañero ya vivió en un curso no se pagan otra vez como horas saltadas.
+  - **un salto mientras el compañero va por delante del mundo** (§10.4) gasta primero esa ventaja, así que las horas que
+    el compañero ya vivió en un curso no se pagan otra vez. Las horas enteras que pasan de la ventaja se saltan como
+    cualquier otra, y lo que sobra se juega como frames.
 - Antes del primer aviso del anfitrión, un invitado corre su propio reloj como antes. El primer aviso solo pone el reloj
   del invitado: las horas enteras que va atrasado (un invitado que se une a un mundo varios días adelante) no son un
   salto, porque su compañero no estaba en ese mundo (#459). Su edad, vida, contador de evolución y cuidados siguen
@@ -315,8 +316,8 @@ Los casos que lista el issue:
 | Compartir, seguir y decir el reloj | `packages/session` (`shared_clock.hpp`, `SessionWorldClock::shareClock`, `hearWorldClock`, `worldTime`, `holdForCourse`) |
 | Mensajes `0xC0`, `0xC1`, protocolo 11 | `packages/game/coop` (`protocol.hpp`, `CoopLink.cpp` `directionAllowed`) |
 | Sesiones robustas: la tabla, los sitios, los vigilantes, `0xC8`-`0xCB`, protocolo 17 | `packages/game/coop` (`training_session.hpp`: `TrainingHost`, `TrainingClient`) |
-| La ventaja del compañero | `packages/session` (`SessionPartnerLead::holdForCourse`, `partnerLeadFrames`, `jumpWorld`, `startSkippedDays`), `packages/game/partner` (`PartnerActivities::startWorldDay`) |
-| La puerta del curso y los sitios laterales | `apps/game` (`GymGate`, `GymScreen::followGate`, `CoopTraining`), `packages/session` (`GymFieldActors::setSpot`, `gymSpotOffset`) |
+| La ventaja del compañero | `packages/session` (`SessionPartnerLead::holdForCourse`, `leadFrames`, `jumpWorld`, `startSkippedDays`), `packages/game/partner` (`PartnerActivities::startWorldDay`) |
+| La puerta del curso y los sitios laterales | `apps/game` (`GymGate`, `GymCoopGate::follow`, `CoopTraining`), `packages/session` (`GymFieldActors::setSpot`, `gymSpotOffset`) |
 | Enrutado y bucle del juego | `apps/game` (`coop_gameplay_bridge`, `coop_training`, `loop/`, `net/`, `play_session`) |
 | El anfitrión retenido por su propio script o pantalla | `packages/session` (`SessionWorldClock.cpp: heldByOwnScript`, `SessionHostClock::runPastHeldPlayer`, `SessionHostClock::liveStood`, `tickHeldPlayer`), `apps/game` (`PlaySession::tickSystems`) |
 | El curso de un invitado dibujado en el campo del anfitrión | `apps/game` (`CoopHostWorld::showHeld`, `presentCoopPlayers`) |
@@ -463,7 +464,7 @@ Mensajes (protocolo 17, fiables, en su propio bloque `0xC8`-`0xCB`):
 | Soltando | 10 s |
 
 Al vencer, el anfitrión libera el asiento (`TrainingEnd::Watchdog`) y anota el motivo en el registro. La partida del que
-entrena lo oye en la tabla, suelta su curso (`GymScreen::followGate`: acaba la retención del campo, paran los sonidos del
+entrena lo oye en la tabla, suelta su curso (`GymCoopGate::follow`: acaba la retención del campo, paran los sonidos del
 curso) y su compañero vuelve con él. Nadie puede quedarse bajo **Entrenando** más allá de su límite. El mismo camino
 termina una sesión con el enlace perdido (`TrainingHost::leave`), una sesión sustituida o un curso que la partida
 canceló. Un combate se rechaza mientras un jugador entrena (como antes), y un jugador dormido o con el compañero muerto

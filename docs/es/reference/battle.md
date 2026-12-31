@@ -1,9 +1,9 @@
 # Ficha de referencia: batalla
 
 Cómo funcionaban los combates del juego original, según el decomp. Es el paso 1 del
-[ciclo de diseño](../conventions/design-cycle.md): describe el original, no lo que hará el mod. El rediseño —paso 2—
-se define en el [Diseño del sistema de combate](../architecture/combat-design.md), base de toda la documentación de
-combate.
+[ciclo de diseño](../conventions/design-cycle.md): describe el original, que hoy se juega como el combate **Classic**. El rediseño
+—paso 2— está en el [Diseño del sistema de combate](../architecture/combat-design.md) y se juega como el combate
+**Folder** ([los dos sistemas](../architecture/folder-battle.md)).
 
 Marcas: **(comprobado)** quiere decir que se leyó en el código del decomp; **(suposición)** quiere decir que es una
 interpretación nuestra que falta confirmar. Los tiempos se dan en fotogramas de batalla: el bucle de batalla
@@ -148,6 +148,9 @@ barra llena. Su modo de carga es aleatorio, o prudente si está fuera de pantall
 - Pausas: 40 fotogramas tras cada ataque y 80 si no puede pagar ninguna técnica **(comprobado)**.
 - Las técnicas a distancia buscan su distancia de alcance; si en 80 fotogramas no la consiguen, disparan igual
   (`BTL_tickRangedAttack`) **(comprobado)**.
+- Nadie pelea fuera de la imagen (mejora del motor, no está en el original): un paso tan corto que no mueve ni un
+  píxel y la parte lateral de una animación también cuentan como salir del área, y el luchador del que no se ve nada
+  vuelve hacia el más cercano a la vista (`timing.unseen_return_step`, 40 unidades por fotograma).
 - Cada paso se prueba antes de darlo (`entityCheckCollision`, que `BTL_tickFighterAction` llama cada fotograma): no
   sale del área de combate (un rectángulo de 280 x 200 píxeles alrededor del centro de la pantalla, probado con dos
   esquinas de la caja del luchador, una en el suelo y otra 200 unidades arriba), no entra en una casilla del mapa con el

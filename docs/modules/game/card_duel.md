@@ -254,7 +254,8 @@ The game shows duels on the `card_duel` document (`apps/game/src/card_duel/`), o
 | `CardDuelPages` | The pages to read before the next choice (what the computer did, strikes, knockouts, the stage that opens), each with the board as it was |
 | `CardDuelSight` | Every card in view, in the order the card panel turns them |
 | `CardDuelPanel`, `CardDuelMenu` | The card shown up close, which turns to the others, and the menu over the duel |
-| `CardDuelTable` | A duel or a deck, with the panel and the menu over it |
+| `CardDuelLesson` | [The lesson](#the-lesson): the line said now and the only moves it lets through |
+| `CardDuelTable` | A duel, a deck or How to play, with the panel, the menu and the lesson over it |
 | `CardDuelLook` | The pack's pictures: art, table, card backs and portraits, with what the pack lacks left empty |
 | `CardDuelPresenter` | Publishes the table as `card_duel.*` settings, from the player's side; the computer's attack stays hidden until the battle, past both supports, as in the original (`renderAttackChoiceIcons`, step 32) |
 | `CardDuelScreen` | Routes `card_duel_action`, publishes after each one and keeps the result when a duel closes |
@@ -278,7 +279,7 @@ The settings (`side.0` is the player, `side.1` the computer):
 
 | Settings | Meaning |
 |---|---|
-| `view`, `revision` | `closed`, `duel` or `deck`; a count that goes up with each change |
+| `view`, `revision` | `closed`, `duel`, `deck` or `guide`; a count that goes up with each change |
 | `stage`, `step`, `turn`, `round`, `result` | The stage, the rules' step inside it, whose turn it is, its number and how the duel stands |
 | `choosing`, `spot`, `spot.slot` | Whether the player chooses now, and where the cursor is |
 | `button`, `goal` | What the button does (`next`, `attack`, `skip`, `blocked`) and what comes after |
@@ -292,10 +293,46 @@ The settings (`side.0` is the player, `side.1` the computer):
 | `side.<n>.active.*`, `.discard_top.*`, `.played.*`, `.points_card.<i>.*`, `.below.<i>.*` | Its cards on the table (`points_card.count` and `below.count` say how many) |
 | `hand.<i>.*`, plus `.use`, `.useful`, `.charge`, `.evolvable`, `.divisor` | A card of the hand and what it can do now |
 | `deck.<i>.*`, `cursor` | The deck shown card by card |
+| `guide`, `guide.<i>.*` | Whether How to play shows, and the four cards its pages are drawn with |
+| `lesson.line`, `.zone`, `.do`, `.step`, `.steps`, `.portrait` | The lesson's line, the part of the table it speaks of, what the player has to do, its step and how many there are (0 in a duel that does not teach), and the teacher's face |
 
 A card's own fields are `card` (its id, -1 for none), `kind`, `picture`, `level`, `specialty`, `hp`, `points`, `cost`, `attack.<k>`, `cross` and `effect`. Names and texts come from the pack's `duel_cards` text.
 
 Pictures are the pack's: the illustration `duel/art/full/NNN`, else the disc's `duel/art/large/NNN`, else a plain frame. The rival's deck picks the table, the card back and the portrait in [`duel/seats`](../../formats/card-duel.md#the-tables-look); without them the table is the engine's own and the card back's emblem stands in for the portrait.
+
+### What moves
+
+The document moves the cards itself (`ui/card_duel/motion/`): each change draws the table as it is now and takes the cards there from where they were. The rules never wait for a movement, so two players may play the same duel at different paces. Any button finishes what is moving. The option `card_motion` (Interface tab, only with the card pack) is `normal`, `fast` (half the time) or `off`. While Reduce motion (`reduced_motion`) is on, the cards behave as with `off` and the row says so; the choice is kept.
+
+The deck builder (`ui/card_deck/deck_motion.lua`), the pack shop (`ui/card_market/market_motion.lua`) and the hub move with the same tools, sounds and option. There nothing waits for a movement: a card is in the deck as soon as it is chosen, and its copy only flies to where it already is.
+
+### The two creatures
+
+With a card pack that brings [`duel/figures`](../../formats/card-duel.md#the-tables-look), the two creatures painted on the table are the game's own models, drawn in the same place with the light of that table and a soft shadow. They breathe, look at each other and at the cards, and act out what happens: a card that falls, an evolution, an attack, a hit, a knockout, the win and the defeat. A click or a finger on one makes it answer.
+
+`DuelFigureDirector` chooses the gestures. Those of every creature are the engine's (`duel/figure_acts`, schema `duel_figure_acts.schema.json`); the ones of its own come from the pack. `FigureActing` (module `animation`) turns them into poses: clips with their corners softened, head and back that follow a look, tails and ears on springs, and feet that stay where they stand. The rules never wait for them, except that an attack gives its creature 0.3 seconds to wind up.
+
+The option `card_figures` (Interface tab, "Table creatures", only with the card pack) is `live` or `still`, and counts from the next duel. With `still`, with the cards' movement off, for a creature without a model and for a table the pack does not describe, the painted ones stay. A `duel/figures` with a mistake is left out whole, and the log says the line.
+
+In a window wider than 16:9 the sides of the table show a dark, blurred picture of it.
+
+### Music
+
+`duel/music` (schema `duel_music.schema.json`, `CardDuelMusic.hpp`) gives each table's theme a track of two parts with one length and one loop: the calm one always sounds, and the tense one joins it while somebody is one win away from the duel. `CardTableMusic` starts both in step once they are read. The map's song steps back in 0.8 seconds and waits where it was; when the duel ends the table's music goes out, the ending for a win or a defeat plays once, and the song comes back in 1.5 seconds. Leaving the lesson plays no ending. All of it is on the music bus, so it follows the music volume, and with that at zero nothing is read. The parts leave memory with the duel. A pack without `duel/music` keeps the map's song.
+
+### Sounds
+
+The document asks for a sound by name as each movement comes (command `card_sound`; an empty name only gets them ready). `duel/sounds` (schema `duel_sounds.schema.json`) gives each name its files, which take turns, and a volume. `CardSoundPlayer` plays them on the effects bus: the same name within 60 ms is one sound, and a fourth sound at once takes the place of the oldest. The music is never lowered for them. Our own are 9 to 12 dB under the tables' music, and a blow, a knockout and a win 5 to 7. With `card_motion` off nothing moves and nothing sounds.
+
+## The lesson
+
+The hub's "Learn to play" is a duel with both decks in a fixed order, against the seat of a preset deck. It says one line at a time, lights the part of the table the line speaks of and takes only the move it asks for; after the last line the player finishes the duel alone. It can be left from the menu and played again at any time.
+
+`rules/<id>/card_lesson.yaml` (schema `ruleset_card_lesson.schema.json`, `CardLesson.hpp`) holds the seed, the teacher's skill and deck, the two decks as they are drawn and the steps: the turn of the duel, the line (`card_duel.lesson.<line>` of the texts), the zone and what to do with which card. A step whose turn went by is left out, so a duel that leaves the script goes on. `LessonTests.cpp` checks that every card asked for has been drawn by then.
+
+## How to play
+
+Eight pages about the goal, the table, a card, the turn, evolving, the attacks, support and the end. They open from the hub and from the menu of any duel, and by themselves over the first duel of a player who never saw them (`card_guide_shown` in the settings file). A UI that draws them sends `guide_ready` as a duel shows; without it the menu has no entry for them and they never open alone. The cards they show are `guide` in `rules/<id>/card_duel.yaml`. The document turns the pages; any action that reaches the game closes them.
 
 ## The deck builder
 
@@ -315,11 +352,11 @@ Every change is kept at once. A deck may stay unfinished: it cannot be put in us
 
 ## Where duels start
 
-- **Card mode** (`--mode cards`): the `card_duel_hub` screen offers a quick duel (the deck in use, the starter one at first, against a random training deck), the deck builder and quit. Without the card pack the first two stay off.
+- **Card mode** (`--mode cards`): the `card_duel_hub` screen offers a quick duel (the deck in use, the starter one at first, against a random training deck), the lesson, How to play, the deck builder and quit. Without the card pack only quit is on.
 - **Base game**: the Item Shop's card machine (script 219, section 0x33, patched by `story/patches/card_duel_219.lua`) asks "buy a card" or "card duel". The duel menu offers practice, training (easy, normal, hard) and the save's decks, in the builder, through routine 265, and says the answer: won, lost, left, or that the card game's disc is missing.
 
 ## Not yet
 
 - Partner armor (armor-evolving a partner on placing, and the armor side of effects 5 to 7) and the special deck that moves partners to the bottom.
-- The bonus and experience flags (`KAW_checkHandBonuses` and the creature bonuses of `kaw_bonus.c`) and the tutorial.
+- The bonus and experience flags (`KAW_checkHandBonuses` and the creature bonuses of `kaw_bonus.c`).
 - A command-line AI-vs-AI simulator for balance runs (`card_duel_sim`).

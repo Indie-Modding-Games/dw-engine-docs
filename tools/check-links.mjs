@@ -1,6 +1,5 @@
 // Checks the built site: every link and picture between its pages exists, anchors included.
 // `vitepress build` already stops on a link to a missing page; this adds the anchors, the pictures and the files.
-// A bad anchor in a page that dw-engine writes only warns: it is fixed there, and must not stop this site.
 //
 // Usage: node tools/check-links.mjs [--external]
 //   --external  also ask every address outside the site whether it is still there (slow; some sites refuse robots)
@@ -14,9 +13,6 @@ const base = process.env.DOCS_BASE || "/";
 const checkExternal = process.argv.includes("--external");
 const externalTimeout = 20_000;
 const externalAtOnce = 8;
-
-const engine = JSON.parse(await readFile(new URL("engine-pages.json", import.meta.url), "utf8"));
-const enginePages = new Set(engine.pages.map((page) => page.replace(/\.md$/, ".html")));
 
 const entities = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'" };
 const plain = (text) => text.replace(/&(amp|lt|gt|quot|#39);/g, (entity) => entities[entity]);
@@ -67,12 +63,7 @@ for (const [page, html] of htmlOf) {
     if (!file) {
       problems.push(`${page}: ${link} does not exist`);
     } else if (anchor && anchorsOf.has(file) && !anchorsOf.get(file).has(anchor)) {
-      const problem = `${page}: ${link} has no such section`;
-      if (enginePages.has(page)) {
-        console.warn(`To fix in dw-engine: ${problem}`);
-      } else {
-        problems.push(problem);
-      }
+      problems.push(`${page}: ${link} has no such section`);
     }
   }
 }

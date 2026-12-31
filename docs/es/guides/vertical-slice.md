@@ -55,7 +55,8 @@ El juego empieza donde dice `field/warps` del paquete `game` (`start`: `twna01`,
 
 Las vistas de desarrollo siguen disponibles: `--test-scene`, `--map <id>`, `--model-viewer`, `--ui-demo`,
 `--check-content <carpeta>` y `--dump-signs <mapa>[,<mapa>...] --shots <carpeta>` (las imágenes de un mapa con rejilla
-para escribir los [carteles](signs.md)).
+para escribir los [carteles](signs.md)). El test `game.test-scene` arranca la primera, sin pantalla y con el driver
+Vulkan por software, hasta que ha dibujado un fotograma.
 
 ### Controles
 
@@ -602,8 +603,7 @@ packages/tooling/dev.sh run --content <carpeta> --start twna02 --lang en --seed 
   su relato quitan la niebla (148, rutina 37); sigue a Toy Town.
   `route-stage7-toy-cards.yaml` (`--start omoc01`) da con `story_set` las tres cartas que pide el coleccionista de Toy
   Town, que se las queda (`take_card`) y da un objeto. `route-stage7-fishing.yaml` (`--start mayo06`) saca la caña en
-  el lago (disparador 45 y carne de cebo), lanza y la guarda con Ctrl: la pesca no entra en la beta, pero no rompe
-  nada. `route-stage7-stic.yaml` (`--start stic01`): hasta el disparador 319 el centro del pantano (stic02) está
+  el lago (disparador 45 y carne de cebo), lanza y la guarda con Ctrl. `route-stage7-stic.yaml` (`--start stic01`): hasta el disparador 319 el centro del pantano (stic02) está
   cerrado y no se llega a Volume Villa; el `species_aw` (sale una de cada tres veces, la ruta entra y sale hasta verlo con
   `field.npc.9`) pelea, los `species_ax` llevan al jugador a gkyo02, su jefe abre el pantano (319) y el camino recto de la
   niebla (114), y la ruta vuelve por gkyo01 y el pantano abierto hasta mist01. `route-stage7-betl`, `-saib` y `-koda`

@@ -181,8 +181,8 @@ everything they read and send in the [interface API](ui-api.md):
 | `dialog` | The save dialog: a yes or no question, or a notice, over the saved games |
 | `naming_box` | The box that asks for a name, the player's or the partner's |
 
-The rest of the screens in `packages/ui_classic/packs/ui_classic/ui/addon.yaml` can also be named in `screens`, but what they read is not
-in the contract yet and may change between game versions.
+The rest of the screens in `packages/ui_classic/packs/ui_classic/ui/addon.yaml` are named in `screens` the same way, and
+what each one reads and sends is in the [interface API](ui-api.md#reference).
 
 ### Battle
 
@@ -234,7 +234,8 @@ The story boxes are read with three namespaces ([interface API](ui-api.md#story)
   a question and `story.input()` what the box expects from the player: `"page"` (to turn the page), `"choice"` (to
   choose) or `""` (nothing).
 - `dialog.state()` and `dialog.options()` are the save dialog: its text, the saved game it talks about and its options
-  (yes and no, or accept).
+  (yes and no, or accept). When a game did not start, `file` also says why, in English, so leave room for two or three
+  lines.
 - `naming.state()` and `naming.cell(row, column)` are the name box: what is written, the letter grid and the cursor.
 
 The events say what to redraw: `story.changed` when the box changes, `story.text` with each new page, `story.input`
@@ -278,7 +279,7 @@ Before distributing it:
 - If you distribute it as a `.zip`, make sure it passes the limits of [Interfaces in a .zip](#interfaces-in-a-zip): no
   links or encryption, and with lowercase file names.
 - Make sure `ui_api` is the version you tested it with.
-- Make sure it works with all the game's skins (Original, Modern, Pixel art...): the interface brings its own styles,
+- Make sure it works with all the game's skins (Original, Ribbon, Pixel art...): the interface brings its own styles,
   but the game documents you do not change keep the chosen skin.
 - Make sure it carries no material from other games (images, texts or music) that you cannot distribute.
 

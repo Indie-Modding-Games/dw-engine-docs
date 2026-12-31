@@ -130,7 +130,7 @@ an index pre-scaling adds nothing the filter does not already do and would cost 
 **Blend and palettes.** The filter mixes colors after applying the palette, just as the blend mixes palettes
 (`lerp(palette_a[i], palette_b[i], t)` at each texel is the same as mixing the two images; see [Game
 constraints](#game-constraints)): all variants and the 1/6 to 1/2 steps of the blend look as before, only
-finer. The RGBA texture is rebuilt with the same arithmetic as `snapshotPalette` (rounded to 8 bits; at most half a
+finer. The RGBA texture is rebuilt with the same arithmetic as `MapColors::shownPalette` (rounded to 8 bits; at most half a
 level of difference from the floating-point mix of the index path). Depth layers now use the
 same blend step as the background (`timeOfDayFadeShown`); before they used linear progress and during a blend their
 colors were a little ahead of the background's.
@@ -277,7 +277,7 @@ models and no network: the same bytes on every machine.
 
 ### Recipes
 
-A recipe is a `<name>.recipe.yaml` file (`apps/dwx/src/upscale_recipe.*`). What `parseUpscaleRecipe` accepts:
+A recipe is a `<name>.recipe.yaml` file (`packages/extractor/dwx/src/upscale_recipe.*`). What `parseUpscaleRecipe` accepts:
 
 ```yaml
 recipe: 1
@@ -301,7 +301,7 @@ share; what they write is never shared ([Legal](#legal)).
 
 ### The bundled recipe
 
-`packages/content/enhance/ui_original.recipe.yaml` is built into `dwx` (`bundled_recipes.hpp.in`). `dwx extract` runs it after
+`packages/extractor/dwx/enhance/ui_original.recipe.yaml` is built into `dwx` (`bundled_recipes.hpp.in`). `dwx extract` runs it after
 it writes the base pack, and writes the `ui_original` pack next to the base one. It grows ×4 in `edge` mode the images
 the original-look interface skin draws its icons from; an image the disc does not carry is skipped. The skin measures
 its sprites in the original's pixels and sees them sharper at the same size on screen ([extract](../formats/extract.md),
@@ -312,7 +312,7 @@ Changing the recipe changes what `dwx extract` writes: bump `ExtractorVersion` i
 
 ### The `index_scale` step
 
-`apps/dwx/src/index_scale.*` grows an image by a whole factor from 1 to 8 **in palette-index space**: the palette is
+`packages/extractor/dwx/src/index_scale.*` grows an image by a whole factor from 1 to 8 **in palette-index space**: the palette is
 the same, every new index is taken from the source, and the result depends only on the indices, the factor and the
 mode.
 
@@ -376,7 +376,7 @@ engine or `dwx` makes from the disc is derived from the original: a scaled backg
   classes, dithering, the cache, a model texture's cut-out edge.
 - **`map_cutouts_tests.cpp`**, **`texture_upscale_job_tests.cpp`**: which layer sprites are cutouts of the background,
   and the background thread of the model textures.
-- **`index_scale_tests.cpp`**, **`upscale_tests.cpp`** (`apps/dwx`): the edge rules, the factors, the recipe, the
+- **`index_scale_tests.cpp`**, **`upscale_tests.cpp`** (`packages/extractor/dwx`): the edge rules, the factors, the recipe, the
   pack `dwx upscale` writes and when it refuses to replace a folder.
 - **Captures:** captures and routes read no saved settings, so `--graphics` sets them for a run and the same frame can
   be compared with each option.

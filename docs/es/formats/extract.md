@@ -2,7 +2,7 @@
 
 `dwx extract` lee el disco del usuario y escribe el **paquete base**: los assets en formato fuente que monta el
 motor ([tubería de assets](../architecture/assets-pipeline.md)). Junto a ellos deja un informe de cobertura con lo que
-se extrajo de cada fichero del disco y lo que falta. El código está en `apps/dwx`; los lectores, en `formats`.
+se extrajo de cada fichero del disco y lo que falta. El código está en `packages/extractor/dwx`; los lectores, en `formats`.
 
 ## Uso
 
@@ -46,7 +46,7 @@ DWE_DISC="/ruta/al/disco.bin" packages/tooling/dev.sh test -R dwx   # incluye la
    si un asset no se abre, lo lista y termina con error. Los esquemas, las referencias y los contratos no se miran
    aquí; para eso está `dwx validate`.
 6. Imprime el resumen: ficheros totales, extraídos, parciales y pendientes, bytes cubiertos y número de salidas.
-7. Ejecuta las **recetas incluidas** (`packages/content/enhance/*.recipe.yaml`, metidas en `dwx` al compilarlo): hoy solo
+7. Ejecuta las **recetas incluidas** (`packages/extractor/dwx/enhance/*.recipe.yaml`, metidas en `dwx` al compilarlo): hoy solo
    `ui_original`, que agranda ×4 con `index_scale` en modo `edge` las imágenes de la UI que dibuja el aspecto
    original (iconos, marcos, reloj, barras). Las dos imágenes de la portada no están: el aspecto las suaviza con el
    reescalador de texturas de los modelos (`upscale: smooth` en `skin.yaml`; desde la versión 14). Escribe el paquete `ui_original`, de capa `remaster`, **al
@@ -61,7 +61,7 @@ DWE_DISC="/ruta/al/disco.bin" packages/tooling/dev.sh test -R dwx   # incluye la
    **Para el jugador:** el juego se ve como el original por defecto (Decidido por el usuario (2026-10-21)), y ese
    aspecto dibuja sus iconos con estas imágenes. Un contenido extraído con una versión anterior de `dwx` (sin el
    paquete `ui_original`) sigue valiendo, pero el juego empieza con el aspecto moderno y lo dice en el log: hay que
-   extraer otra vez para ver el original. Con el contenido nuevo, el moderno sigue en «Aspecto de la interfaz»
+   extraer otra vez para ver el original. Con el contenido nuevo, el moderno sigue en «Skin»
    (menú principal u opciones del menú de pausa), y quien ya lo había elegido lo conserva.
 
 La salida es **determinista**: dos extracciones del mismo disco dan los mismos bytes en todos los ficheros, también
@@ -70,7 +70,7 @@ fechas ni rutas absolutas en lo que se escribe.
 
 ## Extractores
 
-Un extractor es una entrada del registro (`apps/dwx/src/extractors.cpp`) con un nombre y dos funciones: `handles`,
+Un extractor es una entrada del registro (`packages/extractor/dwx/src/extractors.cpp`) con un nombre y dos funciones: `handles`,
 que dice si acepta un fichero por su ruta en el volumen, y `extract`, que lee el fichero del disco y devuelve sus
 salidas (id de asset, extensión y bytes), lo que no entendió (`unknowns`) y notas para quien lea el informe
 (`notes`). Gana el primero que acepta el fichero, así que los específicos van antes que los patrones. Recibe el
@@ -146,7 +146,7 @@ colisión de `data.yaml`: `width`, `height`, `encoding`, `legend` y `rows`.
 
 Cada modelo es un `.glb` con todo dentro (ver [glTF](models.md#gltf)). La textura no está en el fichero del modelo:
 cada primitiva lee la VRAM en la página, las `u v` y la paleta que dice. El extractor monta una **escena de VRAM**
-(`apps/dwx/src/model_textures.cpp`) con lo que el original ha subido cuando dibuja el modelo, cada TIM en su
+(`packages/extractor/dwx/src/model_textures.cpp`) con lo que el original ha subido cuando dibuja el modelo, cada TIM en su
 rectángulo y lo posterior tapando lo anterior. Para cada primitiva busca la última imagen de su profundidad que
 contiene sus texels y la última paleta que hay en su `CBA`, y escribe cada imagen usada con cada paleta usada como
 PNG indexado (el color `0x0000` con alfa 0). Las primitivas que no encuentran imagen o paleta conservan sus `u v`
@@ -169,12 +169,12 @@ sobre su página, sin imagen, y van a `unknowns`.
   - Puertas (`DOOR/DOOR<nn>.TMD`): los mapas cuya entrada de `DOOR_MAPDATA` incluye la puerta
     (`map_object.c: loadDoors` las carga después de las imágenes del mapa).
   - Los de `ETCDAT`, `ETCHI`, `ETCNA` y `STDDAT` cuyo código está localizado: una tabla en
-    `apps/dwx/src/model_extractors.cpp` dice con qué TIM, qué mapas o qué rutina de los scripts los dibuja el
+    `packages/extractor/dwx/src/model_extractors.cpp` dice con qué TIM, qué mapas o qué rutina de los scripts los dibuja el
     original, con la función del decomp que lo hace. `ETCDAT/ETCTIM.BIN` está en VRAM desde el arranque y
     `STDDAT/STDTIM.BIN` durante los torneos.
   - Los que pone un script (`BOSS_EFE`, `T_YAMA`, `GAND`, `BIGBOX`, `SMABOX` y `ABOX`) los carga una rutina de
     `CALL_ROUTINE` (`script_interp.c: scriptInstruction64to7E`) que no sube ninguna imagen, así que leen las del
-    mapa. El extractor desensambla los scripts del disco (`apps/dwx/src/script_maps.cpp`) y busca los mapas donde se
+    mapa. El extractor desensambla los scripts del disco (`packages/extractor/dwx/src/script_maps.cpp`) y busca los mapas donde se
     llama a la rutina: los que `SET_SCRIPT` carga con el script que la llama, o con uno que salta a él con
     `JUMP_TO_FILE` o `JUMP_TO_FILE_AND_LINK`. Cada mapa es una escena y va a `notes`.
   - Los mapas se abren por nombre, como el original (`file.c: lookupFileTable`), y se suben como lo hace
@@ -272,12 +272,12 @@ dice cuál sigue cada uno ([reglas `schemas`](../architecture/vfs.md#esquemas-de
 | `movie` | `movie/*/movie` |
 | `coverage` | `dwx/coverage` |
 
-Las reglas salen de `names::documentSchemas` (`apps/dwx/src/asset_names.cpp`). Un tipo de documento nuevo necesita
+Las reglas salen de `names::documentSchemas` (`packages/extractor/dwx/src/asset_names.cpp`). Un tipo de documento nuevo necesita
 esquema y regla: sin ellos, `dwx validate` falla en el test del disco.
 
 ### Ids de asset
 
-Todos los ids salen de `apps/dwx/src/asset_names.cpp`, para que el esquema se cambie en un solo sitio. Cada fichero
+Todos los ids salen de `packages/extractor/dwx/src/asset_names.cpp`, para que el esquema se cambie en un solo sitio. Cada fichero
 cumple las reglas de `packages/engine/assets`: segmentos de `[a-z0-9_]` y un solo punto en el nombre.
 
 | Origen | Id | Ejemplo |
@@ -418,7 +418,7 @@ mapas.
 Las películas son la mayor parte del tiempo: al extraer, cada uno de los 13 089 frames solo pasa por la etapa VLC
 (`decodeBitstream`, para comprobar su bitstream); la IDCT corre una sola vez, al escribir el Y4M, y se escriben 1,1 GB.
 Los bitstreams de las películas y sus WAV (unos 200 MB) se quedan en memoria hasta que se escribe el paquete.
-El decodificador MDEC (`packages/formats/src/video/VideoMdec.cpp`, `VideoMdecBitstream.cpp`, `MdecVlc.cpp`) se compila optimizado también en debug, como `sha1.cpp`; sin eso eran casi 9 min.
+El decodificador MDEC (`packages/extractor/formats/src/video/VideoMdec.cpp`, `VideoMdecBitstream.cpp`, `MdecVlc.cpp`) se compila optimizado también en debug, como `sha1.cpp`; sin eso eran casi 9 min.
 
 Con `dwx` compilado en release (`linux-clang-release`), la extracción entera tarda unos 15 s. Medidas del cierre de la
 fase 1 (2026-10-20, host compartido con otras compilaciones): 2 min 40 s a 3 min en `ci`, 15 s en release.

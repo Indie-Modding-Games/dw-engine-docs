@@ -1,99 +1,53 @@
-# Phase plan
+# Project status
 
-Each phase has a closing criterion that can be checked. A phase is not considered finished until it is met.
+What can be played today, part by part, and what comes next. The numbers have their own pages: the
+[port coverage](reference/port-coverage.md) for the original's functions and the
+[releases](https://github.com/Indie-Modding-Games/dw-engine/releases) for what each version brought.
 
-This document is the summary with the status of the day. The designs that are agreed before programming are in the
-[design proposals](plan/index.md).
+## Today
 
-| Phase | Name | Size | Status |
-|---|---|---|---|
-| 0 | Base | S | Closed (2026-10-20): Linux and Windows pass on GitHub CI; cleaning up the old repositories awaits a team decision |
-| 1 | Asset pipeline | M | Closed (2026-10-20): the US disc is extracted whole (0 pending, 0 partial) and the engine loads the result, extracted and cooked; the cooked format of the videos moves to phase 5 |
-| 2 | Vertical slice | M | Closed (2026-10-20) |
-| 3 | Playable core | L | Closed (2026-10-21) |
-| 4 | The whole original game | XL | Closed (2026-11-17): the whole story plays from the title to the credits and `v0.1.0-beta.1082` is the first stable release |
-| 5 | Mods, modes and improvements | Ongoing | Started: online versus and in the Arena, the game modes and the mod hooks are already in `main` |
+The version out now is **0.9.0**, a preview: the original game is whole, from the title to the credits, and what
+was added to it keeps growing. The number stays until the launch, which will be 1.0.0. There is one channel: every merge
+to `main` that changes the game reaches all players ([publishing](modules/apps/launcher.md#publishing-a-release)).
 
-## Where we are (2026-11-17)
+| Part | Today | Being worked on |
+|---|---|---|
+| [Game](parts/game.md) | The whole original story · Classic Enhanced and Folder Mode · every species as a partner · co-op for up to four and online versus · the card game · weather | Phase 5: mods, modes and improvements |
+| [Interface](parts/interface.md) | The Classic interface with four skins, keyboard, gamepad and touch | Orion, a second interface |
+| [Engine](parts/engine.md) | Vulkan on Linux, Windows, macOS and Android, with a software mode for computers without a graphics card | Fixes from players' reports |
+| [Disc and content](parts/content.md) | The US disc is read whole; the island's maps have a new version, and the original one is an option | More places |
+| [Mods](modding/index.md) | Packs by id, Lua, species, maps, skins and whole interfaces | The complete mod API |
+| [Launcher](parts/launcher.md) | Installs, updates and starts the game on Linux, Windows, macOS and Android | — |
 
-- **Phase 4 is only the original game.** Since 2026-10-22, phase 4 is the whole original (vanilla) game, playable.
-  What is not from the original moves to phase 5: game modes, the versus mode, the complete mod API, the rewritten
-  story and the cooked format of the videos.
-- **The story, by stages.** The port is delivered stage by stage behind the story lock
-  (`packages/content/packs/game/rules/original/story_lock.yaml`, option `--story-stage`). All nine stages are open
-  (`active_stage: stage_9`) and the routes `packages/testing/autotest/route-full-01` to `route-full-09` play the whole story
-  chained together ([vertical slice](guides/vertical-slice.md)).
-- **Port coverage:** 1391 of the 1456 original functions that have to be ported are ported and 5 are half done.
-  The 60 that are missing belong to versus and the title demo, of phase 5 ([coverage](reference/port-coverage.md)).
-- **Phase 5 started.** Online versus and in the Arena, the game modes and the mod hooks are already in `main`.
-- **Preview through the launcher.** Every merge into `main` that changes code publishes a test version
-  ([how versions are numbered](modules/apps/launcher.md#the-versions), "Testing" channel of the launcher, with the beta key going through the
-  [gateway](modules/services/beta-gateway.md)). The first stable release, `v0.1.0-beta.1082`, was promoted on 2026-11-17 ("Stable" channel). Packages for Linux,
-  Windows and macOS ([launcher](modules/apps/launcher.md), [beta for Linux](guides/beta-linux.md),
-  [beta for Windows and macOS](guides/beta-windows-macos.md)). The first round of testers started on 2026-11-06.
-- **Next:** phase 5. Fixes to the original game keep going out as test versions and are promoted to stable
-  when they are ready ([gaps the player will notice](reference/port-coverage.md#gaps-the-player-will-notice)).
+## Repositories
 
-## Phase 0 — Base
+Each part that can be built on its own has its own repository, with the documentation of how it works inside.
 
-Closed (2026-10-20). Repository with CMake, presets, vcpkg and the CI on Linux and Windows, and a minimal engine:
-window and Vulkan device, action-based input, fixed-step logic, Lua with hot reload, log and console, and the disc
-check by SHA-1 (`dwx verify`). How to build it: [setting up the environment](getting-started/setup.md).
+| Repository | What it holds |
+|---|---|
+| [dw-engine](https://github.com/Indie-Modding-Games/dw-engine) | The engine, the game, `dwx` and the simulator |
+| [dw-ui-classic](https://github.com/Indie-Modding-Games/dw-ui-classic) | The Classic interface and its skins |
+| [dw-ui-modern](https://github.com/Indie-Modding-Games/dw-ui-modern) | The Orion interface |
+| [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher) | The launcher and the gateway of the downloads |
+| [dw-android](https://github.com/Indie-Modding-Games/dw-android) | The game for phones |
+| [dw-mapper](https://github.com/Indie-Modding-Games/dw-mapper) | The map editor |
+| [dw-signal](https://github.com/Indie-Modding-Games/dw-signal) | The server that introduces two players who want to play online |
+| [dw-engine-docs](https://github.com/Indie-Modding-Games/dw-engine-docs) | This documentation |
+| [dw-studio](https://github.com/Indie-Modding-Games/dw-studio) | A development workbench, archived |
 
-## Phase 1 — Asset pipeline
+## Phases
 
-Closed (2026-10-20). The `packages/formats/` library, `dwx extract`, `validate`, `cook` and `pack`, the virtual file
-system with layers, the schemas and the first reference sheets. The US disc is extracted whole (0 pending, 0 partial)
-and the engine loads the result, extracted and cooked. Where it is documented: [asset
-pipeline](architecture/assets-pipeline.md), [formats](formats/index.md) and [reference sheets](reference/index.md).
+| Phase | What it was | State |
+|---|---|---|
+| 0 | Base: the build, a window, input and Lua | Closed, 2026-10-20 |
+| 1 | [Asset pipeline](architecture/assets-pipeline.md): the disc is read whole | Closed, 2026-10-20 |
+| 2 | [Vertical slice](guides/vertical-slice.md): one map that plays | Closed, 2026-10-20 |
+| 3 | Playable core: raise, train, fight, evolve | Closed, 2026-10-21 |
+| 4 | The whole original game | Closed, 2026-11-17 |
+| 5 | Mods, modes and improvements | Open |
 
-## Phase 2 — Vertical slice
-
-Closed (2026-10-20). Prerendered backgrounds with depth layers, skinned models, the field (movement, collision, warps,
-the partner following the player), RmlUi with a first menu and the minimap. How to play it and run its routes:
-[vertical slice](guides/vertical-slice.md).
-
-## Phase 3 — Playable core
-
-Closed (2026-10-21). Rulesets (the format, strategies for the rules that are logic, and the `original` ruleset, which
-reproduces the original; the new design comes later as rulesets approved by the design lead, [ADR
-0010](adr/0010-own-rules-with-rulesets.md)), the partner, battle, inventory and saving, the live tuning panel,
-balance simulations and the map change like the original. Each system follows the [design cycle](conventions/design-cycle.md).
-The loop of raising, training, fighting and evolving is checked by a windowless test and by the `route-loop-keyboard`
-route ([vertical slice](guides/vertical-slice.md)).
-
-## Phase 4 — The whole original game
-
-- Story: the disc's event scripts converted to Lua on extraction, and the story interpreter that
-  runs them (`packages/game/story`).
-- All the original's systems that the story requires: shops, tournaments, fishing, minigames, death and rebirth,
-  movies and ending.
-- Delivery by stages behind the story lock, each with its autotest routes.
-- Preview: launcher, packages per system, test and stable versions.
-
-**Done when:** the original game is played whole, from the title to the credits, and a stable version is published.
-
-**Closed (2026-11-17).** All nine stages are open and the chain `route-full-01` to `route-full-09` played the whole
-story on `main` at `fd4f2901` with no retries (61 minutes). That commit's test version, `v0.1.0-beta.1082`, was
-promoted to the first stable release.
-
-At first phase 4 was "Content and modes". Of its phase 4a,
-the conversion of scripts to Lua, the mod packs by ID, the versioned Lua API, the interface
-skins and the round-trip tests of the external map editor are already in `main`. The rest moved to phase 5.
-
-## Phase 5 — Mods, modes and improvements
-
-- Rewritten story on top of the converted scripts.
-- Character depth: dialogue trees, affinity and quests.
-- Game modes framework, each with its own ruleset and fixed options, and the versus mode: the
-  [game variants](architecture/game-variants.md) Classic Enhanced and Folder Mode are in `main`.
-- Complete mod API: packs that add or override content by ID, and Lua hooks.
-- More species and maps, HD backgrounds.
-- The cooked format of the videos.
-- The map editor is the organization's external tool (`dw1fe`), with round-trip tests of our
-  format; the engine has no editor of its own.
-
-**Done when:** the first version of the mod is published. From then on the phase stays open.
+Each phase has a closing criterion that can be checked. Phase 5 closes with the first version of the mod, and what comes
+after stays in it: the rewritten story, dialogue trees and affinity, the complete mod API, and more species and maps.
 
 ## Risks
 

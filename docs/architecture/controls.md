@@ -32,7 +32,7 @@ In addition, two practical rules for the keyboard:
   trigger `alt`/`extra` in that box (see the note under the map).
 
 On-screen prompts are generated from the action (`ui::promptControl`), not from the button, so reassigning
-does not break the player's hints. The device used last decides which glyph is shown. A
+([below](#changing-the-controls)) does not break the player's hints. The device used last decides which glyph is shown. A
 modifier assigned on both sides (cancel with both Ctrl keys, walk with both Shift keys) is named as the pair:
 the prompt says "Ctrl", not "Left Ctrl", which also fits in the narrow prompt rows (the evolution tree's).
 
@@ -85,6 +85,34 @@ Gamepad buttons are identified by position (`south`, `east`, `west`, `north`, `l
 `right_shoulder`, `start`, `back`, `dpad_*`, stick). The glyph the player sees (X/Cross, ○/Circle, □/Square,
 △/Triangle, A/B/X/Y, etc.) is decided by the family's row in the gamepad family table ([below](#input-packages)),
 which the prompts read (`packages/engine/ui/src/prompts/PromptGlyphs.cpp`).
+
+## Changing the controls
+
+The options' "Controls" row, in the title and in the pause menu, opens the controls page (`ui/controls`): the actions
+in groups (movement, menus, field, battle, online, world map, cards, general), one column for the keyboard and the mouse
+and one for the pad. Confirm on a cell waits a few seconds for its new control and puts it first among the action's
+controls, so every prompt shows it at once. The other aliases stay (confirm on V still takes Enter and the left click).
+
+- **Where an action is read.** `packages/engine/input/src/rebind/RebindableActions.cpp` says it for every action: its
+  group on the page and the places that read it (field, menu, battle, world map...). Two actions clash when they share a
+  place and the default map does not already give them the same control. So `Q` can keep being the extra action and the
+  previous tab, but the care key cannot take the map's.
+- **A control in use.** The page says which actions have it and offers to swap: the two controls
+  change places, also for the actions that would clash otherwise (on the pad one button does several things). When the
+  action has no control on that side, there is nothing to give back and the page only says who has it.
+- **No way to be locked out.** A control is only changed for another, so an action never ends without one on a side
+  where the defaults give it one. The menus' arrows, the pad's cross, the console and the developer keys are fixed and no
+  action can take them (`Kept`). `Esc` always ends the wait and leaves the page, and so does the pad's Start; a held
+  control or the one that opened the wait never counts as the answer.
+- **Reset.** One action, or all after a question.
+- **Kept in the settings file**, not in the save, as the changes over the defaults and one line per side:
+  `keyboard_controls: "care=key:k"`, `gamepad_controls: "confirm=gamepad:north"`. A file without them has the defaults, and
+  an action or a control this version does not know is left out (`ControlRebinding::apply`).
+- **The touch controls keep the default map** (`InputState::touchActionMap`): their buttons are drawn for it.
+
+Some keys are not actions and stay fixed: the typing of the name boxes and the world map's search with their Return and
+Backspace, the console, the map viewer and the developer menu's Ctrl+Shift+F9, the left button that drags the world map or
+walks with the mouse, and Select + Start for the bug report.
 
 ## Input packages
 
