@@ -25,6 +25,7 @@ With the **Original** look, the options are also in `Tab` → **Player** → `Ta
 | Skin | Options → Interface | Four looks for the menus: Ribbon, Original, Pixel art and DevVago |
 | Interface scale | Options → Interface | Bigger or smaller menus and texts |
 | Living maps | Options → Graphics | Leaves, lamps and water move |
+| Smooth motion | Options → Graphics | Everybody moves without jumps between poses. The first start takes a few seconds more to prepare it |
 
 A new choice in **Island maps** shows when you walk into the next place.
 
