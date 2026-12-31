@@ -3149,8 +3149,9 @@ compañero pelea y anima al ayudante. Tests: `packages/game/coop/tests/Battle*Te
 **Intercambio de objetos** ([multijugador, §6.2](../../architecture/multiplayer.md)): `CoopTrades`
 (`coop/trades/CoopTrades.hpp`) corre el `game::coop::TradeBroker` del anfitrión y el `TradeParty` propio de cada
 jugador. La acción `trade` (T) se lo pide al jugador más cercano dentro de `CoopTradeReach`; cada etiqueta del HUD
-cooperativo enseña la pista de la tecla (`coop_hud.tag.trade`, `coop_hud.tag.<n>.trade`) mientras se le puede pedir. El
-documento `coop_trade` enseña la petición y después la bolsa del jugador, las dos ofertas y las dos marcas de listo, y
+cooperativo enseña la pista de la tecla (`coop_hud.tag.trade`, `coop_hud.tag.<n>.trade`) mientras se le puede pedir. La
+pista también se puede pulsar con el ratón o el dedo, y entonces manda `coop_trade_ask`; con el dedo es un botón sin la
+tecla. El documento `coop_trade` enseña la petición y después la bolsa del jugador, las dos ofertas y las dos marcas de listo, y
 manda `coop_trade_answer`, `coop_trade_add`, `coop_trade_take`, `coop_trade_confirm` y `coop_trade_cancel`. Cada juego
 cambia su propia bolsa con `InventoryTradeBag` (`Inventory::canSwap` e `Inventory::swap`, todo o nada; deshacer cambia
 de vuelta), y solo se pueden dar los objetos que el original deja tirar. El puente de cada invitado entrega sus mensajes

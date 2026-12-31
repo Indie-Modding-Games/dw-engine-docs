@@ -181,6 +181,11 @@ recorte de RmlUi (`EnableClipMask`) no están implementadas: solo hacen falta pa
   [input_touch](../modules/engine/input_touch.md#desplazamiento-con-inercia), compartida con la pantalla del primer
   arranque; `ui::TouchFling` (`ui/src/UiTouchFling.hpp`) le adapta la lista para `RmlTouchScroll`
   (`ui_rmlui/src/touch_scroll/`), con los números de arriba en `RmlFlingTuning`.
+- **Listas que mueve el juego:** las tiendas, el guardaobjetos y otros menús del original pintan una ventana de filas y
+  la mueve el juego, así que no hay nada que desplazar. Una lista así lleva `drag-wheel="54"`: cada 54dp de arrastre del
+  dedo son una vuelta de rueda para su `onmousescroll`. `common/game_taps.lua` convierte esas vueltas y los toques en
+  filas, respuestas y cantidades en las órdenes que mandan las teclas: tocar otra fila la elige, y tocar la elegida la
+  acepta.
 - **Acciones declaradas:** `element:set_prompt(acción)` deja además la acción en el elemento (`data-prompt-action`) y
   `Ui::promptActions()` da las visibles del documento modal superior, en orden y sin repetir: lo que la barra de ayudas
   del menú abierto pide al mando. El juego se lo pasa a los controles táctiles (docs/es/architecture/controls.md,

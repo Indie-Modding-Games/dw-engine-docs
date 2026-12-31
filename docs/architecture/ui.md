@@ -175,6 +175,10 @@ masks (`EnableClipMask`) are not implemented: they are only needed to clip trans
   The physics is `FlingScroller` from [input_touch](../modules/engine/input_touch.md#scrolling-with-a-fling), shared
   with the first start's screen; `ui::TouchFling` (`ui/src/UiTouchFling.hpp`) adapts the list to it for `RmlTouchScroll`
   (`ui_rmlui/src/touch_scroll/`), with the numbers above in `RmlFlingTuning`.
+- **Lists the game moves:** the shops, the item keeper and other original menus draw a window of rows and the game moves
+  it, so there is nothing to scroll. Such a list carries `drag-wheel="54"`: every 54dp of a finger's drag is one turn of
+  the wheel for its `onmousescroll`. `common/game_taps.lua` turns those turns and the taps on rows, answers and amounts
+  into the commands the keys send: a tap on another row moves to it, and a tap on the chosen row accepts it.
 - **Declared prompts:** `element:set_prompt(action)` also leaves the action on the element (`data-prompt-action`), and
   `Ui::promptActions()` gives the visible ones of the top modal document, in order, each once: what the open menu's help bar
   asks of a pad. The game feeds it to the touch controls (docs/architecture/controls.md, «Touch buttons over a menu»).

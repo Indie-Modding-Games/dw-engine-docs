@@ -87,8 +87,9 @@ them"), and it still jumps the world for players who are not training.
   - **a guest far ahead** (its own sleep or its own skip) goes back to the world's time. Its partner already lived
     those hours, so it does not live them again: the session remembers how far the partner lived and gives it no
     frames until the world passes that point.
-  - **a skip while the partner leads the world** (§10.4) is played as frames, so the hours the partner already lived
-    on a course are not paid again as skipped hours.
+  - **a skip while the partner leads the world** (§10.4) uses up the lead first, so the hours the partner already lived
+    on a course are not paid again. The whole hours past the lead are skipped like any other, and what is left is played
+    as frames.
 - Before the host's first word, a guest runs its own clock as before. The first word only sets the guest's clock: whole
   hours it is behind (a guest joining a world that is days ahead) are not a time skip, because its partner was not in
   that world for them (#459). Its age, lifespan, evolution timer and care keep counting from where its own save left

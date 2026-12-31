@@ -94,8 +94,9 @@ ticket no quiere ("sin esperarlos"), y además salta el mundo para quienes no en
   - **un invitado muy adelantado** (su propio sueño o salto) vuelve a la hora del mundo. Su compañero ya vivió esas
     horas, así que no las vive otra vez: la sesión recuerda hasta dónde vivió y no le da frames hasta que el mundo pase
     ese punto.
-  - **un salto mientras el compañero va por delante del mundo** (§10.4) se juega como frames, así que las horas que el
-    compañero ya vivió en un curso no se pagan otra vez como horas saltadas.
+  - **un salto mientras el compañero va por delante del mundo** (§10.4) gasta primero esa ventaja, así que las horas que
+    el compañero ya vivió en un curso no se pagan otra vez. Las horas enteras que pasan de la ventaja se saltan como
+    cualquier otra, y lo que sobra se juega como frames.
 - Antes del primer aviso del anfitrión, un invitado corre su propio reloj como antes. El primer aviso solo pone el reloj
   del invitado: las horas enteras que va atrasado (un invitado que se une a un mundo varios días adelante) no son un
   salto, porque su compañero no estaba en ese mundo (#459). Su edad, vida, contador de evolución y cuidados siguen

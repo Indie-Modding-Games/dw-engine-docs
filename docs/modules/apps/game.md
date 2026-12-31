@@ -3089,7 +3089,8 @@ player whose partner fights and cheers for a helper. Tests: `packages/game/coop/
 **Item trades** ([multiplayer, §6.2](../../architecture/multiplayer.md)): `CoopTrades` (`coop/trades/CoopTrades.hpp`)
 runs the host's `game::coop::TradeBroker` and every player's own `TradeParty`. The `trade` action (T) asks the nearest
 player within `CoopTradeReach`; each tag of the co-op HUD shows the key's hint (`coop_hud.tag.trade`,
-`coop_hud.tag.<n>.trade`) while that player can be asked. The `coop_trade` document shows the ask, then the player's
+`coop_hud.tag.<n>.trade`) while that player can be asked. The hint can also be clicked or touched, which sends `coop_trade_ask`; under a finger it
+is a button without the key. The `coop_trade` document shows the ask, then the player's
 bag, both offers and both ready marks, and sends `coop_trade_answer`, `coop_trade_add`, `coop_trade_take`,
 `coop_trade_confirm` and `coop_trade_cancel`. Each game swaps its own bag through `InventoryTradeBag`
 (`Inventory::canSwap` and `Inventory::swap`, all or nothing; its undo swaps back), and only items the original lets the
