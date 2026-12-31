@@ -946,6 +946,8 @@ del anfitrión.
   solo se conoce cuando elige su partida, así que una falta ahí se avisa una vez ya en el juego.
 - **En la partida** no se expulsa a nadie. A quien le falta una especie ve un sustituto: la primera especie del original de
   la misma etapa, igual para todos. El aviso sale una vez por especie.
+- **Otra versión.** Una especie que todos tienen, aunque no sea en la misma versión, no es una falta: cada juego dibuja su
+  modelo, y el combate compartido corre solo con los datos del anfitrión, así que ese compañero lucha con los demás.
 - **Combates.** Un compañero con una falta combate aparte: los combates de su jugador corren en su máquina, y no entra en
   los de los demás. Lo que vence en el mapa del anfitrión se le dice con `NpcsGone`. Los duelos amistosos con él se
   rechazan.
