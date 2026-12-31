@@ -820,6 +820,8 @@ map.
   only when it picks its save, so a gap there is told once in the game.
 - **In the game** nobody is dropped. Whoever lacks a species sees a stand-in: the first of the original's species of the
   same stage, the same for everybody. The notice comes once per species.
+- **Another version.** A species that everybody has, though not in the same version, is no gap: each game draws its own
+  model, and the shared battle runs on the host's data alone, so its partner fights with the others.
 - **Battles.** A partner with a gap fights apart: its player's battles run on its own machine, and it stays out of the
   others'. What it beats on the host's map is told to the host with `NpcsGone`. Friendly duels with it are refused.
 - **Back together.** When the partner becomes a species everybody has, by evolving or being reborn, it joins the shared
