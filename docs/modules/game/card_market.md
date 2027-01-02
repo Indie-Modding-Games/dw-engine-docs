@@ -1,5 +1,9 @@
 # card_market
 
+::: tip In short
+The card game in two minutes: [The card game](../../how/card-game.md). This page has every rule of the packs and the shops.
+:::
+
 The card shops by packs (`dwe::game::card_market`, `game` layer): what each pack holds, how it rolls, which shop sells it, what a spare copy is worth and the steps of the collection. It draws nothing and depends on `core`, `assets` and `ruleset`. The packs need the card pack ([card_duel](card_duel.md)); without it, or with the option `card_shop` off, every card shop is the original's.
 
 ## Rules

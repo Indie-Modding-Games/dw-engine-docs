@@ -12,6 +12,9 @@ for its reasoning: where they differ from §5 and §6, those win. The architectu
 
 ## 0. Purpose and scope
 
+The title screen offers **Online adventure** and, inside it, co-op: look for rooms, create one or join with the code. It
+uses WebRTC and is separate from online versus.
+
 **Purpose:** let a second player connect over the internet to another player's game and play together in the same world:
 walking, talking to NPCs, advancing the story and fighting.
 

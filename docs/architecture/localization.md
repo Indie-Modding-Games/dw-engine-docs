@@ -1,7 +1,11 @@
 # Localization
 
-All text the player sees comes from the packages' language tables, never from the code. The game ships English and
-Spanish; a package can add more languages or change individual texts. The language is chosen in the main menu and
+::: tip In short
+The languages in two minutes: [The languages](../how/languages.md). This page is how a text goes from its file to the screen, in detail.
+:::
+
+All text the player sees comes from the packages' language tables, never from the code. The game comes in
+27 languages; a package can add more languages or change individual texts. The language is chosen in the main menu and
 changes without restarting.
 
 ## Where it lives
@@ -23,7 +27,7 @@ and checking the tables (`TextTable.hpp`) are in `assets`.
 
 | Folder | What it has | Who writes it |
 |---|---|---|
-| `localization/<language>/<area>.yaml` | The engine's texts: menus, HUD, button prompts, save messages | The team (`packages/content/packs/game`), in `en` and `es` |
+| `localization/<language>/<area>.yaml` | The engine's texts: menus, HUD, button prompts, save messages | The team (`packages/content/packs/game`), in the 27 languages |
 | `text/<language>/<source>.yaml` | The original game's text: map names, techniques, items, messages | `dwx extract` the English (base package); translations go in a translation package |
 
 Both use the same format: a flat mapping from key to text, with no metadata.
@@ -124,7 +128,7 @@ they are English constants in each module's `messages.hpp`.
 
 ## Choosing the language
 
-1. `--lang en|es` on the command line. It is only for autotests: it is not saved.
+1. `--lang` and a language, such as `--lang fr`, on the command line. It is only for autotests: it is not saved.
 2. The language saved in the user's settings (`settings.yaml` in the user's data folder, the one from
    `SDL_GetPrefPath`), if the packages still have it.
 3. The system language (`SDL_GetPreferredLocales`), if the packages have it. If not, English.
@@ -197,11 +201,12 @@ Rules so that everything comes out in the chosen language:
 ## Adding a text
 
 1. Choose the area (the document that shows it, or `common`) and a key: `pause_menu.save_done`.
-2. Add it to `packages/content/packs/game/localization/en/<area>.yaml` and to `.../es/<area>.yaml`, with the same
-   placeholders.
+2. Add it to `packages/content/packs/game/localization/en/<area>.yaml` and to the same file of every other language, with the same
+   placeholders. The same goes into [dw-languages](https://github.com/Indie-Modding-Games/dw-languages), which will be their
+   only place ([where the texts live](../how/languages.md#where-the-texts-live)).
 3. Use it: `text-key="pause_menu.save_done"` in the RML, `t("pause_menu.save_done")` in Lua or
    `localization::tr("pause_menu.save_done")` in C++.
-4. `dwx validate --engine packages/content/packs/game --with <base>` checks that both languages match.
+4. `dwx validate --engine packages/content/packs/game --with <base>` checks that all the languages match.
 
 ## Legal note
 

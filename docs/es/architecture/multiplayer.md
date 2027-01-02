@@ -31,33 +31,16 @@ caminar, hablar con NPCs, avanzar la historia y pelear.
 - el multijugador local en una misma pantalla, que el proyecto descartó;
 - servidores dedicados y partidas persistentes.
 
-### Prueba manual de la sala
-
-1. Abre dos instancias con la misma versión y contenido. El anfitrión crea sala y comparte el código.
-2. El invitado se une, pulsa **Listo** y elige su guardado. Solo se usa para importar la identidad, modelo y estado actual de su compañero.
-3. El anfitrión pulsa **Iniciar** y elige su guardado. Ese guardado aporta el mundo y el progreso compartido.
-4. El invitado debe cargar el mapa del anfitrión con su compañero y sin sobrescribir su guardado local. Ambos verifican movimiento y cámara local.
-
-Con tres o cuatro instancias se prueba igual una sala de cuatro (§5.9); un invitado que entra con la partida en curso
-sigue el mismo camino (§5.10).
-
 ## 1. Idea en una frase
 
 ::: warning El plan de entonces
 De aquí a §4 este es el plan del 16 de noviembre de 2026, para dos jugadores. Las salas son de cuatro, y varias de las piezas que se nombran se hicieron con otro nombre o no se hicieron. Lo que hay hoy empieza en §5.5; el código está en `packages/game/coop` y `apps/game/src/coop`.
 :::
 
-Los dos jugadores usan **los mismos datos de jugador** y los mismos sistemas de juego. Cada instancia combina una
-fuente local de entrada con una representación remota del otro jugador. El **host** recibe comandos de ambos,
-simula el mundo compartido y es la única autoridad de estado. El **cliente** manda comandos, predice solo la respuesta
-visual inmediata de su jugador y presenta la réplica del host. La predicción nunca activa historia, colisiones
-autoritativas ni cambios de mapa. Se conectan por WebRTC, con el mismo transporte y señalización que el versus.
-
-El primer diagrama describe el flujo local de control: fuentes → adaptador → instancias de jugador → sistemas
-compartidos. El segundo añade el límite de red: cada instancia tiene su jugador local y un proxy de presentación del
-jugador remoto; los comandos entran a la simulación del host y los estados autoritativos vuelven a ambos clientes. El
-proxy no es una segunda simulación del mundo. La conexión de red se integra con juego/sesión desde la app: las reglas
-de módulos impiden que `game/coop` importe directamente `game/field` o `game/versus`.
+Los dos jugadores usan **los mismos datos de jugador**. Solo cambia **quién los controla**: el teclado del PC donde se
+juega o la red. Un PC, el **host**, simula todo el mundo y es la autoridad. El otro, el **cliente**, manda sus comandos
+y dibuja lo que el host le replica. Se conectan por WebRTC, con el mismo transporte y la misma señalización que el
+versus.
 
 ```mermaid
 flowchart TB
@@ -68,13 +51,11 @@ flowchart TB
     SIM --> REP["Réplica<br/>snapshots 20 Hz + eventos fiables"]
   end
   subgraph Cliente["PC del cliente"]
-    IN["Entrada local"] --> AD["PlayerInputAdapter"] --> CC["PlayerCommands"]
-    CC --> PRED["Predicción visual local"]
-    MIR["Copia del mundo<br/>interpola la réplica"]
+    IN["Entrada local"] --> ME["Mi jugador<br/>movimiento propio"]
+    MIR["Copia del mundo<br/>interpola y dibuja"]
   end
-  CC -- "comandos numerados (no fiable)" --> RC
-  REP -- "estado (no fiable) + eventos (fiable)" --> MIR
-  REP --> PRED
+  ME -- "comandos y posición (no fiable)" --> RC
+  REP -- "snapshots (no fiable) + eventos (fiable)" --> MIR
 ```
 
 ## 2. Lo que el código asume hoy
@@ -87,15 +68,15 @@ Estudio sobre `main` en `aa27246b2`. Es lo que obliga a cambiar cosas antes de p
 
 | Tema | Estado actual | Consecuencia |
 |---|---|---|
-| Jugador en el campo | `Field` conserva un solo mapa y sus sistemas compartidos. `FieldPlayer` ya representa al anfitrión y al invitado y mueve ambos cuerpos de forma independiente; las interacciones, rutas por clic y asociaciones de compañeros siguen migrando desde los campos únicos. | Completar el estado por jugador sin duplicar mapa, NPCs, scripts ni transiciones. |
+| Jugador en el campo | `game::field::Field` crea exactamente un jugador y un compañero (`player_`, `partner_`). La entrada, la ruta por clic, `playerFree`, los triggers, `cellSections` y `confirmSection` existen una sola vez. `Body::who` fija «0 = jugador, 1 = compañero». | El estado por jugador tiene que salir a `FieldPlayer` (§4.4). Un segundo `Field` no sirve, porque cada `Field` es dueño del mapa, los NPCs y los fundidos. |
 | Seguimiento del compañero | `PartnerFollow` y `Field::movePartner` siguen al único jugador. El rescate fuera de pantalla usa la cámara del renderer y un aleatorio sin guardar. | Cada compañero sigue a su dueño. La prueba de fuera de pantalla pasa a la simulación (§4.5). |
-| Cámara | `FieldCameraFollow` sigue al jugador en el dibujo, y `FieldFeature::followPixel` entregaba al campo el reposo de la cámara. | La cámara de seguimiento permanece local; las pocas reglas que necesitan conocer la vista reciben un `PlayerViewState` explícito validado por el host. El campo no consulta directamente al renderer. |
+| Cámara | `FieldCameraFollow` sigue al jugador en el dibujo, y `FieldFeature::followPixel` devolvía a la simulación el reposo de la cámara. | El dibujo alimenta a la simulación. Hay que cortarlo: una cámara por pantalla, fuera de la simulación. |
 | Entrada | `input::InputState` es un objeto con estado y consultas por nombre. `game.cpp` arma cada tick un `field::FieldInput` (`stick`, `run`, `moveTarget`, `cancelTarget`, `confirm`), que ya es un valor plano. Los diálogos, menús, combate, objetos y minijuegos leen `InputState` directamente (`pressStory`, `pressBattle`, …). | `FieldInput` es la base de `PlayerCommands`. Lo demás se convierte en comandos (§4.2). |
 | Reloj | Tick fijo de 1/60 s (`core::FixedStep`). El campo da «frames del original» a 20 fps con un acumulador float; la historia, un frame cada 3 ticks; el combate, su propio `FixedStep` a 20 fps. | Sirve tal cual en el host. El cliente no simula el mundo, así que no necesita el mismo reloj. |
 | Determinismo | Las posiciones del campo son floats de glm: dan lo mismo en un binario, pero no está garantizado entre máquinas. Hay aleatorios fuera de `ruleset::Random` (`std::minstd_rand` en efectos y gimnasio, los gestos del compañero). El combate sí es determinista: enteros, `checksum()`, «misma semilla, mismo combate». | El mundo se **replica**, no se sincroniza en lockstep. El checksum del combate queda como herramienta de diagnóstico. |
 | Estado del mundo | `PlaySession`/`GameSession` son dueños de todo. `SessionSaves::saveFile()` da un `SaveFile` YAML determinista con unas 30 secciones, pero solo vale con el campo libre (`savesWait`/`busyWith`). Los scripts en curso, el estado pasajero de los NPCs, los combates y los fundidos no van en el guardado. | El guardado sirve para **unirse en un punto seguro**, no para replicar en vivo. |
 | Combate | `FighterId` es el índice en `fighters`: compañero 0, enemigos del 1 al 3. La IA enemiga y los golpes apuntan a `PartnerId`. La enfermedad, la bolsa, los objetos lanzados y el revivir son solo del luchador 0. | Hoy cabe **un solo compañero** por combate. Dos compañeros obligan a rehacer los lados (§6, decisión 3). |
-| Red | `net::PeerLink`/`RtcPeerLink` con dos canales («control» fiable y ordenado, «inputs» sin retransmisión). `SignalClient` con códigos de sala de 4 letras sobre el Worker de señalización. `ReliableChannel`, `WireWriter`/`WireReader`, y un saludo cooperativo con semántica compatible con `Identity`/`contentHash`. `Lockstep` es solo de dos lados. | Se reutiliza transporte, señalización y primitivas wire; no se importa el módulo `versus` desde `game/coop`, por la regla de independencia entre módulos de juego. El lockstep sirve como mucho para combates. |
+| Red | `net::PeerLink`/`RtcPeerLink` con dos canales («control» fiable y ordenado, «inputs» sin retransmisión). `SignalClient` con códigos de sala de 4 letras sobre el Worker de señalización. `ReliableChannel`, `WireWriter`/`WireReader`, el saludo `Identity` con `contentHash` y el byte de tipo de mensaje del protocolo del versus. `Lockstep` es solo para dos lados. | Se reutiliza todo menos el lockstep, que como mucho sirve para combates. |
 | Pausas | Los menús pausan la simulación según la visibilidad local de la interfaz (`PlaySession::tickSystems`, `paused()`, `screenStops()`). La pausa de Start lo congela todo. Los scripts congelan jugador, compañero, reloj y cámara (`holdForScript`, `scriptPauseGame`). | En cooperativo, abrir un menú no puede parar el mundo del otro (§6, decisión 5). |
 | Quién mueve un actor | Nada hace de controlador. Lo más parecido: el autotest y el socket de control inyectan teclas en `InputState`; los scripts mueven actores directamente; el combate y el compañero tienen registros de estrategias (`BattleStrategies`, `PartnerStrategy`). | El controlador es una pieza nueva, pero sigue el mismo patrón que las estrategias. |
 
@@ -109,8 +90,8 @@ Estudio sobre `main` en `aa27246b2`. Es lo que obliga a cambiar cosas antes de p
    red, de un autotest o de una repetición.
 4. **La simulación no depende del dibujo.** La cámara, el renderer y la interfaz son de cada pantalla. Lo que la
    simulación necesita de ellos se calcula dentro de la simulación.
-5. **Reutilizar la base de red del versus.** El mismo transporte, la misma señalización y las mismas reglas de
-   identidad/contenido. El cooperativo conserva DTOs y protocolo propios para respetar las capas de módulos.
+5. **Reutilizar la red del versus.** El mismo transporte, la misma señalización y el mismo saludo. El cooperativo solo
+   añade su protocolo.
 6. **Cada paso sirve sin red.** La fase C0 (§7) mejora el juego de un jugador: autotests, repeticiones y entrada más
    limpia.
 
@@ -123,43 +104,41 @@ La interfaz que da los comandos de un jugador. Una implementación por fuente:
 | Implementación | Dónde vive | Qué hace |
 |---|---|---|
 | `LocalController` | `apps/game` | Lee `InputState` y arma `PlayerCommands`. Sustituye el código de `game.cpp` que hoy arma `FieldInput` y reparte las pulsaciones a cada pantalla. |
-| `NetworkFieldController` | `apps/game` (host runtime) | Convierte `Commands` a `PlayerCommands`, acepta secuencias nuevas y neutraliza el movimiento tras 250 ms. `PlaySession::tick` pasa esa entrada como segundo `FieldInput` al mismo `Field`. |
+| El de la red | `game/coop` (host) | Saca de un búfer los comandos que llegan por la red. Si falta el comando de un tick, repite el último movimiento y no repite acciones. |
 | `ScriptedController` | `apps/game` (autotest) | Da comandos desde una ruta o una repetición. Permite probar dos jugadores sin red. |
 
 La forma sigue a las estrategias que ya existen: una interfaz pequeña y sin estado de juego. El controlador no toca la
-simulación; solo produce valores. El transporte y el puente se instancian desde el loop de la app al entrar en una partida.
+simulación; solo produce valores.
 
 ### 4.2 `PlayerCommands`
 
 Un valor plano por jugador y tick, serializable con `WireWriter`:
 
 - `field`: el `FieldInput` de hoy (`stick`, `run`, `moveTarget`, `cancelTarget`, `confirm`).
-- `actions`: lista corta de acciones discretas no críticas, procesables en su tick, como botones de movimiento de
-  campo o minijuego. Acciones que deben entregarse exactamente una vez (elecciones, órdenes de combate, uso de
-  objetos) usan el mensaje fiable `Action` (§5.5), con id monotónico; no se incluyen también en `PlayerCommands`.
+- `actions`: una lista corta de acciones discretas: avanzar o elegir en un diálogo, elegir en un menú, orden de combate
+  (`battle::Command`), usar o lanzar un objeto, botones de minijuego (`FishingButtons`, curling…).
 
-Las APIs que hoy reciben `InputState` se revisan una por una. Solo las decisiones que cambian estado compartido del
-juego se convierten en acciones de jugador. Navegación de interfaz, opciones gráficas y otros comandos personales de
-RmlUi siguen locales y no se serializan. La app convierte los comandos de gameplay al tipo neutral; `game/coop`
-traduce ese tipo a su propio DTO de protocolo, sin compartir headers entre módulos de juego.
+Las pantallas que hoy reciben `InputState` (`pressStory`, `pressBattle`, `pressItemKeeper`, `pressPartnerMenu`,
+`pressCurling`, `pressWorldMap`, `pressDestinationChoice`) recibirán las acciones del jugador que manda en esa pantalla.
+La interfaz de RmlUi sigue emitiendo `ui::UiCommand`. `LocalController` los traduce a acciones, en vez de llamar
+directamente a los manejadores del juego.
 
 ### 4.3 `PlayerRegistry`
 
-Vive inicialmente en el runtime de `apps/game`, que compone entrada local y enlace. Un registro por jugador:
+Vive en `GameSession`. Un registro por jugador:
 
 - `id` (0 = host, 1 = invitado), nombre y si es local o remoto.
 - su `PlayerController`.
 - su compañero: el del host es el `Partner` de `SessionState`. El del invitado, según la decisión 1 de §6.
 - su estado de conexión (conectado, esperando punto seguro, desconectado).
 
-El máximo es `MaxPlayers`, cuatro, en `packages/protocol/netplay.yaml`. El plan empezó con dos.
+El máximo es `MaxPlayers`, cuatro, en `packages/protocol/netplay.yaml`.
 
 ### 4.4 `FieldPlayer`
 
 Todo lo que hoy es único en `Field` y pertenece a un jugador pasa a un `FieldPlayer`:
 
-- su entidad y, cuando se suministra el perfil invitado acordado, la de su compañero (las etiquetas
-  `PlayerTag`/`PartnerTag` llevan el id del jugador);
+- su entidad y la de su compañero (las etiquetas `PlayerTag`/`PartnerTag` llevan el id del jugador);
 - su `FieldInput`, su ruta y objetivo de clic, rastro y último trigger;
 - sus `cellSections` y `confirmSection`;
 - su `PartnerFollow` y su prueba de fuera de pantalla.
@@ -173,27 +152,11 @@ casilla o habló con el NPC). `StoryAdapter` recibe ese id con cada sección de 
 
 ### 4.5 Cámara y vista
 
-- Cada pantalla tiene su `FieldCameraFollow`, que sigue a **su** jugador. El host y el cliente dibujan la misma
-  réplica de mundo, cada uno con su encuadre local.
-- **Propuesta para el rescate del compañero:** cada pantalla calcula un `PlayerViewState` lógico: rectángulo visible
-  del fondo en coordenadas de píxel del mapa, id de mapa y secuencia. El rectángulo ya representa viewport,
-  encuadre, scroll y shake efectivos. El cliente lo envía al host cuando cambia y como refresco, hasta 20 Hz; el host
-  invalida la vista tras 500 ms sin actualización. No contiene
-  la posición del jugador ni órdenes de movimiento. El host conserva la vista más reciente de cada jugador y la usa
-  para el rescate de su compañero. Si ese jugador inicia una escena compartida, el host deriva el punto de reposo
-  desde el centro de la vista y la cámara fija del mapa; si la vista caducó, usa la posición del jugador como ancla.
-- El host valida que el rectángulo sea finito, corresponda al mapa/versión activos, tenga ancho/alto positivos, no
-  exceda el fondo y tenga dimensiones compatibles con un viewport permitido. La vista se invalida tras 500 ms sin
-  actualización. El centro debe estar dentro del rango que permite el seguimiento de cámara para ese jugador.
-  Si falta o caduca, el host no usa la prueba visual y conserva el seguimiento por distancia/atasco hasta recibir una
-  vista válida. Las posiciones, colisiones, triggers e historia
-  siguen siendo siempre autoritativas del host.
-- `Field` ya recibe `setOffScreenTest` como función inyectada desde `FieldFeature`; se puede extender el puerto para
-  consultar por `PlayerId`, sin que `game/field` dependa de `render`. `makeRoomForPlayer` usa `cameraView_` derivado
-  de la cámara fija del mapa, no del viewport local, así que esa regla puede seguir siendo común al mundo.
-- La cámara de script y la que se fija en combate se aplican a las dos vistas. Si un invitado
-  inicia la escena, el host toma el ancla de su último `PlayerViewState` válido y replica el evento/recorrido de cámara;
-  cada cliente lo presenta con su viewport local. La cámara de seguimiento fuera de escenas sigue siendo local.
+- Cada pantalla tiene su `FieldCameraFollow`, que sigue a **su** jugador. El host ve el suyo; el cliente, el suyo.
+- La simulación guarda por jugador un «reposo de vista» propio (lo que entonces venía de la cámara), calculado con las
+  mismas reglas que la cámara, pero sin pasar por el renderer.
+- La prueba de fuera de pantalla del compañero usa ese reposo de vista, no la cámara dibujada.
+- La cámara de script y la que se fija en combate se aplican a todas las pantallas.
 
 ### 4.6 Paquete `game/coop`
 
@@ -201,19 +164,13 @@ Paquete nuevo, al lado de `game/versus` y con la misma forma:
 
 | Pieza | Lado | Qué hace |
 |---|---|---|
-| `protocol` | los dos | DTOs de mensaje con rango propio, saludo cooperativo con campos/versiones equivalentes a `Identity` (sin depender del módulo `versus`) y códecs `WireWriter`/`WireReader`. |
-| `CoopLink` | los dos | Implementado: saludo, validación de identidad, dirección permitida por rol, 10 s para responder, 8 s de silencio y salida sobre un `PeerLink` inyectado. La primera forma en que termina un enlace (rechazo, fallo o salida) es la que conserva: un `Leave` del anfitrión que llega junto con el cierre de su transporte sigue contando como que el anfitrión se fue, no como una caída. |
-| `RemoteCommandBuffer` | host | Implementado: acepta secuencias nuevas con rollover y entrega entrada neutral tras 250 ms sin comandos. |
-| `ProfileAssembler` | host / cliente | Implementado: reensambla `ProfileChunk` desordenados con límite de tamaño y reintentos idénticos. |
-| `CoopGameplayBridge` | los dos | Integrado al loop para enviar comandos del invitado, recibirlos en el controlador del host y enviar snapshots a 20 Hz. Reparte cada mensaje a la cola de la parte del juego que lo lee y descarta los demás (`ignored()`) y muestra el mundo del anfitrión en `hostView()` (`CoopHostView`); los guardados viajan por el lobby (`CoopScreen`), no por el puente. |
-| `CoopSnapshotBuilder` | host | Implementado para jugador host, compañero host e invitado; la captura de NPCs y aplicación del espejo cliente siguen pendientes. |
-| `CoopGuestPartnerProfile` | host | Implementado en `apps/game`: valida y parsea el guardado completo (como mucho `MaxProfileBytes`, lo que cabe en una transferencia), migra solo `partner` y extrae especie, apodo y estado. No carga otras secciones; conectar el `ProfileAssembler` al flujo de unión y crear/replicar el actor del compañero invitado sigue pendiente. |
-| Las sesiones de cada lado | los dos | Pendiente entonces: ciclo de vida de sesión, replicación del mundo y aplicación de snapshots, sin acoplar transporte a Field. |
-| La réplica | host / cliente | El DTO/serializador puede estar en `game/coop`; la captura y aplicación de estado del mundo viven en `apps/game`, donde se permite componer `Field`, `PlaySession` y `FieldFeature`. |
+| `protocol` | los dos | Tipos de mensaje (un byte, en un rango propio, sin pisar los del versus ni los del lockstep), saludo con `Identity` (protocolo, versión del juego y `contentHash`) y códecs con `WireWriter`/`WireReader`. |
+| `CoopLink` | los dos | Saludo, latido, tiempos de espera y motivos de salida, como `VersusLink`. La primera forma en que termina un enlace (rechazo, fallo o salida) es la que conserva: un `Leave` del anfitrión que llega junto con el cierre de su transporte sigue contando como que el anfitrión se fue, no como una caída. |
+| El lado del anfitrión | host | Recibe comandos y se los da al campo. Arma los snapshots y los eventos. |
+| El lado del invitado | cliente | Manda comandos. Aplica los snapshots con interpolación y los eventos en orden. Dibuja con las mismas escenas del juego, en modo espejo (sin simulación propia del mundo). |
 
-La representación del cliente carga mapas y modelos y dibuja la interfaz, pero no avanza sistemas de mundo; solo
-aplica el estado recibido. Si se implementa con `PlaySession` o con una vista de presentación separada queda sujeto al
-spike de §7.1.5.
+La sesión del cliente es una `PlaySession` en **modo espejo**: carga los mapas y los modelos y dibuja la interfaz, pero
+sus sistemas no avanzan; solo aplican lo que manda el host.
 
 ### 4.7 Interfaces (boceto)
 
@@ -221,7 +178,7 @@ Boceto para fijar la forma; los nombres finales salen de la revisión de C0. Sig
 `std::expected`, sin excepciones, inicializadores designados.
 
 ```cpp
-namespace dwe::app {
+namespace dwe::game {
 
 using PlayerId = std::uint8_t;  // 0 = host, 1 = invitado
 
@@ -232,29 +189,16 @@ struct PlayerAction {
 };
 
 struct PlayerCommands {
-  std::uint32_t sequence = 0;  // monotónica por emisor; no presupone reloj compartido
-  game::field::FieldInput field;
-  std::vector<PlayerAction> transientActions;  // solo acciones tolerantes a pérdida, p. ej. botones de minijuego
-};
-
-struct PlayerViewState {
-  std::uint32_t sequence = 0;
-  std::string mapId;
-  // izquierda, arriba, ancho, alto en píxeles enteros del fondo prerenderizado del mapa
-  std::array<std::int32_t, 4> backgroundRect{};
-};
-
-struct ReliableAction {
-  std::uint64_t actionId = 0;
-  std::uint32_t sourceSequence = 0;
-  PlayerAction action;
+  std::uint32_t tick = 0;
+  field::FieldInput field;
+  std::vector<PlayerAction> actions;  // pocas por tick
 };
 
 class PlayerController {
 public:
   virtual ~PlayerController() = default;
   // Los comandos del jugador para este tick. Nunca bloquea: si no hay nada, un PlayerCommands vacío.
-  [[nodiscard]] virtual PlayerCommands next(std::uint64_t tick) = 0;
+  [[nodiscard]] virtual PlayerCommands next(std::uint32_t tick) = 0;
 };
 
 struct PlayerSlot {
@@ -265,7 +209,7 @@ struct PlayerSlot {
   enum class Link : std::uint8_t { Local, Joining, Connected, Dropped } link = Link::Local;
 };
 
-}  // namespace dwe::app
+}  // namespace dwe::game
 
 namespace dwe::game::field {
 
@@ -281,10 +225,8 @@ struct FieldPlayer {
 }  // namespace dwe::game::field
 ```
 
-El tipo de comando de la app no depende de transporte. El puente lo convierte al DTO `Commands`, codificado con
-`WireWriter`: secuencia del emisor (u32), `FieldInput` empaquetado (stick en dos i8, flags en un byte, `moveTarget` opcional) y
-acciones transitorias acotadas. Cada `ReliableAction` se codifica en su mensaje separado con id de sesión, id de
-acción, secuencia de origen y payload tipado.
+En la red, cada comando se codifica con `WireWriter`: el tick (u32), el `FieldInput` empaquetado (stick en dos i8, flags
+en un byte, `moveTarget` opcional) y las acciones (cantidad en u8, cada una con tipo u8 y valor i32).
 
 ## 5. Red
 
@@ -296,53 +238,49 @@ Los dos canales son ciertos. Qué va en cada uno está en [§5.5](#55-mensajes) 
 
 | Flujo | Dirección | Canal | Ritmo | Contenido |
 |---|---|---|---|---|
-| Comandos | cliente → host | «inputs» (no fiable) | cada tick local | `PlayerCommands` con secuencia monotónica por emisor y los últimos 3 comandos (redundancia contra pérdidas). El host es el único que los aplica a la simulación. |
-| Vista del jugador | cliente → host | «inputs» (no fiable) | al cambiar, refresco máximo 20 Hz | `PlayerViewState`: rectángulo visible lógico del fondo, mapa y secuencia. Informa el rescate visual del compañero; el ancla de cámara se deriva en el host. |
-| Snapshots | host → cliente | «inputs» (no fiable) | 20 Hz | Tick de simulación del host, secuencia del snapshot y última secuencia de comandos aplicada por jugador. Incluye estado autoritativo de entidades visibles (id, posición, rumbo, animación y frame), reloj y HUD. |
+| Comandos | cliente → host | «inputs» (no fiable) | cada tick | `PlayerCommands` de los últimos 3 ticks (redundancia contra pérdidas), con su número de tick. |
+| Posición propia | cliente → host | «inputs» (no fiable) | 20 Hz | Posición, rumbo y animación del jugador del cliente (§5.2). |
+| Snapshots | host → cliente | «inputs» (no fiable) | 20 Hz | Por entidad visible: id, posición, rumbo, animación y frame. Delta contra el último snapshot confirmado. Además, el reloj del juego y el estado de los dos compañeros que muestra el HUD. |
 | Eventos | host → cliente | «control» (fiable, ordenado) | cuando pasan | Cambio de mapa, diálogo abierto/avanzado/cerrado, inicio y fin de combate, menú compartido, partida para unirse, desconexión. |
-| Acciones críticas | cliente → host | «control» (fiable, ordenado) | cuando pasan | No se duplican en otro canal: cada acción lleva id monotónico de sesión y secuencia de origen. El host confirma o rechaza el id; reintentos conservan el mismo id. |
-| Resultado de acción | host → cliente | «control» (fiable, ordenado) | al procesarse | `ActionResult` devuelve el id y aceptación/rechazo para que la UI local cierre la espera sin inferir el resultado. |
+| Acciones | cliente → host | «control» (fiable, ordenado) | cuando pasan | Las `actions` que no se pueden perder (orden de combate, elección de diálogo); también van en los comandos, y el host descarta los duplicados por tick. |
 
-En la primera versión los snapshots son **estados completos**, no deltas. Así, perder un paquete no invalida los siguientes y no se necesita ACK para elegir una base. La tasa se medirá con capturas reales antes de optimizar; la estimación de 8 KB/s es orientativa y no incluye overhead, entidades fuera del campo ni eventos.
+Estimación: unas 20 entidades × ~20 bytes × 20 Hz ≈ **8 KB/s** de bajada, y bastante menos de subida.
 
 ### 5.2 Autoridad del movimiento
 
-::: warning El plan de entonces
-Esto no se hizo así. Hoy cada invitado mueve a su propio jugador y el anfitrión lo comprueba: está en [§5.7](#57-mundo-compartido-autoridad-jugadores-y-mapas). En exploración libre, además, un invitado cruza las salidas por su cuenta ([exploración libre](coop-free-roam.md)).
+::: tip Hoy
+Esto es lo que se hizo: cada invitado mueve a su propio jugador y el anfitrión lo comprueba. Cómo, en [§5.7](#57-mundo-compartido-autoridad-jugadores-y-mapas). En exploración libre, un invitado sí cruza las salidas por su cuenta ([exploración libre](coop-free-roam.md)).
 :::
 
-El cliente **envía comandos de movimiento**, nunca una posición aceptada como verdad. El host ejecuta el mismo sistema
-de movimiento y colisión para ambos jugadores. Para reducir la latencia percibida, el cliente puede predecir el dibujo
-de su propio jugador usando sus comandos pendientes; al recibir snapshots reconcilia esa vista con el estado del host.
-La predicción no escribe en el mundo espejo ni ejecuta triggers, interacciones, scripts, cambios de mapa o combate.
-Todos esos efectos ocurren solo cuando los confirma la simulación del host. El host limita e invalida comandos fuera
-de secuencia, demasiado antiguos o con valores fuera de rango; tras pérdida sostenida el controlador remoto vuelve a
-entrada neutral.
+En la primera versión, **cada cliente mueve a su propio jugador** y manda su posición al host.
 
-**Los jugadores no chocan entre sí (#438).** Un jugador atraviesa a los demás jugadores y a sus compañeros, y ellos a
-él, en todas las vistas: nadie puede bloquear a otro poniéndose delante, y un cuerpo oculto (un invitado en una escena
-privada) no detiene a nadie. Cada jugador sigue chocando con su propio compañero, con los NPC, con los enemigos y con
-las paredes (`PlayerWalk`, `NpcWalk::blocks`; la prueba del compañero está en `HostPlayer`).
+- Es inmediato en la pantalla del cliente y no hay que corregir posiciones cuando llega la respuesta.
+- El host comprueba que la posición es posible (velocidad máxima y colisión con el mapa). Si no lo es, la corrige y
+  avisa al cliente, que salta a la posición corregida.
+- Todo lo demás es del host: triggers, casillas, NPCs, historia, compañeros y combate. Que el cliente pise una salida
+  no cambia el mapa hasta que lo decida el host.
+- Entre amigos, que alguien haga trampa no es un riesgo que justifique más complejidad.
+- **Los jugadores no chocan entre sí (#438).** Un jugador atraviesa a los demás jugadores y a sus compañeros, y ellos a
+  él, en todas las vistas: nadie puede bloquear a otro poniéndose delante, y un cuerpo oculto (un invitado en una escena
+  privada) no detiene a nadie. Cada jugador sigue chocando con su propio compañero, con los NPCs, con los enemigos y con
+  las paredes (`PlayerWalk`, `NpcWalk::blocks`; la prueba del compañero está en `HostPlayer`).
+
+Más adelante se puede pasar a autoridad completa del host con predicción y reconciliación en el cliente, sin cambiar el
+resto de las piezas.
 
 ### 5.3 Unirse a una partida
 
-1. El host abre sala: código de 4 letras por el Worker de señalización, igual que el versus.
-2. El cliente entra con el código. Saludo cooperativo con campos equivalentes a `Identity`: si la versión del juego o el contenido de la base no
+1. El host abre una sala: un código de 4 letras por el Worker de señalización, igual que el versus.
+2. El cliente entra con el código. Saludo con `Identity`: si la versión del juego o el contenido de la base no
    coinciden, se corta con un motivo claro. Las especies instaladas se comparan aparte (§5.11).
-3. El host espera al siguiente **punto seguro**: campo libre, sin script, diálogo, combate, transición ni fundido;
-   `savesWait` no debe indicar bloqueos. El `JoinState` incluirá un snapshot inicial completo de entidades dinámicas
-   (posición, rumbo y animación actuales), así que el estado pasajero de NPCs que el cliente necesita dibujar no se
-   infiere del guardado. Mientras tanto, el cliente ve «Esperando al anfitrión…».
-4. El host manda un `JoinState` versionado: `SaveFile` del mundo del host, id/hash de mapa, tick de simulación y estado
-   inicial de entidades necesarias. El cliente prepara su jugador/compañero visitante desde su perfil local, sujeto a
-   la decisión 1 de §6; ese perfil no reemplaza ni modifica el guardado del host.
-5. El cliente carga el mapa en modo espejo, instancia el jugador visitante y recibe el estado inicial autoritativo
-   antes de habilitar controles.
+3. El host espera al siguiente **punto seguro** (campo libre, `savesWait` sin bloqueos). Mientras tanto, el cliente ve
+   «Esperando al anfitrión…».
+4. El host manda su `SaveFile` por el canal fiable, más el mapa y las posiciones actuales.
+5. El cliente carga el mapa en modo espejo y aparece al lado del jugador del host.
 6. Empiezan los snapshots.
 
-La reconexión vuelve a ejecutar el saludo y a recibir un `JoinState` actual; no se reanuda un búfer viejo (§5.10). Si el
-invitado se va, su jugador y su compañero desaparecen en el siguiente punto seguro, y el host sigue jugando solo. El
-protocolo distingue una desconexión temporal de una salida definitiva antes de borrar el estado del visitante.
+La reconexión sigue el mismo camino (§5.10). Si el invitado se va, su jugador y su compañero desaparecen en el siguiente
+punto seguro, y el host sigue jugando solo.
 
 ### 5.4 Señalización, relay y salas
 
@@ -1177,151 +1115,16 @@ de C4 están hechos los nombres sobre los jugadores (`coop_hud.tag`) y el progre
 | Fase | Contenido | Criterio de cierre | Tiempo |
 |---|---|---|---|
 | **C0, sin red** | `PlayerCommands` y los tres controladores; pantallas por acciones; `FieldPlayer`; cámara y prueba de fuera de pantalla fuera del renderer; `PlayerRegistry`. | El juego de un jugador no cambia (cadena de la historia en verde). Un test con dos jugadores scriptados en el mismo `Field` (solo en tests, nunca como modo local). | 2–3 semanas |
-| **C1, verse caminar** | `game/coop` con saludo, unión en punto seguro, snapshots completos, la copia del mundo del invitado, simulación de movimiento autoritativa en host y predicción visual local reconciliada. | Dos PCs en el mismo mapa se ven caminar, cada uno con su compañero detrás; el host resuelve colisiones y triggers con pérdidas simuladas. | ~2 semanas |
+| **C1, verse caminar** | `game/coop` con saludo, unión en punto seguro, snapshots, la copia del mundo del invitado, movimiento propio validado por el host. | Dos PCs en el mismo mapa se ven caminar, cada uno con su compañero detrás, con pérdidas simuladas. | ~2 semanas |
 | **C2, interactuar** | NPCs y casillas por jugador, diálogos replicados, cambio de mapa en grupo, menús sin pausa, desconexión y reconexión. | Un tramo de la historia jugado entre dos PCs. | ~3 semanas |
 | **C3, combate** | Según la decisión 3 (§6.1). **Hecha, primera versión:** combates en el anfitrión para los dos jugadores cuando comparten mapa (en solitario si no, #351), la vista del otro jugador, ayuda y órdenes, recompensas de vuelta al invitado, desconexión en combate; después los dos compañeros (#374) y todos los compañeros (#377). | Un combate de la historia ganado en cooperativo. | 2–6 semanas |
 | **C4, invitado** | Progreso del invitado de vuelta a su partida (**hecho:** §5.6), nombres sobre los jugadores, indicador de latencia, pulido. | El invitado vuelve a su partida con lo ganado. | — |
 
-### 7.1 Corte de arquitectura y orden de implementación
-
-El código actual tiene límites de paquete que conviene conservar. `packages/game/field` no depende de entrada,
-UI, render ni transporte (recibe mapas por `assets`); `packages/session` es una librería de capa apps que conduce historia, reloj y sistemas y observa
-el `Field` adjunto; `apps/game` compone `InputState`, `PlaySession`, `FieldFeature` y las pantallas;
-`packages/engine/net` ofrece un `PeerLink` no bloqueante con carril fiable y no fiable. Las reglas prohíben
-dependencias directas entre módulos `packages/game/*`, así que `game/coop` no puede importar `field` ni `versus`.
-Los adaptadores de dispositivo/UI y el puente de integración viven en `apps/game`; `game/coop` puede alojar DTOs,
-códecs y estado de enlace que dependan de `core`/`net`, pero no de módulos superiores o pares.
-
-```mermaid
-flowchart LR
-  subgraph app["apps/game — composición y UI"]
-    input["InputState + UiCommand"] --> adapter["InputAdapter"]
-    adapter --> commands["PlayerCommands por tick"]
-    commands --> play["PlaySession"]
-    commands --> bridge["CoopBridge / roster"]
-    bridge --> play
-    bridge --> coop
-    scene["FieldScene / render / cámara local"]
-  end
-  subgraph game["packages/game — módulos independientes"]
-    field["field: mundo + FieldPlayer[]"]
-    coop["coop: DTO / códecs / enlace"]
-  end
-  subgraph apppkg["packages/session — capa apps"]
-    session["GameSession: historia, reloj, guardado"]
-  end
-  subgraph engine["packages/engine"]
-    net["net::PeerLink / Wire"]
-    ecs["scene::World / componentes"]
-  end
-  play --> field
-  play --> session
-  scene --> field
-  field --> ecs
-  coop --> net
-  bridge -->|"estado autoritativo"| scene
-```
-
-Orden recomendado, con una puerta de diseño al final de cada etapa:
-
-1. **Inventario de lectores y escritores (antes de C0).** Clasificar cada acceso a `field.player()`, `partner()`,
-   `InputState` y `FieldFeature::followPixel` como entrada, estado simulado, sistema de sesión o presentación. Separar
-   acciones personales de UI (no salen del dispositivo) de acciones de juego compartidas (sí se serializan). No
-   convertir cada tecla/UI command en un mensaje de red.
-2. **C0a, comandos en el borde de la app.** Introducir los tipos planos de comando inicialmente en `apps/game`, sin
-   dependencias de `InputState` ni `ui::UiCommand`; añadir un adaptador local; mover primero el armado de `FieldInput` y después las
-   acciones de historia/combate que hoy llaman a métodos `press*`. Conservar temporalmente adaptadores de
-   compatibilidad para autotest y para pantallas no incluidas. Extraer el orden actual del tick a una función de
-   aplicación que recibe comandos, sin cambiar todavía la cardinalidad del campo.
-3. **C0b, jugador explícito en `Field`.** Crear `FieldPlayer` para los datos por jugador identificados en §4.4 y
-   mantener mapa/NPCs/warps/estado de scripts como estado del mundo. Migrar cada campo único por grupos pequeños:
-   entrada y ruta; entidades y seguimiento; triggers/confirmación; handoff y rescate; cámara/reposo. Mantener
-   `player()`/`partner()` como accesores del jugador local o id 0 durante la migración, si permite preservar
-   compilación y tests. Las etiquetas globales `scene::PlayerTag`/`PartnerTag` ya llevan el id del propietario
-   (id 0 por defecto para consumidores existentes); sus consumidores fueron revisados antes del cambio.
-4. **C0c, entrada por jugador y regresión.** Consumir un vector/registro de comandos por tick en `PlaySession` y
-   `FieldFeature`; resolver qué APIs de sesión son realmente por jugador. Mantener un único `StoryRunner` inicialmente:
-   antes de C2 decidir cómo se arbitran dos triggers simultáneos y asegurar que el script recibe el jugador que lo
-   inició. Implementar la propuesta de §4.5: recibir en el host la vista lógica por jugador y mantener el test de
-   fuera de pantalla como puerto inyectado. Acordar límites de tamaño/aspecto y expiración de `PlayerViewState` antes
-   de habilitar rescates remotos. No leer la cámara del renderer directamente desde `Field`.
-5. **Spike de modo espejo (puerta previa a C1).** `FieldFeature` hoy posee y avanza un `Field`; el cliente necesita
-   cargar mapas/modelos y dibujar sin ejecutar esos sistemas. Probar una separación mínima `FieldView`/datos de
-   presentación que acepte estados de réplica, o documentar una alternativa concreta. No construir `PlaySession` en
-   modo espejo hasta demostrar que reloj, scripts, NPCs, `finishTick` y transiciones no avanzan localmente.
-6. **C1a, protocolo puro.** Definir DTO de `Commands`, `JoinState`, `Snapshot`, `Event` y `Action`; decodificar con
-   límites de longitud/cantidad/rangos y exigir `WireReader::done()`. Definir cuantización entera/fixed-point para
-   cada `glm::vec*` (movimiento, vista y snapshots): `WireWriter` escribe enteros/texto/bytes, no floats. Añadir
-   secuencias y tick, deduplicación fiable, timeout, versión de protocolo y pruebas round-trip/mensajes truncados. El transporte se inyecta como `PeerLink`;
-   la lógica de coop no crea sockets ni depende de una sala real en unit tests.
-7. **C1b, host/cliente sobre transporte inyectado.** `CoopBridge` en `apps/game` drena mensajes antes de cada tick;
-   el host compone comando local y remoto, y ejecuta exactamente un tick autoritativo. Si un comando no llega: neutral tras el límite definido;
-   nunca repetir acción discreta. El cliente aplica snapshots completos en una cola temporal para interpolar y
-   predice el dibujo local por separado. Medir ancho de banda y latencia antes de optimizar o introducir deltas.
-8. **C2+, sesión compartida.** Integrar eventos de historia, mapas, menús compartidos y combates uno a uno. Resolver
-   antes de implementarlos quién puede iniciar/avanzar diálogo, resolver dos interacciones en el mismo tick, qué UI
-   es local, qué pausa el reloj y cómo se serializa el perfil visitante. No usar `SaveFile` del host como contenedor
-   de datos del invitado.
-
-### 7.2 Responsabilidad por módulo
-
-| Módulo actual/nuevo | Responsabilidad propuesta | Evitar |
-|---|---|---|
-| `packages/game/field` | `FieldPlayer` y evolución de APIs para operar por `PlayerId`; simulación única del mapa compartido; movimiento, colisión, triggers y seguimiento. | Conocer teclado, RmlUi, render, sockets o serialización de red. |
-| `packages/session` (capa apps) | Historia/estado del mundo y adaptadores de sesión. Conservar un solo dueño del mundo y aclarar qué comandos requieren autoría del jugador. | Ser dueño de `InputState`, `PeerLink` o la cámara. No asumir dos `Partner` de combate mientras la decisión 3 no esté cerrada. |
-| `apps/game` | `InputAdapter`, `CoopBridge`, roster/runtime, cámara de pantalla, UI personal y composición del tick. Aquí se convierten comandos en llamadas a `PlaySession`/`FieldFeature`, porque la app puede depender de todos ellos. | Enviar estado ECS directamente o hacer que el renderer valide movimiento. |
-| `packages/game/coop` | DTOs/códecs, máquina de estados de enlace y políticas neutrales al juego que usan `core`/`net`. Inyectar `PeerLink`; no depender de UI. | Depender de `field`, `session` o `versus` (regla entre módulos); mantener otra simulación del campo. Reutilizar transporte/primitivas wire, no tipos de otro módulo de juego. |
-| `packages/engine/net` | Transporte fiable/no fiable, señalización y wire primitives ya existentes. | Incluir semántica de jugador, mapa, historia o snapshots de juego. |
-
-El roster/controlador debe pertenecer al runtime de `apps/game` mientras lleve referencias a `InputState`,
-`PlaySession` o enlace. `PlayerId` puede estar en un header neutral de la app al principio; no crear un módulo común
-solo por anticipación. Si otra app necesita el mismo roster, extraer entonces una abstracción sin dependencias hacia
-arriba y registrar esa decisión en un ADR.
-
-Archivos candidatos, sujetos al inventario del paso 1 (no significa que todos deban tocarse):
-
-| Área | Archivos de entrada | Cambio probable |
-|---|---|---|
-| Estado del campo | `packages/game/field/src/Field.hpp`, `src/Field.cpp`, `src/motion/`, `src/PartnerFollow.cpp`, `src/PlayerTrail.cpp`, `src/FieldNpcs.cpp` | Separar datos/operaciones por jugador manteniendo un solo mapa y una sola colección de NPCs; conservar envoltorios de id 0 mientras migra la app. |
-| Integración de escena | `packages/field_scene/src/FieldFeature.hpp`, `field_camera_follow.hpp`, `field/actors/MapNpcActors.cpp` | Preparar vista local por jugador y cerrar el ciclo actual donde `followPixel` escribe el reposo de cámara en `Field`; evaluar vista espejo en spike aislado. |
-| Bucle de entrada/sesión | `apps/game/src/loop/CommandDispatch.cpp`, `play/session/PlaySession.hpp/.cpp` | Adaptador de comandos y tick host que recoge entradas antes de avanzar; mantener UI personal local. |
-| Historia/sesión | `packages/session/src/story_adapter*.cpp`, `game_session.cpp` y cabeceras públicas correspondientes | Pasar el jugador iniciador por los puertos de historia y decidir arbitraje; tocar solo tras inventariar consumidores, ya que `session` junta muchos módulos. |
-| Cooperativo | `packages/game/CMakeLists.txt`, nuevo `packages/game/coop/{CMakeLists.txt,include,src,tests}` y `apps/game/CMakeLists.txt` | Añadir módulo de protocolo independiente (solo `core`/`net`) y composición en la app; no hacer que el paquete de juego coop enlace `field` o `versus`. |
-| Regresión | `packages/game/field/tests/`, `route_tests.cpp`, `packages/session/tests/`, `apps/game/tests/` | Extender pruebas cercanas a cada dueño; sumar luego loopback y dos procesos de juego. |
-
-### 7.3 Plan de pruebas y puertas de salida
-
-No sustituir pruebas existentes; añadirlas cerca de la responsabilidad que verifican. Ejecutar las pruebas enfocadas
-tras cada cambio y la regresión amplia solo al cerrar cada fase.
-
-| Puerta | Pruebas requeridas | Criterio para avanzar |
-|---|---|---|
-| C0a | Unitarias del adaptador: mismo `InputState` produce los mismos `FieldInput`/acciones; UI personal no se convierte en acción remota. Cadena autotest de historia de referencia. | Sin cambios de controles ni de orden observable en el juego de un jugador. |
-| C0b | Tests actuales de `field`; nuevos tests de dos jugadores en un mismo mapa: movimiento independiente, colisión mutua, compañero correcto, rutas, handoff, triggers, mapa compartido, `PlayerViewState` válido/atrasado/malformado y rescate limitado al compañero dueño de esa vista. | Todo estado por jugador aislado; los sistemas del mundo siguen ejecutándose una vez por tick; vista inválida no mueve actores ni cambia progreso. |
-| C0c | Tests `session` + `apps/game`: jugador iniciador viaja hasta StoryAdapter; diálogo/confirmación conserva comportamiento individual; dos triggers simultáneos cubren la política decidida. Cámara no cambia resultados simulados. | Cadena de historia y guardado/carga existente en verde; cero consultas de dispositivo dentro de paquetes de juego/sesión. |
-| Spike espejo | Test que alimenta estados de réplica y confirma que en cliente no avanzan NPC, reloj, scripts, RNG, transiciones, items ni historia. Captura/render smoke test. | El cliente solo presenta y no crea efectos de mundo por tick local. Si falla, revisar el límite de `FieldFeature` antes de C1. |
-| C1 protocolo | Round-trip con tolerancia de cuantización, truncamiento, versiones incompatibles, exceso de acciones/entidades/tamaño, valores no finitos/fuera de rango, secuencias viejas, duplicados y reordenamiento. | Mensajes inválidos se rechazan sin mutar mundo ni bloquear el loop. |
-| C1 red | `net::loopback` con latencia/pérdida/duplicación/reordenamiento; autoridad, predicción/reconciliación, neutral al faltar input, snapshots perdidos y reconexión con estado nuevo. | Mismo estado host para igual secuencia aceptada; cliente converge al estado del host sin activar triggers localmente. |
-| C2/C3 | Dos instancias del juego, historia de referencia con mapa compartido, diálogos, pausa, salida, desconexión; combate como suite separada. | Criterios de fase §7 y decisión de combate aprobada antes de expandir lados. |
-
-#### Decisiones que bloquean implementación de red
-
-- C0 puede comenzar con jugador local y el refactor de entrada, pero **no** inventar aún la propiedad de `PlayerRegistry`
-  ni convertir todos los menús en acciones de gameplay.
-- El diseño actual deja dos movimientos incompatibles; la propuesta revisada en §5.2 fija movimiento por comandos y
-  autoridad host. C1 depende de confirmar esta decisión porque cambia predicción, validación y pruebas.
-- La combinación “cliente sin simulación” + `FieldFeature` que posee `Field` sigue siendo un riesgo arquitectónico
-  comprobable, no una solución ya existente. Resolver en el spike de 7.1.5.
-- El rescate del compañero usa hoy visibilidad de cámara; se propone llevar una descripción lógica de vista por
-  jugador al host (§4.5). Acordar validación, timeout y fallback por distancia/atasco antes de C0b.
-- Historia, combate, UI compartida y salida/reconexión necesitan decisiones de propiedad y arbitraje antes de C2/C3;
-  no deben inferirse desde que el campo admita dos `FieldPlayer`.
-
-### 7.4 Pruebas originales de fase
+### 7.1 Pruebas
 
 | Nivel | Qué se prueba | Cómo |
 |---|---|---|
-| Unidad | Códecs de mensajes (ida y vuelta), búfer de las órdenes de la red (pérdidas, duplicados, desorden), deduplicación de acciones fiables y validación/rango de comandos | doctest en `game/coop` |
+| Unidad | Códecs de mensajes (ida y vuelta), el búfer de las órdenes de la red (pérdidas, duplicados, desorden), la comprobación de la posición de un invitado | doctest en `game/coop` |
 | Simulación | Dos `FieldPlayer` en el mismo `Field` con `ScriptedController`: compañeros que siguen a su dueño, triggers por jugador, cambio de mapa en grupo | doctest en `game/field` y `session` |
 | Red local | Host y cliente en el mismo proceso sobre `net::loopback`, con pérdida y retraso simulados | doctest en `game/coop` |
 | Juego | Dos instancias del juego en el mismo PC (dos pantallas virtuales) unidas por sala; ruta de autotest en cada una | script nuevo junto a `story-chain.sh` |
@@ -1337,8 +1140,7 @@ Estos eran los riesgos que se veían antes de empezar.
   revisando las escenas que mueven al jugador.
 - **Estado pasajero que no está en el guardado** (NPCs a medio camino, scripts en curso). Por eso la unión espera a un
   punto seguro, y el estado en vivo viaja en los snapshots, no en el guardado.
-- **El render entrega datos al campo** (el reposo de la cámara, prueba de fuera de pantalla). En C0 se limita y hace explícito
-  el puerto: cámara local; `PlayerViewState` validado solo para las reglas que necesitan la vista.
+- **El render alimenta a la simulación** (el reposo de la cámara, la prueba de fuera de pantalla). Se corta en C0.
 - **Aleatorios fuera de `ruleset::Random`.** No afectan a la réplica (solo simula el host), pero conviene pasarlos al
   aleatorio de la sesión para que las repeticiones sean exactas.
 - **Coste de la fase C3** si se eligen dos compañeros en combate.

@@ -53,10 +53,11 @@ flowchart LR
 
 1. **Reglas.** Lee la primera página de la parte ([juego](../parts/game.md), [interfaz](../parts/interface.md),
    [motor](../parts/engine.md), [contenido](../parts/content.md), [launcher](../parts/launcher.md)) y las
-   [decisiones](../adr/index.md) que nombra. Dicen *por qué* algo es como es. Eso el código no te lo puede contar. Seis
-   temas tienen una página corta para empezar: [combate](../how/battle.md), [cooperativo](../how/co-op.md),
-   [mapas](../how/maps.md), [partidas](../how/saves.md), [interfaces](../how/interfaces.md) y
-   [paquetes](../how/packs.md).
+   [decisiones](../adr/index.md) que nombra. Dicen *por qué* algo es como es. Eso el código no te lo puede contar. Algunos
+   temas tienen una página corta para empezar: [el compañero](../how/partner.md), [combate](../how/battle.md),
+   [cooperativo](../how/co-op.md), [mapas](../how/maps.md), [partidas](../how/saves.md), [clima](../how/weather.md), [el
+   juego de cartas](../how/card-game.md), [interfaces](../how/interfaces.md), [idiomas](../how/languages.md),
+   [paquetes](../how/packs.md) y [el launcher](../how/launcher.md).
 2. **Mapa.** Busca en el [mapa de los repositorios](../architecture/repositories.md) hasta dónde llega tu cambio. Un
    archivo que leen dos repositorios es una promesa entre ellos: se cambia en los dos lados o no se cambia.
 3. **Código.** Antes de editar una función, mira quién la llama. Dentro de un repositorio basta con el «buscar

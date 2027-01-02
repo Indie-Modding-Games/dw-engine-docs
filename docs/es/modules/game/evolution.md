@@ -1,5 +1,9 @@
 # evolution
 
+::: tip En corto
+Cómo evoluciona un compañero y por qué, en dos minutos: [Criar al compañero](../../how/partner.md). Esta página tiene todas las reglas.
+:::
+
 La evolución del partner (`dwe::game::evolution`, capa `game`): cuándo cambia de forma, a cuál y qué se lleva al
 cambiar (stats, técnicas, contador). Lo que hacía el original está en la
 [ficha de evolución](../../reference/evolution.md); cómo se leen las reglas, en

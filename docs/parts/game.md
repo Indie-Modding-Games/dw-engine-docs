@@ -14,11 +14,13 @@ The rules and what the player lives: raising the partner, battles, the island, i
 | What the Folder battle does differently | [Battle systems: Classic and Folder](../architecture/folder-battle.md) says what is built; the [design](../architecture/combat-design.md), what is wanted |
 | What a Folder technique costs | [MP cost](../architecture/costo-mp.md) |
 | How the original's battle was | [Reference sheet: battle](../reference/battle.md) |
-| Care, life and training | [Partner module](../modules/game/partner.md) |
+| Raising the partner and its evolution, in short | [The partner](../how/partner.md) |
+| Every rule of care, life and training | [Partner module](../modules/game/partner.md) |
 | How a partner evolves | [How evolutions work](../guides/evolutions.md) |
 | What a map is and why they were redrawn | [The maps](../how/maps.md) |
 | Maps, movement and events | [Field module](../modules/game/field.md) and [Story interpreter](../architecture/story-interpreter.md) |
-| The card game | [Card duel module](../modules/game/card_duel.md) |
+| The card game | [The card game](../how/card-game.md) in short, [every rule of the duel](../modules/game/card_duel.md) and [packs and shops](../modules/game/card_market.md) |
+| The weather and the seasons | [The weather](../how/weather.md) in short and [every number](../modules/game/weather.md) |
 | What a save keeps, and the story's state | [Saves](../how/saves.md) |
 | Playing with others | [Co-op](../how/co-op.md), its [long design](../architecture/multiplayer.md) and [Versus module](../modules/game/versus.md) |
 | Where a number of the rules lives | [Rulesets](../architecture/rulesets.md) |

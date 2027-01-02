@@ -1,5 +1,9 @@
 # weather
 
+::: tip In short
+The weather in two minutes: [The weather and the seasons](../../how/weather.md). This page has every region and number.
+:::
+
 Field weather (`dwe::game::weather`, `game` layer): clear (sunny by day), cloudy, light and heavy rain, light and heavy
 snow, fog, storm and wind, the fronts that travel between areas, the odds for each part of the day, and the seasons.
 **Engine improvement**: the original has no weather or seasons. They are two options ("Weather" and "Seasons"), on by
@@ -248,8 +252,8 @@ on the "Weather" option, which only draws it: with the drawing off the rules sti
 The session's `WorldWeather` (`packages/session`) answers which weather the rules see. It rolls the same pure function
 the field draws (`weatherAtHour` from the playthrough's seed, the map's area and the game hour, with the seasons when
 the field has them), so the rules and the sky always agree. `kindOn(session, map)` and `kindHere(session)` answer
-`None` with the option off or on a map without weather; `--weather <kind>` forces the rules' weather too. A co-op guest
-rolls with its own seed.
+`None` with the option off or on a map without weather; `--weather <kind>` forces the rules' weather too. In co-op the
+guest's sky is the host's, but the guest's rules still roll with the guest's own seed, so there the two may differ.
 
 The tuning is ruleset data, section `weather_effects` (schema `ruleset_weather_effects.schema.json`, pack key
 `ruleset_weather_effects`, base file `rules/original/weather_effects.yaml`). A ruleset without the section has no

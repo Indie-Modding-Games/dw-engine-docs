@@ -1,5 +1,9 @@
 # partner
 
+::: tip En corto
+Cómo es criar al compañero y por qué, en dos minutos: [Criar al compañero](../../how/partner.md). Esta página tiene todas las reglas.
+:::
+
 El cuidado del partner (`dwe::game::partner`, capa `game`): hambre, sueño, baño, enfermedad y heridas, felicidad y
 disciplina, cansancio, vida, edad, muerte y renacer, y el entrenamiento. Lo que hacía el original está en la
 [ficha de cuidado](../../reference/care.md); este módulo lo implementa con el ruleset `original` y dice abajo,

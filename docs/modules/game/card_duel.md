@@ -1,5 +1,9 @@
 # card_duel
 
+::: tip In short
+The card game in two minutes: [The card game](../../how/card-game.md). This page has every rule of the duel; what the original has and this does not is in [Not yet](#not-yet).
+:::
+
 The card duel's rules (`dwe::game::card_duel`, `game` layer): the cards, decks and computer lists of the card pack, the turn machine, the battle, evolving, points and the support cards' effect language. It draws nothing and depends on `core`, `assets` and `ruleset`. The data comes from the player's own card-game disc, which dwx extracts into a base pack; with no such pack every duel stays locked and the engine ships no card data.
 
 ## Pack data

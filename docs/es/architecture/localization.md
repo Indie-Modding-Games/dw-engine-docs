@@ -1,7 +1,11 @@
 # Localización
 
-Todo texto que ve el jugador sale de tablas de idioma de los paquetes, nunca del código. El juego trae inglés y
-español; un paquete puede añadir más idiomas o cambiar textos sueltos. El idioma se elige en el menú principal y
+::: tip En corto
+Los idiomas en dos minutos: [Los idiomas](../how/languages.md). Esta página es cómo va un texto de su archivo a la pantalla, en detalle.
+:::
+
+Todo texto que ve el jugador sale de tablas de idioma de los paquetes, nunca del código. El juego viene en
+27 idiomas; un paquete puede añadir más idiomas o cambiar textos sueltos. El idioma se elige en el menú principal y
 cambia sin reiniciar.
 
 ## Dónde vive
@@ -22,7 +26,7 @@ comprobación de las tablas (`TextTable.hpp`) están en `assets`.
 
 | Carpeta | Qué tiene | Quién la escribe |
 |---|---|---|
-| `localization/<idioma>/<área>.yaml` | Los textos del motor: menús, HUD, avisos de botones, mensajes de guardado | El equipo (`packages/content/packs/game`), en `en` y `es` |
+| `localization/<idioma>/<área>.yaml` | Los textos del motor: menús, HUD, avisos de botones, mensajes de guardado | El equipo (`packages/content/packs/game`), en los 27 idiomas |
 | `text/<idioma>/<fuente>.yaml` | El texto del juego original: nombres de mapas, técnicas, objetos, mensajes | `dwx extract` el inglés (paquete base); las traducciones van en un paquete de traducción |
 
 Las dos usan el mismo formato: un mapping plano de clave a texto, sin metadatos.
@@ -123,7 +127,7 @@ constantes en inglés en el `messages.hpp` de cada módulo.
 
 ## Elegir el idioma
 
-1. `--lang en|es` en la línea de órdenes. Es solo para autotests: no se guarda.
+1. `--lang` y un idioma, como `--lang fr`, en la línea de órdenes. Es solo para autotests: no se guarda.
 2. El idioma guardado en los ajustes del usuario (`settings.yaml` en la carpeta de datos del usuario, la de
    `SDL_GetPrefPath`), si los paquetes todavía lo tienen.
 3. El idioma del sistema (`SDL_GetPreferredLocales`), si los paquetes lo tienen. Si no, inglés.
@@ -198,10 +202,12 @@ Reglas para que todo salga en el idioma elegido:
 ## Añadir un texto
 
 1. Escoge el área (el documento que lo muestra, o `common`) y una clave: `pause_menu.save_done`.
-2. Añádela a `packages/content/packs/game/localization/en/<área>.yaml` y a `.../es/<área>.yaml`, con los mismos marcadores.
+2. Añádela a `packages/content/packs/game/localization/en/<área>.yaml` y al mismo archivo de todos los demás
+   idiomas, con los mismos marcadores. Lo mismo va en [dw-languages](https://github.com/Indie-Modding-Games/dw-languages),
+   que será su único lugar ([dónde viven los textos](../how/languages.md#dónde-viven-los-textos)).
 3. Úsala: `text-key="pause_menu.save_done"` en el RML, `t("pause_menu.save_done")` en Lua o
    `localization::tr("pause_menu.save_done")` en C++.
-4. `dwx validate --engine packages/content/packs/game --with <base>` comprueba que los dos idiomas cuadran.
+4. `dwx validate --engine packages/content/packs/game --with <base>` comprueba que todos los idiomas cuadran.
 
 ## Nota legal
 

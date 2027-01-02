@@ -1,5 +1,9 @@
 # card_market
 
+::: tip En corto
+El juego de cartas en dos minutos: [El juego de cartas](../../how/card-game.md). Esta página tiene todas las reglas de los sobres y las tiendas.
+:::
+
 Las tiendas de cartas por sobres (`dwe::game::card_market`, capa `game`): qué trae cada sobre, cómo se tira, qué tienda lo vende, cuánto vale una copia que sobra y los pasos de la colección. No dibuja nada y depende de `core`, `assets` y `ruleset`. Los sobres necesitan el pack de cartas ([card_duel](card_duel.md)); sin él, o con la opción `card_shop` apagada, todas las tiendas de cartas son las del original.
 
 ## Reglas
