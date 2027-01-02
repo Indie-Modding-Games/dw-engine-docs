@@ -18,4 +18,4 @@ Todo lo que se dibuja encima del juego: los menús, el HUD, los diálogos, el mi
 
 Cuando dos páginas no coinciden, manda la de esta tabla y se corrige la otra.
 
-**Decisiones detrás:** [RmlUi](../adr/0009-rmlui.md) para la Clásica y [acciones, nunca teclas](../adr/0014-gamepads-and-input.md).
+**Decisiones detrás:** [RmlUi](../adr/0009-rmlui.md) para la Clásica, [dos interfaces detrás de un mismo contrato](../adr/0031-two-interfaces-behind-one-contract.md) y [acciones, nunca teclas](../adr/0014-gamepads-and-input.md).

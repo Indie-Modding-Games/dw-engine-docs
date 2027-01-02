@@ -39,7 +39,7 @@ superseded.
 | [0003](0003-vulkan-and-sdl3.md) | Vulkan 1.3 for rendering and SDL3 for the platform | Accepted |
 | [0004](0004-lua-and-sol2.md) | Lua 5.5 + sol2, sandboxed | Accepted |
 | [0005](0005-asset-pipeline.md) | Assets in three states and layers, without binary fidelity | Accepted |
-| [0006](0006-three-repositories.md) | Three repositories: code, design and art | Accepted |
+| [0006](0006-three-repositories.md) | Three repositories: code, design and art | Superseded by 0030 |
 | [0007](0007-no-exceptions.md) | No exceptions, with `std::expected` | Accepted |
 | [0008](0008-headers-before-modules.md) | Headers now, C++ modules later | Accepted |
 | [0009](0009-rmlui.md) | RmlUi for the game UI | Accepted |
@@ -55,7 +55,7 @@ superseded.
 | [0019](0019-bindless-descriptors.md) | A single bindless descriptor set and per-frame data by buffer address | Accepted |
 | [0020](0020-map-camera-and-depth-layers.md) | Off-center map camera and depth layers as planes | Accepted |
 | [0021](0021-cpu-animation-and-gpu-skinning.md) | Animation sampled on the CPU, skinning on the GPU, in an `animation` module | Accepted |
-| [0022](0022-first-ruleset-faithful-to-the-original.md) | The first ruleset reproduces the original; the new design arrives as rulesets | Accepted |
+| [0022](0022-first-ruleset-faithful-to-the-original.md) | The first ruleset reproduces the original; the new design arrives as rulesets | Superseded by 0034 |
 | [0023](0023-remaster-pipeline.md) | Remaster by recipes, with interchangeable providers, content cache and local by default | Superseded by 0025 |
 | [0024](0024-co-op-with-authoritative-host.md) | Online co-op with an authoritative host and players driven by controllers | Accepted |
 | [0025](0025-high-definition-in-the-engine.md) | High definition in the engine, with only deterministic steps offline | Accepted |
@@ -63,3 +63,9 @@ superseded.
 | [0027](0027-android-as-a-target.md) | The launcher on Android, reading the disc on the device | Accepted |
 | [0028](0028-co-op-free-roam.md) | Co-op free roam: each map run by the games on it, one world on the host | Accepted |
 | [0029](0029-mega-level-for-community-species.md) | A sixth level, Mega, for community species only | Accepted |
+| [0030](0030-one-repository-per-part.md) | One repository for each part | Accepted |
+| [0031](0031-two-interfaces-behind-one-contract.md) | Two interfaces behind one contract | Accepted |
+| [0032](0032-one-release-channel.md) | One release channel: what is merged reaches everybody | Accepted |
+| [0033](0033-texts-in-their-own-repository.md) | The texts, in 27 languages, in their own repository | Accepted |
+| [0034](0034-original-as-minimum-reference.md) | The original is the minimum reference, not the goal | Accepted |
+| [0035](0035-renewed-maps-with-the-original-as-option.md) | Renewed maps drawn by us, with the original ones as an option | Accepted |

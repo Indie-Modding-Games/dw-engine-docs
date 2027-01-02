@@ -19,8 +19,8 @@ hero:
       text: Overview
       link: /architecture/overview
     - theme: alt
-      text: How to contribute
-      link: /contributing
+      text: Start contributing
+      link: /getting-started/onboarding
 
 features:
   - title: Whole project
@@ -64,6 +64,7 @@ Over a page's title, labels say what it is talking about:
 | If you… | Read |
 |---|---|
 | play | [Player guide](player/index.md) |
+| want to help | [Start contributing](getting-started/onboarding.md) |
 | join the team | [Project status](roadmap.md), [Overview](architecture/overview.md) and [Glossary](glossary.md) |
 | program | [Set up the environment](getting-started/setup.md), [How to contribute](contributing.md) and the first page of your part |
 | design or write | [Game](parts/game.md), [Design cycle](conventions/design-cycle.md) and the [original's reference sheets](reference/index.md) |
@@ -75,9 +76,9 @@ Over a page's title, labels say what it is talking about:
 
 - The documentation has its own repository, [dw-engine-docs](https://github.com/Indie-Modding-Games/dw-engine-docs): the pages in its `docs/` folder make
   up this site (VitePress). Each module has its page in
-  [`modules/`](modules/index.md); the README next to its code is short and links to it. The tools that are not part of
-  the engine live in their own repositories, with their own documentation: [dw-mapper](https://github.com/Indie-Modding-Games/dw-mapper), [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher),
-  [dw-signal](https://github.com/Indie-Modding-Games/dw-signal) and [dw-studio](https://github.com/Indie-Modding-Games/dw-studio) (archived).
+  [`modules/`](modules/index.md); the README next to its code is short and links to it. What is not part
+  of the engine lives in its own repository, with its own documentation: the
+  [map of the repositories](architecture/repositories.md) says which one does what.
 - Markdown, one idea per section and short sentences, in English. `docs/es/` has the Spanish translation, with the same
   file names and headings.
 - Diagrams are written in [Mermaid](https://mermaid.js.org/), as text: the site and GitHub render them and they are reviewed

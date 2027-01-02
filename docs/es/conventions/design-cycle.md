@@ -17,6 +17,6 @@ batalla, economía, un modo de juego…) sigue este ciclo.
 ## Reglas
 
 - **No se programa un sistema sin diseño aprobado.** Un prototipo para explorar sí, pero no se hace merge. Para el
-  ruleset `original`, el diseño aprobado es la ficha de referencia ([ADR 0022](../adr/0022-first-ruleset-faithful-to-the-original.md)).
+  ruleset `original`, el diseño parte de la ficha de referencia ([ADR 0034](../adr/0034-original-as-minimum-reference.md)).
 - **Los números no viven en C++.** Si un valor puede ajustarse, está en el ruleset.
 - **Cada desviación del original es una decisión.** El documento de diseño dice qué se conserva, qué cambia y por qué.

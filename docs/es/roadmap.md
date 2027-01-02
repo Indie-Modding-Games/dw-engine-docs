@@ -21,13 +21,16 @@ cambio del juego que entra a `main` le llega a todos ([publicar](modules/apps/la
 
 ## Repositorios
 
-Cada parte que se puede compilar sola tiene su repositorio, con la documentación de cómo funciona adentro.
+Cada parte que se puede compilar sola tiene su repositorio, con la documentación de cómo funciona adentro. Quién
+usa a quién está en el [mapa de los repositorios](architecture/repositories.md).
 
 | Repositorio | Qué contiene |
 |---|---|
-| [dw-engine](https://github.com/Indie-Modding-Games/dw-engine) | El motor, el juego, `dwx` y el simulador |
+| [dw-engine](https://github.com/Indie-Modding-Games/dw-engine) | El motor, el juego y el simulador |
+| [dw-extractor](https://github.com/Indie-Modding-Games/dw-extractor) | `dwx`: lee el disco y empaqueta el contenido |
 | [dw-ui-classic](https://github.com/Indie-Modding-Games/dw-ui-classic) | La interfaz Clásica y sus skins |
 | [dw-ui-modern](https://github.com/Indie-Modding-Games/dw-ui-modern) | La interfaz Orion |
+| [dw-languages](https://github.com/Indie-Modding-Games/dw-languages) | Todos los textos, en 27 idiomas |
 | [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher) | El launcher y el gateway de las descargas |
 | [dw-android](https://github.com/Indie-Modding-Games/dw-android) | El juego para teléfonos |
 | [dw-mapper](https://github.com/Indie-Modding-Games/dw-mapper) | El editor de mapas |

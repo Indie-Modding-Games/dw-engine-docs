@@ -22,4 +22,4 @@ The rules and what the player lives: raising the partner, battles, the island, i
 
 When two pages disagree, the one in this table wins and the other one is fixed.
 
-**Decisions behind it:** [Own rules with rulesets](../adr/0010-own-rules-with-rulesets.md), [a first ruleset faithful to the original](../adr/0022-first-ruleset-faithful-to-the-original.md), [variants as modes](../adr/0026-game-variants-as-modes.md), [the host decides in co-op](../adr/0024-co-op-with-authoritative-host.md) and [free roam](../adr/0028-co-op-free-roam.md).
+**Decisions behind it:** [Own rules with rulesets](../adr/0010-own-rules-with-rulesets.md), [the original as the minimum reference](../adr/0034-original-as-minimum-reference.md), [variants as modes](../adr/0026-game-variants-as-modes.md), [the host decides in co-op](../adr/0024-co-op-with-authoritative-host.md) and [free roam](../adr/0028-co-op-free-roam.md).

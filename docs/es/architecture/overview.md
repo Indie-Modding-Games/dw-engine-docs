@@ -103,7 +103,7 @@ flowchart TB
 | Scripting | Lua 5.5 + sol2 | [0004](../adr/0004-lua-and-sol2.md) |
 | Entrada | SDL3 (teclado, ratón y mandos), con acciones y perfiles | [0014](../adr/0014-gamepads-and-input.md) |
 | Entidades | EnTT | [0012](../adr/0012-ecs-with-entt.md) |
-| Interfaz | Intercambiable, detrás de una sola API: Clásica (RmlUi + Lua) y Orion, en construcción | [0009](../adr/0009-rmlui.md), [Interfaz](../parts/interface.md) |
+| Interfaz | Intercambiable, detrás de una sola API: Clásica (RmlUi + Lua) y Orion (TypeScript) | [0009](../adr/0009-rmlui.md), [0031](../adr/0031-two-interfaces-behind-one-contract.md), [Interfaz](../parts/interface.md) |
 | Herramientas de depuración | Dear ImGui | — |
 | Formatos fuente | glTF 2.0, PNG, YAML, SF2 + MIDI, WAV; vídeo en Y4M + WAV | [0005](../adr/0005-asset-pipeline.md) |
 | Lectura y escritura de YAML | libyaml, envuelto en `core` | [0016](../adr/0016-yaml-with-libyaml.md) |
@@ -112,6 +112,6 @@ flowchart TB
 
 ## Repositorios
 
-Las partes que se pueden compilar solas tienen su propio repositorio: la lista está en
-[Estado del proyecto](../roadmap.md#repositorios). El diseño y el arte fuente del equipo van aparte del código
-([ADR 0006](../adr/0006-three-repositories.md)).
+Las partes que se pueden compilar solas tienen su propio repositorio
+([ADR 0030](../adr/0030-one-repository-per-part.md)). Qué hace cada una, quién la usa y en qué se ponen de acuerdo está en
+el [mapa de los repositorios](repositories.md). El diseño y el arte fuente del equipo van aparte del código.

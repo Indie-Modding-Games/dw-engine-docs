@@ -1,7 +1,8 @@
-# Estructura del repositorio
+# Estructura de dw-engine
 
-El repositorio es un monorepo al estilo de Turborepo con tres carpetas en la raíz. **`apps/`** tiene lo que se
-ejecuta o se despliega (el juego y las herramientas), **`packages/`** tiene las
+Esta página es del repositorio del motor; los demás están en el [mapa de los repositorios](repositories.md). Tiene tres
+carpetas en la raíz. **`apps/`** tiene lo que se
+ejecuta (el juego y el simulador), **`packages/`** tiene las
 librerías y los datos propios (motor, juego, las librerías que comparten las apps, los paquetes de contenido, el
 soporte de tests compartido y las herramientas de build) y **`vendors/`** tiene solo código de terceros. En la raíz
 quedan solo los archivos de configuración del repositorio. Cada paquete es autocontenido: su `CMakeLists.txt`, su

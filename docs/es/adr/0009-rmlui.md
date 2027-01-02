@@ -2,6 +2,7 @@
 
 - **Estado:** Aceptada
 - **Fecha:** 2026-10-18 (aceptada el 2026-10-19, con los detalles de la fase 2)
+- **Nota (2026-12-21):** sigue valiendo para la interfaz Clásica; el juego ya puede llevar otra ([0031](0031-two-interfaces-behind-one-contract.md)).
 
 ## Contexto
 

@@ -1,8 +1,8 @@
 # Rulesets
 
 The game rules are data ([ADR 0010](../adr/0010-own-rules-with-rulesets.md)): a ruleset gathers the numbers and the
-choice of strategies for each system, and lives in a content package. The first one, `original`, reproduces the
-original game ([ADR 0022](../adr/0022-first-ruleset-faithful-to-the-original.md)). This document describes the
+choice of strategies for each system, and lives in a content package. The first one, `original`, starts from
+the numbers of the original game and fixes its faults ([ADR 0034](../adr/0034-original-as-minimum-reference.md)). This document describes the
 format, where the code that reads it is and how each system uses it.
 
 ## Where it is

@@ -22,4 +22,4 @@ Las reglas y lo que vive el jugador: criar al compañero, los combates, la isla,
 
 Cuando dos páginas no coinciden, manda la de esta tabla y se corrige la otra.
 
-**Decisiones detrás:** [Reglas propias con rulesets](../adr/0010-own-rules-with-rulesets.md), [un primer ruleset fiel al original](../adr/0022-first-ruleset-faithful-to-the-original.md), [las variantes como modos](../adr/0026-game-variants-as-modes.md), [en cooperativo decide el anfitrión](../adr/0024-co-op-with-authoritative-host.md) y [exploración libre](../adr/0028-co-op-free-roam.md).
+**Decisiones detrás:** [Reglas propias con rulesets](../adr/0010-own-rules-with-rulesets.md), [el original como referencia mínima](../adr/0034-original-as-minimum-reference.md), [las variantes como modos](../adr/0026-game-variants-as-modes.md), [en cooperativo decide el anfitrión](../adr/0024-co-op-with-authoritative-host.md) y [exploración libre](../adr/0028-co-op-free-roam.md).

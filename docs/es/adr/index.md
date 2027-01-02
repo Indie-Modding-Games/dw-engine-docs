@@ -39,7 +39,7 @@ sustituido.
 | [0003](0003-vulkan-and-sdl3.md) | Vulkan 1.3 para render y SDL3 para plataforma | Aceptada |
 | [0004](0004-lua-and-sol2.md) | Lua 5.5 + sol2, en sandbox | Aceptada |
 | [0005](0005-asset-pipeline.md) | Assets en tres estados y capas, sin fidelidad binaria | Aceptada |
-| [0006](0006-three-repositories.md) | Tres repositorios: código, diseño y arte | Aceptada |
+| [0006](0006-three-repositories.md) | Tres repositorios: código, diseño y arte | Sustituida por 0030 |
 | [0007](0007-no-exceptions.md) | Sin excepciones, con `std::expected` | Aceptada |
 | [0008](0008-headers-before-modules.md) | Headers ahora, módulos de C++ más adelante | Aceptada |
 | [0009](0009-rmlui.md) | RmlUi para la UI del juego | Aceptada |
@@ -55,7 +55,7 @@ sustituido.
 | [0019](0019-bindless-descriptors.md) | Un único set de descriptores bindless y datos por frame por dirección de buffer | Aceptada |
 | [0020](0020-map-camera-and-depth-layers.md) | Cámara de mapa descentrada y capas de profundidad como planos | Aceptada |
 | [0021](0021-cpu-animation-and-gpu-skinning.md) | Animación muestreada en la CPU, skinning en la GPU, en un módulo `animation` | Aceptada |
-| [0022](0022-first-ruleset-faithful-to-the-original.md) | El primer ruleset reproduce el original; el diseño nuevo llega como rulesets | Aceptada |
+| [0022](0022-first-ruleset-faithful-to-the-original.md) | El primer ruleset reproduce el original; el diseño nuevo llega como rulesets | Sustituida por 0034 |
 | [0023](0023-remaster-pipeline.md) | Remaster por recetas, con proveedores intercambiables, caché por contenido y local por defecto | Sustituida por 0025 |
 | [0024](0024-co-op-with-authoritative-host.md) | Cooperativo en línea con un host autoritativo y jugadores movidos por controladores | Aceptada |
 | [0025](0025-high-definition-in-the-engine.md) | Alta definición en el motor, con solo pasos deterministas fuera de línea | Aceptada |
@@ -63,3 +63,9 @@ sustituido.
 | [0027](0027-android-as-a-target.md) | El launcher en Android, leyendo el disco en el dispositivo | Aceptada |
 | [0028](0028-co-op-free-roam.md) | Exploración libre en cooperativo: cada mapa lo simulan las partidas que están en él, un único mundo en el anfitrión | Aceptada |
 | [0029](0029-mega-level-for-community-species.md) | Un sexto nivel, Mega, solo para especies de la comunidad | Aceptada |
+| [0030](0030-one-repository-per-part.md) | Un repositorio para cada parte | Aceptada |
+| [0031](0031-two-interfaces-behind-one-contract.md) | Dos interfaces detrás de un mismo contrato | Aceptada |
+| [0032](0032-one-release-channel.md) | Un solo canal: lo que se integra le llega a todos | Aceptada |
+| [0033](0033-texts-in-their-own-repository.md) | Los textos, en 27 idiomas, en su propio repositorio | Aceptada |
+| [0034](0034-original-as-minimum-reference.md) | El original es la referencia mínima, no la meta | Aceptada |
+| [0035](0035-renewed-maps-with-the-original-as-option.md) | Mapas renovados dibujados por nosotros, con los originales como opción | Aceptada |

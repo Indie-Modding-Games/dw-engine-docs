@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-10-18 (accepted on 2026-10-19, with the phase 2 details)
+- **Note (2026-12-21):** it still holds for the Classic interface; the game can now carry another one ([0031](0031-two-interfaces-behind-one-contract.md)).
 
 ## Context
 

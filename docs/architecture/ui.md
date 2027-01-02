@@ -1,5 +1,8 @@
 # UI
 
+This page is about the Classic interface. The game can also carry another one behind the same contract
+([ADR 0031](../adr/0031-two-interfaces-behind-one-contract.md)).
+
 The game's UI (menus and HUD) lives in `packages/engine/ui`, in the services layer, on top of RmlUi
 ([ADR 0009](../adr/0009-rmlui.md)). The debug tools stay on Dear ImGui (`packages/engine/debug`).
 
