@@ -63,3 +63,5 @@ superseded.
 | [0027](0027-android-as-a-target.md) | The launcher on Android, reading the disc on the device | Accepted |
 | [0028](0028-co-op-free-roam.md) | Co-op free roam: each map run by the games on it, one world on the host | Accepted |
 | [0029](0029-mega-level-for-community-species.md) | A sixth level, Mega, for community species only | Accepted |
+| [0030](0030-texts-in-their-own-repository.md) | The simulator of Orion reads the texts of dw-languages | Proposed |
+| [0031](0031-a-skin-of-orion-is-a-set-of-screens.md) | A skin of Orion is a set of screens that keep to the game's contract | Proposed |

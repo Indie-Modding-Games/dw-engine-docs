@@ -18,4 +18,4 @@ Todo lo que se dibuja encima del juego: los menús, el HUD, los diálogos, el mi
 
 Cuando dos páginas no coinciden, manda la de esta tabla y se corrige la otra.
 
-**Decisiones detrás:** [RmlUi](../adr/0009-rmlui.md) para la Clásica y [acciones, nunca teclas](../adr/0014-gamepads-and-input.md).
+**Decisiones detrás:** [RmlUi](../adr/0009-rmlui.md) para la Clásica y [acciones, nunca teclas](../adr/0014-gamepads-and-input.md); para Orion, [las skins como conjuntos de pantallas](../adr/0031-a-skin-of-orion-is-a-set-of-screens.md) y [los textos de dw-languages](../adr/0030-texts-in-their-own-repository.md).

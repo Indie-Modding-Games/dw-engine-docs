@@ -18,4 +18,4 @@ Everything drawn over the game: menus, the HUD, dialogs, the minimap, the langua
 
 When two pages disagree, the one in this table wins and the other one is fixed.
 
-**Decisions behind it:** [RmlUi](../adr/0009-rmlui.md) for Classic and [actions, never keys](../adr/0014-gamepads-and-input.md).
+**Decisions behind it:** [RmlUi](../adr/0009-rmlui.md) for Classic and [actions, never keys](../adr/0014-gamepads-and-input.md); for Orion, [skins as sets of screens](../adr/0031-a-skin-of-orion-is-a-set-of-screens.md) and [the texts of dw-languages](../adr/0030-texts-in-their-own-repository.md).

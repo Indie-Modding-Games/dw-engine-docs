@@ -100,6 +100,8 @@ export const sections = [
           adr("0027-android-as-a-target", "android"),
           ["adr/0028-co-op-free-roam", { part: "game", mode: "coop" }],
           adr("0029-mega-level-for-community-species", "modding"),
+          adr("0030-texts-in-their-own-repository", "interface"),
+          adr("0031-a-skin-of-orion-is-a-set-of-screens", "interface"),
         ],
       },
       { title: { en: "Legal", es: "Legal" }, pages: ["legal/*"] },
