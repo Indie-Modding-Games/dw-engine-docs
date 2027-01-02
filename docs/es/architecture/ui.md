@@ -1,5 +1,8 @@
 # UI
 
+Esta página es de la interfaz Clásica. El juego también puede llevar otra detrás del mismo contrato
+([ADR 0031](../adr/0031-two-interfaces-behind-one-contract.md)).
+
 La UI del juego (menús y HUD) vive en `packages/engine/ui`, en la capa de servicios, sobre RmlUi
 ([ADR 0009](../adr/0009-rmlui.md)). Las herramientas de depuración siguen con Dear ImGui (`packages/engine/debug`).
 

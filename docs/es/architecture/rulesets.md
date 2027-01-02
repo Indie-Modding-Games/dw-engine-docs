@@ -1,8 +1,8 @@
 # Rulesets
 
 Las reglas del juego son datos ([ADR 0010](../adr/0010-own-rules-with-rulesets.md)): un ruleset reúne los números
-y la elección de las estrategias de cada sistema, y vive en un paquete de contenido. El primero, `original`, reproduce
-el juego original ([ADR 0022](../adr/0022-first-ruleset-faithful-to-the-original.md)). Este documento describe el formato,
+y la elección de las estrategias de cada sistema, y vive en un paquete de contenido. El primero, `original`, parte
+de los números del juego original y arregla sus fallos ([ADR 0034](../adr/0034-original-as-minimum-reference.md)). Este documento describe el formato,
 dónde está el código que lo lee y cómo lo usa cada sistema.
 
 ## Dónde está

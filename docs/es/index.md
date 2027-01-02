@@ -19,8 +19,8 @@ hero:
       text: Visión general
       link: /es/architecture/overview
     - theme: alt
-      text: Cómo contribuir
-      link: /es/contributing
+      text: Empieza a contribuir
+      link: /es/getting-started/onboarding
 
 features:
   - title: Todo el proyecto
@@ -64,6 +64,7 @@ Encima del título, unas etiquetas dicen de qué se está hablando:
 | Si… | Lee |
 |---|---|
 | juegas | [Guía del jugador](player/index.md) |
+| quieres ayudar | [Empieza a contribuir](getting-started/onboarding.md) |
 | llegas al equipo | [Estado del proyecto](roadmap.md), [Visión general](architecture/overview.md) y [Glosario](glossary.md) |
 | vas a programar | [Preparar el entorno](getting-started/setup.md), [Cómo contribuir](contributing.md) y la entrada de tu parte |
 | diseñas o escribes | [Juego](parts/game.md), [Ciclo de diseño](conventions/design-cycle.md) y las [fichas del original](reference/index.md) |
@@ -75,9 +76,9 @@ Encima del título, unas etiquetas dicen de qué se está hablando:
 
 - La documentación tiene su propio repositorio, [dw-engine-docs](https://github.com/Indie-Modding-Games/dw-engine-docs): las páginas de su carpeta `docs/`
   forman este sitio (VitePress). Cada módulo tiene su página en
-  [`modules/`](modules/index.md); el README junto a su código es corto y enlaza a ella. Las herramientas que no son
-  parte del motor viven en sus propios repositorios, con su propia documentación: [dw-mapper](https://github.com/Indie-Modding-Games/dw-mapper),
-  [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher), [dw-signal](https://github.com/Indie-Modding-Games/dw-signal) y [dw-studio](https://github.com/Indie-Modding-Games/dw-studio) (archivado).
+  [`modules/`](modules/index.md); el README junto a su código es corto y enlaza a ella. Lo que no es parte
+  del motor vive en su propio repositorio, con su propia documentación: el
+  [mapa de los repositorios](architecture/repositories.md) dice cuál hace qué.
 - Markdown, una idea por sección y frases cortas, en inglés. `docs/es/` tiene la traducción al español, con los mismos
   nombres de fichero y títulos.
 - Los diagramas van en [Mermaid](https://mermaid.js.org/), como texto: el sitio y GitHub los dibujan y se revisan en

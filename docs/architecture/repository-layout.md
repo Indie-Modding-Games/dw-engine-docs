@@ -1,7 +1,8 @@
-# Repository layout
+# Layout of dw-engine
 
-The repository is a Turborepo-style monorepo with three folders at its root. **`apps/`** holds what runs or is
-deployed (the game and the tools), **`packages/`** holds our own libraries and data
+This page is about the engine's own repository; the others are in the [map of the repositories](repositories.md). It has
+three folders at its root. **`apps/`** holds what runs
+(the game and the simulator), **`packages/`** holds our own libraries and data
 (engine, game, the libraries the apps share, the content packs, the shared test support and the build tooling) and
 **`vendors/`** holds third-party code only. The root keeps only the repository's configuration files. Each package is
 self-contained: its `CMakeLists.txt`, its code, its tests and a README that says what it is, what it depends on and how

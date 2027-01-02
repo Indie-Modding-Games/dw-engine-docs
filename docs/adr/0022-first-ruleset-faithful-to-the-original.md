@@ -1,6 +1,6 @@
 # 0022. The first ruleset reproduces the original
 
-- **Status:** Accepted
+- **Status:** Superseded by [0034](0034-original-as-minimum-reference.md)
 - **Date:** 2026-10-20
 
 ## Context

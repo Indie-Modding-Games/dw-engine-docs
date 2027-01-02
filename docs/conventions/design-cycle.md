@@ -17,6 +17,6 @@ mode…) follows this cycle.
 ## Rules
 
 - **A system is not programmed without an approved design.** A prototype to explore is fine, but it is not merged. For
-  the `original` ruleset, the approved design is the reference sheet ([ADR 0022](../adr/0022-first-ruleset-faithful-to-the-original.md)).
+  the `original` ruleset, the reference sheet is where the design starts ([ADR 0034](../adr/0034-original-as-minimum-reference.md)).
 - **Numbers do not live in C++.** If a value can be tuned, it is in the ruleset.
 - **Every deviation from the original is a decision.** The design document says what is kept, what changes and why.
