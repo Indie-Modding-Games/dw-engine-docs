@@ -1,5 +1,9 @@
 # Catálogo de técnicas
 
+::: tip En corto
+Una lista de referencia: los valores del original y, al final, ideas para más técnicas. Lo que hace hoy cada técnica en el juego está en el [catálogo de técnicas](folder-battle.md#catálogo-de-técnicas). En corto: [Los dos sistemas de combate](../how/battle.md).
+:::
+
 ## 1. Objetivo
 
 Recopilar las técnicas existentes en Digimon World como referencia para el rediseño del sistema de combate de DWPF.

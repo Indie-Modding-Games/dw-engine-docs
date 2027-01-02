@@ -1,12 +1,20 @@
 # Co-op free roam (design document)
 
+::: tip In short
+Free roam in two minutes: [Co-op](../how/co-op.md). This page is built and current from §2 to §8. §0 and §1 describe co-op before free roam, and §9 to §14 tell how it was done, phase by phase.
+:::
+
 **Status:** **in the game** since 2026-11-30 (PR #473), all phases (F1 to F5); free roam is the rooms' default. ADR:
 [0028](../adr/0028-co-op-free-roam.md). Builds on [online co-op](multiplayer.md) (§5.7, §5.8, §6), [co-op
 combat](coop-combat.md) and [training in a shared world](coop-training.md).
 
 ## 0. What is asked
 
-In co-op today the group goes where the host goes: a guest's own exits are held (`Field::holdExits`) and the host's
+::: warning The plan of that time
+"Today", here and in §1, is co-op before free roam.
+:::
+
+In co-op today the group goes where the host goes: a guest's own exits are held (`ExitGate::hold`) and the host's
 map change takes everyone (multiplayer.md §5.7, decision 2). Free roam lets two to four players split up: one talks to
 Coelamon to recruit him while another pushes through Drimogemon's cave, each moving the same story forward on their
 own side of the same world.
@@ -43,7 +51,7 @@ What stands in the way is only the "group goes where the host goes" glue:
 
 | Glue | Where | Free roam |
 |---|---|---|
-| The guest's exits held | `net/CoopPeerSync.cpp`, `Field::holdExits(true)` on the guest | open |
+| The guest's exits held | `net/CoopPeerSync.cpp`, `ExitGate::hold(true)` on the guest | open |
 | A state on another map refused | `WorldAuthority::accept`, `StateVerdict::WrongMap` | accepted: a map change of that player |
 | Every guest relocated when the host's map changes | `CoopHostWorld::tick`, `placed_` cleared per map | only a reload of the same map (a room reset, #422) relocates, and only the guests on it |
 | Every guest's body in the host's field | `net/CoopPeerSync.cpp` adds a body per peer; `Field::placeOtherPlayersNearHost` | only the guests on the host's map have a body there |
@@ -200,6 +208,10 @@ datagram), only while that battle runs.
   A refused one says `online.coop.go_to_closed` (§14).
 
 ## 9. Phases
+
+::: warning The plan of that time
+All the phases are done. From here on the page tells how each one was made.
+:::
 
 All phases land in one branch (`feat/coop-free-roam`) that merges into main once every phase is done. Each phase keeps
 the build and the tests green and builds on the one before.

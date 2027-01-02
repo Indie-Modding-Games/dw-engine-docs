@@ -1,5 +1,9 @@
 # battle
 
+::: tip En corto
+Cómo funciona un combate y por qué, en dos minutos: [Los dos sistemas de combate](../../how/battle.md). Esta página tiene todas las reglas, una por una, y está al día.
+:::
+
 Las reglas del combate (`dwe::game::battle`, capa `game`) como una simulación determinista y sin pantalla: el bucle
 a 20 fotogramas por segundo, las órdenes, la obediencia, la IA del partner y de los enemigos, las técnicas, el daño, el
 bloqueo y el contraataque, los estados alterados, el remate, el final del combate y sus consecuencias, las

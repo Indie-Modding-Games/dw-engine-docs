@@ -1,5 +1,9 @@
 # Tubería de assets
 
+::: tip En corto
+Los paquetes en dos minutos: [Los paquetes](../how/packs.md). Esta página es el camino del disco al juego, en detalle.
+:::
+
 Cómo pasa el contenido del disco original a algo que el equipo puede editar y que el motor carga. La decisión está en
 el [ADR 0005](../adr/0005-asset-pipeline.md) y las reglas de qué se puede publicar en la
 [política legal](../legal/assets.md).

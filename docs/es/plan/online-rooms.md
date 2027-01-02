@@ -1,5 +1,9 @@
 # Online: salas, búsqueda de partida y perfil
 
+::: tip En corto
+El plan de las salas en línea, ya hecho salvo ver una partida. Cómo se juega hoy con otros, en corto: [El cooperativo](../how/co-op.md).
+:::
+
 El diseño de las salas en línea, del issue #289 («Modo Online»): lo que se acordó antes de programar, y termina con las tarjetas en que se dividió. **Está hecho y en el juego**, salvo ver una partida como espectador. Es de la fase 5 (lo que no es del original) y todo va como **Mejora opcional**: el versus de
 hoy, con código de sala, sigue igual y es el de siempre.
 

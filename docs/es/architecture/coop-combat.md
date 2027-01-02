@@ -1,5 +1,9 @@
 # Combate cooperativo con todos los compañeros (documento de diseño)
 
+::: tip En corto
+Los combates cooperativos en dos minutos: [El cooperativo](../how/co-op.md). En esta página, **§12 es lo que el juego hace hoy**; §1 es el combate del original, y de §2 a §11 la propuesta de la que salió.
+:::
+
 Estado: **en el juego**, salvo lo que la sección 12 da por no hecho: dos combates a la vez en un mismo mundo y las
 mecánicas opcionales de §8. Pelean todos los compañeros del mapa, con cualquiera de los dos sistemas de combate. Se
 propuso el 2026-11-19 (#362), como el paso siguiente a los primeros combates cooperativos (#351, PR #363), donde solo
@@ -77,6 +81,10 @@ La bolsa se abre con Triángulo. El objeto siempre se lanza **al compañero**: v
 
 ## 2. Qué bloqueaba el cooperativo antes de esto
 
+::: warning El plan de entonces
+De aquí a §11 esta es la propuesta del 19 de noviembre de 2026. Lo que se hizo, y en qué difiere, está en §12.
+:::
+
 | Suposición | Original | dwe entonces |
 |---|---|---|
 | Un compañero | `fighter[0]`, `PARTNER_ENTITY` | `PartnerId = 0` en `state.hpp`, usado 57 veces en 14 archivos del combate; `partner()` = `fighters.front()`; `enemyCount() = fighters.size() − 1` |
@@ -85,7 +93,7 @@ La bolsa se abre con Triángulo. El objeto siempre se lanza **al compañero**: v
 | Una bolsa, un lanzamiento | Los objetos caen sobre el compañero | `bagOpen`, un `std::optional<ThrownItemState>`, siempre a `PartnerId` |
 | Un domador | Retirada al huir y cámara | Un solo `Point tamer` |
 | Los enemigos persiguen un objetivo | Solo el compañero | `selectTarget` por defecto `PartnerId`; `enemyTurnsToAttacker` |
-| Ajustes de daño | — | `damageOf` escala con `partner_dealt_percent` / `partner_taken_percent` según `PartnerId` |
+| Ajustes de daño | — | El daño se escalaba con `partner_dealt_percent` / `partner_taken_percent` según `PartnerId` |
 | Un resultado | Las ganancias de un compañero, una vida, una bolsa | `settleBattle` y `BattleResult` (`partnerHp`, `partnerSpecies`, `statGains`) |
 | Límite de luchadores | 4 | `limits.max_enemies: 3`; en la red del PR #363, `MaxBattleFighters = 4` |
 
@@ -244,10 +252,10 @@ jugador puede acaparar las decisiones porque cada uno solo da órdenes a su prop
   `PlayerId`. El combate sigue siendo determinista con las mismas entradas.
 - Mejora opcional **marcar objetivo**: un jugador señala un enemigo; los compañeros aliados con Inteligencia ≥ 150 lo
   prefieren la próxima vez que eligen (su IA sigue decidiendo). Desactivada por defecto.
-- `BattleResult` recibe una entrada por compañero (`PartnerResult`: HP, MP, ganancias de atributos, técnicas
+- `BattleResult` recibe una entrada por compañero (hoy, `Battle::allyResults` para todos menos el de quien empezó: HP, MP, ganancias de atributos, técnicas
   aprendidas, cuidados, vidas perdidas, herida, contadores, huida o fuera) más la parte compartida (bits, objetos
   soltados por receptor, NPCs retirados). Con un compañero contiene una entrada con los valores de hoy.
-- `damageOf` aplica `partner_dealt_percent` y `partner_taken_percent` según `isPlayerSide`, así que el nivel Fácil
+- El daño aplica `partner_dealt_percent` y `partner_taken_percent` según `isPlayerSide`, así que el nivel Fácil
   sigue funcionando para todos los compañeros (con el ajuste del anfitrión).
 
 ## 7. Arquitectura multijugador
@@ -271,7 +279,7 @@ jugador puede acaparar las decisiones porque cada uno solo da órdenes a su prop
 | `BattleBegin` | Plantilla: ranura → lado, `PlayerId` del dueño, especie; los cuatro ids de técnica de cada luchador (protocolo 15) |
 | `BattleFrame` (cada 3 ticks) | Cada luchador (hasta 7): HP, HP máximo, MP, estado, orden actual, barra y aura del remate, cuenta atrás; las figuras como hoy (posición, orientación, clip y su inicio) |
 | `BattleAction` | `Command` (el compañero propio va implícito en el remitente), `ThrowItem` con la ranura objetivo, `Cheer` con la ranura del aliado, `Run`, `Join` (con `join_running`), `CloseEnd` |
-| `BattleEnd` | Un bloque de botín por jugador (el `PartnerResult` de su compañero y los objetos soltados que recibió) |
+| `BattleEnd` | Un bloque de botín por jugador (el resultado de su compañero y los objetos soltados que recibió) |
 
 Límites: `MaxBattleFighters` 4 → 7. `ProtocolVersion` sube.
 
@@ -399,6 +407,10 @@ compañero, y el duelo no añade ningún avance de reloj propio (la edad por com
 mapa, sin retener al anfitrión, quedan como seguimiento del modo libre cooperativo (#450).
 
 ## 8. Mecánicas cooperativas (mejoras opcionales)
+
+::: warning El plan de entonces
+De esta tabla, en el juego solo están ayudar con objetos y animar.
+:::
 
 Cada una es un interruptor en las opciones del cooperativo, desactivado en un jugador por construcción.
 
@@ -535,7 +547,7 @@ siguen jugando.
    objetivo cuando el suyo queda fuera de combate o se va (§4.2).
 5. **IA de los compañeros solo sobre el lado de los enemigos** y sin fuego amigo entre compañeros (§4.3).
 6. **Reglas de fuera de combate y derrota** (§4.8) y Huir por compañero (§4.7).
-7. **Resultados por compañero:** `PartnerResult`, `settleBattle` por compañero, `BattleAdapter::finish` y
+7. **Resultados por compañero:** `AllyResult`, `settleBattle` por compañero, `BattleAdapter::finish` y
    `giveRewards` por jugador; los objetos soltados van a quien dio el último golpe.
 8. **Protocolo:** plantilla en `BattleBegin`, hasta 7 luchadores en `BattleFrame`, nuevos tipos de `BattleAction`,
    `BattleEnd` por jugador; `MaxBattleFighters` 7; subida de versión; pruebas de ida y vuelta del códec.

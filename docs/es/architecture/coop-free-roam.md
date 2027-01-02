@@ -1,5 +1,9 @@
 # Exploración libre en cooperativo (documento de diseño)
 
+::: tip En corto
+La exploración libre en dos minutos: [El cooperativo](../how/co-op.md). Esta página está hecha y al día de §2 a §8. §0 y §1 describen el cooperativo de antes, y de §9 a §14 se cuenta cómo se hizo, fase por fase.
+:::
+
 **Estado:** **en el juego** desde el 2026-11-30 (PR #473), con todas las fases (F1 a F5); la exploración libre es la
 opción por defecto de las salas. ADR:
 [0028](../adr/0028-co-op-free-roam.md). Parte de [cooperativo en línea](multiplayer.md) (§5.7, §5.8, §6),
@@ -7,8 +11,12 @@ opción por defecto de las salas. ADR:
 
 ## 0. Qué se pide
 
+::: warning El plan de entonces
+«Hoy», aquí y en §1, es el cooperativo antes de la exploración libre.
+:::
+
 Hoy en cooperativo el grupo va adonde va el anfitrión: las salidas propias de un invitado están retenidas
-(`Field::holdExits`) y el cambio de mapa del anfitrión se lleva a todos (multiplayer.md §5.7, decisión 2). La exploración
+(`ExitGate::hold`) y el cambio de mapa del anfitrión se lleva a todos (multiplayer.md §5.7, decisión 2). La exploración
 libre deja que de dos a cuatro jugadores se separen: uno habla con Coelamon para reclutarlo mientras otro avanza por la
 cueva de Drimogemon, y cada uno mueve la misma historia desde su lado del mismo mundo.
 
@@ -48,7 +56,7 @@ Lo que estorba es solo el pegamento de «el grupo va adonde va el anfitrión»:
 
 | Pegamento | Dónde | Exploración libre |
 |---|---|---|
-| Las salidas del invitado retenidas | `net/CoopPeerSync.cpp`, `Field::holdExits(true)` en el invitado | abiertas |
+| Las salidas del invitado retenidas | `net/CoopPeerSync.cpp`, `ExitGate::hold(true)` en el invitado | abiertas |
 | Un estado en otro mapa rechazado | `WorldAuthority::accept`, `StateVerdict::WrongMap` | aceptado: es un cambio de mapa de ese jugador |
 | Cada invitado recolocado cuando cambia el mapa del anfitrión | `CoopHostWorld::tick`, `placed_` vaciado por mapa | solo una recarga del mismo mapa (el reinicio de una sala, #422) recoloca, y solo a los invitados que están en él |
 | El cuerpo de cada invitado en el campo del anfitrión | `net/CoopPeerSync.cpp` añade un cuerpo por par; `Field::placeOtherPlayersNearHost` | solo los invitados del mapa del anfitrión tienen cuerpo allí |
@@ -214,6 +222,10 @@ combate.
   solo con el anfitrión allí. Uno rechazado dice `online.coop.go_to_closed` (§14).
 
 ## 9. Fases
+
+::: warning El plan de entonces
+Todas las fases están hechas. De aquí en adelante la página cuenta cómo se hizo cada una.
+:::
 
 Todas las fases van en una rama (`feat/coop-free-roam`) que se fusiona con main cuando estén hechas todas. Cada fase
 deja la compilación y las pruebas en verde y se apoya en la anterior.

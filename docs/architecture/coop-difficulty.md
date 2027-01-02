@@ -1,5 +1,9 @@
 # Co-op difficulty by player count (design document)
 
+::: tip In short
+How strong enemies get, in two minutes: [Co-op](../how/co-op.md#how-strong-the-enemies-get). On this page, **§5.5 and §9 are what the game does today**. §12 is another idea that was not built.
+:::
+
 Status: **built** (2026-11-20, ticket #361) for the enemies' stats and finisher in normal and fixed fights; §9 says
 what landed and where it differs from this proposal. It builds on
 [online co-op](multiplayer.md), [ADR 0024](../adr/0024-co-op-with-authoritative-host.md), the first version of co-op
@@ -313,47 +317,38 @@ to), the per-fight `overrides` and the reward options of §5.3. The room lobby s
 
 ### 9.2 Data
 
-The proposal was a new ruleset section `coop.yaml` with this shape. What landed is the `coop_scaling` section of
-`packages/content/packs/game/rules/original/battle.yaml` (schema `packages/content/schemas/ruleset_battle.schema.json`),
-with `normal` and `fixed` tables, `helper_hp_percent` and `hard_hp_bonus_percent`:
+The `coop_scaling` section of `packages/content/packs/game/rules/original/battle.yaml` (schema
+`packages/content/schemas/ruleset_battle.schema.json`), with one value per number of partners. The proposal was a file of
+its own, `coop.yaml`, with overrides for one fight and reward options; neither was built.
 
 ```yaml
-scaling:
-  levels:
-    standard:
-      normal:
-        hp_percent: [100, 180, 250, 320]
-        mp_percent: [100, 150, 200, 250]
-        off_percent: [100, 100, 105, 110]
-        enemy_finisher_fill_percent: [100, 125, 150, 175]
-        join_roll: [0, -15, -25, -35]
-        helper_hp_percent: 15
-      fixed:
-        hp_percent: [100, 200, 290, 370]
-        off_percent: [100, 105, 110, 115]
-        enemy_finisher_fill_percent: [100, 125, 150, 175]
-    hard: { extends: standard, hp_bonus_percent: 25 }
-  overrides:
-    "184:51": { kind: fixed }
-rewards:
-  bits_split: false
-  max_gain_per_stat: 0   # 0 = original formula, no cap
+coop_scaling:
+  normal:
+    hp_percent: [100, 180, 250, 320]
+    mp_percent: [100, 150, 200, 250]
+    offense_percent: [100, 100, 105, 110]
+    finisher_fill_percent: [100, 125, 150, 175]
+  fixed:
+    hp_percent: [100, 200, 290, 370]
+    mp_percent: [100, 100, 100, 100]
+    offense_percent: [100, 105, 110, 115]
+    finisher_fill_percent: [100, 125, 150, 175]
+  helper_hp_percent: 15
+  hard_hp_bonus_percent: 25
 ```
 
-A mod tunes it like any other section; `overrides` lets a pack treat a specific fight differently.
+A mod tunes it like any other section.
 
 ### 9.3 Where it hooks in
 
-| What | Where | Change |
+| What | Where | What it does |
 |---|---|---|
-| Factors | `packages/game/battle` | Pure function `coopScaling(const CoopRules&, CoopLevel, int fighters, int helpers, bool fixed)` → `ScalingFactors`; `readCoopRules` |
-| Enemy stats | `BattleAdapter::start` (`packages/session/src/BattleAdapter.cpp`) | After the enemies are built and before `Battle::start`: scale `hp`, `mp` and `off` of `request.enemies`. One place covers map, story and scripted fights. Tournaments are skipped |
-| Unscaled copy | `Combatant` (`combatant.hpp`) | `rewardStats`: the enemy's original stats, read by `statGains` in `settleBattle` (`aftermath.cpp`) |
-| Join roll | The join roll of `mapBattleRequest` (`apps/game/src/battle_trigger.cpp`, `joining` rules) | Add `join_roll[N]`; never more than `limits.max_enemies` |
-| Enemy finisher | `FinisherRules`, enemy fill in the battle tick | `enemy_fill_percent`, 100 by default |
-| Mid-battle change | `Battle` | `Battle::rescaleEnemies(ScalingFactors)`, keeping each enemy's HP and MP fraction |
-| Rewards | `settleBattle`, `BattleAdapter::giveRewards` / `finish` | Per-partner results (see [co-op combat](coop-combat.md) §6); bits once |
-| Replication | `BattleFrame` (`packages/protocol/netplay.yaml`) | Already carries each fighter's HP and MP; add max HP so the guests' bars are right |
+| Factors | `packages/game/battle/src/CoopScaling.hpp` | The pure function `coopScalingFactors`: the rules, the level, the partners, the helpers and whether the fight is fixed give a `ScalingFactors` |
+| The host's level and helpers | `BattleSetup::coopScaling` | Set by the host's co-op battles; off in every other battle |
+| Enemy stats | `scaleEnemies` (`core/BattleStart.cpp`) | Scales max HP, MP, offense and the finisher's goal when the battle starts |
+| A partner who runs | The same function | Scales again for the partners left; each enemy keeps its share of HP and MP |
+| Stat gains | `startStats` of each fighter | Stay unscaled, and the gains read them |
+| The guests' bars | `BattleFrame` (`packages/protocol/netplay.yaml`) | Carries each fighter's HP, max HP and MP |
 
 Everything runs on the host: guests never compute factors, so there is nothing to desync.
 
@@ -371,11 +366,10 @@ folder-battle.md, "Co-op difficulty in Folder", has the details.
 ### 10.1 Unit (doctest, `packages/game/battle/tests`)
 
 - With `N = 1` and no helpers every factor is 100, for every level (single player unchanged).
-- The tables give the values of §5 for `N` 1–4, normal and fixed, with the `hard` bonus and with overrides.
+- The tables give the values of §5 for `N` 1–4, normal and fixed, with the `hard` bonus.
 - Off never goes above 999; HP above 9999 is stored and shown.
-- Stat gains use `rewardStats`: the same gains with and without scaling.
-- `rescaleEnemies` keeps the HP fraction when `N` goes up or down.
-- The join bonus never makes more than 3 enemies.
+- Stat gains use `startStats`: the same gains with and without scaling.
+- `scaleEnemies` keeps the HP fraction when `N` goes up or down.
 
 ### 10.2 Balance (`dwe-sim`, [simulations](../guides/simulations.md))
 
@@ -422,6 +416,10 @@ behind the setting and measured with the §10.2 cases before it becomes a defaul
 
 ## 12. Alternative: flat +20 % per player on screen (2026-11-27)
 
+::: warning The plan of that time
+This alternative was not built. The game uses the model of §5.5.
+:::
+
 Status: **proposal, not implemented.** It answers the idea raised in ticket #361 after the model that shipped: use one
 rule a player can read ("one more player on screen = 20 % more life and damage"), and make fights with several enemies
 more common by widening the field contact reach. It would replace §4–§5 only if chosen; it changes nothing that is in
@@ -437,7 +435,7 @@ already checks the map id and a pending map change.
 
 Unlike §4, `P` does not ask whether a partner fights: a player who only throws items or watches counts fully. That is
 the point of the alternative, but it also means a spectator makes a fight harder; §12.6 lists the mitigations. The host
-has every guest's position in the field (`Field::moveOtherPlayer`), so reach can be tested against any of them, not only
+has every guest's position in the field (`OtherPlayerSpot`), so reach can be tested against any of them, not only
 the local player. All factors and rolls stay on the host, as in §9.3.
 
 ### 12.2 Parameters
@@ -486,7 +484,7 @@ size.
   gains a `coop_contact_reach_percent` for hostile NPCs only. The current level and solo behaviour are untouched.
 - **Battle:** `game::battle::coopScalingFactors` takes `P` in this mode and returns the damage multiplier alongside the
   HP multiplier; `Battle::start` scales HP as today and the damage multiplier goes to the damage strategy. Stat gains
-  keep reading the unscaled `rewardStats`.
+  keep reading the unscaled `startStats`.
 - **Contact:** a separate pass in `Field::touchNpcs` with a larger box only for NPCs that can fight (`canFight`,
   `npcsOf` in `apps/game/src/battle_trigger.cpp`). Never change `player.radius` globally: talking, collisions and other
   NPCs would change too. The box stays axis-aligned as in the original; only its half-size grows, and only while the
@@ -517,7 +515,7 @@ The built model already shipped and is measured by §10; this one needs the same
 | A spectator counts as a full player | Count only players with a field entity on the map; optional "free of menus/scenes" flag (the `offered` flag already exists for fighters); decide before implementing |
 | Enemies notice the player from too far away | Reach grows only for hostile NPCs and only in co-op; `P = 1` uses the original box; keep the one-frame look-ahead |
 | Damage above the cap or too spiky | Apply the multiplier before the 1–9999 clamp; test normal hits, finishers and the ±500 cap separately |
-| More joiners inflate stat gains | Keep the cap of 3 and `rewardStats` unscaled; measure the F = 16 case |
+| More joiners inflate stat gains | Keep the cap of 3 and `startStats` unscaled; measure the F = 16 case |
 | Guest latency | Reach is checked on the host against each guest's interpolated position; no guest-side trigger |
 | Bosses melt | Measure Machinedramon 184:51 at `P = 4`; raise only the HP column if time-to-win drops below 0.9× solo |
 | The Mega step breaks the original envelope | Read the tables per ruleset and test with `oculto_mega`; see §12.7 |

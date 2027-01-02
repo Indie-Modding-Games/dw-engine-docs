@@ -19,7 +19,7 @@ El modo de la partida es su [variante](../../architecture/game-variants.md). `Pl
 `ModeOptions` (`src/mode_options.{hpp,cpp}`): `playSettings()` es la configuración del jugador con las opciones fijas
 del modo encima, que leen las opciones de juego, los objetos raros y la exploración libre; publica `options.variant` y
 `options.locked.<opción>` mientras vive la partida, y `CommandDispatch` descarta, antes del router de opciones, las que
-cambiarían una opción fija (`PlaySession::refusesFixedOption`). El archivo de configuración del jugador nunca se escribe por ello.
+cambiarían una opción fija (`ModeOptions::refuse`). El archivo de configuración del jugador nunca se escribe por ello.
 
 ## El compañero en el campo
 
@@ -2005,7 +2005,7 @@ jugador), la lista `FieldItems::ground()` del mapa en el que está. `PlaySession
 por cada uno que el campo dibuja (`minimapItems`, `apps/game/src/minimap_items.hpp`: los que tienen icono del original,
 como `FieldItemsScreen::show`), donde está; en cada frame se vuelve a leer, así que la marca se va al recogerlo y las
 de un mapa nuevo salen cuando su guion los pone. Los cofres no llevan marca: son parte del decorado del mapa y se
-ven en él. La marca es un rombo verde claro con borde oscuro (`generated:minimap_item`, `buildMinimapDiamond`), de otra
+ven en él. La marca es un rombo verde claro con borde oscuro (`generated:minimap_item`, `buildMinimapMark`), de otra
 forma y otro color que el punto de los enemigos para que no se confundan, en una capa bajo la de los enemigos; uno
 fuera de la vista del disco no se pinta. Cómo se dibuja: [ui.md](../../architecture/ui.md#minimapa).
 
@@ -3114,12 +3114,12 @@ cooperativo y la suma del contenido: `net::compatKey`). Una sala creada como Pú
 icono, clave y modo del anfitrión, para que salga en esa lista; a una Privada solo se llega por su código. Las salas que
 ya juegan no salen, y una lista actualizada demasiadas veces lo dice (`list_limit`). Sin servidor, la lista lo dice y
 remite al código. El servidor no manda ping, así que una sala de la lista no muestra barras de ping. Una sala
-cooperativa admite al anfitrión y un invitado, así que sus salas dicen 2 plazas y solo Campaña se puede jugar. Con las
+cooperativa admite de dos a cuatro jugadores, y solo Campaña se puede jugar. Con las
 herramientas de desarrollo (o `--online-sample`), la tecla del menú cambia a la fuente de ejemplo (`SampleDirectory`,
 `SampleRoomBackend`): siete salas de ejemplo de hasta cuatro jugadores y una sala propia a la que entran dos invitados
 de ejemplo que se ponen listos, marcadas «Datos de ejemplo» en pantalla; nunca inicia una partida. Tests:
 `apps/game/tests/online_rooms_tests.cpp`, `apps/game/tests/online_profile_tests.cpp`,
-`tests/Online*ScreensTests.cpp`.
+y, en dw-ui-classic, `tests/OnlineHubScreensTests.cpp` y `tests/OnlineRoomScreensTests.cpp`.
 
 ### En la partida cooperativa
 

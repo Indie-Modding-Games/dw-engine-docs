@@ -1,5 +1,9 @@
 # UI
 
+::: tip In short
+Why there are two interfaces and what happens when one fails, in two minutes: [The two interfaces](../how/interfaces.md). This page is the detail of **Classic**.
+:::
+
 This page is about the Classic interface. The game can also carry another one behind the same contract
 ([ADR 0031](../adr/0031-two-interfaces-behind-one-contract.md)).
 
@@ -22,7 +26,7 @@ The game's UI (menus and HUD) lives in `packages/engine/ui`, in the services lay
 | `FontEngine` (`src/fonts/`), `BitmapFont` | RmlUi's font engine with the `original-look` family on top (`OriginalLookFaces`, `BitmapFaces`) and the fallback chains (`FallbackChains`, `FaceCoverages`): it draws with the original's bitmap font or with the modern one, according to the `text_font` setting (see [Original look](#original-look)); the other families go to RmlUi's engine (FreeType) |
 | Skins (`SkinCatalog`, `src/skin_styler.*`) | The skins that packs offer (`ui/skins/<id>/skin.yaml`) and the stylesheets that each one puts on each document; see [Skins](#skins) |
 | Images (`image_reference.*`) | What an RCSS or RML image names: an asset without an extension and, if requested, a palette (`?palette=N`) and a tone (`tone=grey`, joined with `&`) |
-| `buildMinimap` | Draws the minimap from a grid of cells (`MinimapGrid`) and gives the `MinimapLayout` that places world positions on the image |
+| `paintMinimapGround` | Paints the minimap's ground from a grid of cells (`MinimapGrid`); `locateOnMinimap` says where a world position falls on the image (`MinimapLayout`) |
 
 `ui` does not know the game: it receives plain values (the minimap grid, the markers' positions, the
 settings) and returns named commands. The app acts as glue.

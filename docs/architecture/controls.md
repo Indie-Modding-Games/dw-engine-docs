@@ -108,7 +108,7 @@ controls, so every prompt shows it at once. The other aliases stay (confirm on V
 - **Kept in the settings file**, not in the save, as the changes over the defaults and one line per side:
   `keyboard_controls: "care=key:k"`, `gamepad_controls: "confirm=gamepad:north"`. A file without them has the defaults, and
   an action or a control this version does not know is left out (`ControlRebinding::apply`).
-- **The touch controls keep the default map** (`InputState::touchActionMap`): their buttons are drawn for it.
+- **The touch controls keep the default map** (`ControlMaps::touch`): their buttons are drawn for it.
 
 Some keys are not actions and stay fixed: the typing of the name boxes and the world map's search with their Return and
 Backspace, the console, the map viewer and the developer menu's Ctrl+Shift+F9, the left button that drags the world map or

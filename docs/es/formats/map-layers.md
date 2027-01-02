@@ -1,5 +1,9 @@
 # Capas de un mapa
 
+::: tip En corto
+Qué es un mapa y por qué se dibujaron de nuevo, en dos minutos: [Los mapas](../how/maps.md). Esta página es el formato, clave por clave, y está al día.
+:::
+
 El mapa de un paquete puede traer su imagen terminada en capas en vez de un solo fondo: el suelo a cada hora, lo que
 tapa a los personajes, las piezas que se mueven, la luz de las lámparas y los planos de detrás y de delante. Un mapa
 sin `layers.yaml` funciona como siempre, y un paquete puede tener de los dos.

@@ -1,5 +1,9 @@
 # Guardar y cargar
 
+::: tip En corto
+Las partidas en dos minutos: [Las partidas](../how/saves.md). Esta página es el detalle de los menús; §1 es cómo lo hace el original.
+:::
+
 Estado: implementado.
 
 Este documento dice cómo guarda y carga el jugador: dónde puede guardar, cómo se elige la ranura, cómo se vuelve a la

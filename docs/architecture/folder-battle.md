@@ -1,5 +1,9 @@
 # Battle systems: Classic and Folder
 
+::: tip In short
+How the two systems work and why, in two minutes: [The two battle systems](../how/battle.md). This page is the detail, and it is current, except [Audit](#audit) and [Plan](#plan): they tell how the work was done.
+:::
+
 The game has two battle systems. **Classic** is the original's battle, unchanged: the command menu, obedience, the
 partner's own choice of technique, the original's damage and block. **Folder** is the battle of the
 [combat system design](combat-design.md) (issue #406): the trainer orders a technique and a target, the partner executes
@@ -251,6 +255,10 @@ small function, so it can change without touching the rest.
 
 ## Plan
 
+::: warning The plan of that time
+The phases, kept as a record. What is still open is in [Remaining gaps](#remaining-gaps).
+:::
+
 Each phase ships with tests, and with screenshots where it shows.
 
 | Phase | Content | Status |
@@ -371,7 +379,7 @@ The flat **+20 % per player** alternative (a proposal for coop-difficulty.md on 
 like this, if it is chosen:
 
 - **HP:** the same column (120/140/160 %), at battle start, as today.
-- **Damage:** multiply the Folder damage of an enemy attacker (`damageOf` in `folder/defense/defense.cpp`) by the factor
+- **Damage:** multiply the Folder damage of an enemy attacker (`folder::damage`, called from `folder/defense/defense.cpp`) by the factor
   after DEF and cover and before the damage cap. The Folder formula uses a curve on normal hits and a flat subtraction
   only when covering; scaling ATK would not raise the fixed power and would change the proportion, so scaling the
   result keeps a rule the player can read. A covered hit that comes to 0 stays 0.

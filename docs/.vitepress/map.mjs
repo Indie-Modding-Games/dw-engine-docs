@@ -4,7 +4,7 @@
 // A page is "path", or ["path", { ...marks }]:
 //   mode   which way of playing it talks about: classic, folder, coop, versus. Without it, all of them.
 //   state  proposal (not built), partial (built in part), history (kept for its reasons; the page it links wins).
-//   part   only for decisions, which hang together but belong to a part.
+//   part   for pages that hang together but belong to different parts: the decisions and "How it works and why".
 //   short  the text of the sidebar, when the title is long: { en, es }.
 
 const proposal = "proposal";
@@ -55,6 +55,17 @@ export const sections = [
       "roadmap",
       "architecture/overview",
       "glossary",
+      {
+        title: { en: "How it works and why", es: "Cómo funciona y por qué" },
+        pages: [
+          ["how/battle", { part: "game" }],
+          ["how/co-op", { part: "game" }],
+          ["how/maps", { part: "game" }],
+          ["how/saves", { part: "game" }],
+          ["how/interfaces", { part: "interface" }],
+          ["how/packs", { part: "content" }],
+        ],
+      },
       {
         title: { en: "How we work", es: "Cómo trabajamos" },
         pages: [

@@ -53,7 +53,9 @@ flowchart LR
 
 1. **Rules.** Read the first page of the part ([game](../parts/game.md), [interface](../parts/interface.md),
    [engine](../parts/engine.md), [content](../parts/content.md), [launcher](../parts/launcher.md)) and the
-   [decisions](../adr/index.md) it names. They say *why* something is the way it is. The code can't tell you that.
+   [decisions](../adr/index.md) it names. They say *why* something is the way it is. The code can't tell you that. Six
+   subjects have a short page to start from: [battle](../how/battle.md), [co-op](../how/co-op.md),
+   [maps](../how/maps.md), [saves](../how/saves.md), [interfaces](../how/interfaces.md) and [packs](../how/packs.md).
 2. **Map.** Look in the [map of the repositories](../architecture/repositories.md) for what your change reaches. A file
    that two repositories read is a promise between them: change it on both sides or not at all.
 3. **Code.** Before editing a function, find who calls it. Your editor's "find references" is enough inside one

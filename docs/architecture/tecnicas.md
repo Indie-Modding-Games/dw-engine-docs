@@ -1,5 +1,9 @@
 # Technique catalogue
 
+::: tip In short
+A reference list: the original's values, and ideas for more techniques at the end. What each technique does in the game today is in the [technique catalog](folder-battle.md#technique-catalog). In short: [The two battle systems](../how/battle.md).
+:::
+
 ## 1. Goal
 
 Collect the techniques that exist in Digimon World as a reference for redesigning DWPF's combat system.

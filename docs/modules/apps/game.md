@@ -19,7 +19,7 @@ The game's mode is its [variant](../../architecture/game-variants.md). `PlaySess
 (`src/mode_options.{hpp,cpp}`) from it: `playSettings()` is the player's settings with the mode's fixed options on top,
 which the play options, the rare items and free exploration read; it publishes `options.variant` and
 `options.locked.<option>` while the game lives, and `CommandDispatch` drops the options that would change a fixed one
-before the option router (`PlaySession::refusesFixedOption`). The player's settings file is never written for it.
+before the option router (`ModeOptions::refuse`). The player's settings file is never written for it.
 
 ## The partner on the field
 
@@ -1976,7 +1976,7 @@ player throws away), the list `FieldItems::ground()` of the map the player is on
 for each one the field draws (`minimapItems`, `apps/game/src/minimap_items.hpp`: those that have an original icon,
 like `FieldItemsScreen::show`), where it is; on each frame it is read again, so the mark goes away on picking it up and
 those of a new map appear when its script places them. Chests carry no mark: they are part of the map's scenery and are
-seen on it. The mark is a light green diamond with a dark border (`generated:minimap_item`, `buildMinimapDiamond`), of another
+seen on it. The mark is a light green diamond with a dark border (`generated:minimap_item`, `buildMinimapMark`), of another
 shape and another color than the enemies' dot so they are not confused, on a layer under the enemies'; one
 outside the disc's view is not painted. How it is drawn: [ui.md](../../architecture/ui.md#minimap).
 
@@ -3055,12 +3055,12 @@ this game's compatibility key (`/v1/rooms?compat=`, from the co-op protocol's ga
 `net::compatKey`). A room created as Public is hosted with `public=1` and the host's name, icon, key and mode, so it
 shows in that list; a Private one is reached by its code only. Rooms already playing are not listed, and a list
 refreshed too often says so (`list_limit`). Without a server the list says so and points to the code. The server sends
-no ping, so a listed room shows no ping bars. A co-op room holds the host and one guest, so its rooms say capacity 2 and
-only Campaign is playable. With the developer tools on (or `--online-sample`), the menu key switches to the sample
+no ping, so a listed room shows no ping bars. A co-op room holds two to four players, and only
+Campaign is playable. With the developer tools on (or `--online-sample`), the menu key switches to the sample
 source (`SampleDirectory`, `SampleRoomBackend`): seven sample rooms of up to four players, a hosted room that two sample
 guests join and ready, marked «Sample data» on screen; it never starts a game. Tests:
 `apps/game/tests/online_rooms_tests.cpp`, `apps/game/tests/online_profile_tests.cpp`,
-`tests/Online*ScreensTests.cpp`.
+and, in dw-ui-classic, `tests/OnlineHubScreensTests.cpp` and `tests/OnlineRoomScreensTests.cpp`.
 
 ### In the co-op game
 

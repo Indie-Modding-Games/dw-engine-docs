@@ -92,8 +92,9 @@ máquina de guardar también sobre su pregunta). Y algunas solo las usa por ahor
   que no se tapen (la descripción de la tienda se abre bajo una página llena de filas, las teclas de la caja del nombre
   van sobre la caja del nombre, lejos de Jijimon), y las etiquetas de nombre del cooperativo de jugadores que están
   juntos se apilan: la del jugador más cercano se queda en su sitio y cada otra sube sobre las que taparía, a 4dp.
-  `dwe_ui_tests` carga cada pantalla en cada aspecto e idioma y falla
-  con un texto fuera de su caja (`*LabelFitTests.cpp`), y comprueba las pantallas más cargadas con sus textos más
+  Las pruebas de pantallas de dw-ui-classic cargan cada pantalla en cada aspecto e idioma y fallan con un texto fuera de
+  su caja (`tests/ScreenLabelFitTests.cpp`, `MenuLabelFitTests.cpp`, `HudLabelFitTests.cpp` y
+  `ControlsLabelFitTests.cpp`), y comprueban las pantallas más cargadas con sus textos más
   largos: las filas de la tienda, el minimapa, la caja del nombre, las etiquetas de nombre del cooperativo, el aviso y
   los valores de la sala online, el pie de las opciones, las teclas en el
   centro de la barra enmarcada de la búsqueda.

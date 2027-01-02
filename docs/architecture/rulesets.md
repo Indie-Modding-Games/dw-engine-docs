@@ -14,7 +14,7 @@ format, where the code that reads it is and how each system uses it.
 | Schemas | `packages/content/schemas/ruleset.schema.json` (manifest) and `ruleset_<section>.schema.json` (one per section) |
 | Schema rules | `schemas:` of [`packages/content/packs/game/pack.yaml`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/packs/game/pack.yaml) |
 
-**Why a services module and not `packages/game/ruleset`.** All the game's systems (partner, battle, inventory, saving)
+**Why a services module and not one more in `packages/game/`.** All the game's systems (partner, battle, inventory, saving)
 read their section of the ruleset, and rule 4 of the [dependency rules](dependency-rules.md) forbids the modules in
 `packages/game/` from using each other. The ruleset core knows nothing about care or battle: it only reads YAML,
 follows `extends`, counts revisions and creates strategies by name. That is a service, like `script` or `ui`, and the

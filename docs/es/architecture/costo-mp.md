@@ -1,5 +1,9 @@
 # Sistema de costes de técnicas — MP Cost Formula v0.2
 
+::: tip En corto
+El diseño de los costos de MP del combate **Folder**. El juego usa su fórmula, con los números de `folder.mp_costs` ([cómo queda cada técnica](folder-battle.md#catálogo-de-técnicas)); todavía se están ajustando. Clásico conserva los costos del original. En corto: [Los dos sistemas de combate](../how/battle.md).
+:::
+
 ## 1. Objetivo
 
 Establecer un sistema de costes de MP para las técnicas de combate que tenga en cuenta su potencia, efectos secundarios, alcance y área de impacto.

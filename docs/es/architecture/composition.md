@@ -103,7 +103,7 @@ Los comandos del propio combate van por `BattleController` (primero el puerto de
 las órdenes de la pantalla de combate). Ninguna parte lee el nombre de un comando.
 
 `CommandDispatch` (`apps/game/src/loop`) da cada comando al router de comandos, dentro y fuera de una partida, luego al
-router de opciones (tras la barrera de las opciones que fija el modo de la partida, `PlaySession::refusesFixedOption`) y,
+router de opciones (tras la barrera de las opciones que fija el modo de la partida, `ModeOptions::refuse`) y,
 sin partida, al menú de desarrollador del título (con su propio router); lo que ninguno toma se registra como no atendido.
 El test «Contrato de UI contra rutas» comprueba que cada `CommandId` tiene exactamente un manejador: una
 ruta o uno de los nombres que aún atiende la cadena antigua. Esa lista pendiente (`ChainCommands` en

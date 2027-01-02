@@ -1,5 +1,9 @@
 # Dificultad cooperativa según el número de jugadores (documento de diseño)
 
+::: tip En corto
+Cuánto crecen los enemigos, en dos minutos: [El cooperativo](../how/co-op.md#cuánto-crecen-los-enemigos). En esta página, **§5.5 y §9 son lo que el juego hace hoy**. §12 es otra idea, que no se hizo.
+:::
+
 Estado: **hecho** (2026-11-20, ticket #361) para las estadísticas y el remate de los enemigos en combates normales y
 fijos; §9 dice qué entró y en qué difiere de esta propuesta. Se apoya en el
 [cooperativo en línea](multiplayer.md), el [ADR 0024](../adr/0024-co-op-with-authoritative-host.md), la primera versión
@@ -327,47 +331,38 @@ anfitrión a la que sumar), los `overrides` por combate y las opciones de recomp
 
 ### 9.2 Datos
 
-La propuesta era una nueva sección de ruleset `coop.yaml` con esta forma. Lo que llegó es la sección `coop_scaling` de
-`packages/content/packs/game/rules/original/battle.yaml` (esquema `packages/content/schemas/ruleset_battle.schema.json`),
-con las tablas `normal` y `fixed`, `helper_hp_percent` y `hard_hp_bonus_percent`:
+La sección `coop_scaling` de `packages/content/packs/game/rules/original/battle.yaml` (esquema
+`packages/content/schemas/ruleset_battle.schema.json`), con un valor por número de compañeros. La propuesta era un archivo
+propio, `coop.yaml`, con excepciones para un combate y opciones de recompensa; ninguna de las dos se hizo.
 
 ```yaml
-scaling:
-  levels:
-    standard:
-      normal:
-        hp_percent: [100, 180, 250, 320]
-        mp_percent: [100, 150, 200, 250]
-        off_percent: [100, 100, 105, 110]
-        enemy_finisher_fill_percent: [100, 125, 150, 175]
-        join_roll: [0, -15, -25, -35]
-        helper_hp_percent: 15
-      fixed:
-        hp_percent: [100, 200, 290, 370]
-        off_percent: [100, 105, 110, 115]
-        enemy_finisher_fill_percent: [100, 125, 150, 175]
-    hard: { extends: standard, hp_bonus_percent: 25 }
-  overrides:
-    "184:51": { kind: fixed }
-rewards:
-  bits_split: false
-  max_gain_per_stat: 0   # 0 = fórmula del original, sin tope
+coop_scaling:
+  normal:
+    hp_percent: [100, 180, 250, 320]
+    mp_percent: [100, 150, 200, 250]
+    offense_percent: [100, 100, 105, 110]
+    finisher_fill_percent: [100, 125, 150, 175]
+  fixed:
+    hp_percent: [100, 200, 290, 370]
+    mp_percent: [100, 100, 100, 100]
+    offense_percent: [100, 105, 110, 115]
+    finisher_fill_percent: [100, 125, 150, 175]
+  helper_hp_percent: 15
+  hard_hp_bonus_percent: 25
 ```
 
-Un mod lo ajusta como cualquier otra sección; `overrides` permite que un pack trate de otra forma un combate concreto.
+Un mod lo ajusta como cualquier otra sección.
 
 ### 9.3 Dónde se engancha
 
-| Qué | Dónde | Cambio |
+| Qué | Dónde | Qué hace |
 |---|---|---|
-| Factores | `packages/game/battle` | Función pura `coopScaling(const CoopRules&, CoopLevel, int fighters, int helpers, bool fixed)` → `ScalingFactors`; `readCoopRules` |
-| Estadísticas enemigas | `BattleAdapter::start` (`packages/session/src/BattleAdapter.cpp`) | Después de construir los enemigos y antes de `Battle::start`: escalar `hp`, `mp` y `off` de `request.enemies`. Un solo sitio cubre los combates del mapa, de la historia y con guion. Los torneos se saltan |
-| Copia sin escalar | `Combatant` (`combatant.hpp`) | `rewardStats`: las estadísticas originales del enemigo, que lee `statGains` en `settleBattle` (`aftermath.cpp`) |
-| Tirada de unión | La tirada de unión de `mapBattleRequest` (`apps/game/src/battle_trigger.cpp`, reglas `joining`) | Sumar `join_roll[N]`; nunca más de `limits.max_enemies` |
-| Remate enemigo | `FinisherRules`, llenado enemigo en el tick del combate | `enemy_fill_percent`, 100 por defecto |
-| Cambio a mitad del combate | `Battle` | `Battle::rescaleEnemies(ScalingFactors)`, conservando la fracción de HP y MP de cada enemigo |
-| Recompensas | `settleBattle`, `BattleAdapter::giveRewards` / `finish` | Resultados por compañero (ver [combate cooperativo](coop-combat.md) §6); bits una vez |
-| Replicación | `BattleFrame` (`packages/protocol/netplay.yaml`) | Ya lleva el HP y el MP de cada luchador; añadir el HP máximo para que las barras de los invitados sean correctas |
+| Factores | `packages/game/battle/src/CoopScaling.hpp` | La función pura `coopScalingFactors`: las reglas, el nivel, los compañeros, los ayudantes y si el combate es fijo dan un `ScalingFactors` |
+| El nivel y los ayudantes del anfitrión | `BattleSetup::coopScaling` | Lo ponen los combates cooperativos del anfitrión; desactivado en cualquier otro combate |
+| Estadísticas enemigas | `scaleEnemies` (`core/BattleStart.cpp`) | Escala el HP máximo, el MP, el ataque y la meta del remate al empezar el combate |
+| Un compañero que huye | La misma función | Vuelve a escalar para los que quedan; cada enemigo conserva su parte de HP y MP |
+| Subidas de estadísticas | `startStats` de cada luchador | Se quedan sin escalar, y las subidas las leen |
+| Las barras de los invitados | `BattleFrame` (`packages/protocol/netplay.yaml`) | Lleva el HP, el HP máximo y el MP de cada luchador |
 
 Todo corre en el anfitrión: los invitados nunca calculan factores, así que no hay nada que desincronizar.
 
@@ -386,11 +381,10 @@ los detalles.
 ### 10.1 Unitarias (doctest, `packages/game/battle/tests`)
 
 - Con `N = 1` y sin ayudantes todos los factores valen 100, en todos los niveles (el juego de un jugador no cambia).
-- Las tablas dan los valores de §5 para `N` 1–4, normal y fijo, con la bonificación de `hard` y con sobrescrituras.
+- Las tablas dan los valores de §5 para `N` 1–4, normal y fijo, y con la bonificación de `hard`.
 - El Atq nunca pasa de 999; el HP por encima de 9999 se guarda y se muestra.
-- Las subidas de estadísticas usan `rewardStats`: las mismas subidas con y sin escalado.
-- `rescaleEnemies` conserva la fracción de HP cuando `N` sube o baja.
-- La bonificación de unión nunca produce más de 3 enemigos.
+- Las subidas de estadísticas usan `startStats`: las mismas subidas con y sin escalado.
+- `scaleEnemies` conserva la fracción de HP cuando `N` sube o baja.
 
 ### 10.2 Equilibrio (`dwe-sim`, [simulaciones](../guides/simulations.md))
 
@@ -444,6 +438,10 @@ Orden: primero el extra de unión (lo quieren los dos modelos), luego las sobres
 
 ## 12. Alternativa: +20 % plano por jugador en pantalla (2026-11-27)
 
+::: warning El plan de entonces
+Esta alternativa no se hizo. El juego usa el modelo de §5.5.
+:::
+
 Estado: **propuesta, no implementada.** Responde a la idea del ticket #361 posterior al modelo que ya salió: usar una
 regla que cualquier jugador entienda («un jugador más en pantalla = 20 % más de vida y daño») y hacer más comunes los
 combates con varios enemigos ampliando el alcance de contacto del campo. Sustituiría §4–§5 solo si se eligiera; no cambia
@@ -458,7 +456,7 @@ ya comprueba el mapa y un cambio de mapa pendiente. `P` cuenta domadores, no com
 
 A diferencia de §4, `P` no mira si el compañero pelea: un jugador que solo lanza objetos o mira cuenta igual. Esa es la
 gracia de la alternativa, pero también significa que un espectador endurece el combate; §12.6 lista las mitigaciones.
-El anfitrión tiene la posición de todos los invitados en el campo (`Field::moveOtherPlayer`), así que el alcance se
+El anfitrión tiene la posición de todos los invitados en el campo (`OtherPlayerSpot`), así que el alcance se
 puede probar contra cualquiera de ellos, no solo contra el jugador local. Todos los factores y tiradas siguen en el
 anfitrión, como en §9.3.
 
@@ -509,7 +507,7 @@ desplaza el lugar donde empieza el combate, no su tamaño.
   comportamiento en solitario no se tocan.
 - **Combate:** `game::battle::coopScalingFactors` recibe `P` en este modo y devuelve el multiplicador de daño junto al
   de HP; `Battle::start` escala el HP como hoy y el multiplicador de daño va a la estrategia de daño. Las subidas de
-  estadísticas siguen leyendo `rewardStats` sin escalar.
+  estadísticas siguen leyendo `startStats` sin escalar.
 - **Contacto:** una pasada aparte en `Field::touchNpcs` con una caja mayor solo para los NPCs con los que se puede
   pelear (`canFight`, `npcsOf` en `apps/game/src/battle_trigger.cpp`). No cambiar `player.radius` globalmente: también
   cambiarían las conversaciones, las colisiones y otros NPCs. La caja sigue siendo alineada a los ejes, como en el
@@ -542,7 +540,7 @@ sustituirlo.
 | Un espectador cuenta como un jugador entero | Contar solo jugadores con entidad en el mapa; opción «libre de menús/escenas» (el indicador `offered` ya existe para los combatientes); decidir antes de implementar |
 | Los enemigos detectan al jugador desde demasiado lejos | El alcance crece solo con hostiles y solo en cooperativo; `P = 1` usa la caja original; mantener la comprobación un fotograma por delante |
 | Daño por encima del límite o demasiado irregular | Aplicar el multiplicador antes del límite 1–9999; probar por separado golpes normales, remates y el tope de ±500 |
-| Más unidos inflan las subidas de estadísticas | Mantener el tope de 3 y `rewardStats` sin escalar; medir el caso F = 16 |
+| Más unidos inflan las subidas de estadísticas | Mantener el tope de 3 y `startStats` sin escalar; medir el caso F = 16 |
 | Latencia de los invitados | El alcance se comprueba en el anfitrión contra la posición interpolada de cada invitado; sin disparadores en el invitado |
 | Los jefes se derriten | Medir Machinedramon 184:51 con `P = 4`; subir solo la columna de HP si el tiempo de victoria baja de 0,9× el solitario |
 | El paso Mega rompe el marco original | Leer las tablas por ruleset y probar con `oculto_mega`; ver §12.7 |

@@ -8,6 +8,7 @@ Cómo el disco del propio jugador se convierte en los archivos que lee el juego,
 
 | Pregunta | La página que la responde |
 |---|---|
+| Qué es un paquete y cómo llega al jugador | [Los paquetes](../how/packs.md) |
 | El camino del disco al juego | [Pipeline de assets](../architecture/assets-pipeline.md) |
 | Qué hace cada comando de `dwx` | [dwx](../modules/apps/dwx.md) |
 | Qué paquete gana si dos traen el mismo archivo | [Paquetes y sistema de ficheros virtual](../architecture/vfs.md) |

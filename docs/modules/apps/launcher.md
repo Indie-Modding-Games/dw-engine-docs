@@ -1,5 +1,9 @@
 # launcher
 
+::: tip In short
+How the files reach the player, in two minutes: [Packs](../../how/packs.md#from-our-side-to-yours). This page is how a version is published, in detail.
+:::
+
 The launcher reads the player's disc, keeps the game up to date and starts it, on Linux, Windows, macOS and Android.
 It now lives in its own repository, [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher), with its history. Its documentation is there:
 [docs/launcher.md](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/docs/launcher.md) (the screens, the disc, updates, the access key, the computer

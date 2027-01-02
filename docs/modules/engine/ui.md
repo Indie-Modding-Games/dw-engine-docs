@@ -8,7 +8,7 @@ The game's UI with RmlUi ([ADR 0009](../../adr/0009-rmlui.md)): RML documents an
 from the VFS, with its logic in Lua (a `ScriptVm` of its own, sandboxed). `Ui` opens the menu with the `menu` action, navigates it with
 the actions from any device, sends the app commands (`UiCommand`) and shows the HUD with the minimap.
 The texts come from a `localization::Catalog` (`text-key` in the RML, `t()` in Lua) and `refreshTexts()` switches them to another
-language without reloading. `UiRenderer` replays the backend's draw list in `render`'s UI pass, and `minimapGridOf` + `buildMinimap` produce the minimap from the
+language without reloading. `UiRenderer` replays the backend's draw list in `render`'s UI pass, and `minimapGridOf` + `paintMinimapGround` produce the minimap from the
 collision of a `MapDocument`. The `FontEngine` puts on top of RmlUi's font engine the `original-look` family, which
 draws with the original's bitmap font (`BitmapFont`, read from the base pack) or with Noto Sans according to the player's
 `text_font` setting. Only the documents of the engine packs (`PackOrigin::Engine`) of the base and
@@ -38,7 +38,7 @@ tests: `tests/image_replacement_tests.cpp`. Details in
 [docs/guides/edit-menus.md](../../guides/edit-menus.md).
 
 The HUD shows the minimap as a disc around the player, with north up: the `minimap-disc` decorator
-(`src/minimap_disc.*`, registered as `original-box`) paints the disc with the image from `buildMinimap` and its ring, plain
+(`src/minimap_disc.*`, registered as `original-box`) paints the disc with the image from `paintMinimapGround` and its ring, plain
 with a shine (`plain`, modern skin) or with the border stripes of the original's windows (`original`); the
 computation of the window and the markers (`minimapDiscView`, `locateOnDisc`) is in `UiMinimap.hpp`
 ([ui.md](../../architecture/ui.md#minimap)). The N for north sits on the ring in an opaque badge in both skins

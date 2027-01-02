@@ -13,7 +13,7 @@ to `main` that changes the game reaches all players ([publishing](modules/apps/l
 | Part | Today | Being worked on |
 |---|---|---|
 | [Game](parts/game.md) | The whole original story · Classic Enhanced and Folder Mode · every species as a partner · co-op for up to four and online versus · the card game · weather | Phase 5: mods, modes and improvements |
-| [Interface](parts/interface.md) | The Classic interface with four skins, keyboard, gamepad and touch | Orion, a second interface |
+| [Interface](parts/interface.md) | The Classic interface with four skins, and Orion on Linux and Windows · keyboard, gamepad and touch | What Orion still lacks |
 | [Engine](parts/engine.md) | Vulkan on Linux, Windows, macOS and Android, with a software mode for computers without a graphics card | Fixes from players' reports |
 | [Disc and content](parts/content.md) | The US disc is read whole; the island's maps have a new version, and the original one is an option | More places |
 | [Mods](modding/index.md) | Packs by id, Lua, species, maps, skins and whole interfaces | The complete mod API |

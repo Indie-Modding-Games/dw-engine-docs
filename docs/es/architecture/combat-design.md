@@ -1,5 +1,9 @@
 # Diseño del sistema de combate
 
+::: tip En corto
+Esto es lo que se quería, no lo que hace el juego. Lo que hace: [Los dos sistemas de combate](../how/battle.md) en corto, y [Sistemas de combate](folder-battle.md) en detalle. Donde difieren de esta página, mandan ellas.
+:::
+
 > Documento de diseño del sistema de combate de Digimon World Project Folder (DWPF). Las propuestas aún no validadas se identifican como **provisionales** o **pendientes de balance**. Lo que el juego hace hoy está en [Sistemas de combate: Classic y Folder](folder-battle.md).
 
 ---

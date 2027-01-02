@@ -109,7 +109,7 @@ Intro y el clic izquierdo también valen).
 - **Se guarda en el archivo de ajustes**, no en la partida, como los cambios sobre el mapa por defecto y una línea por lado:
   `keyboard_controls: "care=key:k"`, `gamepad_controls: "confirm=gamepad:north"`. Un archivo sin ellas tiene los de
   siempre, y una acción o un control que esta versión no conoce se deja fuera (`ControlRebinding::apply`).
-- **Los controles táctiles conservan el mapa por defecto** (`InputState::touchActionMap`): sus botones están dibujados para
+- **Los controles táctiles conservan el mapa por defecto** (`ControlMaps::touch`): sus botones están dibujados para
   él.
 
 Algunas teclas no son acciones y siguen fijas: la escritura de las cajas de nombre y del buscador del mapa del mundo, con su

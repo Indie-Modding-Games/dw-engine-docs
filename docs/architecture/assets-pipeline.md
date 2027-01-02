@@ -1,5 +1,9 @@
 # Asset pipeline
 
+::: tip In short
+Packs in two minutes: [Packs](../how/packs.md). This page is the way from the disc to the game, in detail.
+:::
+
 How content goes from the original disc to something the team can edit and the engine loads. The decision is in
 [ADR 0005](../adr/0005-asset-pipeline.md) and the rules for what can be published are in the
 [legal policy](../legal/assets.md).
