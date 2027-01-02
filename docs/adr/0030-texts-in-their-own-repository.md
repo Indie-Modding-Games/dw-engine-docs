@@ -24,13 +24,14 @@ dw-languages first, and `languages.ref` moves to that commit.
 - The simulator can show a text that the game does not have yet: it reaches the game once it is copied to the engine.
   That ends when the engine reads dw-languages too.
 - The original's own English texts are not in dw-languages. They still come from the content that each one extracts.
-- The words that only one skin uses stay in the skin, in English and Spanish, and the game's text says them in the other
-  languages when there is one.
+- The words that only the windows of Orion say, those of the base and of Astra, are in dw-languages too, in
+  `orion.yaml`, in the 27 languages. `texts.py` copies them to the pack of dw-ui-modern, and the engine reads them from
+  there as it does those of any pack. Only a community skin, which travels apart, carries its own words inside.
 
 ## Alternatives rejected
 
 - **Keep reading the engine's copy:** it is the one that goes away, and whoever corrects a text in dw-languages would not
   see it on the screens.
 - **Always take the latest dw-languages:** the same commit of dw-ui-modern would show other texts on another day.
-- **dw-languages as a submodule:** every clone would bring 27 languages for two that the simulator shows, and the engine
+- **dw-languages as a submodule:** every clone would bring 27 languages to everyone who only changes a screen, and the engine
   and Orion are already named by a file with their commit.
