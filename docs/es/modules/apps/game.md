@@ -2425,7 +2425,7 @@ y se guardan en `settings.yaml` (`shadows`, `enhanced_lighting`, `vivid_colors`;
 - Luz mejorada: un tinte según el reloj del juego (dorado por la mañana, neutro a mediodía, naranja al atardecer,
   azul de noche) solo en los mapas con hora, y las luces de cada mapa (`field/lights` del paquete del juego,
   `packages/content/schemas/field_lights.schema.json`): lámparas, fuegos y cristales pintados en el fondo que iluminan lo que
-  tienen cerca. Por ahora: twna01 (puertas de noche), leom01 (lámparas, botella y cristales), tunn01 y frzl01 (la
+  tienen cerca. Los mapas que las tienen: twna01 (puertas de noche), leom01 (lámparas, botella y cristales), tunn01 y frzl01 (la
   estufa, con parpadeo).
 - Colores vivos: más saturación en los colores apagados que en los vivos, un poco de contraste y un brillo suave
   alrededor de lo más claro. Solo en la escena del campo: el HUD, los menús y los fundidos no cambian.

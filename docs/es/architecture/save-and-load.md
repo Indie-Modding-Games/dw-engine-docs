@@ -4,8 +4,6 @@
 Las partidas en dos minutos: [Las partidas](../how/saves.md). Esta página es el detalle de los menús; §1 es cómo lo hace el original.
 :::
 
-Estado: implementado.
-
 Este documento dice cómo guarda y carga el jugador: dónde puede guardar, cómo se elige la ranura, cómo se vuelve a la
 portada y cómo se carga desde ella. El formato del fichero, las migraciones y el autoguardado ya están en
 [save.md](save.md); aquí solo se cambia lo que la interfaz necesita. Las citas son al decomp (`dw_decomp`,

@@ -215,7 +215,7 @@ game's header:
 | `TournamentResult` | `on_tournament_result` | `tournament_result` | Battle: the result of a tournament or an arena fight |
 | `RecruitJoin` | `on_recruit_join` | `recruit_join` | Battle / story: a recruit joins the city (after their battle or their event) |
 | `KeyItem` | `on_key_item` | `key_item` | Inventory: a key item is bought or used |
-| `DangerousArea` | `on_dangerous_area` | `dangerous_area` | Field: at the start of the exit fade toward a map marked as dangerous (decision 2026-10-20). Nothing requests it yet: there is no data on which maps are dangerous |
+| `DangerousArea` | `on_dangerous_area` | `dangerous_area` | Field: at the start of the exit fade toward a map marked as dangerous. Nothing requests it yet: there is no data on which maps are dangerous |
 | `StoryProgress` | `on_story_progress` | `story_progress` | Script / story: a story trigger is activated (nothing requests it yet) |
 | `PartnerReborn` | `on_partner_reborn` | `partner_reborn` | Partner: the partner is reborn from its egg after dying |
 

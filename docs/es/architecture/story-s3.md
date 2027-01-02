@@ -1,6 +1,6 @@
 # Historia S3: nota de port
 
-Estado: **hecho, en `main`** (entró después de S2 4b). Diseño padre: [intérprete de historia](story-interpreter.md) (§2 «El
+Diseño padre: [intérprete de historia](story-interpreter.md) (§2 «El
 runtime», §3 «Estado», §6 «Corte 4 de S2: decisiones»).
 
 Alcance de S3 (BACKLOG HIST-S3): cargar el mapa por `MAPHEAD`, `set_script` y `0xFE`, las casillas de pisar y de

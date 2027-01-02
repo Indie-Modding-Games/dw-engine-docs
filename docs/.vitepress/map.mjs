@@ -141,10 +141,12 @@ export const sections = [
         title: { en: "Battle", es: "Combate" },
         pages: [
           ["modules/game/battle", { short: short("How it works", "Cómo funciona") }],
+          ["modules/game/battle-parity", { mode: "classic", short: short("Compared with the original", "Comparado con el original") }],
           ["architecture/folder-battle", { short: short("The two systems", "Los dos sistemas") }],
           ["architecture/combat-design", { mode: "folder", state: partial, short: short("Folder: design", "Folder: diseño") }],
           ["architecture/costo-mp", { mode: "folder", state: partial, short: short("Folder: MP cost", "Folder: costo de MP") }],
           ["architecture/tecnicas", { mode: "folder", short: short("Folder: techniques", "Folder: técnicas") }],
+          ["history/battle", { mode: "classic", state: history, short: short("Early decisions", "Primeras decisiones") }],
         ],
       },
       {
@@ -200,6 +202,7 @@ export const sections = [
           ["architecture/coop-combat", { mode: "coop", state: partial, short: short("Co-op: battle", "Cooperativo: combate") }],
           ["architecture/coop-difficulty", { mode: "coop", short: short("Co-op: difficulty", "Cooperativo: dificultad") }],
           ["architecture/coop-training", { mode: "coop", short: short("Co-op: training", "Cooperativo: entrenamiento") }],
+          ["history/co-op", { mode: "coop", state: history, short: short("Co-op: the first plan", "Cooperativo: el primer plan") }],
           ["modules/game/versus", { mode: "versus" }],
           ["plan/online-rooms", { state: partial, short: short("Rooms and matchmaking", "Salas y búsqueda de partida") }],
           ["modules/services/versus-signal", { short: short("Signaling server", "Servidor de señalización") }],
@@ -223,6 +226,7 @@ export const sections = [
       "modding/ui-addons",
       "modding/ui-api",
       "guides/edit-menus",
+      ["history/interface", { state: history, short: short("How it got here", "Cómo llegó hasta aquí") }],
       {
         title: { en: "Languages", es: "Idiomas" },
         pages: [

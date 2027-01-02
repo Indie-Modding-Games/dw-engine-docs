@@ -4,7 +4,7 @@
 This is the old plan, kept for its reasons. How rooms work today: [Co-op](../how/co-op.md) in short, and [§5.9 and §5.10 of the long design](multiplayer.md#59-rooms-of-four-and-the-sync-diagnostics) in detail.
 :::
 
-Status: **built** (2026-11-20, #352; see [multiplayer](multiplayer.md) §5.9 and §5.10). One difference from this
+Built (#352; see [multiplayer](multiplayer.md) §5.9 and §5.10). One difference from this
 design: instead of a `peerId` on every message over a single socket, the host opens one socket per seat
 (`/v1/host/<code>?token=&taken=`) and the room pairs each guest with one of them; that way each signal only reaches its
 pair and the two-player protocol does not change. Original design (2026-11-17): the proposed limit is four players in

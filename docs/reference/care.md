@@ -218,8 +218,7 @@ It is part of care because it spends time, tires and lowers happiness (`src/trn/
   dwe uses the Brains one.
 - **Cap:** a gain of 1000 or more stays at 999; in the original only the first gain of each session is limited
   (`TRN_award*`) **(verified)**. Items (`handleFood`), evolution (`EVL_applyEvolution`) and the inheritance on rebirth
-  (`setReincarnateStats`) do not limit each gain, only the stat (9999 and 999) **(verified)**. Approved deviation
-  (2026-10-20): in the `original` ruleset every stat gain stays at 999 (`care.limits.stat_gain_max`), so a +1000 HP
+  (`setReincarnateStats`) do not limit each gain, only the stat (9999 and 999) **(verified)**. Approved deviation: in the `original` ruleset every stat gain stays at 999 (`care.limits.stat_gain_max`), so a +1000 HP
   chip gives 999.
 - Each session adds 1 to the evolution counter **(verified)**.
 
@@ -298,8 +297,7 @@ design, the dead counter, and the 31-day training year as a known gap.
 - **Midnight in combat.** If a battle crosses midnight, it does not add age or evolution **(verified)**.
 - **Different years.** Training treats a year as 31 days and the clock as 30 **(verified)**: `TRN_advanceTrainingTime`
   (`src/trn/trn_reward.c`) resets the day to 0 on reaching 31, and `tickGameClock` (`clock.c`), on reaching 30. Known
-  gap: the engine uses the clock, with 30 days, also when training, and there is no flag (design owner's decision,
-  2026-10-20).
+  gap: the engine uses the clock, with 30 days, also when training, and there is no flag.
 - **Fixed sleep for evolution.** Sleeping adds the default sleep hours to the evolution counter, even if it slept
   less **(verified)**.
 - **Bathroom in the American version.** Only there does the bathroom double the time until the next warning

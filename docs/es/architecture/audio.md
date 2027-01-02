@@ -1,7 +1,5 @@
 # Audio
 
-Estado: **implementado**.
-
 Este documento dice cómo suena el juego: el módulo `packages/engine/audio` (salida al dispositivo, mezclador, voces y
 volúmenes), cómo llegan a él los efectos (WAV u Opus) y la música (MIDI + SF2), cómo los piden los scripts y qué ve un
 mod. Las citas al decomp (`dw_decomp`, `src/`, versión `us`) son como `fichero.c: función`, solo para leer el
@@ -125,7 +123,7 @@ cuando las necesita, cada pocos milisegundos).
   las imágenes de desarrollo) y carga sus bibliotecas al arrancar (`SDL_*_SHARED`). Un equipo con PipeWire o PulseAudio
   suena sin configurar nada (`SDL_AUDIO_DRIVER` sin definir), y uno sin ellos sigue arrancando, en silencio y con el
   aviso de arriba.
-- **Pausa del dispositivo.** Al minimizar o perder el foco el juego sigue como hoy (el bucle decide); la salida no se
+- **Pausa del dispositivo.** Al minimizar o perder el foco el juego sigue (el bucle decide); la salida no se
   pausa sola. Lo que haga el original al pausar (si la música sigue) se aplica desde el juego.
 
 ## 5. Mezclador y voces

@@ -26,15 +26,15 @@ El único módulo que habla con Vulkan: 1.3 como mínimo, 1.4 cuando el controla
   texturas; solo se asigna entre `beginFrame` y `endFrame`.
 - `CommandList`: grabación de un frame (pases, subidas a imágenes, pipelines, viewport, scissor recortado al target,
   push constants, buffers, draws).
-- `Texture`: sube a la GPU una imagen con su cadena de mipmaps, en RGBA de 8 bits o en BC7 (hoy, el visor de assets
-  del overlay); `rhi::supportsBc7(device)` dice si la GPU muestrea BC7.
+- `Texture`: sube a la GPU una imagen con su cadena de mipmaps, en RGBA de 8 bits o en BC7 (la imagen del mapa del
+  mundo y el visor de assets del overlay); `rhi::supportsBc7(device)` dice si la GPU muestrea BC7.
 
 **Ruta de Vulkan** (`vulkan_path.hpp`). `Device::create` elige una de tres rutas y la escribe en el log con las
 versiones que vio, por ejemplo `vulkan: Vulkan 1.4 path (host image copy on; device 1.4.318, loader 1.4.341)`:
 
 - **Vulkan 1.4**: el loader y la GPU elegida informan 1.4. La instancia pide 1.4 y el dispositivo activa las
   características de 1.4 que usa, después de consultar `VkPhysicalDeviceVulkan14Features` (no se da nada por hecho).
-  Hoy es la **copia de imágenes desde el host**: `Image::createTexture` (sin mips) y `Texture::create` llenan una
+  Es la **copia de imágenes desde el host**: `Image::createTexture` (sin mips) y `Texture::create` llenan una
   imagen nueva desde la CPU con `vkTransitionImageLayout` + `vkCopyMemoryToImage`, directo a
   `SHADER_READ_ONLY_OPTIMAL`, sin buffer de staging, sin command buffer y sin esperar a la cola. Solo se usa cuando la
   característica está activa, el controlador lista ese layout entre los destinos de la copia desde el host, el formato

@@ -58,7 +58,7 @@ DWE_DISC="/path/to/disc.bin" packages/tooling/dev.sh test -R dwx   # includes th
    ([high definition](../architecture/high-definition.md#dwx-upscale-and-recipes)). To do it again by
    hand with another recipe there is `dwx upscale` ([dwx page](../modules/apps/dwx.md#dwx-upscale-and-the-bundled-recipes)).
 
-   **For the player:** the game looks like the original by default (Decided by the user (2026-10-21)), and that
+   **For the player:** the game looks like the original by default, and that
    look draws its icons with these images. Content extracted with an earlier version of `dwx` (without the
    `ui_original` package) is still valid, but the game starts with the modern look and says so in the log: you have to
    extract again to see the original. With the new content, the modern one remains under "Interface look"

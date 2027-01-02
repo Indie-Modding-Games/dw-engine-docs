@@ -7,7 +7,7 @@ package ([asset pipeline](assets-pipeline.md)). No game data enters git through 
 
 ## How to enable it
 
-With the `--dev-assets` option of `dwe-game` and `dwe-sim` (user decision of 2026-10-21): it exists in every build, it
+With the `--dev-assets` option of `dwe-game` and `dwe-sim`: it exists in every build, it
 is off by default and, while it is active, the game shows a notice on screen, above any other document
 (`ui/dev_assets/document` of the `game` package, text key `dev.assets_active` in English and Spanish), and writes it
 to the log. The roots are read from a `dev-assets.yaml` file:
@@ -38,7 +38,7 @@ versioned.
 
 ## Precedence
 
-The development assets **only fill in what is missing** (user decision of 2026-10-21). `GameContent::mount`
+The development assets **only fill in what is missing**. `GameContent::mount`
 ([vfs](vfs.md)) first gathers the normal packages (the content folder, its `packs/`, the team's if there is no `game`
 package, and those of `--mods`) and then those from each extracted folder:
 
@@ -98,8 +98,7 @@ tests that compare against the decomp find it with `test_support::userDecomp()` 
 
 Rule 2 of [dependencies](dependency-rules.md) says that the runtime never depends on `formats`: only `dwx` knows how
 to read the disc image. That is why, with `disc_image`, the game (and `dwe-sim`) ask `dwx`, in another process, for
-the extracted content of the disc in a **development cache** and mount that folder as one more extracted folder (user
-decision of 2026-10-21, option 1 of those below). Without `--dev-assets`, or without `disc_image`, nothing is run.
+the extracted content of the disc in a **development cache** and mount that folder as one more extracted folder (option 1 of those below). Without `--dev-assets`, or without `disc_image`, nothing is run.
 
 **How it works.** When starting with `--dev-assets`, `openDevAssets` reads the file and, if it names an image, runs
 

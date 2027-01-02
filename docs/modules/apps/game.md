@@ -2390,7 +2390,7 @@ and are saved in `settings.yaml` (`shadows`, `enhanced_lighting`, `vivid_colors`
 - Enhanced lighting: a tint according to the game clock (golden in the morning, neutral at noon, orange at dusk,
   blue at night) only on maps with a time, and each map's lights (`field/lights` of the game pack,
   `packages/content/schemas/field_lights.schema.json`): lamps, fires and glass painted in the background that light what
-  is near them. For now: twna01 (doors at night), leom01 (lamps, bottle and glass), tunn01 and frzl01 (the
+  is near them. The maps that have them: twna01 (doors at night), leom01 (lamps, bottle and glass), tunn01 and frzl01 (the
   stove, flickering).
 - Vivid colors: more saturation in dull colors than in vivid ones, a bit of contrast and a soft glow
   around the brightest. Only in the field scene: the HUD, the menus and the fades do not change.

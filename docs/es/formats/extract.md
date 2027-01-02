@@ -58,7 +58,7 @@ DWE_DISC="/ruta/al/disco.bin" packages/tooling/dev.sh test -R dwx   # incluye la
    ([alta definición](../architecture/high-definition.md#dwx-upscale-y-recetas)). Para volver a hacerlo a
    mano con otra receta está `dwx upscale` ([página de dwx](../modules/apps/dwx.md#dwx-upscale-y-las-recetas-incluidas)).
 
-   **Para el jugador:** el juego se ve como el original por defecto (Decidido por el usuario (2026-10-21)), y ese
+   **Para el jugador:** el juego se ve como el original por defecto, y ese
    aspecto dibuja sus iconos con estas imágenes. Un contenido extraído con una versión anterior de `dwx` (sin el
    paquete `ui_original`) sigue valiendo, pero el juego empieza con el aspecto moderno y lo dice en el log: hay que
    extraer otra vez para ver el original. Con el contenido nuevo, el moderno sigue en «Skin»

@@ -65,10 +65,9 @@ partner.growth().addStatGains(evolutionGains);                                  
   caca en el suelo (con su tamaño, para `PoopPiles`), rechazo, `Slept` (al despertar) y `NewDay` (cada medianoche
   cruzada jugando, durmiendo, combatiendo o entrenando), entrenado, vida perdida, muerte, renacer, evolución (`Evolved`, al cambiar de especie con `changeSpecies`), cambio del nivel
   del tamer (ya tirado; la sesión lo limita a 0..10), barra de virus llena y regañina en el peor momento.
-- **Tope de las ganancias.** Toda ganancia de un stat se queda en 999 como mucho (desviación aprobada,
-  2026-10-20): el entrenamiento, las comidas y chips (`FoodEffect::permanentGain`), la herencia al renacer y
+- **Tope de las ganancias.** Toda ganancia de un stat se queda en 999 como mucho (desviación aprobada): el entrenamiento, las comidas y chips (`FoodEffect::permanentGain`), la herencia al renacer y
   `addStatGains` pasan por la misma función. HP y MP siguen llegando hasta 9999 sumando ganancias. Se aceptan sus dos
-  efectos (decidido por el responsable de diseño, 2026-10-20): un objeto de +1000 da +999, y la media con los stats de
+  efectos: un objeto de +1000 da +999, y la media con los stats de
   referencia de una evolución sube 999 como mucho. La vuelta de la forma virus no pasa por aquí: `setStats` y después
   el tope de cada stat (ver abajo).
 - **Muerte y renacer.** El partner emite `Died` (valor 1 si fue natural); la sesión juega la muerte y llama a
@@ -80,8 +79,7 @@ partner.growth().addStatGains(evolutionGains);                                  
 - **Evolución.** El partner lleva los contadores (`EvolutionCounters`) y avisa de la barra de virus; el módulo de
   evolución decide y la sesión aplica el resultado con `changeSpecies`, `addStatGains` o `setStats`. La copia de la
   forma virus (`VirusBackup`) guarda la forma y los stats de antes, como el original guarda la forma en la variable de
-  guion `PSTAT_SUKAMON_BACKUP_DIGIMON` y los stats en `sukaBackup*` (decidido por el responsable de diseño,
-  2026-10-20: la forma va con el partner). Al volver de la forma virus la sesión pone los stats reconstruidos con
+  guion `PSTAT_SUKAMON_BACKUP_DIGIMON` y los stats en `sukaBackup*` (aquí la forma va con el partner). Al volver de la forma virus la sesión pone los stats reconstruidos con
   `setStats` y los deja en el tope de cada stat de `care.limits` (9999 HP y MP, 999 el resto), sin el tope por
   ganancia (`packages/session`: `EvolutionAdapter`).
 - **Plazos de las necesidades.** `needDeadlinesOf(estado, reglas.care, reloj)` (`need_deadlines.hpp`) dice, para
@@ -181,8 +179,7 @@ Bugs corregidos de la ficha de cuidados:
 | `TRN_awardBrainsTrainingGains` pide el multiplicador del MP: la inteligencia usa la aptitud, la mejora del gimnasio y la práctica del MP | La inteligencia usa su propia aptitud |
 
 Dos rarezas no tienen bandera: el contador muerto `subTiredness`, porque nada lo sube, y el año de 31 días del
-entrenamiento, que se queda como hueco conocido sin bandera (decisión del responsable de diseño, 2026-10-20; ver la
-tabla).
+entrenamiento, que se queda como hueco conocido sin bandera (ver la tabla).
 
 ## Paridad con el original
 

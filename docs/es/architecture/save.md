@@ -214,7 +214,7 @@ cabecera de la partida:
 | `TournamentResult` | `on_tournament_result` | `tournament_result` | Batalla: el resultado de un torneo o de un combate de la arena |
 | `RecruitJoin` | `on_recruit_join` | `recruit_join` | Batalla / historia: un recluta se une a la ciudad (tras su batalla o su evento) |
 | `KeyItem` | `on_key_item` | `key_item` | Inventario: se compra o se usa un objeto clave |
-| `DangerousArea` | `on_dangerous_area` | `dangerous_area` | Campo: al empezar el fundido de salida hacia un mapa marcado como peligroso (decisión 2026-10-20). Nadie lo pide todavía: no hay datos de qué mapas son peligrosos |
+| `DangerousArea` | `on_dangerous_area` | `dangerous_area` | Campo: al empezar el fundido de salida hacia un mapa marcado como peligroso. Nadie lo pide todavía: no hay datos de qué mapas son peligrosos |
 | `StoryProgress` | `on_story_progress` | `story_progress` | Script / historia: se activa un disparador de historia (nadie lo pide todavía) |
 | `PartnerReborn` | `on_partner_reborn` | `partner_reborn` | Partner: el partner renace de su huevo tras morir |
 

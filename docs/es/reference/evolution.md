@@ -144,11 +144,11 @@ Todas en `handleSpecialEvolutions`, salvo la de la suciedad. Solo se aplican si 
   **(comprobado)**.
   - En `dwe`, los topes son los del partner (`care.limits` de `care.yaml`): la evolución da el cambio de cada stat
     sin topar y el partner lo suma con `addStatGains`, que además deja **cada ganancia en 999 como mucho**
-    (desviación aprobada, 2026-10-20: en el original solo la primera ganancia de cada sesión de entrenamiento tiene
+    (desviación aprobada: en el original solo la primera ganancia de cada sesión de entrenamiento tiene
     ese tope, y la evolución solo para en los topes de arriba).
   - Al salir de `species_p`, los stats reconstruidos desde la copia se restauran sin pasar por `addStatGains`, así que
     no tienen el tope de 999 por ganancia, pero sí el tope de cada stat (9999 HP y MP, 999 el resto), como hace el
-    original con `EVL_clampBaseStats` (decidido por el responsable de diseño, 2026-10-20). Con una copia y unos stats
+    original con `EVL_clampBaseStats`. Con una copia y unos stats
     altos la reconstrucción da más del tope (9999 y 9999 dan 12499) y se queda en 9999.
   - La copia de `species_p` es del partner: sus stats en `virusBackup` del estado del partner (`sukaBackup*`) y la forma
     en la variable de script `PSTAT_SUKAMON_BACKUP_DIGIMON` (`PSTAT_5`), como en el original.

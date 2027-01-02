@@ -65,10 +65,9 @@ partner.growth().addStatGains(evolutionGains);                                  
   poop on the ground (with its size, for `PoopPiles`), refusal, `Slept` (on waking up) and `NewDay` (each midnight
   crossed while playing, sleeping, fighting or training), trained, lifetime lost, death, rebirth, evolution (`Evolved`, when the species changes with `changeSpecies`), change of the tamer's
   level (already rolled; the session limits it to 0..10), virus bar full and scolding at the worst moment.
-- **Cap on gains.** Every gain of a stat stays at 999 at most (approved deviation,
-  2026-10-20): training, meals and chips (`FoodEffect::permanentGain`), the inheritance on rebirth and
+- **Cap on gains.** Every gain of a stat stays at 999 at most (approved deviation): training, meals and chips (`FoodEffect::permanentGain`), the inheritance on rebirth and
   `addStatGains` all go through the same function. HP and MP still reach 9999 by adding gains. Its two
-  effects are accepted (decided by the design lead, 2026-10-20): an item of +1000 gives +999, and the average with the
+  effects are accepted: an item of +1000 gives +999, and the average with the
   reference stats of an evolution rises 999 at most. The return from the virus form does not go through here: `setStats` and then
   the cap of each stat (see below).
 - **Death and rebirth.** The partner emits `Died` (value 1 if natural); the session plays the death and calls
@@ -80,8 +79,7 @@ partner.growth().addStatGains(evolutionGains);                                  
 - **Evolution.** The partner keeps the counters (`EvolutionCounters`) and warns about the virus bar; the evolution module
   decides and the session applies the result with `changeSpecies`, `addStatGains` or `setStats`. The copy of the
   virus form (`VirusBackup`) saves the previous form and stats, as the original saves the form in the script
-  variable `PSTAT_SUKAMON_BACKUP_DIGIMON` and the stats in `sukaBackup*` (decided by the design lead,
-  2026-10-20: the form goes with the partner). On returning from the virus form the session sets the rebuilt stats with
+  variable `PSTAT_SUKAMON_BACKUP_DIGIMON` and the stats in `sukaBackup*` (here the form goes with the partner). On returning from the virus form the session sets the rebuilt stats with
   `setStats` and leaves them at the cap of each stat in `care.limits` (9999 HP and MP, 999 the rest), without the cap per
   gain (`packages/session`: `EvolutionAdapter`).
 - **Need deadlines.** `needDeadlinesOf(state, rules.care, clock)` (`need_deadlines.hpp`) says, for
@@ -179,8 +177,7 @@ Fixed bugs of the care sheet:
 | `TRN_awardBrainsTrainingGains` asks for the MP multiplier: Brains training uses the MP aptitude, gym upgrade and practice | Brains uses its own aptitude |
 
 Two quirks have no flag: the dead counter `subTiredness`, because nothing raises it, and the 31-day year of
-training, which stays as a known gap without a flag (decision of the design lead, 2026-10-20; see the
-table).
+training, which stays as a known gap without a flag (see the table).
 
 ## Parity with the original
 

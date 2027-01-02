@@ -60,11 +60,10 @@ evolution->rebirth(inputs, random);                                     // al mo
   sesión lo suma con `PartnerGrowth::addStatGains`, que deja cada ganancia en 999 como mucho y cada stat en su tope
   (`care.limits`). Al salir de la forma virus, en cambio, `restoredStats` trae los stats reconstruidos desde la
   copia, sin topar; la sesión los pone con `PartnerGrowth::setStats` y después los deja en el tope de cada stat
-  (`care.limits`: 9999 HP y MP, 999 el resto), como `EVL_clampBaseStats`, pero sin el tope de 999 por ganancia
-  (decidido por el responsable de diseño, 2026-10-20); `statChange` queda a 0.
+  (`care.limits`: 9999 HP y MP, 999 el resto), como `EVL_clampBaseStats`, pero sin el tope de 999 por ganancia; `statChange` queda a 0.
 - **Copia de la forma virus**: al entrar en la forma virus, `EvolutionResult::virusBackup` trae la forma y los stats
   anteriores. La sesión guarda las dos en `PartnerState::virusBackup` (el original guarda la forma en la variable de
-  guion `PSTAT_SUKAMON_BACKUP_DIGIMON`; decidido por el responsable de diseño, 2026-10-20: va con el partner), y las
+  guion `PSTAT_SUKAMON_BACKUP_DIGIMON`; aquí va con el partner), y las
   devuelve en `EvolutionInputs::virusBackup`, que leen `returnFromVirus` y la reconstrucción de stats.
 - **`EvolutionState`**: formas ya criadas y la marca de objeto usado. `toYaml`/`fromYaml` guardan las formas por id,
   en la versión de sección `EvolutionStateVersion` (para las migraciones de `packages/game/save`); la marca no se guarda, como
@@ -254,7 +253,7 @@ nombre de especie va al repositorio. El precio de venta, el orden y la partida g
 
 Dónde salen: la sección `rare_items` de los rulesets `oculto` y `oculto_mega` (`rules/*/rare_items.yaml`, esquema
 `ruleset_rare_items`) da `chance_percent` (1), la lista `pool` y, por mapa, los puntos (`spots`) de objetos al azar de
-su sección de entrada y el disparador que los apaga (`unless_trigger`). Por ahora solo `trop06` (los siete puntos del
+su sección de entrada y el disparador que los apaga (`unless_trigger`). Solo los tiene `trop06` (los siete puntos del
 guion 18, sin el disparador 236). Con la opción encendida, `FieldItemsAdapter::loadMap` tira cada punto al entrar en
 el mapa (con el azar de la sesión, antes de la cabecera del guion): si sale, deja un objeto raro del grupo en ese punto
 y el `spawn_item` del guion para esa casilla no se hace. Apagada, no se tira nada y el azar no cambia.
@@ -327,7 +326,7 @@ la primera de su lista (`fightWithFirstMove`, la misma que usa la evolución de 
 | Especiales al elogiar o regañar; aviso de regaño | `evolution.c`: `handleSpecialEvolutions` (modo 3); `partner_impl.c`: `handlePraiseScold` | `Evolution::praiseOrScold`, `specials.praise_scold` | `praise or scold: …` | Igual |
 | Especial de las 360 h que pisa la normal | `partner_impl.c`: `tickConditions` | `praise_scold_on_timer`, `timerSpecialTarget` | `a champion at the timer hours…`, `at the timer hours a failed special keeps the normal target` | Corregido: una especial fallida ya no anula la evolución normal |
 | Barra de virus y copia al entrar | `partner_impl.c`: `tickConditions` | `care.toilet.virus_bar_limit` y `virus_form` (dueña: `care`), `Evolution::fillVirusBar` con `EvolutionInputs::virusForm` (el aviso del partner), `EvolutionResult::virusBackup` (la guarda el partner, con la forma) | `the partner's full virus bar…` | Igual |
-| Vuelta de la forma virus y stats reconstruidos | `partner.c`: `callDigimonRoutine` (2); `evl.c`: `EVL_scaleBaseStats` | `Evolution::returnFromVirus`, `EvolutionInputs::virusBackup`, `EvolutionResult::restoredStats` | `back from the virus form…`, `the stats rebuilt from the virus backup are left to the session to clamp` | Igual: se restauran con `setStats` y la sesión los deja en el tope de cada stat, como `EVL_clampBaseStats`; sin el tope de 999 por ganancia (decidido por el responsable de diseño, 2026-10-20) |
+| Vuelta de la forma virus y stats reconstruidos | `partner.c`: `callDigimonRoutine` (2); `evl.c`: `EVL_scaleBaseStats` | `Evolution::returnFromVirus`, `EvolutionInputs::virusBackup`, `EvolutionResult::restoredStats` | `back from the virus form…`, `the stats rebuilt from the virus backup are left to the session to clamp` | Igual: se restauran con `setStats` y la sesión los deja en el tope de cada stat, como `EVL_clampBaseStats`; sin el tope de 999 por ganancia |
 | Evolución por script | `partner.c`: `callDigimonRoutine` (10) | `Evolution::evolveByScript` | `effects_tests.cpp` | Igual |
 | Objetos de evolución fijos y de tabla | `item.c`: `handleEvoItems` | `Evolution::useItem`, `items`, `EvolutionTables::itemTarget` (`data/item_effects`, `item_targets`) | `a fixed evolution item…`, `an item of the item table…`, `the evolution items' targets come from the item effects…`, slow `every item of EVOLUTION_ITEM_TARGET evolves a form…` | Igual |
 | Marca de objeto contagiosa | `item.c`: `handleEvoItems`; `evl.c`: `EVL_applyEvolution` | `EvolutionEffects::apply` (`EvolutionReason::Item`) | `after an item evolution, the next evolution gives its stats again` | Corregido: el original deja la marca y suprime todas las ganancias posteriores; dwe solo suprime la evolución por objeto |

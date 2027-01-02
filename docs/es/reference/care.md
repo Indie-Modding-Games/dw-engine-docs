@@ -222,7 +222,7 @@ Es parte del cuidado porque gasta tiempo, cansa y baja la felicidad (`src/trn/`)
 - **Tope:** una ganancia de 1000 o más se queda en 999; en el original solo se limita la primera ganancia de cada
   sesión (`TRN_award*`) **(comprobado)**. Los objetos (`handleFood`), la evolución (`EVL_applyEvolution`) y la
   herencia al renacer (`setReincarnateStats`) no limitan cada ganancia, solo el stat (9999 y 999) **(comprobado)**.
-  Desviación aprobada (2026-10-20): en el ruleset `original` toda ganancia de un stat se queda en 999
+  Desviación aprobada: en el ruleset `original` toda ganancia de un stat se queda en 999
   (`care.limits.stat_gain_max`), así que un chip de +1000 HP da 999.
 - Cada sesión suma 1 al contador de evolución **(comprobado)**.
 
@@ -301,8 +301,7 @@ contador muerto y, como hueco conocido, el año de 31 días del entrenamiento.
 - **Medianoche en combate.** Si un combate cruza la medianoche, no suma edad ni evolución **(comprobado)**.
 - **Años distintos.** El entrenamiento trata un año como 31 días y el reloj como 30 **(comprobado)**:
   `TRN_advanceTrainingTime` (`src/trn/trn_reward.c`) vuelve el día a 0 al llegar a 31, y `tickGameClock`
-  (`clock.c`), a 30. Hueco conocido: el motor usa el reloj, de 30 días, también al entrenar, y no hay bandera
-  (decisión del responsable de diseño, 2026-10-20).
+  (`clock.c`), a 30. Hueco conocido: el motor usa el reloj, de 30 días, también al entrenar, y no hay bandera.
 - **Sueño fijo para la evolución.** Dormir suma las horas de sueño por defecto al contador de evolución, aunque
   durmiera menos **(comprobado)**.
 - **Baño en la versión americana.** Solo ahí el baño dobla el tiempo hasta el siguiente aviso **(comprobado)**.

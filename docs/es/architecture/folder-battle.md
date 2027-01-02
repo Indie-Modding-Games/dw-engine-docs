@@ -31,8 +31,7 @@ tomadas donde el diseño deja algo abierto y el plan por fases con su estado.
   el sistema para todos los partners de la partida. Los comandos de la tira de un invitado viajan como acciones de
   combate `Command`, igual que en Classic, y el combate Folder del anfitrión los convierte en órdenes y posturas (Cambiar
   incluido, así las órdenes de un invitado conservan el enemigo que eligió). El protocolo tiene además las acciones
-  `Order` (una orden a un objetivo concreto) y `Stance` (protocolo 13), que el anfitrión aplica, pero el cliente del
-  invitado aún no las envía: su tira no tiene otra forma de nombrar un objetivo.
+  `Order` (una orden a un objetivo concreto) y `Stance` (protocolo 13), que el anfitrión aplica, pero el cliente del invitado no las envía: su tira manda comandos.
   El mensaje de inicio del combate dice si se juega Folder, así que la tira de un invitado nombra las posturas y la
   cancelación igual que la del anfitrión.
 - **Versus:** una partida versus no es una partida de historia y mantiene Classic en ambas máquinas (intercambia
@@ -424,4 +423,5 @@ Nada de la alternativa se construye en Folder hasta que se elija ese modelo.
   como en Clásico, así que el propio objetivo no frena la marcha hacia un ataque cuerpo a cuerpo a un paso del contacto.
 - **Las acciones Order y Stance** existen en el protocolo pero el cliente del invitado envía su tira como comandos (ver
   Co-op).
-- **Interfaz:** las skins aún no dibujan el área, las funciones ni el fuego amigo de una técnica; la API los da.
+- **Interfaz:** las skins escriben el área y el fuego amigo de una técnica junto a su nombre; no dibujan el área en el
+  suelo ni enseñan sus funciones, que la API da.

@@ -1,7 +1,5 @@
 # Audio
 
-Status: **implemented**.
-
 This document says how the game sounds: the `packages/engine/audio` module (output to the device, mixer, voices and
 volumes), how the effects (WAV or Opus) and the music (MIDI + SF2) reach it, how scripts request them and what a
 mod sees. The citations to the decomp (`dw_decomp`, `src/`, `us` version) are given as `file.c: function`, only for reading the
@@ -125,7 +123,7 @@ when it needs them, every few milliseconds).
   the development images) and loads their libraries at startup (`SDL_*_SHARED`). A machine with PipeWire or PulseAudio
   sounds without configuring anything (`SDL_AUDIO_DRIVER` undefined), and one without them still starts, silently and with the
   warning above.
-- **Device pause.** When minimized or on losing focus the game continues as today (the loop decides); the output does not
+- **Device pause.** When minimized or on losing focus the game goes on (the loop decides); the output does not
   pause on its own. What the original does on pause (whether the music continues) is applied from the game.
 
 ## 5. Mixer and voices

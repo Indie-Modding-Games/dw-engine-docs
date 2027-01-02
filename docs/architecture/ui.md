@@ -267,8 +267,7 @@ The boxes that go in the original's place (the `story_textbox` dialog box, at dp
 notices that use its box: `field_item_notice` and `award_notice`) do not leave the window at a large scale:
 `ui/common/screen_fit.lua` measures the box and the window on each tick and, if the box does not fit with a 6 dp margin, draws it
 just as much smaller as needed and tucks it in from the edge it crosses (`transform`, without touching its layout). A box that fits is
-drawn as is, so at the default scale nothing changes. Before, at 115% in a 16:10 window (or 130% in a
-16:9 one) the dialog box went past the bottom edge and cut off its last row. The pointer uses `Ui::elementDrawnRect`
+drawn as is, so at the default scale nothing changes. The pointer uses `Ui::elementDrawnRect`
 (the drawn rectangle, with transformations) to choose an option in the box. Test: `screen_fit_tests.cpp`
 (16:10 at 115%, 16:9 at 130% and at 150%, 4:3 and an 800 × 600 window at 200%, in both skins).
 
@@ -425,7 +424,7 @@ row "Items on minimap", [game.md](../modules/apps/game.md#items-on-the-minimap))
 
 A layer only counts inside the disc (`#minimap-frame`): the options page gives its rows the id of their option, and
 the "Items on minimap" (`minimap-items`) and "Enemies on minimap" (`minimap-enemies`) rows are named the same as
-the layers. Before, the UI took them for layers and hid their text in game. Test: `OptionsToggleRowsTests.cpp`.
+the layers. Test: `OptionsToggleRowsTests.cpp`.
 
 ## Field status
 
@@ -606,8 +605,8 @@ one, at the height the original gives it and with its animation on the same fram
 (3 + 2) because it keeps the original balloon's height and tip and reads in order of urgency; at five it takes up a
 third of the original's screen, and the script tucks it into the window (`margin-left`, which its transformations do not touch)
 when the partner is near an edge; the original's bubble does not move. The modern skin does not draw the
-bubble: its needs panel already shows them all. The wide balloon was chosen and not taking turns because the user asked to
-see them at once, and the balloon's pieces widen it without breaking its drawing (a pill is left with the original's ends and tip). Tests: `need_deadlines_tests.cpp` (each deadline is the frame at which the rule does the harm), `screens`
+bubble: its needs panel already shows them all. The wide balloon was chosen and not taking turns so that they can all be
+seen at once, and the balloon's pieces widen it without breaking its drawing (a pill is left with the original's ends and tip). Tests: `need_deadlines_tests.cpp` (each deadline is the frame at which the rule does the harm), `screens`
 "the field HUD ranks the partner's needs by how soon they do harm...", `ui_tests` "the need bubble shows several needs
 side by side, most urgent first, unless turned off" (with the option off, also "the need bubble shows the need
 the original's bubble would ...") and `hud_fit_tests` "the stacked need bubble keeps five needs in one row inside the
@@ -650,7 +649,7 @@ see what the original shows. The differences, all of the modern skin:
 | The bars fill continuously, with their number, instead of squares | More legible on large screens |
 | The needs in a panel, always in view, highlighted when present | The original only has the bubble over the partner, which gets lost if you do not see it |
 | HP and MP with their bar (what is left over the maximum) | The original only shows them in the partner menu |
-| On a map change the panel fades out with `screen_fade`, like the rest of the HUD, instead of sliding | The same as the other HUD panels (decision of 2026-10-20 in the original-look skin's table) |
+| On a map change the panel fades out with `screen_fade`, like the rest of the HUD, instead of sliding | The same as the other HUD panels |
 
 ## Commands and settings
 
@@ -716,13 +715,11 @@ items in the bag. `evolve("species_b")` makes the partner evolve to that form as
 operation), which the story interpreter now runs, and a new game starts with an empty bag. `use_item("medicine")` uses one from the bag
 on the partner, and `toilet("")`, `sleep("")`, `save_machine("")` (the save machine), `gym("hp")` (a gym course, only on its map), `scold("")`, `train("trn brain")` and `clock_speed("600")` call the
 session's care commands and speed up the clock; the list is in [the vertical slice
-guide](../guides/vertical-slice.md). Decision by the design lead (2026-10-21): `toilet`, `sleep`, `train`, `scold` and
-`clock_speed` remain as debug aids.
+guide](../guides/vertical-slice.md).
 
-**CONTRACT CHANGE (additive):** the commands `sleep`, `sleep_only` and `sleep_and_save`, the settings
-`pause_menu.sleep_enabled` and `save.last_result` and the `sleep_menu` document; the command `to_title` and the pause menu's `#to-title` button. A mod that
-replaces `pause_menu` has no "Sleep" until it adds it: a `#sleep` button that sends `sleep` and is grayed out
-when `pause_menu.sleep_enabled` is false.
+A mod that replaces `pause_menu` offers sleeping with a `#sleep` button that sends `sleep`, grayed out when
+`pause_menu.sleep_enabled` is false (then come the `sleep_menu` document and the commands `sleep_only` and
+`sleep_and_save`), and the way back to the title with a `#to-title` button that sends `to_title`.
 
 Other settings are published by the game without a menu asking for them:
 
@@ -741,22 +738,14 @@ a single global setting, `ui_skin`, which applies to all screens and is changed 
 skin (`original`); Ribbon (`ribbon`), Pixel art (`pixel`) and DevVago (`devvago`) are options under "Skin", and `modern` is the hidden base they start from. Mods can add
 skins: this is their contract, and it is stable.
 
-**CONTRACT CHANGE: the game looks like the original by default.** Decided by the user (2026-10-21). Until
-now `ui/ui_skin.yaml` said `default: modern`; now it says `default: original` with `fallback: modern`. What
-changes and what does not:
+**Which skin a player starts with.** `ui/ui_skin.yaml` says it: `default: original`, with `fallback: modern`.
 
-- A player who already chose a skin keeps it: the `ui_skin` stored in `settings.yaml` takes precedence over that of the
-  packs. Only someone who has not chosen any (no stored `ui_skin`) starts with the original. This is tested by
-  `apps/game/tests/core/skins/UiSkinSettingTests.cpp` (both cases) and `packages/engine/ui_rmlui/tests/SkinCatalogTests.cpp`.
-- The original needs the images that `dwx extract` extracts since version 2 of the extractor (the
-  `ui_original` pack and the base images it enlarges). With content extracted earlier, or without it (the tests without a
-  disc), the original is not offered and the game starts with the modern one, the fallback, with a warning in the log.
-- `--ui-skin` and the console stay the same. Autotest routes do not read the player's settings, so they run with
-  the original unless they ask for another; `route-skins.yaml` now starts on the original and goes to the test one and the modern one.
-- A mod that replaces `ui/ui_skin.yaml` still takes precedence over the `game` pack's.
-
-The change arrived with the complete original-look skin (all the screens there were; the text box, `story_textbox`,
-came later with the story interpreter and also has its sheet in the original-look skin), as requested.
+- A skin the player chose takes precedence: `ui_skin` in `settings.yaml`. Tests:
+  `apps/game/tests/core/skins/UiSkinSettingTests.cpp` and `packages/engine/ui_rmlui/tests/SkinCatalogTests.cpp`.
+- The original needs images that `dwx extract` takes from the disc (the `ui_original` pack and the base images it
+  enlarges). Without them it is not offered and the game starts with the fallback, with a warning in the log.
+- Autotest routes do not read the player's settings, so they run with the original unless they ask for another.
+- A mod that replaces `ui/ui_skin.yaml` takes precedence over the game's own.
 
 **What belongs to each document and what belongs to the skin.** A document (`ui/<screen>/document.rml`) only links
 structure sheets, what does not depend on the skin: `ui/common/base.rcss` (the default `display` values, the size of the
@@ -865,9 +854,7 @@ layout:                             # optional: layout options that scripts read
   Scripts read them (`has_class`) but must not set or remove them themselves: the skin change would remove them.
   An id the document does not have is a warning in the log when giving it the skin, and so is a document the game does not load
   (`Ui::checkSkinDocuments`, which the game calls when loading its documents and which repeats on each change). The
-  original-look skin uses it to put `pips` on the four bars of the field status. Additive contract change:
-  earlier `skin.yaml` files remain valid (Decided by the manager (2026-10-21): a generic mechanism instead of
-  copying the HUD's document or a setting of the original-look skin's own).
+  original-look skin uses it to put `pips` on the four bars of the field status.
 - **Layout options (`layout`).** Screens that share a document and script between skins change
   arrangement according to named options, not according to the skin's id or its classes: per document, an option and its
   value (`pause_menu: {menu: original}`). The screen's script reads them with `ui.layout(option)`, which gives the value or
@@ -905,8 +892,7 @@ layout:                             # optional: layout options that scripts read
 - **The fallback skin (`fallback`).** `ui/ui_skin.yaml` can name, besides `default`, a `fallback`: the
   skin the game starts with if the `default` one is not offered. The original needs images that `dwx extract` extracts from the
   user's disc; without them it stays out of the catalog and the game starts with the modern one. A
-  `default` that is not there, with no `fallback` that is, leaves the UI without a skin, with a warning, as before. Additive contract
-  change (Decided by the manager (2026-10-21)).
+  `default` that is not there, with no `fallback` that is, leaves the UI without a skin, with a warning.
 - **Inheritance:** with `extends`, the base skin's sheets go first and the new one's afterwards, so a
   small skin only writes what changes. If several name `document` for a screen, the nearest wins. With
   sprite sheets the nearest also wins: a sheet with the name of one from the base skin replaces it, and if
@@ -961,8 +947,7 @@ Before decoding, reserving or decompressing anything, a UI image passes these li
   size gives, Basis Universal data without supercompression or with BasisLZ or Zstd, and no level that once loaded takes up more
   than fits in a level of its size (so a Zstd "bomb" is rejected before inflating).
 
-Pending: there is no total texture budget per skin. Each image has its limits, but a skin with
-many large sprite sheets has no joint cap.
+Each image has its limits, but all the images of a skin together have none.
 
 An extracted indexed image carries its palette 0; the others are in `<image>_meta.yaml` (`palettes`, 16-bit
 colors). `texture/x.png?palette=3` draws it with palette 3, with `dwx`'s transparency rule (`0x0000`
@@ -1000,7 +985,7 @@ draws that way in the modern skin) stay at integer multiples of its 11-pixel cel
 sizes it draws sharp. The lists of the original's screens that the modern skin does not style separately (card
 shop, item keeper, merit shop, dropping items, bird transport, jukebox) take 22dp for their rows
 (`ui/skins/modern/original_lists/style.rcss`) instead of the original's 33dp with the modern typeface. Battle
-keeps its sizes for now. The original-look skin does not change: its sizes are the original's.
+keeps its own sizes. The original-look skin does not change: its sizes are the original's.
 
 Uppercase: the modern skin does not put texts in uppercase with `text-transform`; a text comes out as written in
 the language's texts. The uppercase of the labels copied from the original in English (`POWER`, `RANG`, `SPEC`…) is
@@ -1091,11 +1076,11 @@ not the wide image. What still differs from the mockup depends on changes in the
 ### The DevVago skin (id `devvago`)
 
 The design is by **DevVago**, who brought it in #308 as the skin then named `new`; when `new` became the mockup's "Pixel
-art" — today `pixel` — (#310), his design stayed as a skin of its own with his name ("DevVago" in the menus,
+art" (today `pixel`) (#310), the design stayed as a skin of its own with its author's name ("DevVago" in the menus,
 `ui_skin.devvago`), in Options → Interface and in the skin box of the first startups.
 
 - `ui/skins/devvago` extends the modern one (`extends: modern`): each screen puts its sheet on top of the modern one's, as
-  in his version, which carried a copy of the modern one in `new/_base`. Of that copy only what he added remains (the colors
+  in the author's version, which carried a copy of the modern one in `new/_base`. Of that copy only what was added remains (the colors
   of the original's lists, `original_lists/style.rcss`). It sets `skin-original` on the `#panel` of the screens that
   share the pause menu's panel, so the modern skin's `#panel:not(.skin-original)` rules do not touch it.
 - Own images: the unbranded title screen (`assets/hero_title.png`, that of #309), its background, its field menu icons
@@ -1108,28 +1093,10 @@ art" — today `pixel` — (#310), his design stayed as a skin of its own with h
   (`pages: compact`) and with HP and MP bars of what is left (`pool: current`); the player page with
   minimal tabs (`tabs: minimal`) and the medals in the profile (`medals: profile`, which places the cells in the profile
   box from `pause_menu/player.lua: refresh_medals`). Battle and the rest, like the modern one.
-- What did not return: the partner menu's "Evolutions" tab, which led to the pause menu's tree and came back.
-  It needed a command and a setting of the game's own (`open_evolutions`, `pause_menu.evolutions`), which the interface
-  API removed in its 0.2.0. That is why the tree has its "Tree" tab in the minimal strip, between Player and
-  Prosperity; the Cards one is not offered, as in his version.
-- Fixes over his version: the minimal strip cycles through its tabs without the `nil + 1` from when the open page
-  was not in it (`index_of(...) or 1`); the techniques' message is not cleared when focus moves; the HP and MP bars
-  of the other skins remain those of the maximum; and the names of the town ("Prosperity") and of the partner's
-  pages are written on each refresh, so a live skin change leaves the right name. His document classes from then
-  (`player-minimal-tabs`, `player-medals-on-profile`, `partner-compact`, `new-partner`) are
-  now the `layout` options above and the `layout-*` classes of the `<body>`; no rule in his sheet depends on
-  a class the code no longer sets. A card's boxes (`card-detail`, `card-count-box`) also close
-  without the original's animation (`menu: original` with `box: modern`), and the rules for ids that no longer
-  exist were removed (the gym's `#balance`, the Evolutions tab's key, the title screen's `.on-options`).
-- Fixes to his design: the title screen's menu uses 22dp type, because "Continue game" stuck out of the box, and
-  "New game" is only filled yellow under the cursor (before there were two marked rows); the favorite food is
-  one more row of the partner's profile, not the large text above the portrait and the parameters; in the technique
-  editor, the equipped techniques go under the grid and not behind it; and in a wide window the shop moves to the
-  right of the money box, which it covered.
 
 ## Original look
 
-Text that imitates the original (for now, the map name on a map change) uses the `.original-look` class of
+Text that imitates the original (the map's name, the dialogue, the original's lists, the battle) uses the `.original-look` class of
 `ui/common/base.rcss`, which sets the `original-look` family and the ink color of the original's font (`#d6d6d6`,
 color 1 of its CLUT, `0x6B5A`). Any document can use it for other text with that look.
 Only the original skin draws it with that family: the modern skin (and devvago and pixel, with their pixel fonts)
@@ -1139,10 +1106,8 @@ gives the class its own font in its `theme.rcss`, so a screen never mixes the bi
   modern font (`Noto Sans`), the default choice and the bitmap font (`font/main.png` and
   `font/main_meta.yaml` of the base pack, which `dwx extract` writes; see [texts](../formats/texts.md#font)), with its
   baseline and the size of the modern one that draws what it lacks. The game only reads that PNG and that YAML, never the disc.
-  **The atlas has to be in `font/`** (`font/<name>`; the schema and `parseOriginalLook` require it, since
-  2026-10-21): the font reads the PNG's exact pixels, and `dwx cook` only leaves as PNG the images in `font/`
-  (`assets::PngOnlyImages`); outside there it would convert it to KTX2. A mod that pointed to an atlas in another folder has
-  to move it to `font/`.
+  **The atlas has to be in `font/`** (`font/<name>`; the schema and `parseOriginalLook` require it): the font reads the PNG's exact pixels, and `dwx cook` only leaves as PNG the images in `font/`
+  (`assets::PngOnlyImages`); outside there it would convert it to KTX2.
 - **`FontEngine`** is installed on top of RmlUi's engine when the UI starts and passes it all the families except
   `original-look`. With `original`, that family draws each glyph from the atlas: a glyph answers to its character
   (`Ａ`) and to its ASCII equivalent (`A`), the ink is white and is tinted by the RCSS `color`, and it grows in integer multiples
@@ -1183,8 +1148,7 @@ gives the class its own font in its `theme.rcss`, so a screen never mixes the bi
   `discard_menu`). The layout measures each word with the previous character, so line wrapping counts
   those widths.
 - **The proportional font** (`proportional` in `original_look.yaml`: `font/proportional.png` and
-  `font/proportional_meta.yaml` of the `game` pack) is what the `original` choice draws with since 2026-12-13 (user
-  request): drawn in the game's style with one baseline for capitals and lowercase (under row 8 of the 11-row cell),
+  `font/proportional_meta.yaml` of the `game` pack) is what the `original` choice draws with: drawn in the game's style with one baseline for capitals and lowercase (under row 8 of the 11-row cell),
   1-pixel stems, one blank column after each glyph, a 4-pixel space and digits that share one advance. Each glyph is placed
   to the pixel, and the kerning pairs of its meta (`T F V Y P W` before lowercase and the comma and period, `r f` before
   those two) move the next glyph one pixel closer; a space or a fallback run breaks a pair. A space keeps its own advance
@@ -1200,23 +1164,20 @@ gives the class its own font in its `theme.rcss`, so a screen never mixes the bi
 - **The `text_font` setting** (`modern`, `original` or `classic`) belongs to the player: `Ui::setTextFont` changes it and recomposes and
   redraws all open documents on the spot (`Rml::ReleaseFontResources`). The default value is data
   (`default` in `original_look.yaml`). The player chooses it in the main menu: the "Original-look text"
-  entry, with the values "Yes" and "No", next to the language (it was called "Text font" until the original-look skin
-  arrived, as decided on 2026-10-21), with the texts `main_menu.text_font`, `main_menu.text_font.modern` and
+  entry, with the values "Yes" and "No", next to the language, with the texts `main_menu.text_font`, `main_menu.text_font.modern` and
   `main_menu.text_font.original` of `localization/<language>/main_menu.yaml`. The entry sends the `text_font` command;
   the app stores it next to the language in the user data's `settings.yaml` and publishes it as the `text_font` setting.
   It is also set by `--text-font` (autotests, which neither read nor write the player's settings) and
   `text_font("original")` in the debug console. In the original skin the options also show "Font" ("New" / "Classic",
   `main_menu.original_font*`): it switches `text_font` between `original` (the proportional font) and `classic` (the
-  original game's), the same setting, so it is saved with the others; an `original` saved before 2026-12-13 now draws
-  with the proportional font.
+  original game's), the same setting, so it is saved with the others.
 
-Design lead's decisions about the map name (see the [field sheet](../reference/field.md)):
+The map's name, on a map change ([field sheet](../reference/field.md)):
 
-| Decision | What the engine does |
-|---|---|
-| The map name's font is a player setting: the original's bitmap one or the modern one. By default, the bitmap one since the menu review (QA-M08, 2026-10-30): the original-look skin writes all its windows with it; until then, the modern one (decision of 2026-10-20) | `text_font` setting; `default: original` in `original_look.yaml` |
-| The engine's HUD fades with alpha during the map change. The original has no fixed HUD in the field: what it draws (characters, status bars from `partner_impl.c: renderStatusBars`, windows) stays behind the fade rectangle (layer 1 of the order, `fade.c: renderFade`) and is darkened by subtracting the same gray; only the map name goes in front (layer 0). Approved deviation (design lead's decision, 2026-10-20) | `screen_fade` in the HUD, which lowers its panels' opacity |
-| The map name is centered exactly, without imitating the original's offset of a few pixels (`x = 12 − (length / 2) × 8` with the padding spaces), and with no option to imitate it (design lead's decision, 2026-10-20) | `text-align: center` on `#map-title` |
+- It is written with the font the player picks in `text_font`; `original` until they pick one.
+- The panels of the HUD fade with alpha (`screen_fade`), and the map's name stays in front of the fade. The original has
+  no fixed HUD in the field, so there is nothing to copy.
+- It is centred exactly (`text-align: center` on `#map-title`). The original leaves it a few pixels off.
 
 ### The `original` skin
 
@@ -1250,19 +1211,8 @@ picked up a column of its neighbour cell's ink, a faint bar after the last lette
 | Battle | The anger mark and the "BATTLE" banner of the opening, the partner's HP and MP bars (BI_IN), the letters of "FINISH!!" and the finisher's "PUSH" prompt, the strip of command icons (BTLCOMND), the enemies' bars and the end boxes | `btl.c`, `battle_hud.c`, `command_menu.c`; captures of battle and its end boxes |
 | Minimap | With the `minimap` setting at `on` (default): the round minimap with the modern one's arrangement and the original's drawing: name and time in their windows, `original` ring, N and player in yellow, without the day (the original has no minimap) | Optional difference |
 
-**Capture versus decompilation.** In the reference captures the field comes out 6 lines lower than the
-decompilation's coordinates and battle 6 higher; the sheets use what is seen (the capture) and say so. Measured
-again with the menus (2026-11-03, captures from `dw-original` and from `local/ref-duckstation/ref`): the captures
-stretch vertically the 228 visible lines to 240 (×1.053 relative to the center of the screen) and do not touch the
-horizontal. With that correction, the edges of the menu box (40 to 150), of the sheet and the player (31 to 221) and of
-the bag (16 to 126 and 197 to 225) fall where the decompilation says (`createMenuBox`, `createInventoryView`) and where
-the skin draws them, within one pixel; without it they look 5 or 6 pixels higher. To compare, the capture is shrunk to 228
-lines and centered before measuring. The sheet's figures (HP, MP and the parameters, the age and the weight) go to the right of
-their fields, as `renderNumber` writes them in the partner's sheet (`game_menu.c`): a one-digit age sits in
-the second cell; measured against the capture, the last digit ends on the same pixel (before, 9 pixels to the right
-for HP and MP, 5 for the others and the age 8 to the left). The
-bag's grid with several rows comes from the decompilation (`createInventoryView`) and its measures from the capture with
-one item.
+**Measures.** They come from captures of the original, corrected and compared with the decompilation; how is in
+[The interface: how it got here](../history/interface.md#how-the-original-skin-was-measured).
 
 **On a wide screen** each panel keeps its distance from the original's edge (the clock on the left, the bars on the
 right); menus go in a 960 × 720dp stage in the center.
@@ -1283,9 +1233,7 @@ positions inside an element go in %.
 | The finishing blow is chosen in the "PUSH" box, which is its list entry; it has no icon in the strip, like the original | The original launches it with a button of its own; here it is one more command for keyboard, gamepad and mouse |
 | With the modern skin, the battle bag has an "Items" entry after the strip's last icon (a PC addition); with the original's it does not appear, as in the game, and the bag opens with the menu action (Tab or North) | The original only draws the commands' icons; the modern skin's entry serves the mouse |
 | The anger mark does not tilt toward its enemy, does not change size with distance and its face is not semi-transparent | The contract publishes where the mark is, not the battle camera |
-| The flee marks of the other Digimon on the screen do not appear, nor does the tamer walk back to his place before the banner; the banner waits 60 frames in place | The field is still during battle; those movements will arrive with the battle scene |
 | The last two "FINISH!!" marks appear as soon as the gauge fills, not 3 and 5 frames later | The contract publishes whether the gauge is full, not how long it has been full |
-| The enemies' bars go in a column at the top center | Battle does not publish where each enemy is on the screen |
 | The end's gains say "+n" instead of the blue arrow; "Continue" closes the third box | The original advances with a button with nothing on screen |
 | The HUD's menu button, while the field runs (in battles, scenes and menus it is hidden, like the other HUD panels); the menus' button prompts | The game is also used with keyboard and mouse; battle does not carry them, like the original |
 | The happiness face's blink starts when the partner enters a zone it likes or dislikes (or when the face changes), not on the beat of the original's game time counter (`PLAYTIME_FRAMES % 10`), and it swaps once a second instead of every 5 frames (0.25 s) | The original's rhythm reads as a flicker. The skin's animation (RCSS) starts when the class is set; the contract does not publish the frame counter, and publishing it every frame would force redrawing the field status 20 times per second |
@@ -1479,7 +1427,7 @@ gamepad: `attach playstation`, `tap dpad_down`, `press south`, `release south`, 
 It also accepts `--ui-skin original --text-font original` to review layout, icons and typography without repeating
 a game's introduction. The demo publishes the chosen skin to Lua, like the game; its fictitious data
 do not validate the partner's state or actions in a real game. The header uses a fictitious date Year 1 / Day 1.
-`--ui-demo-player` opens Player directly, without going through the main one or injecting keys. The fixture publishes CODEX, level 0, Bits 0 and 7h42m; the rank is looked up by level in the local content's titles table. These values belong to the demo, not to a game. This entry allows reviewing Player's reconstruction separately and documenting its pending differences.
+`--ui-demo-player` opens Player directly, without going through the main one or injecting keys. The fixture publishes CODEX, level 0, Bits 0 and 7h42m; the rank is looked up by level in the local content's titles table. These values belong to the demo, not to a game.
 
 In the original-look skin, Player uses its frame and 3D portrait independent of the field. Tab opens the engine's utilities in a separate panel; Ctrl returns to the profile. The demo shows Raised 1 and 0 medals as a fixture; the game puts those of the game. Chart consumes [position, icon and detail metadata](../formats/evolution-tree.md) from the local copy and the story's raised forms. Its view, detail and transitions are implemented, with demo scenarios, and the pause menu opens it in the game. Med. and Card are also there:
 the game's medals and cards. `--lang` allows explicitly checking the demo's language without modifying the player's preferences.

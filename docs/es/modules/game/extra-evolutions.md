@@ -58,11 +58,8 @@ Ninguna puede ser compañero:
   garu`). WereGarurumon se dibuja como Garurumon. Sus técnicas siguen siendo la lista de relleno. `taka` no tiene tabla
   y se queda con el modelo de compañero del paquete del juego.
 
-Los modelos propios desde paquetes aún no están soportados. Un paquete tendría que traer `digimon/<id>/model.glb` y su
-textura, dar huesos a la especie en su fila (`bone_count`), los clips de compañero (propios o una receta en
-`animations/partner_clips.yaml`) y una lista de ataques real; con eso las guardas de arriba la dejan pasar solas. Falta
-comprobar ese modelo al cargar el paquete (esqueleto contra clips) y una forma de que un paquete parchee una fila de la
-tabla de especies base.
+Un paquete puede traer una especie propia, con su modelo y sus clips ([una especie
+nueva](../../modding/new-species.md)).
 
 ## Rulesets
 

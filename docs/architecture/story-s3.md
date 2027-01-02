@@ -1,6 +1,6 @@
 # Story S3: port note
 
-Status: **done, in `main`** (it landed after S2 4b). Parent design: [story interpreter](story-interpreter.md) (§2 "The runtime", §3 "State", §6 "S2 cut 4:
+Parent design: [story interpreter](story-interpreter.md) (§2 "The runtime", §3 "State", §6 "S2 cut 4:
 decisions").
 
 Scope of S3 (BACKLOG HIST-S3): loading the map through `MAPHEAD`, `set_script` and `0xFE`, the step-on and confirm

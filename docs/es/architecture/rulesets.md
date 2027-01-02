@@ -334,8 +334,7 @@ El `WorldWeather` de la sesión la lee (`packages/session/src/WorldWeather.hpp`)
 
 ### Rarezas: `quirks`
 
-El original es solo la referencia mínima (decisión del 2026-11-28, que sustituye a la del 2026-10-20 que reproducía
-todas las rarezas y bugs): sus fallos se corrigen en el código sin bandera ni opción, y cada uno figura como
+El original es solo la referencia mínima: sus fallos se corrigen en el código sin bandera ni opción, y cada uno figura como
 «Corregido» en la tabla de paridad de su módulo. Solo queda una bandera `quirks:` para una rareza que es diseño
 previsto, que un ruleset todavía puede cambiar. Cada sección las agrupa en su mapping `quirks:`; `true` mantiene el
 comportamiento del original. Todas son obligatorias, así que cada ruleset decide cada rareza:
@@ -460,7 +459,7 @@ scripts (`scripts:`).
 ### Aleatoriedad
 
 El ruleset `original` usa las probabilidades y distribuciones del original, pero no su generador: no se reproducen las
-tiradas bit a bit (decisión del responsable de diseño, 2026-10-20). Las reglas tiran con `ruleset::Random`, un PCG32
+tiradas bit a bit. Las reglas tiran con `ruleset::Random`, un PCG32
 con semilla: con la misma semilla, un test o una simulación juega igual en todas las plataformas. `below(n)` da de 0
 a n − 1, como `randomLimit(n)` del original (`math.c`), y `chance(p)` acierta p veces de cada 100.
 

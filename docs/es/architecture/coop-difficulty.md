@@ -4,7 +4,7 @@
 Cuánto crecen los enemigos, en dos minutos: [El cooperativo](../how/co-op.md#cuánto-crecen-los-enemigos). En esta página, **§5.5 y §9 son lo que el juego hace hoy**. §12 es otra idea, que no se hizo.
 :::
 
-Estado: **hecho** (2026-11-20, ticket #361) para las estadísticas y el remate de los enemigos en combates normales y
+Hecho (#361) para las estadísticas y el remate de los enemigos en combates normales y
 fijos; §9 dice qué entró y en qué difiere de esta propuesta. Se apoya en el
 [cooperativo en línea](multiplayer.md), el [ADR 0024](../adr/0024-co-op-with-authoritative-host.md), la primera versión
 de los combates cooperativos (#351, PR #363) y el diseño de combate con ambos compañeros de
@@ -401,7 +401,7 @@ objetos usados.
 | Back Dimension | 2–4 compañeros de final de juego | colocación de pasillo (scripts 185–187) | Daño recibido por compañero 0,6–1,0× |
 | Grupo mixto (arrastre) | uno perfecto + un Novato recién criado | salvaje de mgen01 | Informar de las subidas del Novato por combate con y sin el tope |
 
-### 10.3 Juego (de dos a cuatro PCs o la configuración local de dos instancias de [multijugador](multiplayer.md) §7.1)
+### 10.3 Juego (de dos a cuatro PCs o la configuración local de dos instancias de [multijugador](multiplayer.md) §10)
 
 1. En solitario con el ajuste activo: un combate salvaje y un jefe dan exactamente los números del original (comparar con
    la traza del oráculo).

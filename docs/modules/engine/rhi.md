@@ -26,15 +26,14 @@ The only module that talks to Vulkan: 1.3 at least, 1.4 when the driver has it
   it is only allocated between `beginFrame` and `endFrame`.
 - `CommandList`: recording of a frame (passes, image uploads, pipelines, viewport, scissor clipped to the target,
   push constants, buffers, draws).
-- `Texture`: uploads to the GPU an image with its mipmap chain, in 8-bit RGBA or in BC7 (today, the overlay's asset
-  viewer); `rhi::supportsBc7(device)` says whether the GPU samples BC7.
+- `Texture`: uploads to the GPU an image with its mipmap chain, in 8-bit RGBA or in BC7 (the world map's picture and the
+  overlay's asset viewer); `rhi::supportsBc7(device)` says whether the GPU samples BC7.
 
 **Vulkan path** (`vulkan_path.hpp`). `Device::create` picks one of three paths and logs it with the versions it saw,
 for example `vulkan: Vulkan 1.4 path (host image copy on; device 1.4.318, loader 1.4.341)`:
 
 - **Vulkan 1.4**: the loader and the selected GPU both report 1.4. The instance asks for 1.4 and the device enables
-  the 1.4 features it uses, after querying `VkPhysicalDeviceVulkan14Features` (nothing is assumed). Today that is
-  **host image copy**: `Image::createTexture` (without mips) and `Texture::create` fill a fresh image from the CPU with
+  the 1.4 features it uses, after querying `VkPhysicalDeviceVulkan14Features` (nothing is assumed). That is **host image copy**: `Image::createTexture` (without mips) and `Texture::create` fill a fresh image from the CPU with
   `vkTransitionImageLayout` + `vkCopyMemoryToImage`, straight into `SHADER_READ_ONLY_OPTIMAL`, with no staging buffer,
   no command buffer and no wait on the queue. It is used only when the feature is on, the driver lists that layout
   among its host copy destinations, the format has `HOST_IMAGE_TRANSFER` and the driver says host copy does not slow

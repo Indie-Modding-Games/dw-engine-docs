@@ -1,7 +1,5 @@
 # Movies (FMV)
 
-Status: in code.
-
 The four movies on the disc (`OP1`, `OP2`, `ED2`, `EDR`) are extracted as Y4M + WAV + `movie.yaml`
 ([format](../formats/video.md)) and the game plays them **as `dwx` writes them** where the original does, with its
 skip rules and what comes after. The cooked format (AV1 + Opus) is described at the end.

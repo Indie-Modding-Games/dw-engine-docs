@@ -121,12 +121,15 @@ function escapeHtml(text) {
   return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 }
 
-// Inline code is shown as written: v-pre keeps Vue from reading {{ }} in it as an expression.
+// Inline code is shown as written: v-pre keeps Vue from reading {{ }} in it as an expression. A long path or name may
+// break after a slash, a :: or an underscore, so that a table with paths fits a phone; <wbr> is not copied with the text.
 function literalInlineCode(md) {
   const codeInline = md.renderer.rules.code_inline;
   md.renderer.rules.code_inline = (tokens, index, options, env, self) => {
     tokens[index].attrSet("v-pre", "");
-    return codeInline(tokens, index, options, env, self);
+    const html = codeInline(tokens, index, options, env, self);
+    const start = html.indexOf(">") + 1;
+    return html.slice(0, start) + html.slice(start).replace(/(?<!<)(\/|::|_)(?=[\p{L}\p{N}])/gu, "$1<wbr>");
   };
 }
 

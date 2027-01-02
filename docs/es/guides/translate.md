@@ -38,7 +38,7 @@ No se escriben, porque serían copias del original. El `.sources.lock` los lista
 queda así a propósito» de «falta traducir»:
 
 - `kept_english`: los nombres de los Digimon (`main.digimon_names`), que se quedan en inglés. Los nombres de las
-  técnicas (`main.move_names`) sí se traducen (decisión del responsable de diseño, 2026-10-21). Los títulos en
+  técnicas (`main.move_names`) sí se traducen. Los títulos en
   palabras inglesas de ese bloque, que no son nombres, sí se traducen (`translated_name_ids`): `Market Manager` y
   `main character`, el nombre que sale en lugar del jugador mientras no tiene uno (una partida sin nombre).
 - `kept_original`: lo que no son palabras inglesas y se queda tal cual: las cadenas en blanco, las que, sin los
@@ -71,7 +71,7 @@ carácter chino, japonés o coreano cuenta dos. Otro idioma funciona igual con `
 
 - Español latinoamericano neutro, tuteando al jugador.
 - Cuando el inglés del original está roto, se traduce la intención y se conservan todos los códigos de control
-  (decisión del responsable de diseño, 2026-10-20; las demás decisiones están en el [glosario](spanish-glossary.md)).
+  (las demás decisiones están en el [glosario](spanish-glossary.md)).
 - Las etiquetas y marcadores se copian tal cual y no cambian de número: las etiquetas de
   [Textos y fuente](../formats/texts.md#etiquetas) (`{color:N}`, `{br}`, `{wait}`...) y los números `{0}`, `{1}`
   que el original escribía con `%d`, que sí pueden cambiar de orden. `check` y `dwx validate` lo comprueban.
@@ -101,8 +101,7 @@ Las cadenas que el original parte en columnas por posición de píxel (`kar.menu
 `main.main_menu_save_labels.0001`, `main.script_menu_trade_label.0000` y las etiquetas de las vistas de estado,
 técnicas y jugador) se traducen
 conservando el ancho en caracteres de cada columna, pero solo tienen sentido con el dibujo del original. La UI del
-motor usa sus propias claves de localización para esas pantallas, y estas traducciones quedan solo como respaldo
-(decisión del responsable de diseño, 2026-10-20).
+motor usa sus propias claves de localización para esas pantallas, y estas traducciones quedan solo como respaldo.
 
 ## Cómo se actualiza
 

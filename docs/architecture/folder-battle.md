@@ -28,8 +28,7 @@ the design leaves something open, and the phased plan with its status.
 - **Co-op:** the battle runs on the host's simulation (multiplayer §6), so the host's save decides the system for every
   partner in it. A guest's strip commands travel as `Command` battle actions, as in Classic, and the host's Folder
   battle turns them into orders and stances (Change included, so a guest's orders keep the foe it picked). The protocol
-  also has the `Order` (an order at a named target) and `Stance` actions (protocol 13), which the host applies, but the
-  guest's client does not send them yet: its strip has no other way to name a target. The battle's begin message says
+  also has the `Order` (an order at a named target) and `Stance` actions (protocol 13), which the host applies, but the guest's client does not send them: its strip sends commands. The battle's begin message says
   whether it plays Folder, so a guest's strip names the stances and the cancel like the host's.
 - **Versus:** a versus match is not a story game and keeps Classic on both machines (it exchanges classic commands and
   compares the classic checksum).
@@ -416,4 +415,5 @@ Nothing of the alternative is built in Folder until that model is chosen.
 - **Walking into contact (#468):** a commanded fighter's root step is tested before its order moves it, as in Classic,
   so the walk toward a melee target is not held one step short of contact by the target itself.
 - **Order and Stance actions** exist in the protocol but the guest's client sends its strip as commands (see Co-op).
-- **UI:** the skins do not draw a technique's area, functions or friendly fire yet; the API gives them.
+- **UI:** the skins write a technique's area and friendly fire next to its name; they do not draw the area on the
+  ground nor show its functions, which the API gives.

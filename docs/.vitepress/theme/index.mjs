@@ -1,11 +1,13 @@
-// The default theme, plus the links of the Downloads page and the Mermaid diagrams (the <pre class="mermaid"> blocks of
-// config.mjs), drawn in the browser after every page change with the colours of the current light or dark mode.
+// The default theme, plus tables that fit a phone, the links of the Downloads page and the Mermaid diagrams (the
+// <pre class="mermaid"> blocks of config.mjs), drawn in the browser after every page change with the colours of the
+// current light or dark mode.
 import DefaultTheme from "vitepress/theme";
 import { useData, useRoute } from "vitepress";
 import { h, nextTick, onMounted, watch } from "vue";
 import DownloadLink from "./DownloadLink.vue";
 import LatestVersion from "./LatestVersion.vue";
 import PageLabels from "./PageLabels.vue";
+import "./tables.css";
 
 const diagramSelector = "pre.mermaid:not([data-processed])";
 
