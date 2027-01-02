@@ -4,8 +4,8 @@
 Free roam in two minutes: [Co-op](../how/co-op.md). This page is built and current from §2 to §8. §0 and §1 describe co-op before free roam, and §9 to §14 tell how it was done, phase by phase.
 :::
 
-**Status:** **in the game** since 2026-11-30 (PR #473), all phases (F1 to F5); free roam is the rooms' default. ADR:
-[0028](../adr/0028-co-op-free-roam.md). Builds on [online co-op](multiplayer.md) (§5.7, §5.8, §6), [co-op
+Free roam is the rooms' default (PR #473). The decision is [ADR
+0028](../adr/0028-co-op-free-roam.md). It builds on [online co-op](multiplayer.md) (§5.7, §5.8, §6), [co-op
 combat](coop-combat.md) and [training in a shared world](coop-training.md).
 
 ## 0. What is asked

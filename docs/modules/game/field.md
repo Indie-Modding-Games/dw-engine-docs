@@ -70,7 +70,7 @@ if (auto change = field.takeMapChange()) {
   the black returns to 0 at 82; every frame adds an arrival ring (it lives 9) and every 9 of 18 a green particle
   (it lives 86, grows from 8 to 0x9c4); at 210 animation 0x33; at 320 everything comes back, the particles are removed and sound
   3 plays; the rings continue until 329 and at 340 the arrival ends (`arrivalOver`). `solidShares` gives how much of the boss is
-  drawn solid (from 0 to 16 until 290), which the engine does not use yet. Assumption: unmeasured in the original.
+  drawn solid (from 0 to 16 until 290), and the scene draws it with that share (`boss_arrival_scene.cpp`). Assumption: unmeasured in the original.
   `mapNameShown()` gives the map whose name is shown, from frame 10 of the exit fade until entering the new
   map; the app looks it up in the map table and the HUD puts it in front of the fade. The exit fade continues
   from the shade the last one left (`FADE_PROGRESS`), also if it cuts a half-done entry fade.

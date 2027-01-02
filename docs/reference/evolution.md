@@ -140,12 +140,11 @@ All in `handleSpecialEvolutions`, except the dirt one. They only apply if the ta
   not clear **(assumption: a design case or a bug)**.
 - **Caps:** HP and MP to 9999; offense, defense, speed and Brains to 999 (`EVL_clampBaseStats`) **(verified)**.
   - In `dwe`, the caps are the partner's (`care.limits` of `care.yaml`): evolution gives each stat's change without
-    capping and the partner adds it with `addStatGains`, which also leaves **each gain at 999 at most** (approved
-    deviation, 2026-10-20: in the original only the first gain of each training session has that cap, and evolution
+    capping and the partner adds it with `addStatGains`, which also leaves **each gain at 999 at most** (approved deviation: in the original only the first gain of each training session has that cap, and evolution
     only stops at the caps above).
   - On leaving `species_p`, the stats rebuilt from the copy are restored without going through `addStatGains`, so they
     do not have the 999 per-gain cap, but they do have each stat's cap (9999 HP and MP, 999 the rest), as the original
-    does with `EVL_clampBaseStats` (decided by the design owner, 2026-10-20). With a copy and high stats the
+    does with `EVL_clampBaseStats`. With a copy and high stats the
     reconstruction gives more than the cap (9999 and 9999 give 12499) and it stays at 9999.
   - The `species_p` copy belongs to the partner: its stats in `virusBackup` of the partner state (`sukaBackup*`) and
     the form in the script variable `PSTAT_SUKAMON_BACKUP_DIGIMON` (`PSTAT_5`), as in the original.

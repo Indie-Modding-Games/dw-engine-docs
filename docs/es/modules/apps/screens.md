@@ -105,7 +105,7 @@ la pone en el nodo 1 del compañero tal como se veía al aparecer. `BattleScreen
 
 ### Números de daño
 
-`DamageNumbers` son los números que saltan de los luchadores (`entity_text.c`): una cola por luchador de hasta 8, cada número a los pies de su luchador (`follow` lo lleva ahí en cada tick) y movido fotograma a fotograma al ritmo del combate (ver la fila en [battle.md](../game/battle.md#paridad-con-el-original)). `BattleScreen` añade los de cada fotograma y da un paso; tras la victoria siguen solos. `settingsOf(números)` da los ajustes que lee el documento, que redibuja con `battle.damage.revision`:
+`DamageNumbers` son los números que saltan de los luchadores (`entity_text.c`): una cola por luchador de hasta 8, cada número a los pies de su luchador (`follow` lo lleva ahí en cada tick) y movido fotograma a fotograma al ritmo del combate (ver la fila en [battle.md](../game/battle-parity.md)). `BattleScreen` añade los de cada fotograma y da un paso; tras la victoria siguen solos. `settingsOf(números)` da los ajustes que lee el documento, que redibuja con `battle.damage.revision`:
 
 | Ajuste | Valor | Qué es |
 |---|---|---|
@@ -114,7 +114,7 @@ la pone en el nodo 1 del compañero tal como se veía al aparecer. `BattleScreen
 
 ### Barras de HP de los enemigos
 
-`enemyHpBarOf` coloca y tiñe la barra de un enemigo (`battle_main.c: BTL_renderEnemyHPBars`): recibe dónde se ve el nodo 1 de su modelo (fracción de la ventana), la proporción de la ventana y su HP, y da la esquina de la barra desde ese punto en píxeles del original, el ancho del relleno y su tinte (ver la fila en [battle.md](../game/battle.md#paridad-con-el-original)). `BattleScreen` la calcula en cada tick para los enemigos cuya barra se ve (`Battle::hpBarShown`), así que sigue al enemigo, y la quita al acabar el combate. `settingsOf(barras)` da los ajustes que lee el documento, que redibuja con `battle.hp_bars.revision`; solo el aspecto original las enseña:
+`enemyHpBarOf` coloca y tiñe la barra de un enemigo (`battle_main.c: BTL_renderEnemyHPBars`): recibe dónde se ve el nodo 1 de su modelo (fracción de la ventana), la proporción de la ventana y su HP, y da la esquina de la barra desde ese punto en píxeles del original, el ancho del relleno y su tinte (ver la fila en [battle.md](../game/battle-parity.md)). `BattleScreen` la calcula en cada tick para los enemigos cuya barra se ve (`Battle::hpBarShown`), así que sigue al enemigo, y la quita al acabar el combate. `settingsOf(barras)` da los ajustes que lee el documento, que redibuja con `battle.hp_bars.revision`; solo el aspecto original las enseña:
 
 | Ajuste | Valor | Qué es |
 |---|---|---|
@@ -197,7 +197,7 @@ actualizan son el contrato de datos de cualquier aspecto: están en [ui.md](../.
 
 El juego añade `partner.care_result` (`partner_menu.care_result.praised` o `scolded`).
 
-**Barra del virus proporcional (decisión del responsable de diseño, 2026-10-21).** El original la dibuja con 3 píxeles
+**Barra del virus proporcional.** El original la dibuja con 3 píxeles
 por punto de la barra (`game_menu.c: renderDigimonStatsView`: `renderBox(..., virusBar * 3, 6, ...)`); aquí se llena
 en proporción a su máximo del ruleset. Es una diferencia solo de aspecto y se queda.
 
@@ -213,12 +213,12 @@ están en la tabla parcheada, así que para ellas pide `PlaySession::raiseTable`
 `ruleset::loadPatchedRaiseTable`), y lo escala como en el campo (`PlaySession::speciesScale`, el `field_scale` del
 parche: `species_t` a 0,6). Un clip que su modelo no tiene juega el 0.
 
-**Combate (decisiones del responsable de diseño, 2026-10-21).** El panel de HP de un enemigo lleva su nombre en el
+**Combate.** El panel de HP de un enemigo lleva su nombre en el
 aspecto moderno; el original no tiene panel y dibuja la barra junto al enemigo (`battle.hp_bars`); el título de la
 caja final («Has escapado.» al huir) se queda como desviación de accesibilidad. La bolsa que lanzaba al confirmar la
 ranura se retiró el 2026-10-30 (QA-M19): el combate abre la bolsa del campo con su caja de opciones. Están en la tabla de paridad del [página de packages/game/battle](../game/battle.md).
 
-**Alabar y regañar solo en el campo (decisión del responsable de diseño, 2026-10-20/21).** En el original se alaba y
+**Alabar y regañar solo en el campo.** En el original se alaba y
 se regaña al compañero en el campo, junto a él (`partner.c: partnerTickPraiseScold`, `tamer.c: tamerTickPraiseScold`),
 no desde la ficha. Las entradas del menú del juego (`praise`, `scold`) ya juegan esa escena en el campo
 ([Felicitar y regañar](game.md#felicitar-y-regañar)). La pestaña del menú del compañero y
@@ -345,7 +345,7 @@ Paridad con la revisión de menús contra el original (QA-M, 2026-10-30). Estado
 
 ### Pestaña Ciudad (mejora de dwe)
 
-Mejora sin opción (decisión del coordinador, 2026-10-31): una pestaña más en la ficha del jugador que no cambia ninguna
+Mejora sin opción: una pestaña más en la ficha del jugador que no cambia ninguna
 regla. Enseña quién vive ya en la ciudad y quién falta, con los puntos de prosperidad de cada uno.
 
 - **Quién puede vivir en la ciudad.** Las especies que cuenta `recalculatePPandArena` con las reglas de la sección
@@ -525,7 +525,7 @@ flechas para moverse, Intro para confirmar, Ctrl para cancelar).
 | Ventana de la lista | De (90, 13) a (309, 149); PLACE en (8, 6) y POINT en (162, 6) (`ITEM_MENU_HEADER_UVS` 6 y 7); raya en y 15; seis filas cada 18 px desde (8, 20); el precio acaba en x 196 y el nombre se corta donde empieza; cursor de 202 × 18 en (5, 18); barra de 5 px en x 210 de y 26 a 121 | `bird_transport/structure.rcss` con esas medidas × 3 | Ruta de room12 | Igual |
 | Cuadro de dinero | `createShopBitsBox`: de (8, 15) a (89, 47), «Bits» desde x 30 y el dinero alineado a la derecha | `#bits-box` | Ruta de room12 | Igual |
 | Destino que no se puede pagar | Sin el bit 0x80: en rojo (color 3); confirmar suena `playSound(0, 0xb)` y no pasa nada | Fila `unaffordable` en rojo; `refuse_sound` | `birdraFillTargetList lists…`; ruta de room12 | Igual |
-| Destino cerrado por el candado de historia | No existe (el original no tiene candado) | En rojo como uno que no se paga; confirmar suena el rechazo y no cobra (`BirdRow::open`) | `a place the story lock keeps closed…`; `route-stage4-birdramon` | Mejora del port (decisión del coordinador, 2026-10-31) |
+| Destino cerrado por el candado de historia | No existe (el original no tiene candado) | En rojo como uno que no se paga; confirmar suena el rechazo y no cobra (`BirdRow::open`) | `a place the story lock keeps closed…`; `route-stage4-birdramon` | Mejora del port |
 | Nombre del destino | `MAP_NAME_PTR` del mapa, sin los espacios del cartel | La clave del nombre del mapa (`mapNameKeyOf`), recortada | Ruta de room12 | Igual |
 | Sí o no | `showMapheadSelection(7, 0xfd, 2)`: habla el jugador; arriba y abajo dan la vuelta; cancelar es «no» salvo con el disparador 0x31 (entonces suena 0xb) | Fase `choice` con esas reglas | `cancel answers no…` | Igual |
 | El sí | Estado 5: 247 = mapa, 248 = entrada, el dinero baja el precio y el guion salta a MAPHEAD 0x4e3 | `travel()` y `screenClosed(salto)` | `the yes writes the place…`, `routine 10 waits…`; ruta de room12 (llega a koda00 con 300 bits) | Igual |

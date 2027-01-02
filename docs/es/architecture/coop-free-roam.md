@@ -4,9 +4,8 @@
 La exploración libre en dos minutos: [El cooperativo](../how/co-op.md). Esta página está hecha y al día de §2 a §8. §0 y §1 describen el cooperativo de antes, y de §9 a §14 se cuenta cómo se hizo, fase por fase.
 :::
 
-**Estado:** **en el juego** desde el 2026-11-30 (PR #473), con todas las fases (F1 a F5); la exploración libre es la
-opción por defecto de las salas. ADR:
-[0028](../adr/0028-co-op-free-roam.md). Parte de [cooperativo en línea](multiplayer.md) (§5.7, §5.8, §6),
+La exploración libre es la opción por defecto de las salas (PR #473). La decisión es el [ADR
+0028](../adr/0028-co-op-free-roam.md). Parte de [cooperativo en línea](multiplayer.md) (§5.7, §5.8, §6),
 [combate cooperativo](coop-combat.md) y [entrenar en un mundo compartido](coop-training.md).
 
 ## 0. Qué se pide

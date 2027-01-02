@@ -4,9 +4,9 @@
 Cómo se recuerda la historia, en dos minutos: [Las partidas y el estado de la historia](../how/saves.md#el-estado-de-la-historia). Esta página es cómo corren los guiones, en detalle.
 :::
 
-Estado: **hecho, en `main`.** El diseño lo aprobó el coordinador (2026-10-21); las decisiones están en
+Las decisiones del diseño están en
 [Decisiones](#decisiones-2026-10-21) y las preguntas, con su opción elegida, al final ([Q1–Q14](#preguntas-y-decisiones)).
-Los incrementos S0–S7 se integraron en orden. El juego corre la historia del disco con este intérprete
+El juego corre la historia del disco con este intérprete
 (`formats/script`, `packages/game/story`, `packages/session`).
 
 El intérprete de historia tiene dos mitades:
@@ -500,9 +500,9 @@ la ciudad. Su camino necesita **hablar** (sección por id de NPC), **combate con
   `story.set_var(n, v)`… Un mod las usa como el Lua generado. Lo que un mod **no** puede: tocar la corrutina, la pila
   de continuaciones ni pedir secciones fuera de las entradas (un mod que quiera correr una sección la pide con
   `story.request(...)`, que cumple la regla «un script a la vez»).
-- **Versión de la API:** S2, al publicar `story`, subió `LuaApiVersion` de 1.1.0 a **1.2.0** (hoy es 1.6.0, ver la
+- **Versión de la API:** S2, al publicar `story`, subió `LuaApiVersion` de 1.1.0 a **1.2.0** (la versión de ahora está en la
   [API de Lua](../modding/lua-api.md)). El paquete base no declara `api:` ([corte 4 de S2](#corte-4-de-s2-decisiones)).
-- **Nombres neutros** («Decidido por el coordinador, 2026-10-22»): las funciones de `story` y las claves que ve un mod
+- **Nombres neutros**: las funciones de `story` y las claves que ve un mod
   no nombran franquicia, consola ni empresa. Seis órdenes se renombran al emitir (`load_digimon` →
   `load_species_model`…), con una sola tabla y una lista única de palabras prohibidas que un test comprueba; el
   listado YAML y el código interno conservan los nombres originales. Las claves de texto son

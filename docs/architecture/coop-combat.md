@@ -4,9 +4,8 @@
 Co-op battles in two minutes: [Co-op](../how/co-op.md). On this page, **§12 is what the game does today**; §1 is the original's battle, and §2 to §11 the proposal it came from.
 :::
 
-Status: **in the game**, except what section 12 lists as not built: two battles at once on one world and the optional
-mechanics of §8. Every partner on the map fights, with either battle system. It was proposed on 2026-11-19 (#362), as the
-step after the first co-op battles (#351, PR #363), where only the starter's partner fought: sections 2 to 11 are that
+All of it is in the game except what section 12 lists as not built: a host that runs two battles at once, and the
+optional mechanics of §8. Every partner on the map fights, with either battle system. It was proposed (#362) as the step after the first co-op battles (#351, PR #363), where only the starter's partner fought: sections 2 to 11 are that
 proposal, and where they differ from section 12, section 12 wins. It
 builds on [online co-op](multiplayer.md), [ADR 0024](../adr/0024-co-op-with-authoritative-host.md), sessions of up to
 four players (#352, [room browser and four players](coop-browser-4p.md)) and the scaling in [co-op
@@ -494,8 +493,9 @@ play on.
   menu republishes the bag in that tick), and its Use always throws, even once the bag has closed. When the host's
   battle takes a guest's screen, a field bag left open closes and a field notice (a sickness, a medal) waits until the
   battle is over.
-- Not yet: task 12 (one battle per map: a second battle on another map is still refused while one runs), the optional
-  mechanics of §8 and a per-player shout.
+- Not built: task 12 (the host runs one battle at a time and refuses a second one; in [free
+  roam](coop-free-roam.md#5-battles) a map without the host has its own), the optional mechanics of §8 and a
+  per-player shout.
 
 1. **Battle sides refactor:** replace `PartnerId` with `side`, `owner` and the queries `isPlayerSide`, `partnerOf`,
    `partners`, `enemies`; partners first, enemies after. No behaviour change (solo tests and story chain green).

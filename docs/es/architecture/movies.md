@@ -1,7 +1,5 @@
 # Películas (FMV)
 
-Estado: en código.
-
 Las cuatro películas del disco (`OP1`, `OP2`, `ED2`, `EDR`) se extraen como Y4M + WAV + `movie.yaml`
 ([formato](../formats/video.md)) y el juego las reproduce **tal como las escribe `dwx`** donde lo hace el original,
 con sus reglas de salto y lo que viene después. El formato cocinado (AV1 + Opus) se describe al final.

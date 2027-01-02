@@ -4,7 +4,7 @@
 How strong enemies get, in two minutes: [Co-op](../how/co-op.md#how-strong-the-enemies-get). On this page, **§5.5 and §9 are what the game does today**. §12 is another idea that was not built.
 :::
 
-Status: **built** (2026-11-20, ticket #361) for the enemies' stats and finisher in normal and fixed fights; §9 says
+Built for the enemies' stats and finisher in normal and fixed fights (#361); §9 says
 what landed and where it differs from this proposal. It builds on
 [online co-op](multiplayer.md), [ADR 0024](../adr/0024-co-op-with-authoritative-host.md), the first version of co-op
 battles (#351, PR #363) and the battle design for both partners in [co-op combat](coop-combat.md). Sessions of up to
@@ -385,7 +385,7 @@ Extend the `battle` scenario with `--param partners=<species>,<species>...` (one
 | Back Dimension | 2–4 endgame partners | corridor placement (scripts 185–187) | Damage taken per partner 0.6–1.0× |
 | Mixed party (carry) | one perfect + one fresh Rookie | mgen01 wild | Report the Rookie's gains per battle with and without the cap |
 
-### 10.3 Game (two to four PCs or the local two-instance setup of [multiplayer](multiplayer.md) §7.1)
+### 10.3 Game (two to four PCs or the local two-instance setup of [multiplayer](multiplayer.md) §10)
 
 1. Solo with the setting on: a wild fight and a boss give exactly the original numbers (compare with the oracle trace).
 2. Two players, Ogre Fortress trio 48:52: boss table HP, no Run, both partners' rewards.

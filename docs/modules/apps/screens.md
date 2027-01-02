@@ -105,7 +105,7 @@ puts it on the partner's node 1 as it looked when it appeared. `BattleScreen` pu
 
 ### Damage numbers
 
-`DamageNumbers` are the numbers that jump off the fighters (`entity_text.c`): a queue per fighter of up to 8, each number at its fighter's feet (`follow` takes it there on every tick) and moved frame by frame at the battle's pace (see the row in [battle.md](../game/battle.md#parity-with-the-original)). `BattleScreen` adds those of each frame and takes a step; after the victory they keep going on their own. `settingsOf(numbers)` gives the settings the document reads, which redraws with `battle.damage.revision`:
+`DamageNumbers` are the numbers that jump off the fighters (`entity_text.c`): a queue per fighter of up to 8, each number at its fighter's feet (`follow` takes it there on every tick) and moved frame by frame at the battle's pace (see the row in [battle.md](../game/battle-parity.md)). `BattleScreen` adds those of each frame and takes a step; after the victory they keep going on their own. `settingsOf(numbers)` gives the settings the document reads, which redraws with `battle.damage.revision`:
 
 | Setting | Value | What it is |
 |---|---|---|
@@ -114,7 +114,7 @@ puts it on the partner's node 1 as it looked when it appeared. `BattleScreen` pu
 
 ### Enemy HP bars
 
-`enemyHpBarOf` places and tints an enemy's bar (`battle_main.c: BTL_renderEnemyHPBars`): it receives where node 1 of its model is seen (fraction of the window), the window's aspect ratio and its HP, and gives the bar's corner from that point in original pixels, the width of the fill and its tint (see the row in [battle.md](../game/battle.md#parity-with-the-original)). `BattleScreen` computes it on every tick for the enemies whose bar is visible (`Battle::hpBarShown`), so it follows the enemy, and removes it when the battle ends. `settingsOf(bars)` gives the settings the document reads, which redraws with `battle.hp_bars.revision`; only the original look shows them:
+`enemyHpBarOf` places and tints an enemy's bar (`battle_main.c: BTL_renderEnemyHPBars`): it receives where node 1 of its model is seen (fraction of the window), the window's aspect ratio and its HP, and gives the bar's corner from that point in original pixels, the width of the fill and its tint (see the row in [battle.md](../game/battle-parity.md)). `BattleScreen` computes it on every tick for the enemies whose bar is visible (`Battle::hpBarShown`), so it follows the enemy, and removes it when the battle ends. `settingsOf(bars)` gives the settings the document reads, which redraws with `battle.hp_bars.revision`; only the original look shows them:
 
 | Setting | Value | What it is |
 |---|---|---|
@@ -196,7 +196,7 @@ update are the data contract of any look: they are in [ui.md](../../architecture
 
 The game adds `partner.care_result` (`partner_menu.care_result.praised` or `scolded`).
 
-**Proportional virus bar (decision of the design lead, 2026-10-21).** The original draws it with 3 pixels
+**Proportional virus bar.** The original draws it with 3 pixels
 per point of the bar (`game_menu.c: renderDigimonStatsView`: `renderBox(..., virusBar * 3, 6, ...)`); here it fills
 in proportion to its ruleset maximum. It is a difference in look only and it stays.
 
@@ -212,12 +212,12 @@ in the patched table, so for them it asks `PlaySession::raiseTable` (the session
 `ruleset::loadPatchedRaiseTable`), and scales it as in the field (`PlaySession::speciesScale`, the patch's
 `field_scale`: `species_t` at 0.6). A clip its model does not have plays 0.
 
-**Battle (decisions of the design lead, 2026-10-21).** An enemy's HP panel carries its name in the
+**Battle.** An enemy's HP panel carries its name in the
 modern look; the original has no panel and draws the bar next to the enemy (`battle.hp_bars`); the final
 box's title ("You escaped." when fleeing) stays as an accessibility deviation. The bag that threw on confirming the
 slot was removed on 2026-10-30 (QA-M19): the battle opens the field's bag with its options box. They are in the parity table of the [packages/game/battle page](../game/battle.md).
 
-**Praise and scold only in the field (decision of the design lead, 2026-10-20/21).** In the original the partner is praised and
+**Praise and scold only in the field.** In the original the partner is praised and
 scolded in the field, next to it (`partner.c: partnerTickPraiseScold`, `tamer.c: tamerTickPraiseScold`),
 not from the sheet. The game menu's entries (`praise`, `scold`) already play that scene in the field
 ([Praise and scold](game.md#praise-and-scold)). The partner menu's tab and the
@@ -343,7 +343,7 @@ Parity with the menu review against the original (QA-M, 2026-10-30). Status: **S
 
 ### City tab (a dwe improvement)
 
-An improvement with no option (decision of the coordinator, 2026-10-31): one more tab on the player sheet that changes no
+An improvement with no option: one more tab on the player sheet that changes no
 rule. It shows who already lives in the city and who is missing, with each one's prosperity points.
 
 - **Who can live in the city.** The species `recalculatePPandArena` counts with the rules of the ruleset's `city`
@@ -520,7 +520,7 @@ arrows to move, Enter to confirm, Ctrl to cancel).
 | List window | From (90, 13) to (309, 149); PLACE at (8, 6) and POINT at (162, 6) (`ITEM_MENU_HEADER_UVS` 6 and 7); line at y 15; six rows every 18 px from (8, 20); the price ends at x 196 and the name is cut where it starts; 202 × 18 cursor at (5, 18); 5 px bar at x 210 from y 26 to 121 | `bird_transport/structure.rcss` with those measures × 3 | Room12 route | Same |
 | Money box | `createShopBitsBox`: from (8, 15) to (89, 47), "Bits" from x 30 and the money right-aligned | `#bits-box` | Room12 route | Same |
 | Destination that cannot be afforded | Without bit 0x80: in red (color 3); confirming plays `playSound(0, 0xb)` and nothing happens | `unaffordable` row in red; `refuse_sound` | `birdraFillTargetList lists…`; room12 route | Same |
-| Destination closed by the story lock | It does not exist (the original has no lock) | In red like one that is not affordable; confirming plays the refusal and does not charge (`BirdRow::open`) | `a place the story lock keeps closed…`; `route-stage4-birdramon` | Port improvement (decision of the coordinator, 2026-10-31) |
+| Destination closed by the story lock | It does not exist (the original has no lock) | In red like one that is not affordable; confirming plays the refusal and does not charge (`BirdRow::open`) | `a place the story lock keeps closed…`; `route-stage4-birdramon` | Port improvement |
 | Destination name | The map's `MAP_NAME_PTR`, without the sign's spaces | The key of the map's name (`mapNameKeyOf`), trimmed | Room12 route | Same |
 | Yes or no | `showMapheadSelection(7, 0xfd, 2)`: the player speaks; up and down wrap around; canceling is "no" except with trigger 0x31 (then 0xb plays) | Phase `choice` with those rules | `cancel answers no…` | Same |
 | The yes | State 5: 247 = map, 248 = entrance, the money drops by the price and the script jumps to MAPHEAD 0x4e3 | `travel()` and `screenClosed(jump)` | `the yes writes the place…`, `routine 10 waits…`; room12 route (arrives at koda00 with 300 bits) | Same |

@@ -492,7 +492,7 @@ that "wait" run a state machine of their own every frame until they end. The rou
 
 ## Shape of the control flow
 
-The converted Lua has no jumps (user's decision, 2026-10-21): `formats/script` builds the control graph of
+The converted Lua has no jumps: `formats/script` builds the control graph of
 each routine and structures it into `if`/`else`, loops with `break`, choices and calls to shared tails
 (`control_flow.hpp`, `structuring.hpp`). What cannot be nested (a loop with two entries, an exit from two loops at
 once, too many copies) becomes a state machine: a loop that dispatches according to a state variable. Counts on the

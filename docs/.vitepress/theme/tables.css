@@ -1,0 +1,18 @@
+/* On a phone a table fits the screen: smaller cells, and a long name of the code may break. A column with code keeps
+   a readable width, so a table with many columns scrolls sideways instead of squeezing them. */
+@media (max-width: 640px) {
+  .vp-doc th,
+  .vp-doc td {
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+
+  .vp-doc td code {
+    padding: 2px 3px;
+    overflow-wrap: anywhere;
+  }
+
+  .vp-doc td:has(code) {
+    min-width: 6em;
+  }
+}

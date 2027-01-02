@@ -8,7 +8,7 @@ los dos caminos.
 
 ## Cómo se activa
 
-Con la opción `--dev-assets` de `dwe-game` y `dwe-sim` (decisión del usuario del 2026-10-21): existe en todos los
+Con la opción `--dev-assets` de `dwe-game` y `dwe-sim`: existe en todos los
 builds, está apagada por defecto y, mientras está activa, el juego muestra un aviso en pantalla, encima de cualquier
 otro documento (`ui/dev_assets/document` del paquete `game`, clave de texto `dev.assets_active` en inglés y español),
 y lo escribe en el log. Las raíces se leen de un fichero `dev-assets.yaml`:
@@ -39,7 +39,7 @@ recibe la ruta del fichero.
 
 ## Precedencia
 
-Los assets de desarrollo **solo rellenan lo que falta** (decisión del usuario del 2026-10-21). `GameContent::mount`
+Los assets de desarrollo **solo rellenan lo que falta**. `GameContent::mount`
 ([vfs](vfs.md)) junta primero los paquetes normales (la carpeta de contenido, su `packs/`, los del equipo si no hay
 paquete `game`, y los de `--mods`) y después los de cada carpeta extraída:
 
@@ -99,8 +99,7 @@ comparen con el decomp la encuentran con `test_support::userDecomp()` y conocen 
 
 La regla 2 de [dependencias](dependency-rules.md) dice que el runtime nunca depende de `formats`: solo `dwx` sabe leer
 la imagen del disco. Por eso, con `disc_image`, el juego (y `dwe-sim`) le piden a `dwx`, en otro proceso, el contenido
-extraído del disco en una **caché de desarrollo** y montan esa carpeta como una carpeta extraída más (decisión del
-usuario del 2026-10-21, opción 1 de las de abajo). Sin `--dev-assets`, o sin `disc_image`, no se ejecuta nada.
+extraído del disco en una **caché de desarrollo** y montan esa carpeta como una carpeta extraída más (opción 1 de las de abajo). Sin `--dev-assets`, o sin `disc_image`, no se ejecuta nada.
 
 **Cómo funciona.** Al arrancar con `--dev-assets`, `openDevAssets` lee el fichero y, si nombra una imagen, ejecuta
 

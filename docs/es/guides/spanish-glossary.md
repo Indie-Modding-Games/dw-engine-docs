@@ -6,8 +6,6 @@ repite se añade aquí con la traducción que lo usa por primera vez.
 
 ## Decisiones del responsable de diseño
 
-Decisión del responsable de diseño, 2026-10-20:
-
 1. Los nombres de objeto se traducen.
 2. Se tutea al jugador.
 3. `HP` y `MP` se quedan como en el original.

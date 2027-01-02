@@ -60,7 +60,7 @@ Everything is in the app's internal storage (`Context.getFilesDir()`, private to
 `MainActivity` gives the folders to the Rust side through the environment before the launcher starts
 (`DWE_ANDROID_FILES`, `DWE_ANDROID_LIBS` and `DWE_ANDROID_GAME`), so finding them needs no JNI. The launcher's data
 folder **is** `files/` itself (not a `dwe/` folder inside it), so the launcher and the game read the same layout and an
-install that already held the game's data keeps it (decision of 2026-11-30, see the bridge page).
+install that already held the game's data keeps it (see the bridge page).
 
 | Path (under `files/`) | What |
 |---|---|

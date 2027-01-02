@@ -4,8 +4,6 @@
 Saves in two minutes: [Saves](../how/saves.md). This page is the detail of the menus; §1 is how the original does it.
 :::
 
-Status: implemented.
-
 This document says how the player saves and loads: where they can save, how the slot is chosen, how to return to the
 title screen and how to load from it. The file format, the migrations and the autosave are already in
 [save.md](save.md); here only what the interface needs is changed. The citations are to the decomp (`dw_decomp`,

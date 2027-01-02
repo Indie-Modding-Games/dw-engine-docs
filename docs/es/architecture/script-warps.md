@@ -1,6 +1,6 @@
 # Warps de script
 
-Estado: **hecho y en `main`.** Hablar, entrar en un mapa y el transporte los corre el
+Hablar, entrar en un mapa y el transporte los corre el
 [intérprete de historia](story-interpreter.md); cuando la historia lleva el script del mapa, `field/script_warps` es un
 grafo de mapas (exploración libre, rutas por clic, tests de alcance), y solo cambia de mapa por sí mismo sin la historia.
 
@@ -386,7 +386,7 @@ resta el precio y sigue en la sección 0x4E3 de MAPHEAD, que enseña una ventana
 `dwx` escribe cada entrada como un cambio de mapa en el sitio de la llamada, con el destino de la tabla y como
 condición el disparador de la entrada, dinero al menos su precio y la elección del menú, más el registro
 `transport: {entry, cost, hand_off}` (hand_off 0x4E3). Ni el campo ni la exploración libre toman estos warps ni
-restan el precio (decidido por el coordinador, 2026-10-22): el flujo vainilla (el menú, la resta del precio del
+restan el precio: el flujo vainilla (el menú, la resta del precio del
 caso 5 y el traspaso a 0x4E3) lo corre el transporte con pájaro de la historia (`session::BirdTransport`, sección
 `bird_transport` del ruleset). El `selection` de la elección es el índice de la entrada en la tabla, no la fila del
 menú, que solo lista las entradas cuyo disparador está puesto.
@@ -411,10 +411,10 @@ mapas que el paquete tiene):
   cada cruce dejaban al jugador atrapado entre la casa y la franja. Si el jugador se queda en una casilla de
   pisar, esa casilla no vuelve a preguntar hasta que cambia de mapa (después va como en vainilla);
 - varios: el campo se para y el selector `destination_choice` los enseña de 8 en 8, abierto en la página del de la
-  historia y con el foco en «Quedarse aquí» (decidido por el coordinador, 2026-11-10): confirmar sin mirar nunca
+  historia y con el foco en «Quedarse aquí»: confirmar sin mirar nunca
   cambia de mapa, y abajo lleva al primer sitio de la página; se elige con teclado, ratón o mando, en en/es;
   cancelar (Ctrl, Retroceso, botón derecho, Este del mando) y Escape (o F10, Back del mando) es quedarse;
-- los `sets_flags` del warp elegido se aplican también (decidido por el coordinador, 2026-10-22); si se elige el
+- los `sets_flags` del warp elegido se aplican también; si se elige el
   sitio de la historia, se toma el warp que tomaría el original, con sus `sets_flags`;
 - el warp tomado lleva su `arrival_section` (`MapChange::arrivalSection`): al entrar, la historia corre esa sección
   del script del mapa nuevo después de su cabecera, como el `warp_to` del original (`StoryRunner::arriveWith`; un

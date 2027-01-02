@@ -56,10 +56,7 @@ Neither can be a partner:
   says so (`game: weag has no model of its own; the partner is drawn as garu`). WereGarurumon is drawn as Garurumon. Its
   techniques stay the placeholder list. `taka` has no chart and keeps the game pack's partner model.
 
-Custom models from packs are not supported yet. A pack would need to ship `digimon/<id>/model.glb` and its texture, give
-the species bones in its row (`bone_count`), the partner clips (its own or a recipe in `animations/partner_clips.yaml`)
-and a real move list; the guards above then let it in on their own. What is missing is checking such a model when the
-pack loads (skeleton against clips) and a way for a pack to patch one row of the base species table.
+A pack can bring a species of its own, with its model and its clips ([a new species](../../modding/new-species.md)).
 
 ## Rulesets
 

@@ -491,7 +491,7 @@ que "esperan" corren una máquina de estados propia cada fotograma hasta acabar.
 
 ## Forma del control de flujo
 
-El Lua convertido no tiene saltos (decisión del usuario, 2026-10-21): `formats/script` construye el grafo de
+El Lua convertido no tiene saltos: `formats/script` construye el grafo de
 control de cada rutina y lo estructura en `if`/`else`, bucles con `break`, elecciones y llamadas a colas compartidas
 (`control_flow.hpp`, `structuring.hpp`). Lo que no se deja anidar (un bucle con dos entradas, una salida de dos bucles
 a la vez, demasiadas copias) se vuelve una máquina de estados: un bucle que despacha según una variable de estado.

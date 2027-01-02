@@ -58,11 +58,10 @@ evolution->rebirth(inputs, random);                                     // on dy
   session adds it with `PartnerGrowth::addStatGains`, which keeps each gain at 999 at most and each stat at its cap
   (`care.limits`). On leaving the virus form, in contrast, `restoredStats` brings the stats rebuilt from the copy,
   uncapped; the session sets them with `PartnerGrowth::setStats` and then leaves them at each stat's cap (`care.limits`: 9999
-  HP and MP, 999 the rest), like `EVL_clampBaseStats`, but without the cap of 999 per gain (decided by the design lead,
-  2026-10-20); `statChange` stays at 0.
+  HP and MP, 999 the rest), like `EVL_clampBaseStats`, but without the cap of 999 per gain; `statChange` stays at 0.
 - **Virus form copy**: on entering the virus form, `EvolutionResult::virusBackup` brings the previous form and stats.
   The session saves both in `PartnerState::virusBackup` (the original saves the form in the script variable
-  `PSTAT_SUKAMON_BACKUP_DIGIMON`; decided by the design lead, 2026-10-20: it goes with the partner), and returns them in
+  `PSTAT_SUKAMON_BACKUP_DIGIMON`; here it goes with the partner), and returns them in
   `EvolutionInputs::virusBackup`, which `returnFromVirus` and the stat rebuild read.
 - **`EvolutionState`**: forms already raised and the used-item mark. `toYaml`/`fromYaml` save the forms by id, in the
   section version `EvolutionStateVersion` (for the `packages/game/save` migrations); the mark is not saved, as in the
@@ -247,7 +246,7 @@ their `game:` id.
 
 Where they come up: the `rare_items` section of the `oculto` and `oculto_mega` rulesets (`rules/*/rare_items.yaml`,
 schema `ruleset_rare_items`) gives `chance_percent` (1), the `pool` list and, per map, the spots (`spots`) of random
-items in its entry section and the trigger that turns them off (`unless_trigger`). For now only `trop06` (the seven
+items in its entry section and the trigger that turns them off (`unless_trigger`). Only `trop06` has them (the seven
 spots of script 18, without trigger 236). With the option on, `FieldItemsAdapter::loadMap` rolls each spot on entering
 the map (with the session's randomness, before the script header): if it comes up, it leaves a rare item from the group
 at that spot and the script's `spawn_item` for that tile is not done. Off, nothing is rolled and the randomness does not
@@ -322,7 +321,7 @@ one in its list (`fightWithFirstMove`, the same one the tricks evolution uses).
 | Specials on praising or scolding; scold warning | `evolution.c`: `handleSpecialEvolutions` (mode 3); `partner_impl.c`: `handlePraiseScold` | `Evolution::praiseOrScold`, `specials.praise_scold` | `praise or scold: …` | Same |
 | The 360 h special that overrides the normal one | `partner_impl.c`: `tickConditions` | `praise_scold_on_timer`, `timerSpecialTarget` | `a champion at the timer hours…`, `at the timer hours a failed special keeps the normal target` | Fixed: a failed special no longer cancels the normal evolution |
 | Virus bar and the copy on entering | `partner_impl.c`: `tickConditions` | `care.toilet.virus_bar_limit` and `virus_form` (owner: `care`), `Evolution::fillVirusBar` with `EvolutionInputs::virusForm` (the partner's warning), `EvolutionResult::virusBackup` (the partner saves it, with the form) | `the partner's full virus bar…` | Same |
-| Return from the virus form and rebuilt stats | `partner.c`: `callDigimonRoutine` (2); `evl.c`: `EVL_scaleBaseStats` | `Evolution::returnFromVirus`, `EvolutionInputs::virusBackup`, `EvolutionResult::restoredStats` | `back from the virus form…`, `the stats rebuilt from the virus backup are left to the session to clamp` | Same: they are restored with `setStats` and the session leaves them at each stat's cap, like `EVL_clampBaseStats`; without the cap of 999 per gain (decided by the design lead, 2026-10-20) |
+| Return from the virus form and rebuilt stats | `partner.c`: `callDigimonRoutine` (2); `evl.c`: `EVL_scaleBaseStats` | `Evolution::returnFromVirus`, `EvolutionInputs::virusBackup`, `EvolutionResult::restoredStats` | `back from the virus form…`, `the stats rebuilt from the virus backup are left to the session to clamp` | Same: they are restored with `setStats` and the session leaves them at each stat's cap, like `EVL_clampBaseStats`; without the cap of 999 per gain |
 | Evolution by script | `partner.c`: `callDigimonRoutine` (10) | `Evolution::evolveByScript` | `effects_tests.cpp` | Same |
 | Fixed and table evolution items | `item.c`: `handleEvoItems` | `Evolution::useItem`, `items`, `EvolutionTables::itemTarget` (`data/item_effects`, `item_targets`) | `a fixed evolution item…`, `an item of the item table…`, `the evolution items' targets come from the item effects…`, slow `every item of EVOLUTION_ITEM_TARGET evolves a form…` | Same |
 | Contagious item mark | `item.c`: `handleEvoItems`; `evl.c`: `EVL_applyEvolution` | `EvolutionEffects::apply` (`EvolutionReason::Item`) | `after an item evolution, the next evolution gives its stats again` | Fixed: the original keeps the mark and suppresses every later gain; dwe suppresses only the item evolution |

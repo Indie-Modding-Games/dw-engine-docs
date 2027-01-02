@@ -4,9 +4,9 @@
 How the story is remembered, in two minutes: [Saves and the story's state](../how/saves.md#the-storys-state). This page is how the scripts run, in detail.
 :::
 
-Status: **done, in `main`.** The design was approved by the coordinator (2026-10-21); the decisions are in
+The decisions behind the design are in
 [Decisions](#decisions-2026-10-21) and the questions, with their chosen option, at the end ([Q1–Q14](#questions-and-decisions)).
-Increments S0–S7 were integrated in order. The game runs the disc's story with this interpreter
+The game runs the disc's story with this interpreter
 (`formats/script`, `packages/game/story`, `packages/session`).
 
 The story interpreter has two halves:
@@ -498,9 +498,9 @@ the city. Its path needs **talking** (section by NPC id), a **scripted battle** 
   `story.set_var(n, v)`… A mod uses them like the generated Lua. What a mod **cannot** do: touch the coroutine, the
   continuation stack, or ask for sections outside the entries (a mod that wants to run a section asks for it with
   `story.request(...)`, which honors the "one script at a time" rule).
-- **API version:** S2, on publishing `story`, raised `LuaApiVersion` from 1.1.0 to **1.2.0** (it is 1.6.0 today, see the
+- **API version:** S2, on publishing `story`, raised `LuaApiVersion` from 1.1.0 to **1.2.0** (the version of now is in the
   [Lua API](../modding/lua-api.md)). The base package does not declare `api:` ([S2 cut 4](#s2-cut-4-decisions)).
-- **Neutral names** ("Decided by the coordinator, 2026-10-22"): the `story` functions and the keys a mod sees
+- **Neutral names**: the `story` functions and the keys a mod sees
   do not name a franchise, console or company. Six commands are renamed on emit (`load_digimon` →
   `load_species_model`…), with a single table and a single list of forbidden words that a test checks; the YAML
   listing and the internal code keep the original names. The text keys are
@@ -538,8 +538,7 @@ to the original. None changes the scripts YAML (contract with `dw1fe`).
 
 `packages/session/tests/story_lua_disc_tests.cpp` plays each section of the disc with two worlds through the `StoryRunner` and
 the `StoryLuaHost`, and compares their effects (state writes, waits, file jumps and calls) with a
-reference interpreter of the listings that keeps the return stack through `jump_to_file`. The commands that
-the API does not yet publish are test stubs that record the call; `call_routine` and the other commands that run
+reference interpreter of the listings that keeps the return stack through `jump_to_file`. The commands that the API does not publish are test stubs that record the call; `call_routine` and the other commands that run
 code of the original elsewhere are a recorded call with no nested execution, the same on both sides. Two
 runs match if their state and their events are identical; a cut-off run must have stopped exactly at the
 event limit, on both sides.

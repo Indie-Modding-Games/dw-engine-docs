@@ -88,7 +88,7 @@ en las siguientes partes de C0b/C0c; hasta entonces esos sistemas siguen leyendo
   el negro vuelve a 0 en el 82; cada fotograma pone un anillo de llegada (vive 9) y 9 de cada 18 una partícula verde
   (vive 86, crece de 8 a 0x9c4); en el 210 la animación 0x33; en el 320 vuelve todo, se quitan las partículas y suena el
   3; los anillos siguen hasta el 329 y en el 340 la llegada acaba (`arrivalOver`). `solidShares` da cuánto del jefe se
-  dibuja sólido (de 0 a 16 hasta el 290), que el motor aún no usa. Suposición: sin medir en el original.
+  dibuja sólido (de 0 a 16 hasta el 290), y la escena lo dibuja con esa parte (`boss_arrival_scene.cpp`). Suposición: sin medir en el original.
   `mapNameShown()` da el mapa cuyo nombre se ve, del fotograma 10 del fundido de salida hasta entrar en el mapa
   nuevo; la app lo busca en la tabla de mapas y el HUD lo pone delante del fundido. El fundido de salida sigue
   desde el tono que dejó el último (`FADE_PROGRESS`), también si corta un fundido de entrada a medias.

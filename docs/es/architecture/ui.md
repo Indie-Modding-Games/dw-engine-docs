@@ -276,8 +276,7 @@ Las cajas que van en el sitio del original (el cuadro de diálogo `story_textbox
 notas que usan su caja: `field_item_notice` y `award_notice`) no se salen de la ventana con una escala grande:
 `ui/common/screen_fit.lua` mide la caja y la ventana en cada tick y, si la caja no cabe con 6 dp de margen, la dibuja
 más pequeña lo justo y la mete desde el borde que cruza (`transform`, sin tocar su maquetación). Una caja que cabe se
-dibuja tal cual, así que a la escala por defecto nada cambia. Antes, al 115 % en una ventana 16:10 (o al 130 % en una
-16:9) el cuadro de diálogo pasaba del borde de abajo y cortaba su última fila. El puntero usa `Ui::elementDrawnRect`
+dibuja tal cual, así que a la escala por defecto nada cambia. El puntero usa `Ui::elementDrawnRect`
 (el rectángulo dibujado, con las transformaciones) para elegir una opción del cuadro. Prueba: `screen_fit_tests.cpp`
 (16:10 al 115 %, 16:9 al 130 % y al 150 %, 4:3 y una ventana de 800 × 600 al 200 %, en las dos pieles).
 
@@ -438,7 +437,7 @@ con `setMinimapMarks`, una lista de lugares con su clase.
 
 Una capa solo cuenta dentro del disco (`#minimap-frame`): la página de opciones da a sus filas el id de su opción, y
 las filas «Objetos en el minimapa» (`minimap-items`) y «Enemigos en el minimapa» (`minimap-enemies`) se llaman igual que
-las capas. Antes la UI las tomaba por capas y escondía su texto en partida. Prueba: `OptionsToggleRowsTests.cpp`.
+las capas. Prueba: `OptionsToggleRowsTests.cpp`.
 
 ## Estado del campo
 
@@ -618,7 +617,7 @@ original, a la altura que el original le da y con su animación en los mismos fr
 (3 + 2) porque guarda la altura y el pico del globo del original y se lee en el orden de urgencia; a cinco ocupa un
 tercio de la pantalla del original, y el script la mete en la ventana (`margin-left`, que no tocan sus transformaciones)
 cuando el compañero está cerca de un borde; la burbuja del original no se mueve. El aspecto moderno no dibuja la
-burbuja: su panel de necesidades ya las enseña todas. Se eligió el globo ancho y no turnarlas porque el usuario pidió
+burbuja: su panel de necesidades ya las enseña todas. Se eligió el globo ancho y no turnarlas para
 verlas a la vez, y las piezas del globo lo ensanchan sin romper su dibujo (queda una píldora con los extremos y el pico
 del original). Pruebas: `need_deadlines_tests.cpp` (cada plazo es el frame en que la regla hace el daño), `screens`
 «the field HUD ranks the partner's needs by how soon they do harm...», `ui_tests` «the need bubble shows several needs
@@ -665,7 +664,7 @@ ve lo que enseña el original. Las diferencias, todas del aspecto moderno:
 | Las barras se llenan de forma continua, con su número, en vez de cuadritos | Más legible en pantallas grandes |
 | Las necesidades en un panel, siempre a la vista, resaltadas cuando están | El original solo tiene la burbuja sobre el compañero, que se pierde si no se le ve |
 | HP y MP con su barra (lo que queda sobre el máximo) | El original solo los enseña en el menú del compañero |
-| Al cambiar de mapa el panel se desvanece con `screen_fade`, como el resto del HUD, en vez de deslizarse | Igual que los otros paneles del HUD (decisión de 2026-10-20 en la tabla del aspecto original) |
+| Al cambiar de mapa el panel se desvanece con `screen_fade`, como el resto del HUD, en vez de deslizarse | Igual que los otros paneles del HUD |
 
 ## Comandos y ajustes
 
@@ -731,13 +730,11 @@ objetos en la bolsa. `evolve("species_b")` hace evolucionar al compañero a esa 
 `START_BATTLE`), que ahora corre el intérprete de la historia, y la partida nueva empieza con la bolsa vacía. `use_item("medicine")` usa uno de la bolsa
 con el compañero, y `toilet("")`, `sleep("")`, `save_machine("")` (la máquina de guardado), `gym("hp")` (un curso del gimnasio, solo en su mapa), `scold("")`, `train("trn brain")` y `clock_speed("600")` llaman a los
 comandos de cuidado de la sesión y aceleran el reloj; la lista está en [la guía de la prueba
-vertical](../guides/vertical-slice.md). Decisión del responsable de diseño (2026-10-21): `toilet`, `sleep`, `train`, `scold` y
-`clock_speed` se quedan como ayudas de depuración.
+vertical](../guides/vertical-slice.md).
 
-**CAMBIO DE CONTRATO (aditivo):** los comandos `sleep`, `sleep_only` y `sleep_and_save`, los ajustes
-`pause_menu.sleep_enabled` y `save.last_result` y el documento `sleep_menu`; el comando `to_title` y el botón `#to-title` del menú de pausa. Un mod que
-reemplaza `pause_menu` no tiene «Dormir» hasta que lo añade: un botón `#sleep` que envía `sleep` y se pone en gris
-cuando `pause_menu.sleep_enabled` es falso.
+Un mod que reemplaza `pause_menu` ofrece dormir con un botón `#sleep` que envía `sleep`, en gris cuando
+`pause_menu.sleep_enabled` es falso (después vienen el documento `sleep_menu` y los comandos `sleep_only` y
+`sleep_and_save`), y la vuelta a la portada con un botón `#to-title` que envía `to_title`.
 
 Otros ajustes los publica el juego sin que un menú los pida:
 
@@ -756,22 +753,14 @@ un solo ajuste global, `ui_skin`, que vale para todas las pantallas y se cambia 
 original (`original`); Cinta (`ribbon`), Pixel art (`pixel`) y DevVago (`devvago`) son opciones en «Skin», y `modern` es la base oculta de la que parten. Los mods pueden añadir
 aspectos: este es su contrato, y es estable.
 
-**CAMBIO DE CONTRATO: el juego se ve como el original por defecto.** Decidido por el usuario (2026-10-21). Hasta
-ahora `ui/ui_skin.yaml` decía `default: modern`; ahora dice `default: original` con `fallback: modern`. Lo que
-cambia y lo que no:
+**Con qué aspecto empieza un jugador.** Lo dice `ui/ui_skin.yaml`: `default: original`, con `fallback: modern`.
 
-- Un jugador que ya eligió un aspecto lo conserva: el `ui_skin` guardado en `settings.yaml` manda sobre el de los
-  paquetes. Solo quien no ha elegido ninguno (sin `ui_skin` guardado) empieza con el original. Lo prueban
-  `apps/game/tests/core/skins/UiSkinSettingTests.cpp` (los dos casos) y `packages/engine/ui_rmlui/tests/SkinCatalogTests.cpp`.
-- El original necesita las imágenes que extrae `dwx extract` desde la versión 2 del extractor (el paquete
-  `ui_original` y las imágenes de la base que agranda). Con un contenido extraído antes, o sin él (los tests sin
-  disco), el original no se ofrece y el juego empieza con el moderno, el de reserva, con un aviso en el log.
-- `--ui-skin` y la consola siguen igual. Las rutas de autotest no leen los ajustes del jugador, así que corren con
-  el original salvo que pidan otro; `route-skins.yaml` empieza ahora en el original y pasa al de prueba y al moderno.
-- Un mod que reemplaza `ui/ui_skin.yaml` sigue mandando sobre el del paquete `game`.
-
-El cambio llegó con el aspecto original completo (todas las pantallas que había; el cuadro de texto, `story_textbox`,
-llegó después con el intérprete de historia y también tiene su hoja en el aspecto original), como se pidió.
+- Manda el aspecto que eligió el jugador: `ui_skin` en `settings.yaml`. Pruebas:
+  `apps/game/tests/core/skins/UiSkinSettingTests.cpp` y `packages/engine/ui_rmlui/tests/SkinCatalogTests.cpp`.
+- El original necesita imágenes que `dwx extract` saca del disco (el paquete `ui_original` y las imágenes de la base que
+  agranda). Sin ellas no se ofrece y el juego empieza con el de reserva, con un aviso en el log.
+- Las rutas de autotest no leen los ajustes del jugador, así que corren con el original salvo que pidan otro.
+- Un mod que reemplaza `ui/ui_skin.yaml` manda sobre el del juego.
 
 **Lo que es de cada documento y lo que es del aspecto.** Un documento (`ui/<pantalla>/document.rml`) solo enlaza
 hojas de estructura, lo que no depende del aspecto: `ui/common/base.rcss` (los `display` por defecto, el tamaño del
@@ -881,9 +870,7 @@ layout:                             # opcional: opciones de maquetación que lee
   Los scripts las leen (`has_class`) pero no deben ponerlas ni quitarlas ellos: el cambio de aspecto las quitaría.
   Un id que el documento no tiene es un aviso en el log al darle el aspecto, y un documento que el juego no carga
   también (`Ui::checkSkinDocuments`, que el juego llama al cargar sus documentos y que repite cada cambio). El
-  aspecto original lo usa para poner `pips` en las cuatro barras del estado del campo. Cambio de contrato aditivo:
-  los `skin.yaml` de antes siguen valiendo (Decidido por el manager (2026-10-21): un mecanismo genérico en vez de
-  copiar el documento del HUD o de un ajuste propio del aspecto original).
+  aspecto original lo usa para poner `pips` en las cuatro barras del estado del campo.
 - **Opciones de maquetación (`layout`).** Las pantallas que comparten documento y script entre aspectos cambian de
   disposición según opciones con nombre, no según el id del aspecto ni sus clases: por documento, una opción y su
   valor (`pause_menu: {menu: original}`). El script de la pantalla las lee con `ui.layout(opción)`, que da el valor o
@@ -921,8 +908,7 @@ layout:                             # opcional: opciones de maquetación que lee
 - **El aspecto de reserva (`fallback`).** `ui/ui_skin.yaml` puede nombrar, además de `default`, un `fallback`: el
   aspecto con el que arranca el juego si el de `default` no se ofrece. El original necesita imágenes que extrae
   `dwx extract` del disco del usuario; sin ellas se queda fuera del catálogo y el juego arranca con el moderno. Un
-  `default` que no está, sin `fallback` que esté, deja la UI sin aspecto, con un aviso, como antes. Cambio de
-  contrato aditivo (Decidido por el manager (2026-10-21)).
+  `default` que no está, sin `fallback` que esté, deja la UI sin aspecto, con un aviso.
 - **Herencia:** con `extends`, las hojas del aspecto base van primero y las del nuevo después, así que un aspecto
   pequeño solo escribe lo que cambia. Si varios nombran `document` para una pantalla, gana el más cercano. Con las
   hojas de sprites también gana el más cercano: una hoja con el nombre de una del aspecto base la reemplaza, y si
@@ -978,8 +964,7 @@ Antes de decodificar, reservar o descomprimir nada, una imagen de la UI pasa est
   tamaño, datos Basis Universal sin supercompresión o con BasisLZ o Zstd, y ningún nivel que al cargarse ocupe más
   de lo que cabe en un nivel de su tamaño (así una «bomba» Zstd se rechaza antes de inflarse).
 
-Pendiente: no hay un presupuesto total de textura por aspecto. Cada imagen tiene sus límites, pero un aspecto con
-muchas hojas de sprites grandes no tiene un tope conjunto.
+Cada imagen tiene sus límites, pero todas las de un aspecto juntas no tienen ninguno.
 
 Una imagen indexada extraída lleva su paleta 0; las demás están en `<imagen>_meta.yaml` (`palettes`, colores de
 16 bits). `texture/x.png?palette=3` la dibuja con la paleta 3, con la regla de transparencia de `dwx` (`0x0000`
@@ -1017,7 +1002,7 @@ dibuja así en el aspecto moderno) se quedan en múltiplos enteros de su celda d
 tamaños que dibuja nítidos. Las listas de las pantallas del original que el aspecto moderno no estiliza aparte (tienda
 de cartas, guardaobjetos, tienda de méritos, tirar objetos, transporte del pájaro, gramola) toman 22dp para sus filas
 (`ui/skins/modern/original_lists/style.rcss`) en vez de los 33dp del original con la letra moderna. El combate
-conserva sus tamaños por ahora. El aspecto original no cambia: sus tamaños son los del original.
+conserva sus propios tamaños. El aspecto original no cambia: sus tamaños son los del original.
 
 Mayúsculas: el aspecto moderno no pone textos en mayúsculas con `text-transform`; un texto sale como está escrito en
 los textos del idioma. Las mayúsculas de las etiquetas copiadas del original en inglés (`POWER`, `RANG`, `SPEC`…) son
@@ -1109,11 +1094,11 @@ no la imagen ancha. Lo que aún difiere de la maqueta depende de cambios en los 
 ### El aspecto DevVago (id `devvago`)
 
 El diseño es de **DevVago**, que lo trajo en #308 como el aspecto entonces llamado `new`; cuando `new` pasó a ser el
-«Pixel art» de la maqueta (#310) —hoy `pixel`—, su diseño se quedó como un aspecto propio con su nombre («DevVago» en
+«Pixel art» de la maqueta (#310) (hoy `pixel`), su diseño se quedó como un aspecto propio con el nombre de su autoría («DevVago» en
 los menús, `ui_skin.devvago`), en Opciones → Interfaz y en la caja del aspecto de los primeros arranques.
 
 - `ui/skins/devvago` extiende el moderno (`extends: modern`): cada pantalla pone su hoja encima de la del moderno, como
-  en su versión, que llevaba una copia del moderno en `new/_base`. De esa copia solo queda lo que él añadió (los colores
+  en su versión, que llevaba una copia del moderno en `new/_base`. De esa copia solo queda lo añadido (los colores
   de las listas del original, `original_lists/style.rcss`). Pone `skin-original` en el `#panel` de las pantallas que
   comparten el panel del menú de pausa, así que las reglas `#panel:not(.skin-original)` del moderno no lo tocan.
 - Imágenes propias: la portada sin marca (`assets/hero_title.png`, la de #309), su fondo, sus iconos del menú del campo
@@ -1126,28 +1111,10 @@ los menús, `ui_skin.devvago`), en Opciones → Interfaz y en la caja del aspect
   (`pages: compact`) y con las barras de PV y PM de lo que queda (`pool: current`); la página del jugador con las
   pestañas mínimas (`tabs: minimal`) y las medallas en el perfil (`medals: profile`, que coloca las celdas en la caja
   del perfil desde `pause_menu/player.lua: refresh_medals`). El combate y lo demás, como el moderno.
-- Lo que no volvió: la pestaña «Evoluciones» del menú del compañero, que llevaba al árbol del menú de pausa y volvía.
-  Necesitaba un comando y un ajuste propios del juego (`open_evolutions`, `pause_menu.evolutions`), que la API de la
-  interfaz quitó en su 0.2.0. Por eso el árbol tiene su pestaña «Árbol» en la tira mínima, entre Jugador y
-  Prosperidad; la de Cartas no se ofrece, como en su versión.
-- Arreglos sobre su versión: la tira mínima recorre sus pestañas sin el `nil + 1` de cuando la página abierta no
-  estaba en ella (`index_of(...) or 1`); el mensaje de las técnicas no se borra al mover el foco; las barras de PV y PM
-  de los demás aspectos siguen siendo las del máximo; y los nombres de la ciudad («Prosperidad») y de las páginas del
-  compañero se escriben en cada refresco, así que un cambio de aspecto en vivo deja el nombre correcto. Sus clases de
-  documento de entonces (`player-minimal-tabs`, `player-medals-on-profile`, `partner-compact`, `new-partner`) son
-  ahora las opciones de `layout` de arriba y las clases `layout-*` del `<body>`; ninguna regla de su hoja depende de
-  una clase que el código ya no pone. Las cajas de una carta (`card-detail`, `card-count-box`) se cierran también
-  sin la animación del original (`menu: original` con `box: modern`), y se quitaron las reglas de ids que ya no
-  existen (`#balance` del gimnasio, la tecla de la pestaña Evoluciones, `.on-options` de la portada).
-- Arreglos de su diseño: el menú de la portada usa letra de 22dp, porque «Continuar partida» se salía de la caja, y
-  «Nueva partida» solo se rellena de amarillo bajo el cursor (antes había dos filas marcadas); la comida favorita es
-  una fila más del perfil del compañero, no el texto grande encima del retrato y de los parámetros; en el editor de
-  técnicas, las técnicas equipadas van bajo la cuadrícula y no detrás; y en una ventana ancha la tienda se aparta a la
-  derecha de la caja del dinero, que tapaba.
 
 ## Aspecto original
 
-El texto que imita al original (de momento, el nombre del mapa del cambio de mapa) usa la clase `.original-look` de
+El texto que imita al original (el nombre del mapa, los diálogos, las listas del original, el combate) usa la clase `.original-look` de
 `ui/common/base.rcss`, que pone la familia `original-look` y el color de la tinta de la fuente del original (`#d6d6d6`,
 el color 1 de su CLUT, `0x6B5A`). Cualquier documento puede usarla para otro texto con ese aspecto.
 Solo la skin original la dibuja con esa familia: la moderna (y devvago y pixel, con sus fuentes pixel) le da a la
@@ -1157,10 +1124,8 @@ clase su propia fuente en su `theme.rcss`, así que una pantalla nunca mezcla la
   fuente moderna (`Noto Sans`), la elección por defecto y la fuente de mapa de bits (`font/main.png` y
   `font/main_meta.yaml` del paquete base, que escribe `dwx extract`; ver [textos](../formats/texts.md#fuente)), con su
   línea base y el tamaño de la moderna que dibuja lo que le falta. El juego solo lee ese PNG y ese YAML, nunca el disco.
-  **El atlas tiene que estar en `font/`** (`font/<nombre>`; lo exigen el esquema y `parseOriginalLook`, desde
-  2026-10-21): la fuente lee los píxeles exactos del PNG, y `dwx cook` solo deja como PNG las imágenes de `font/`
-  (`assets::PngOnlyImages`); fuera de ahí lo convertiría a KTX2. Un mod que apuntaba a un atlas en otra carpeta tiene
-  que moverlo a `font/`.
+  **El atlas tiene que estar en `font/`** (`font/<nombre>`; lo exigen el esquema y `parseOriginalLook`): la fuente lee los píxeles exactos del PNG, y `dwx cook` solo deja como PNG las imágenes de `font/`
+  (`assets::PngOnlyImages`); fuera de ahí lo convertiría a KTX2.
 - **`FontEngine`** se instala sobre el motor de RmlUi al arrancar la UI y le pasa todas las familias menos
   `original-look`. Con `original`, esa familia dibuja cada glifo desde el atlas: un glifo responde a su carácter
   (`Ａ`) y a su equivalente ASCII (`A`), la tinta es blanca y la tiñe el `color` de RCSS, y crece en múltiplos enteros
@@ -1201,8 +1166,7 @@ clase su propia fuente en su `theme.rcss`, así que una pantalla nunca mezcla la
   `discard_menu`). La maquetación mide cada palabra con el carácter anterior, así que el ajuste de línea cuenta
   esos anchos.
 - **La fuente proporcional** (`proportional` en `original_look.yaml`: `font/proportional.png` y
-  `font/proportional_meta.yaml` del paquete `game`) es con la que dibuja la opción `original` desde el 2026-12-13
-  (petición del usuario): dibujada al estilo del juego, con una sola línea base para mayúsculas y minúsculas (bajo la fila
+  `font/proportional_meta.yaml` del paquete `game`) es con la que dibuja la opción `original`: dibujada al estilo del juego, con una sola línea base para mayúsculas y minúsculas (bajo la fila
   8 de la celda de 11), trazos de 1 píxel, una columna en blanco tras cada glifo, un espacio de 4 píxeles y cifras que
   comparten avance. Cada glifo se coloca al píxel, y los pares de interletraje de su meta (`T F V Y P W` ante minúsculas,
   la coma y el punto; `r f` ante esos dos) acercan un píxel el glifo siguiente; un espacio o un tramo de respaldo rompen el
@@ -1219,23 +1183,20 @@ clase su propia fuente en su `theme.rcss`, así que una pantalla nunca mezcla la
 - **El ajuste `text_font`** (`modern`, `original` o `classic`) es del jugador: `Ui::setTextFont` lo cambia y vuelve a componer y
   dibujar en el momento todos los documentos abiertos (`Rml::ReleaseFontResources`). El valor por defecto es dato
   (`default` en `original_look.yaml`). El jugador lo elige en el menú principal: la entrada «Texto con aspecto
-  original», con los valores «Sí» y «No», junto al idioma (se llamaba «Fuente del texto» hasta que llegó el aspecto
-  original, como se decidió el 2026-10-21), con los textos `main_menu.text_font`, `main_menu.text_font.modern` y
+  original», con los valores «Sí» y «No», junto al idioma, con los textos `main_menu.text_font`, `main_menu.text_font.modern` y
   `main_menu.text_font.original` de `localization/<idioma>/main_menu.yaml`. La entrada manda el comando `text_font`;
   la app lo guarda junto al idioma en `settings.yaml` de los datos del usuario y lo publica como ajuste `text_font`.
   También lo ponen `--text-font` (autotests, que no leen ni escriben los ajustes del jugador) y
   `text_font("original")` en la consola de depuración. En la skin original las opciones muestran además «Fuente»
   («Nueva» / «Clásica», `main_menu.original_font*`): cambia `text_font` entre `original` (la proporcional) y `classic`
-  (la del juego original), el mismo ajuste, así que se guarda con los demás; un `original` guardado antes del 2026-12-13
-  ahora dibuja con la proporcional.
+  (la del juego original), el mismo ajuste, así que se guarda con los demás.
 
-Decisiones del responsable de diseño sobre el nombre del mapa (ver la [ficha del campo](../reference/field.md)):
+El nombre del mapa, al cambiar de mapa ([ficha del campo](../reference/field.md)):
 
-| Decisión | Qué hace el motor |
-|---|---|
-| La fuente del nombre del mapa es un ajuste del jugador: la de mapa de bits del original o la moderna. Por defecto, la de mapa de bits desde la revisión de menús (QA-M08, 2026-10-30): el aspecto original escribe con ella todas sus ventanas; hasta entonces, la moderna (decisión del 2026-10-20) | Ajuste `text_font`; `default: original` en `original_look.yaml` |
-| El HUD del motor se desvanece con alfa durante el cambio de mapa. El original no tiene HUD fijo en el campo: lo que dibuja (personajes, barras de estado de `partner_impl.c: renderStatusBars`, ventanas) queda detrás del rectángulo del fundido (capa 1 del orden, `fade.c: renderFade`) y se oscurece restándole el mismo gris; solo el nombre del mapa va delante (capa 0). Desviación aprobada (decisión del responsable de diseño, 2026-10-20) | `screen_fade` en el HUD, que baja la opacidad de sus paneles |
-| El nombre del mapa va centrado exacto, sin imitar el desvío de unos píxeles del original (`x = 12 − (largo / 2) × 8` con los espacios de relleno), y sin opción para imitarlo (decisión del responsable de diseño, 2026-10-20) | `text-align: center` en `#map-title` |
+- Se escribe con la fuente que el jugador elige en `text_font`; `original` hasta que elige una.
+- Los paneles del HUD se desvanecen con alfa (`screen_fade`), y el nombre del mapa queda delante del fundido. El original
+  no tiene HUD fijo en el campo, así que no hay nada que copiar.
+- Va centrado exacto (`text-align: center` en `#map-title`). El original lo deja desviado unos píxeles.
 
 ### El aspecto `original`
 
@@ -1269,19 +1230,8 @@ fraccionaria cogía una columna de la tinta de la celda vecina, una barra tenue 
 | Combate | La marca de enfado y el rótulo «BATTLE» de la apertura, las barras de HP y MP del compañero (BI_IN), las letras de «FINISH!!» y el aviso «PUSH» del remate, la tira de iconos de órdenes (BTLCOMND), las barras de los enemigos y los cuadros del final | `btl.c`, `battle_hud.c`, `command_menu.c`; capturas del combate y de sus cuadros finales |
 | Minimapa | Con el ajuste `minimap` en `on` (por defecto): el minimapa redondo con la disposición del moderno y el dibujo del original: nombre y hora en sus ventanas, aro `original`, N y jugador en amarillo, sin el día (el original no tiene minimapa) | Diferencia opcional |
 
-**Captura frente a descompilación.** En las capturas de referencia el campo sale 6 líneas más abajo que las
-coordenadas de la descompilación y el combate 6 más arriba; las hojas usan lo que se ve (la captura) y lo dicen. Medido
-de nuevo con los menús (2026-11-03, capturas de `dw-original` y de `local/ref-duckstation/ref`): las capturas
-estiran en vertical las 228 líneas que se ven a 240 (×1,053 respecto al centro de la pantalla) y no tocan la
-horizontal. Con esa corrección, los bordes de la caja del menú (40 a 150), de la ficha y del jugador (31 a 221) y de
-la bolsa (16 a 126 y 197 a 225) caen donde dice la descompilación (`createMenuBox`, `createInventoryView`) y donde
-los dibuja el aspecto, a un píxel; sin ella parecen 5 o 6 píxeles más altos. Para comparar, la captura se encoge a 228
-líneas y se centra antes de medir. Las cifras de la ficha (HP, MP y los parámetros, la edad y el peso) van a la derecha de
-sus campos, como las escribe `renderNumber` en la ficha del compañero (`game_menu.c`): una edad de una cifra queda en
-la segunda celda; medidas contra la captura, la última cifra acaba en el mismo píxel (antes, 9 píxeles a la derecha
-en HP y MP, 5 en los demás y la edad 8 a la izquierda). La
-rejilla de la bolsa con varias filas sale de la descompilación (`createInventoryView`) y sus medidas de la captura con
-un objeto.
+**Medidas.** Salen de capturas del original, corregidas y comparadas con la descompilación; cómo, en
+[La interfaz: cómo llegó hasta aquí](../history/interface.md#cómo-se-midió-el-aspecto-original).
 
 **En pantalla ancha** cada panel guarda su distancia al borde del original (el reloj a la izquierda, las barras a la
 derecha); los menús van en un escenario de 960 × 720dp en el centro.
@@ -1302,9 +1252,7 @@ las posiciones dentro de un elemento van en %.
 | El golpe final se elige en el recuadro de «PUSH», que es su entrada de la lista; en la tira no tiene icono, como el original | El original lo lanza con un botón propio; aquí es una orden más para el teclado, el mando y el ratón |
 | Con el aspecto moderno, la bolsa del combate tiene una entrada «Objetos» tras el último icono de la tira (añadido del PC); con el del original no sale, como en el juego, y la bolsa se abre con la acción menú (Tab o North) | El original solo dibuja los iconos de las órdenes; la entrada del aspecto moderno sirve al ratón |
 | La marca de enfado no se inclina hacia su enemigo, no cambia de tamaño con la distancia y su cara no es semitransparente | El contrato publica dónde está la marca, no la cámara del combate |
-| No salen las marcas de huida de los demás Digimon de la pantalla ni el domador vuelve andando a su sitio antes del rótulo; el rótulo espera 60 frames en su lugar | El campo está quieto durante el combate; esos movimientos llegarán con la escena del combate |
 | Las dos últimas marcas de «FINISH!!» salen en cuanto el indicador se llena, no 3 y 5 frames después | El contrato publica si el indicador está lleno, no cuánto lleva lleno |
-| Las barras de los enemigos van en columna arriba en el centro | El combate no publica dónde está cada enemigo en la pantalla |
 | Las ganancias del final dicen «+n» en vez de la flecha azul; «Continuar» cierra el tercer cuadro | El original avanza con un botón sin nada en pantalla |
 | El botón del menú del HUD, mientras el campo corre (en combates, escenas y menús se esconde, como los demás paneles del HUD); los avisos de botones de los menús | El juego también se usa con teclado y ratón; el combate no los lleva, como el original |
 | El parpadeo de la cara de la felicidad empieza cuando el compañero entra en una zona que le gusta o le disgusta (o cuando cambia la cara), no al compás del contador de tiempo de juego del original (`PLAYTIME_FRAMES % 10`), y cambia una vez por segundo en lugar de cada 5 frames (0,25 s) | El ritmo del original se ve como un titileo. La animación del aspecto (RCSS) empieza al ponerse la clase; el contrato no publica el contador de frames, y publicarlo cada frame obligaría a redibujar el estado del campo 20 veces por segundo |
@@ -1506,7 +1454,7 @@ mando virtual: `attach playstation`, `tap dpad_down`, `press south`, `release so
 También acepta `--ui-skin original --text-font original` para revisar distribución, iconos y tipografía sin repetir
 la introducción de una partida. La demo publica el aspecto elegido a Lua, igual que el juego; sus datos ficticios
 no validan el estado ni las acciones del compañero en una partida real. La cabecera usa una fecha ficticia Year 1 / Day 1.
-`--ui-demo-player` abre directamente Player, sin pasar por el principal ni inyectar teclas. El fixture publica CODEX, nivel 0, Bits 0 y 7h42m; el rango se consulta por nivel en la tabla de títulos del contenido local. Estos valores son de la demo, no de una partida. Esta entrada permite revisar por separado la reconstrucción de Player y documentar sus diferencias pendientes.
+`--ui-demo-player` abre directamente Player, sin pasar por el principal ni inyectar teclas. El fixture publica CODEX, nivel 0, Bits 0 y 7h42m; el rango se consulta por nivel en la tabla de títulos del contenido local. Estos valores son de la demo, no de una partida.
 
 En el aspecto original, Player usa su marco y retrato 3D independientes del campo. Tab abre las utilidades del motor en un panel separado; Ctrl regresa al perfil. La demo muestra Raised 1 y 0 medallas como fixture; el juego pone las de la partida. Chart consume [metadatos de posiciones, iconos y detalle](../formats/evolution-tree.md) de la copia local y las formas criadas de la historia. Su vista, detalle y transiciones están implementados, con escenarios de demo, y el menú de pausa lo abre en la partida. Med. y Card también están:
 las medallas y las cartas de la partida. `--lang` permite comprobar explícitamente el idioma de la demo sin modificar las preferencias del jugador.

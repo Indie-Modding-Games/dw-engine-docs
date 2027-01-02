@@ -38,7 +38,7 @@ They are not written, because they would be copies of the original. The `.source
 tells "left this way on purpose" from "still to translate":
 
 - `kept_english`: the Digimon names (`main.digimon_names`), which stay in English. The technique names
-  (`main.move_names`) are translated (the design lead's decision, 2026-10-21). The titles in English words in that
+  (`main.move_names`) are translated. The titles in English words in that
   block, which are not names, are translated (`translated_name_ids`): `Market Manager` and `main character`, the
   name that appears in place of the player's while they have none (an unnamed game).
 - `kept_original`: what is not English words and stays as it is: the blank strings, those that, without the spaces on
@@ -71,8 +71,7 @@ Japanese or Korean character counts two. Another language works the same with `-
 ### Text rules
 
 - Neutral Latin American Spanish, addressing the player informally (tuteo).
-- When the original's English is broken, the intent is translated and all the control codes are kept (the design
-  lead's decision, 2026-10-20; the other decisions are in the [glossary](spanish-glossary.md)).
+- When the original's English is broken, the intent is translated and all the control codes are kept (the other decisions are in the [glossary](spanish-glossary.md)).
 - Tags and markers are copied as they are and do not change in number: the tags in
   [Texts and font](../formats/texts.md#tags) (`{color:N}`, `{br}`, `{wait}`...) and the numbers `{0}`, `{1}`
   that the original wrote with `%d`, which can change order. `check` and `dwx validate` verify it.
@@ -102,7 +101,7 @@ The strings the original splits into columns by pixel position (`kar.menu.0000`,
 `main.main_menu_save_labels.0001`, `main.script_menu_trade_label.0000` and the labels of the status, techniques and
 player views) are translated keeping each column's width in characters, but they only make sense with the original's
 drawing. The engine's UI uses its own localization keys for those screens, and these translations are left only as a
-fallback (the design lead's decision, 2026-10-20).
+fallback.
 
 ## How it is updated
 

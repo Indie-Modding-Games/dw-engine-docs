@@ -4,9 +4,8 @@
 Los combates cooperativos en dos minutos: [El cooperativo](../how/co-op.md). En esta página, **§12 es lo que el juego hace hoy**; §1 es el combate del original, y de §2 a §11 la propuesta de la que salió.
 :::
 
-Estado: **en el juego**, salvo lo que la sección 12 da por no hecho: dos combates a la vez en un mismo mundo y las
-mecánicas opcionales de §8. Pelean todos los compañeros del mapa, con cualquiera de los dos sistemas de combate. Se
-propuso el 2026-11-19 (#362), como el paso siguiente a los primeros combates cooperativos (#351, PR #363), donde solo
+Está todo en el juego salvo lo que la sección 12 da por no hecho: que el anfitrión lleve dos combates a la vez y las
+mecánicas opcionales de §8. Pelean todos los compañeros del mapa, con cualquiera de los dos sistemas de combate. Se propuso (#362) como el paso siguiente a los primeros combates cooperativos (#351, PR #363), donde solo
 peleaba el compañero de quien empezaba: las secciones 2 a 11 son esa propuesta, y donde difieren de la 12, manda la 12. Se apoya en el [cooperativo en línea](multiplayer.md), el [ADR
 0024](../adr/0024-co-op-with-authoritative-host.md), las sesiones de hasta cuatro jugadores (#352, [navegador de salas y
 cuatro jugadores](coop-browser-4p.md)) y el escalado de la [dificultad
@@ -533,7 +532,8 @@ siguen jugando.
   propio menú del compañero del invitado vuelve a publicar la bolsa en ese tick), y su Usar siempre lanza, aunque la
   bolsa ya se haya cerrado. Cuando el combate del anfitrión ocupa la pantalla de un invitado, una bolsa de campo abierta
   se cierra y un aviso de campo (una enfermedad, una medalla) espera a que acabe el combate.
-- Falta: la tarea 12 (un combate por mapa: mientras uno sigue, otro en otro mapa se rechaza), las mecánicas opcionales
+- Sin hacer: la tarea 12 (el anfitrión lleva un combate a la vez y rechaza el segundo; en la [exploración
+  libre](coop-free-roam.md#5-combates) un mapa sin el anfitrión tiene el suyo), las mecánicas opcionales
   de §8 y un grito por domador.
 
 1. **Refactorización de los lados del combate:** sustituir `PartnerId` por `side`, `owner` y las consultas

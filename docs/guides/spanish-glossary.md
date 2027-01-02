@@ -6,8 +6,6 @@ repeats is added here with the translation that first uses it.
 
 ## Design lead decisions
 
-Design lead decision, 2026-10-20:
-
 1. Item names are translated.
 2. The player is addressed informally (tuteo).
 3. `HP` and `MP` stay as in the original.

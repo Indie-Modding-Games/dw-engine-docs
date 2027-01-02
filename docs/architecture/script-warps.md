@@ -1,6 +1,6 @@
 # Script warps
 
-Status: **done and in `main`.** Talking, entering a map and the transport are run by the
+Talking, entering a map and the transport are run by the
 [story interpreter](story-interpreter.md); when the story carries the map's script, `field/script_warps` is a map
 graph (free exploration, click routes, reach tests), and it only changes map by itself without the story.
 
@@ -382,7 +382,7 @@ subtracts the price and continues at section 0x4E3 of MAPHEAD, which shows a tex
 `dwx` writes each entry as a map change at the call site, with the table's destination and as
 condition the entry's trigger, money at least its price and the menu choice, plus the record
 `transport: {entry, cost, hand_off}` (hand_off 0x4E3). Neither the field nor free exploration takes these warps or
-subtracts the price (decided by the coordinator, 2026-10-22): the vanilla flow (the menu, the price subtraction of
+subtracts the price: the vanilla flow (the menu, the price subtraction of
 case 5 and the hand-off to 0x4E3) is run by the story's bird transport (`session::BirdTransport`, section
 `bird_transport` of the ruleset). The `selection` of the choice is the index of the entry in the table, not the menu
 row, which only lists the entries whose trigger is set.
@@ -406,10 +406,10 @@ maps that the pack has):
   every crossing they left the player trapped between the house and the strip. If the player stays on a step-on
   tile, that tile does not ask again until the map changes (afterwards it goes as in vanilla);
 - several: the field stops and the `destination_choice` selector shows them 8 at a time, open on the page of the
-  story's one and with focus on "Stay here" (decided by the coordinator, 2026-11-10): confirming without looking never
+  story's one and with focus on "Stay here": confirming without looking never
   changes map, and down leads to the first place on the page; it is chosen with keyboard, mouse or gamepad, in en/es;
   canceling (Ctrl, Backspace, right button, the gamepad's East) and Escape (or F10, the gamepad's Back) is staying;
-- the chosen warp's `sets_flags` are also applied (decided by the coordinator, 2026-10-22); if the story's
+- the chosen warp's `sets_flags` are also applied; if the story's
   place is chosen, the warp that the original would take is taken, with its `sets_flags`;
 - the taken warp carries its `arrival_section` (`MapChange::arrivalSection`): on entering, the story runs that section
   of the new map's script after its header, like the original's `warp_to` (`StoryRunner::arriveWith`; a

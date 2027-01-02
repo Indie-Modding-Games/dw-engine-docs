@@ -326,8 +326,7 @@ The session's `WorldWeather` reads it (`packages/session/src/WorldWeather.hpp`);
 
 ### Quirks: `quirks`
 
-The original is only the minimum reference (decision of 2026-11-28, which supersedes the 2026-10-20 one that reproduced
-every quirk and bug): its bugs are fixed in code with no flag and no option, and each one is listed as «Fixed» in its
+The original is only the minimum reference: its bugs are fixed in code with no flag and no option, and each one is listed as «Fixed» in its
 module's parity table. A `quirks:` flag is only left for an oddity that is intended design, which a ruleset may still
 change. Each section groups them in its `quirks:` mapping; `true` keeps the original's behaviour. All are mandatory,
 so each ruleset decides each quirk:
