@@ -1,5 +1,9 @@
 # Paquetes y sistema de ficheros virtual
 
+::: tip En corto
+Qué es un paquete y cómo llega al jugador, en dos minutos: [Los paquetes](../how/packs.md). Esta página es cómo se apilan, en detalle.
+:::
+
 Cómo encuentra el motor cada asset entre los paquetes montados. Es la parte de "capas de contenido" de la
 [tubería de assets](assets-pipeline.md), y el código está en `packages/engine/assets`.
 

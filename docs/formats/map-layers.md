@@ -1,5 +1,9 @@
 # Map layers
 
+::: tip In short
+What a map is and why they were drawn again, in two minutes: [The maps](../how/maps.md). This page is the format, key by key, and it is current.
+:::
+
 A pack's map can bring its finished picture in layers instead of one background: the ground at each time of day, what
 the characters walk behind, the pieces that move, the lamps' light, and the planes behind and in front. A map without
 a `layers.yaml` works as always, and a pack may have both kinds.

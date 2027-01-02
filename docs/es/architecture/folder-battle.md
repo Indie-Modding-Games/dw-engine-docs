@@ -1,5 +1,9 @@
 # Sistemas de combate: Classic y Folder
 
+::: tip En corto
+Cómo funcionan los dos sistemas y por qué, en dos minutos: [Los dos sistemas de combate](../how/battle.md). Esta página es el detalle y está al día, salvo [Auditoría](#auditoría) y [Plan](#plan): cuentan cómo se hizo.
+:::
+
 El juego tiene dos sistemas de combate. **Classic** es el combate del original, sin cambios: el menú de comandos, la
 obediencia, la elección de técnica del propio partner, el daño y el bloqueo del original. **Folder** es el combate del
 [diseño del sistema de combate](combat-design.md) (issue #406): el entrenador ordena una técnica y un objetivo, el
@@ -256,6 +260,10 @@ una función pequeña, así que puede cambiar sin tocar el resto.
 
 ## Plan
 
+::: warning El plan de entonces
+Las fases, como registro. Lo que sigue abierto está al final de la página.
+:::
+
 Cada fase se entrega con tests y, donde se ve, con capturas de pantalla.
 
 | Fase | Contenido | Estado |
@@ -377,7 +385,7 @@ La alternativa plana de **+20 % por jugador** (una propuesta para coop-difficult
 aplicaría a Folder así, si se elige:
 
 - **HP:** la misma columna (120/140/160 %), al empezar el combate, como hoy.
-- **Daño:** multiplicar el daño de Folder de un atacante enemigo (`damageOf` en `folder/defense/defense.cpp`) por el
+- **Daño:** multiplicar el daño de Folder de un atacante enemigo (`folder::damage`, que se llama desde `folder/defense/defense.cpp`) por el
   factor después de la DEF y la cobertura y antes del tope de daño. La fórmula de Folder usa una curva en los golpes
   normales y una resta plana solo al cubrirse; escalar el ATK no subiría el poder fijo y cambiaría la proporción, así que
   escalar el resultado mantiene una regla que el jugador puede leer. Un golpe cubierto que queda en 0 sigue en 0.

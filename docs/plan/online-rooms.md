@@ -1,5 +1,9 @@
 # Online: rooms, matchmaking and profile
 
+::: tip In short
+The plan of the online rooms, already built except watching a match. How playing with others works today, in short: [Co-op](../how/co-op.md).
+:::
+
 The design of the online rooms, from issue #289 ("Online Mode"): what was agreed before programming, ending with the cards it was split into. **It is built and in the game**, except watching a match as a spectator. It belongs to phase 5 (what is not from the original) and all of it goes in as an **optional Improvement**:
 today's versus, with a room code, stays as it is and is the usual one.
 

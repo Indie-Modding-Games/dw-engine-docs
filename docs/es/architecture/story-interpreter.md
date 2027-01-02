@@ -1,5 +1,9 @@
 # Intérprete de historia
 
+::: tip En corto
+Cómo se recuerda la historia, en dos minutos: [Las partidas y el estado de la historia](../how/saves.md#el-estado-de-la-historia). Esta página es cómo corren los guiones, en detalle.
+:::
+
 Estado: **hecho, en `main`.** El diseño lo aprobó el coordinador (2026-10-21); las decisiones están en
 [Decisiones](#decisiones-2026-10-21) y las preguntas, con su opción elegida, al final ([Q1–Q14](#preguntas-y-decisiones)).
 Los incrementos S0–S7 se integraron en orden. El juego corre la historia del disco con este intérprete

@@ -1,5 +1,9 @@
 # battle
 
+::: tip In short
+How a battle works and why, in two minutes: [The two battle systems](../../how/battle.md). This page has every rule, one by one, and is current.
+:::
+
 The battle rules (`dwe::game::battle`, `game` layer) as a deterministic, screenless simulation: the loop
 at 20 frames per second, commands, obedience, the partner's and enemies' AI, techniques, damage, blocking
 and counterattack, status effects, the finisher, the end of the battle and its consequences, rewards,

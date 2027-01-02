@@ -1,5 +1,9 @@
 # Packages and virtual file system
 
+::: tip In short
+What a pack is and how it reaches the player, in two minutes: [Packs](../how/packs.md). This page is how they are stacked, in detail.
+:::
+
 How the engine finds each asset among the mounted packages. This is the "content layers" part of the
 [asset pipeline](assets-pipeline.md), and the code is in `packages/engine/assets`.
 

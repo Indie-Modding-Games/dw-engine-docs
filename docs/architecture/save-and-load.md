@@ -1,5 +1,9 @@
 # Saving and loading
 
+::: tip In short
+Saves in two minutes: [Saves](../how/saves.md). This page is the detail of the menus; §1 is how the original does it.
+:::
+
 Status: implemented.
 
 This document says how the player saves and loads: where they can save, how the slot is chosen, how to return to the

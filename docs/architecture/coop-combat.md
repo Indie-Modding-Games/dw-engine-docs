@@ -1,5 +1,9 @@
 # Co-op combat with every partner (design document)
 
+::: tip In short
+Co-op battles in two minutes: [Co-op](../how/co-op.md). On this page, **§12 is what the game does today**; §1 is the original's battle, and §2 to §11 the proposal it came from.
+:::
+
 Status: **in the game**, except what section 12 lists as not built: two battles at once on one world and the optional
 mechanics of §8. Every partner on the map fights, with either battle system. It was proposed on 2026-11-19 (#362), as the
 step after the first co-op battles (#351, PR #363), where only the starter's partner fought: sections 2 to 11 are that
@@ -74,6 +78,10 @@ The bag opens with Triangle. The item is always thrown **at the partner**: it fl
 
 ## 2. What blocked co-op before this
 
+::: warning The plan of that time
+From here to §11 this is the proposal of 19 November 2026. What was built, and where it differs, is in [§12](#12-what-is-built-and-the-tasks).
+:::
+
 | Assumption | Original | dwe then |
 |---|---|---|
 | One partner | `fighter[0]`, `PARTNER_ENTITY` | `PartnerId = 0` in `state.hpp`, used 57 times in 14 battle files; `partner()` = `fighters.front()`; `enemyCount() = fighters.size() − 1` |
@@ -82,7 +90,7 @@ The bag opens with Triangle. The item is always thrown **at the partner**: it fl
 | One bag, one throw | Items land on the partner | `bagOpen`, one `std::optional<ThrownItemState>`, always to `PartnerId` |
 | One tamer | Flee walk-back and camera | One `Point tamer` |
 | Enemies hunt one target | Partner only | `selectTarget` default `PartnerId`; `enemyTurnsToAttacker` |
-| Damage knobs | — | `damageOf` scales by `partner_dealt_percent` / `partner_taken_percent` keyed on `PartnerId` |
+| Damage knobs | — | The damage scaled by `partner_dealt_percent` / `partner_taken_percent` keyed on `PartnerId` |
 | One result | One partner's gains, one life, one bag | `settleBattle` and `BattleResult` (`partnerHp`, `partnerSpecies`, `statGains`) |
 | Fighter cap | 4 | `limits.max_enemies: 3`; PR #363 wire `MaxBattleFighters = 4` |
 
@@ -229,10 +237,10 @@ one only orders their own partner.
   The battle stays deterministic for the same inputs.
 - Optional improvement **mark target**: a player pings an enemy; ally partners with Brains ≥ 150 prefer it when they
   next choose (their AI still decides). Off by default.
-- `BattleResult` gets one entry per partner (`PartnerResult`: HP, MP, stat gains, learned moves, care, lives lost,
+- `BattleResult` gets one entry per partner (today, `Battle::allyResults` for every partner but the starter's: HP, MP, stat gains, learned moves, care, lives lost,
   injury, counters, flee or out) plus the shared part (bits, drops by receiver, NPCs removed). With one partner it holds
   one entry with today's values.
-- `damageOf` keys `partner_dealt_percent` and `partner_taken_percent` on `isPlayerSide`, so the Easy level keeps working
+- The damage keys `partner_dealt_percent` and `partner_taken_percent` on `isPlayerSide`, so the Easy level keeps working
   for every partner (with the host's setting).
 
 ## 7. Multiplayer architecture
@@ -254,7 +262,7 @@ one only orders their own partner.
 | `BattleBegin` | Roster: slot → side, owner `PlayerId`, species; each fighter's four move ids (protocol 15) |
 | `BattleFrame` (every 3 ticks) | Every fighter (up to 7): HP, max HP, MP, status, current order, finisher meter and aura, countdown; figures as today (place, heading, clip and its start) |
 | `BattleAction` | `Command` (own partner implied by the sender), `ThrowItem` with target slot, `Cheer` with ally slot, `Run`, `Join` (with `join_running`), `CloseEnd` |
-| `BattleEnd` | One spoils block per player (their partner's `PartnerResult` and the drops they received) |
+| `BattleEnd` | One spoils block per player (their partner's result and the drops they received) |
 
 Limits: `MaxBattleFighters` 4 → 7. `ProtocolVersion` goes up.
 
@@ -372,6 +380,10 @@ partner's age, lifespan or care timers, and the duel adds no ticking of its own 
 Duels on any map, without holding the host, are a follow-up for co-op free roam (#450).
 
 ## 8. Cooperative mechanics (optional improvements)
+
+::: warning The plan of that time
+Of this table, only helping with items and cheering are in the game.
+:::
 
 Each one is a toggle in the co-op options, off in single player by construction.
 
@@ -494,7 +506,7 @@ play on.
 4. **Enemy targeting for several partners:** start target, turn to attacker, retarget on knockout or leave (§4.2).
 5. **Partner AI on the enemies' side only** and no friendly fire between partners (§4.3).
 6. **Knockout and loss rules** (§4.8) and per-partner Run (§4.7).
-7. **Per-partner results:** `PartnerResult`, `settleBattle` per partner, `BattleAdapter::finish` and `giveRewards` per
+7. **Per-partner results:** `AllyResult`, `settleBattle` per partner, `BattleAdapter::finish` and `giveRewards` per
    player; drops to whoever landed the last hit.
 8. **Protocol:** roster in `BattleBegin`, up to 7 fighters in `BattleFrame`, new `BattleAction` kinds, per-player
    `BattleEnd`; `MaxBattleFighters` 7; version bump; codec round-trip tests.

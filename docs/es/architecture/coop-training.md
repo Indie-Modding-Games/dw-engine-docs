@@ -1,5 +1,9 @@
 # Entrenar en un mundo compartido (documento de diseño)
 
+::: tip En corto
+El cooperativo en dos minutos: [El cooperativo](../how/co-op.md). Esta página está hecha y al día; de §1 a §3 está el punto de partida.
+:::
+
 Estado: **hecho** (2026-11-20, ticket #365; auditado y completado el 2026-11-27, ver la [auditoría de #365](audits/365-audit.md)). Se apoya en el [cooperativo en línea](multiplayer.md) (§5.7 mundo
 compartido, §6 decisiones 4 y 5), el [ADR 0024](../adr/0024-co-op-with-authoritative-host.md) y las pantallas del
 gimnasio del módulo [partner](../modules/game/partner.md).

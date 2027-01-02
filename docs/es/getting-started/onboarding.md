@@ -53,7 +53,10 @@ flowchart LR
 
 1. **Reglas.** Lee la primera página de la parte ([juego](../parts/game.md), [interfaz](../parts/interface.md),
    [motor](../parts/engine.md), [contenido](../parts/content.md), [launcher](../parts/launcher.md)) y las
-   [decisiones](../adr/index.md) que nombra. Dicen *por qué* algo es como es. Eso el código no te lo puede contar.
+   [decisiones](../adr/index.md) que nombra. Dicen *por qué* algo es como es. Eso el código no te lo puede contar. Seis
+   temas tienen una página corta para empezar: [combate](../how/battle.md), [cooperativo](../how/co-op.md),
+   [mapas](../how/maps.md), [partidas](../how/saves.md), [interfaces](../how/interfaces.md) y
+   [paquetes](../how/packs.md).
 2. **Mapa.** Busca en el [mapa de los repositorios](../architecture/repositories.md) hasta dónde llega tu cambio. Un
    archivo que leen dos repositorios es una promesa entre ellos: se cambia en los dos lados o no se cambia.
 3. **Código.** Antes de editar una función, mira quién la llama. Dentro de un repositorio basta con el «buscar

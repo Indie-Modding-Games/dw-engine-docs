@@ -1,5 +1,9 @@
 # Partidas guardadas
 
+::: tip En corto
+Qué conserva una partida y por qué, en dos minutos: [Las partidas](../how/saves.md). Esta página es el formato en detalle, y está al día.
+:::
+
 Cómo guarda el motor una partida, cómo se versiona y cómo un sistema añade lo suyo. El código está en
 [`packages/game/save`](../modules/game/save.md) y garantiza que una partida guardada se carga igual tras actualizar el juego, o se migra.
 
@@ -13,7 +17,7 @@ un fichero leído y escrito otra vez sale idéntico byte a byte.
 
 ```yaml
 format: dwe-save
-format_version: 4
+format_version: 5
 game_version: "0.1.0"
 ruleset: "original"
 label: "File City"
@@ -24,6 +28,7 @@ summary:
   nickname: ""
   map: "base:<mapa>"
   mode: "classic"
+  randomizer: ""
 created: "2026-10-01T08:00:00Z"
 updated: "2026-10-02T21:30:15Z"
 play_seconds: 5400
@@ -49,7 +54,7 @@ complete: true
 | `game_version` | La versión del juego que la escribió, para las personas y los informes de errores |
 | `ruleset` | El ruleset con el que se juega |
 | `label` | El texto de la lista de ranuras (el mapa, el nombre del partner...) |
-| `summary` | Lo que enseña la lista de ranuras ([guardar y cargar](save-and-load.md#33-las-ranuras)): `slot`, la ranura manual de la partida (la que guarda también cada autoguardado suyo; `""` si no tiene); `tamer`, el nombre del domador; `species`, el ID de la especie del partner; `nickname`, su mote; `map`, el ID del mapa; `mode`, la [variante](game-variants.md) de la partida (el id de su modo, vacío en una partida de antes del formato 4, que la lista lee como Modo Folder). Lo rellena el juego al guardar; un texto que el juego aún no tiene va vacío (hoy `tamer` y `nickname`) |
+| `summary` | Lo que enseña la lista de ranuras ([guardar y cargar](save-and-load.md#33-las-ranuras)): `slot`, la ranura manual de la partida (la que guarda también cada autoguardado suyo; `""` si no tiene); `tamer`, el nombre del domador; `species`, el ID de la especie del partner; `nickname`, su mote; `map`, el ID del mapa; `mode`, la [variante](game-variants.md) de la partida (el id de su modo, vacío en una partida de antes del formato 4, que la lista lee como Modo Folder). `randomizer`, el código de una partida aleatoria, vacío en cualquier otra. Lo rellena el juego al guardar |
 | `created`, `updated` | Cuándo empezó la partida y cuándo se guardó por última vez, en UTC (`YYYY-MM-DDTHH:MM:SSZ`) |
 | `play_seconds` | Tiempo de juego en segundos |
 | `autosave_reasons` | Por qué se autoguardó, con el nombre de cada motivo en el orden en que se pidió (ver [abajo](#cuándo-autoguarda)); `[]` si la pidió el jugador. Son nombres y no números, así que un motivo de un juego más nuevo se lista igual |
@@ -66,11 +71,12 @@ Hay dos niveles de versión, y cada uno tiene su **cadena de migraciones** (`Mig
 se puede subir una versión sin escribir su paso.
 
 - **El formato** (`format_version`): sus pasos están en `formatMigrations()` en `packages/game/save` y se aplican al leer el
-  fichero, sobre el documento entero. Hoy es la versión 4; el paso 1 → 2 añade `autosave_reasons: []` (una partida de
+  fichero, sobre el documento entero. Hoy es la versión 5; el paso 1 → 2 añade `autosave_reasons: []` (una partida de
   la versión 1 nunca fue un autoguardado con motivos) y el 2 → 3 un `summary` vacío: `packages/game/save` no conoce las
   secciones de las que saldría. La lista lo rellena al leerla con lo que el juego le da
   (`SaveSlots::setSummaryReader`; el juego da `session::summaryFromSections`, que lee la especie y el mapa de las
-  secciones `partner` y `field`), y el siguiente guardado lo escribe entero. El paso 3 → 4 añade un `summary.mode` vacío, que se lee igual.
+  secciones `partner` y `field`), y el siguiente guardado lo escribe entero. El paso 3 → 4 añade un `summary.mode` vacío, que se lee igual,
+  y el 4 → 5 un `summary.randomizer` vacío.
 - **Cada sección** (`sections.<nombre>.version`): la cadena la registra el sistema dueño de la sección y se aplica al
   cargar, sobre el `state` de la sección. Cada sistema versiona lo suyo sin tocar a los demás.
 

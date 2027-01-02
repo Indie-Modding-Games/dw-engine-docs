@@ -102,7 +102,7 @@ through `BattleController` (a watched co-op battle's port first, else the battle
 command's name.
 
 `CommandDispatch` (`apps/game/src/loop`) gives every command to the command router, in and out of a game, then to the
-option router (behind the gate of the options the game's mode fixes, `PlaySession::refusesFixedOption`), then, with no
+option router (behind the gate of the options the game's mode fixes, `ModeOptions::refuse`), then, with no
 game, to the title's developer menu (a router of its own); what none of them takes is logged as unhandled.
 The "UI contract against routes" test checks that every `CommandId` has exactly one handler: a route, or one of the
 names still handled by the old chain. That pending list (`ChainCommands` in `apps/game/tests/CompositionTests.cpp`)

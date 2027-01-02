@@ -8,6 +8,7 @@ How the player's own disc becomes the files the game reads, and how packs are st
 
 | Question | The page that answers it |
 |---|---|
+| What a pack is and how it reaches the player | [Packs](../how/packs.md) |
 | The way from the disc to the game | [Asset pipeline](../architecture/assets-pipeline.md) |
 | What each `dwx` command does | [dwx](../modules/apps/dwx.md) |
 | Which pack wins when two bring the same file | [Packages and virtual file system](../architecture/vfs.md) |

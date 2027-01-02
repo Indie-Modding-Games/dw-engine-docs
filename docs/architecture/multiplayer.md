@@ -1,5 +1,9 @@
 # Online co-op multiplayer (design document)
 
+::: tip In short
+How co-op works and why, in two minutes: [Co-op](../how/co-op.md). On this page, **§5.5 to §6.2 are what the game does today**. §1 to §4, §7 and §8 are the plan it started from.
+:::
+
 Status: **built, being polished** (2026-11-20). Rooms of up to four, the shared world, co-op battles with every
 partner, co-op difficulty, item trades and joining a game in progress are in the game (§5.6 to §6.2); §6 says how each
 game decision turned out and §10 what is left. Sections 1 to 4 and §7 are the plan this started from (2026-11-16), kept
@@ -26,6 +30,10 @@ walking, talking to NPCs, advancing the story and fighting.
 
 ## 1. The idea in one sentence
 
+::: warning The plan of that time
+From here to §4 this is the plan of 16 November 2026, for two players. Rooms hold four, and several of the pieces named here were built with other names or not at all. What there is today starts at §5.5; the code is in `packages/game/coop` and `apps/game/src/coop`.
+:::
+
 Both players use **the same player data**. Only **who controls them** changes: the keyboard of the PC where it is
 played, or the network. One PC, the **host**, simulates the whole world and is the authority. The other, the **client**, sends its
 commands and draws what the host replicates to it. They connect over WebRTC, with the same transport and the same signaling
@@ -35,13 +43,13 @@ as versus.
 flowchart TB
   subgraph Host["Host PC (authority)"]
     LC["LocalController<br/>keyboard / gamepad"] --> PC["PlayerCommands<br/>one value per player and tick"]
-    RC["RemoteController<br/>reads the network"] --> PC
+    RC["Network commands"] --> PC
     PC --> SIM["Single simulation<br/>Field with 2 FieldPlayer, story, battle"]
-    SIM --> REP["Replicator<br/>20 Hz snapshots + reliable events"]
+    SIM --> REP["Replication<br/>20 Hz snapshots + reliable events"]
   end
   subgraph Cliente["Client PC"]
     IN["Local input"] --> ME["My player<br/>own movement"]
-    MIR["WorldMirror<br/>interpolates and draws"]
+    MIR["Copy of the world<br/>interpolates and draws"]
   end
   ME -- "commands and position (unreliable)" --> RC
   REP -- "snapshots (unreliable) + events (reliable)" --> MIR
@@ -49,21 +57,25 @@ flowchart TB
 
 ## 2. What the code assumes today
 
+::: warning The plan of that time
+"Today" here is November 2026, before co-op. None of this table describes the code of now.
+:::
+
 A study of `main` at `aa27246b2`. It is what forces changes before anything is put on the network.
 
 | Topic | Current state | Consequence |
 |---|---|---|
 | Player in the field | `game::field::Field` creates exactly one player and one partner (`player_`, `partner_`). The input, the click route, `playerFree`, the triggers, `cellSections` and `confirmSection` exist only once. `Body::who` fixes "0 = player, 1 = partner". | The per-player state has to be moved out to `FieldPlayer` (§4.4). A second `Field` will not do, because each `Field` owns the map, the NPCs and the fades. |
-| Partner following | `PartnerFollow` and `Field::movePartner` follow the single player. The off-screen rescue uses the renderer's camera and an unsaved random (`FieldScene::gestureRandom_`). | Each partner follows its owner. The off-screen test moves into the simulation (§4.5). |
-| Camera | `FieldCameraFollow` follows the player in the drawing, and `FieldFeature::followPixel` returns `setCameraRest` to the simulation. | The render feeds the simulation. It has to be cut: one camera per screen, outside the simulation. |
+| Partner following | `PartnerFollow` and `Field::movePartner` follow the single player. The off-screen rescue uses the renderer's camera and an unsaved random. | Each partner follows its owner. The off-screen test moves into the simulation (§4.5). |
+| Camera | `FieldCameraFollow` follows the player in the drawing, and `FieldFeature::followPixel` returned the camera's rest to the simulation. | The render feeds the simulation. It has to be cut: one camera per screen, outside the simulation. |
 | Input | `input::InputState` is an object with state and queries by name. `game.cpp` builds a `field::FieldInput` each tick (`stick`, `run`, `moveTarget`, `cancelTarget`, `confirm`), which is already a flat value. Dialogs, menus, battle, items and minigames read `InputState` directly (`pressStory`, `pressBattle`, …). | `FieldInput` is the basis of `PlayerCommands`. The rest becomes commands (§4.2). |
 | Clock | Fixed tick of 1/60 s (`core::FixedStep`). The field gives "original frames" at 20 fps with a float accumulator; the story, one frame every 3 ticks; battle, its own `FixedStep` at 20 fps. | It works as is on the host. The client does not simulate the world, so it does not need the same clock. |
-| Determinism | The field positions are glm floats: they give the same result in one binary, but it is not guaranteed across machines. There are randoms outside `ruleset::Random` (`std::minstd_rand` in effects and the gym, `gestureRandom_`). Battle is deterministic: integers, `checksum()`, "same seed, same battle". | The world is **replicated**, not synchronized in lockstep. The battle checksum remains as a diagnostic tool. |
+| Determinism | The field positions are glm floats: they give the same result in one binary, but it is not guaranteed across machines. There are randoms outside `ruleset::Random` (`std::minstd_rand` in effects and the gym, the partner's gestures). Battle is deterministic: integers, `checksum()`, "same seed, same battle". | The world is **replicated**, not synchronized in lockstep. The battle checksum remains as a diagnostic tool. |
 | World state | `PlaySession`/`GameSession` own everything. `SessionSaves::saveFile()` gives a deterministic YAML `SaveFile` with about 30 sections, but it is only valid with the field free (`savesWait`/`busyWith`). Running scripts, the transient state of NPCs, battles and fades are not in the save. | The save serves for **joining at a safe point**, not for live replication. |
 | Battle | `FighterId` is the index in `fighters`: partner 0, enemies 1 to 3. The enemy AI and the hits target `PartnerId`. Sickness, the bag, thrown items and reviving belong only to fighter 0. | Today there is room for **a single partner** per battle. Two partners force the sides to be redone (§6, decision 3). |
 | Network | `net::PeerLink`/`RtcPeerLink` with two channels ("control" reliable and ordered, "inputs" without retransmission). `SignalClient` with 4-letter room codes over the signaling Worker. `ReliableChannel`, `WireWriter`/`WireReader`, the `Identity` handshake with `contentHash` and the message-type byte of the versus protocol. `Lockstep` is only for two sides. | Everything is reused except lockstep, which at most serves for battles. |
 | Pauses | Menus pause the simulation according to the local visibility of the interface (`PlaySession::tickSystems`, `paused()`, `screenStops()`). The Start pause freezes everything. Scripts freeze the player, partner, clock and camera (`holdForScript`, `scriptPauseGame`). | In co-op, opening a menu cannot stop the other player's world (§6, decision 5). |
-| Who moves an actor | There is no `Player`, `Controller` or `InputSource`. The closest: the autotest and the control socket inject keys into `InputState`; scripts move actors with `driveByScript`/`placeByScript`; battle and the partner have strategy registries (`BattleStrategies`, `PartnerStrategy`). | The controller is a new piece, but it follows the same pattern as the strategies. |
+| Who moves an actor | Nothing plays the part of a controller. The closest: the autotest and the control socket inject keys into `InputState`; scripts move actors directly; battle and the partner have strategy registries (`BattleStrategies`, `PartnerStrategy`). | The controller is a new piece, but it follows the same pattern as the strategies. |
 
 ## 3. Principles
 
@@ -89,7 +101,7 @@ The interface that gives a player's commands. One implementation per source:
 | Implementation | Where it lives | What it does |
 |---|---|---|
 | `LocalController` | `apps/game` | Reads `InputState` and builds `PlayerCommands`. It replaces the code in `game.cpp` that today builds `FieldInput` and distributes the presses to each screen. |
-| `RemoteController` | `game/coop` (host) | Takes the commands that arrive over the network out of a buffer. If a tick's command is missing, it repeats the last movement and does not repeat actions. |
+| The network's | `game/coop` (host) | Takes the commands that arrive over the network out of a buffer. If a tick's command is missing, it repeats the last movement and does not repeat actions. |
 | `ScriptedController` | `apps/game` (autotest) | Gives commands from a route or a replay. It allows testing two players without a network. |
 
 The shape follows the strategies that already exist: a small interface with no game state. The controller does not touch the
@@ -117,14 +129,14 @@ Lives in `GameSession`. One record per player:
 - its partner: the host's is the `Partner` of `SessionState`. The guest's, according to decision 1 of §6.
 - its connection state (connected, waiting for a safe point, disconnected).
 
-The maximum size comes from the rules (`max_players: 2` in the first version), not from a constant in the code.
+The maximum is `MaxPlayers`, four, in `packages/protocol/netplay.yaml`.
 
 ### 4.4 `FieldPlayer`
 
 Everything that is unique in `Field` today and belongs to a player moves to a `FieldPlayer`:
 
 - its entity and that of its partner (the `PlayerTag`/`PartnerTag` tags carry the player id);
-- its `FieldInput`, its click route and target, `freeTick`, trail and last trigger;
+- its `FieldInput`, its click route and target, trail and last trigger;
 - its `cellSections` and `confirmSection`;
 - its `PartnerFollow` and its off-screen test.
 
@@ -138,10 +150,10 @@ tile or talked to the NPC). `StoryAdapter` receives that id with each tile secti
 ### 4.5 Camera and view
 
 - Each screen has its own `FieldCameraFollow`, which follows **its** player. The host sees theirs; the client, theirs.
-- The simulation keeps a "view rest" of its own per player (what today enters through `setCameraRest`), calculated with
+- The simulation keeps a "view rest" of its own per player (what then came from the camera), calculated with
   the same rules as the camera, but without going through the renderer.
 - The partner's off-screen test uses that view rest, not the drawn camera.
-- The script camera (`Field::scriptCamera`) and `holdCamera` in battle apply to all screens.
+- The script camera and the one held in battle apply to all screens.
 
 ### 4.6 The `game/coop` package
 
@@ -151,8 +163,8 @@ A new package, next to `game/versus` and with the same shape:
 |---|---|---|
 | `protocol` | both | Message types (one byte, in a range of their own, not stepping on those of versus or lockstep), handshake with `Identity` (protocol, game version and `contentHash`) and codecs with `WireWriter`/`WireReader`. |
 | `CoopLink` | both | Handshake, heartbeat, timeouts and exit reasons, like `VersusLink`. The first way a link ends (refused, failed or left) is the one it keeps: a host's `Leave` that comes with its transport closing still reads as the host leaving, not as a drop. |
-| `CoopHost` + `Replicator` | host | Receives commands and gives them to `RemoteController`. Builds the snapshots and the events. |
-| `CoopClient` + `WorldMirror` | client | Sends commands. Applies snapshots with interpolation and events in order. Draws with the game's same scenes, in mirror mode (with no simulation of its own of the world). |
+| The host's side | host | Receives commands and gives them to the field. Builds the snapshots and the events. |
+| The guest's side | client | Sends commands. Applies snapshots with interpolation and events in order. Draws with the game's same scenes, in mirror mode (with no simulation of its own of the world). |
 
 The client's session is a `PlaySession` in **mirror mode**: it loads the maps and the models, and draws the interface,
 but its systems do not advance; they only apply what the host sends.
@@ -204,7 +216,7 @@ struct FieldPlayer {
   entt::entity partner;
   FieldInput input;
   PartnerFollow follow;
-  // click route, freeTick, trail, last trigger, cellSections, confirmSection, view rest…
+  // click route, trail, last trigger, cellSections, confirmSection, view rest…
 };
 
 }  // namespace dwe::game::field
@@ -217,6 +229,10 @@ flags in one byte, optional `moveTarget`) and the actions (u8 count, each one a 
 
 ### 5.1 Channels
 
+::: warning The plan of that time
+The two channels are true. What goes in each one is in [§5.5](#55-messages) and §5.7: a guest sends its player's state, not only commands, and the world's changes are messages of their own.
+:::
+
 | Flow | Direction | Channel | Rate | Content |
 |---|---|---|---|---|
 | Commands | client → host | "inputs" (unreliable) | every tick | `PlayerCommands` of the last 3 ticks (redundancy against losses), with their tick number. |
@@ -228,6 +244,10 @@ flags in one byte, optional `moveTarget`) and the actions (u8 count, each one a 
 Estimate: about 20 entities × ~20 bytes × 20 Hz ≈ **8 KB/s** download, and quite a bit less upload.
 
 ### 5.2 Movement authority
+
+::: tip Today
+This is what was built: each guest moves its own player and the host checks it. How, in [§5.7](#57-shared-world-authority-players-and-maps). In free roam a guest does go through an exit by itself ([free roam](coop-free-roam.md)).
+:::
 
 In the first version, **each client moves its own player** and sends the host its position.
 
@@ -270,7 +290,7 @@ enabling TURN still needs an OK.
 
 Every message, its fields and their bounds are in `packages/protocol/netplay.yaml`, from which the build generates the
 structs, the kinds and the codec (`packages/protocol`, `CoopProtocol.hpp`), and the signaling server's room list for the
-game and the server alike. The table below is the first sketch; the schema is the reference. Protocol 21's wire format
+game and the server alike. The table below has the link's first messages; the schema has them all. Protocol 21's wire format
 did not change when the hand-written codec gave way to the generated one: the bytes it wrote are kept in
 `packages/protocol/tests/codec/goldens`, and the tests check that the generated codec writes and reads them the same.
 
@@ -283,22 +303,20 @@ lobby and the battles tell the app's co-op glue what happened as typed events on
 (`CoopLobbyEvents.hpp`, `CoopBattleEvents.hpp`), and the glue drains it where it used to ask, so the order inside the
 frame stays the same; a battle the guest's story hands over reaches co-op as `StoryBattleHanded` on the game's bus.
 
-A type byte at the start of each message, in the range `0x60–0x6F` (versus uses `0x10–0x14` and lockstep
-`0x40/0x41`).
+A type byte starts each message: co-op takes `0x60` to `0xD8`, versus `0x10` to `0x14` and lockstep `0x40` and `0x41`.
+These open a session and keep it; the players, the world, the battles and the trades have theirs in §5.7 to §6.2.
 
 | Type | Name | Channel | Direction | Content |
 |---|---|---|---|---|
-| `0x60` | `Hello` | reliable | both | `Identity` (protocol, game version, `contentHash`), player name. |
-| `0x61` | `Welcome` / `Refuse` | reliable | host → client | assigned id, or the reason for refusal (version, content, room full). |
-| `0x62` | `JoinState` | reliable | host → client | The host's `SaveFile` at the safe point, map and positions. Split up if large. |
-| `0x63` | `Commands` | unreliable | client → host | `PlayerCommands` of the last 3 ticks. |
-| `0x64` | `OwnPose` | unreliable | client → host | Position, heading and animation of the client's player. |
-| `0x65` | `PoseFix` | reliable | host → client | Corrected position when the client's is not possible. |
-| `0x66` | `Snapshot` | unreliable | host → client | Tick, game clock, entities (delta against the last confirmed): every player and partner, then the map's NPCs (#419), and (protocol version 27) who rides its figures. HUD of the two partners. |
-| `0x67` | `SnapshotAck` | unreliable | client → host | Last snapshot received, for the deltas. |
-| `0x68` | `Event` | reliable | host → client | Map change, dialog, battle start and end, shared menu. |
-| `0x69` | `Action` | reliable | client → host | An action that cannot be lost (it also goes in `Commands`; the host discards duplicates per tick). |
+| `0x60` | `Hello` | reliable | client → host | `Identity` (protocol, game version, `contentHash`), the player's name and, when it comes back after a drop, the key to its seat. |
+| `0x61` | `Welcome` | reliable | host → client | Whether it comes in: its player id, or the reason it does not (version, content, room full). |
+| `0x62` | `JoinState` | reliable | host → client | The map, its entities and which transfer carries the host's `SaveFile`. |
+| `0x63` | `Commands` | unreliable | client → host | The guest's field commands, numbered. |
+| `0x66` | `Snapshot` | unreliable | host → client | The host's map: every player and partner, then the map's NPCs (#419), and (protocol version 27) who rides its figures. |
 | `0x6A` | `Leave` | reliable | both | Exit reason. |
+| `0x6C` | `ViewState` | unreliable | client → host | The part of the map the guest's screen shows. Nothing sends it yet. |
+| `0x6D` | `ProfileChunk` | reliable | both | A piece of a save: the guest's on its way to the host, or the host's. |
+| `0x6E` | `Ready` | reliable | client → host | The guest is ready in the lobby. |
 
 The heartbeat and the timeouts are those of `CoopLink` (§4.6), with the same values as versus.
 A side busy with a long load (its frame loop stalled) keeps its links alive: the transport sends the
@@ -432,7 +450,7 @@ registry), the map the group is on and every player's newest valid transform.
 | How a remote player is drawn | each game, locally | interpolation (below); it never writes the authority |
 | What players change in the world (chests, triggers, doors, ground items, poop piles) | host | `WorldChange`, `WorldSync`, `GroundItems`, `PoopPiles` (§5.8) |
 
-**Messages.** Three kinds join the table of §5.5 and take the place of its `OwnPose` and `PoseFix` sketch (protocol
+**Messages.** Three kinds join the table of §5.5 and carry where a player is (protocol
 version 4):
 
 | Type | Name | Channel | Direction | Content |
@@ -1011,13 +1029,17 @@ directions), `packages/game/inventory/tests/bag_tests.cpp` (the swap) and `apps/
 
 ## 7. Phases
 
+::: warning The plan of that time
+The phases are done. What is left is in §10.
+:::
+
 The plan as written on 2026-11-16. C0 to C3 are built (§5, §6.1; every partner fights since #377); of C4 the names
 over the players (`coop_hud.tag`) and the guest's progress back to its own game (§5.6) are built.
 
 | Phase | Content | Closing criterion | Time |
 |---|---|---|---|
 | **C0, no network** | `PlayerCommands` and the three controllers; screens by actions; `FieldPlayer`; camera and off-screen test outside the renderer; `PlayerRegistry`. | The single-player game does not change (story chain green). A test with two scripted players in the same `Field` (only in tests, never as a local mode). | 2–3 weeks |
-| **C1, see each other walk** | `game/coop` with handshake, joining at a safe point, snapshots, `WorldMirror`, own movement validated by the host. | Two PCs on the same map see each other walk, each with their partner behind, with simulated losses. | ~2 weeks |
+| **C1, see each other walk** | `game/coop` with handshake, joining at a safe point, snapshots, the guest's copy of the world, own movement validated by the host. | Two PCs on the same map see each other walk, each with their partner behind, with simulated losses. | ~2 weeks |
 | **C2, interact** | NPCs and tiles per player, replicated dialogs, group map change, menus without pause, disconnection and reconnection. | A stretch of the story played between two PCs. | ~3 weeks |
 | **C3, battle** | According to decision 3 (§6.1). **Done, first version:** host-run battles for both players when they share a map (solo otherwise, #351), the other player's view, help and orders, rewards back to the guest, disconnection in battle; then both partners (#374) and every partner (#377). | A story battle won in co-op. | 2–6 weeks |
 | **C4, guest** | The guest's progress back to their game (**done:** §5.6), names over the players, latency indicator, polish. | The guest returns to their game with what they earned. | — |
@@ -1026,7 +1048,7 @@ over the players (`coop_hud.tag`) and the guest's progress back to its own game 
 
 | Level | What is tested | How |
 |---|---|---|
-| Unit | Message codecs (round trip), `RemoteController` buffer (losses, duplicates, disorder), validation of `OwnPose` | doctest in `game/coop` |
+| Unit | Message codecs (round trip), the buffer of network commands (losses, duplicates, disorder), validation of a guest's position | doctest in `game/coop` |
 | Simulation | Two `FieldPlayer` in the same `Field` with `ScriptedController`: partners that follow their owner, per-player triggers, group map change | doctest in `game/field` and `session` |
 | Local network | Host and client in the same process over `net::loopback`, with simulated loss and delay | doctest in `game/coop` |
 | Game | Two instances of the game on the same PC (two virtual screens) joined by a room; autotest route in each | new script next to `story-chain.sh` |
@@ -1034,11 +1056,15 @@ over the players (`coop_hud.tag`) and the guest's progress back to its own game 
 
 ## 8. Risks
 
+::: warning The plan of that time
+These were the risks seen before starting.
+:::
+
 - **Scripts that assume a single player.** Solved by passing the id of the player who triggered the event (§4.4) and
   reviewing the scenes that move the player.
 - **Transient state that is not in the save** (NPCs halfway along, running scripts). That is why joining waits for a
   safe point, and the live state travels in the snapshots, not in the save.
-- **The render feeds the simulation** (`setCameraRest`, off-screen test). It is cut in C0.
+- **The render feeds the simulation** (the camera's rest, off-screen test). It is cut in C0.
 - **Randoms outside `ruleset::Random`.** They do not affect the replica (only the host simulates), but it is a good idea to move them to the
   session's random so that replays are exact.
 - **Cost of phase C3** if two partners are chosen in battle.

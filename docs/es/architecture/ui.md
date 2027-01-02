@@ -1,5 +1,9 @@
 # UI
 
+::: tip En corto
+Por qué hay dos interfaces y qué pasa cuando una falla, en dos minutos: [Las dos interfaces](../how/interfaces.md). Esta página es el detalle de la **Clásica**.
+:::
+
 Esta página es de la interfaz Clásica. El juego también puede llevar otra detrás del mismo contrato
 ([ADR 0031](../adr/0031-two-interfaces-behind-one-contract.md)).
 
@@ -22,7 +26,7 @@ La UI del juego (menús y HUD) vive en `packages/engine/ui`, en la capa de servi
 | `FontEngine` (`src/fonts/`), `BitmapFont` | El motor de fuentes de RmlUi con la familia `original-look` encima (`OriginalLookFaces`, `BitmapFaces`) y las cadenas de respaldo (`FallbackChains`, `FaceCoverages`): dibuja con la fuente de mapa de bits del original o con la moderna, según el ajuste `text_font` (ver [Aspecto original](#aspecto-original)); el resto de familias va al motor de RmlUi (FreeType) |
 | Aspectos (`SkinCatalog`, `src/skin_styler.*`) | Los aspectos que ofrecen los paquetes (`ui/skins/<id>/skin.yaml`) y las hojas de estilo que cada uno pone sobre cada documento; ver [Aspectos](#aspectos) |
 | Imágenes (`image_reference.*`) | Lo que nombra una imagen de RCSS o RML: un asset sin extensión y, si se piden, una paleta (`?palette=N`) y un tono (`tone=grey`, unidos con `&`) |
-| `buildMinimap` | Dibuja el minimapa desde una rejilla de celdas (`MinimapGrid`) y da el `MinimapLayout` que sitúa posiciones del mundo en la imagen |
+| `paintMinimapGround` | Pinta el suelo del minimapa desde una rejilla de celdas (`MinimapGrid`); `locateOnMinimap` dice dónde cae una posición del mundo en la imagen (`MinimapLayout`) |
 
 `ui` no conoce el juego: recibe valores planos (la rejilla del minimapa, las posiciones de los marcadores, los
 ajustes) y devuelve comandos con nombre. La app hace de pegamento.

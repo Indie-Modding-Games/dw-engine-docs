@@ -1,6 +1,6 @@
 # Interface
 
-Everything drawn over the game: menus, the HUD, dialogs, the minimap, the languages and the controls. An interface is a piece that can be swapped, and the engine offers all of them the same API. There are two: **Classic**, the one everybody plays with today, and **Orion**, which is being built.
+Everything drawn over the game: menus, the HUD, dialogs, the minimap, the languages and the controls. An interface is a piece that can be swapped, and the engine offers all of them the same API. There are two: **Classic**, the one the game starts with, and **Orion**, which comes inside the game on Linux and Windows and is chosen in the options.
 
 **Code:** [dw-ui-classic](https://github.com/Indie-Modding-Games/dw-ui-classic) (Classic) and [dw-ui-modern](https://github.com/Indie-Modding-Games/dw-ui-modern) (Orion), each in its own repository; what they stand on, in `packages/engine/ui` and `packages/screens`.
 
@@ -8,6 +8,7 @@ Everything drawn over the game: menus, the HUD, dialogs, the minimap, the langua
 
 | Question | The page that answers it |
 |---|---|
+| Why there are two, and what happens when one fails | [The two interfaces](../how/interfaces.md) |
 | How the interface and the engine talk | [UI](../architecture/ui.md) |
 | Changing a Classic menu | [Editing menus](../guides/edit-menus.md) and [Editing screens](https://github.com/Indie-Modding-Games/dw-ui-classic/blob/main/docs/en/editing-screens.md), in its repository |
 | Writing an Orion screen, and which are done | [dw-ui-modern](https://github.com/Indie-Modding-Games/dw-ui-modern/blob/main/docs/en/screens.md), in its repository |

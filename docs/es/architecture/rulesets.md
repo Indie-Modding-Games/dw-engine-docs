@@ -14,7 +14,7 @@ dónde está el código que lo lee y cómo lo usa cada sistema.
 | Esquemas | `packages/content/schemas/ruleset.schema.json` (manifiesto) y `ruleset_<sección>.schema.json` (una por sección) |
 | Reglas de esquema | `schemas:` de [`packages/content/packs/game/pack.yaml`](https://github.com/Indie-Modding-Games/dw-engine/blob/main/packages/content/packs/game/pack.yaml) |
 
-**Por qué un módulo de servicios y no `packages/game/ruleset`.** Todos los sistemas del juego (partner, batalla, inventario,
+**Por qué un módulo de servicios y no uno más de `packages/game/`.** Todos los sistemas del juego (partner, batalla, inventario,
 guardado) leen su sección del ruleset, y la regla 4 de las [reglas de dependencias](dependency-rules.md) prohíbe que
 los módulos de `packages/game/` se usen entre sí. El núcleo del ruleset no sabe nada de cuidado ni de batalla: solo lee YAML,
 sigue `extends`, cuenta revisiones y crea estrategias por nombre. Eso es un servicio, como `script` o `ui`, y los

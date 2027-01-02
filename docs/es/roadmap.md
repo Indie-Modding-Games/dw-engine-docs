@@ -13,7 +13,7 @@ cambio del juego que entra a `main` le llega a todos ([publicar](modules/apps/la
 | Parte | Hoy | En qué se trabaja |
 |---|---|---|
 | [Juego](parts/game.md) | Toda la historia original · Clásico Mejorado y Modo Folder · todas las especies como compañero · cooperativo de hasta cuatro y versus en línea · el juego de cartas · el clima | Fase 5: mods, modos y mejoras |
-| [Interfaz](parts/interface.md) | La interfaz Clásica con cuatro skins, teclado, mando y pantalla táctil | Orion, una segunda interfaz |
+| [Interfaz](parts/interface.md) | La interfaz Clásica con cuatro skins, y Orion en Linux y Windows · teclado, mando y pantalla táctil | Lo que aún le falta a Orion |
 | [Motor](parts/engine.md) | Vulkan en Linux, Windows, macOS y Android, con un modo software para equipos sin tarjeta gráfica | Arreglos de los reportes de los jugadores |
 | [Disco y contenido](parts/content.md) | El disco US se lee completo; los mapas de la isla tienen una versión nueva, y la original es una opción | Más lugares |
 | [Mods](modding/index.md) | Paquetes por id, Lua, especies, mapas, skins e interfaces completas | La API de mods completa |

@@ -1,5 +1,9 @@
 # Technique cost system — MP Cost Formula v0.2
 
+::: tip In short
+The design behind the MP costs of the **Folder** battle. The game uses its formula, with the numbers in `folder.mp_costs` ([how each technique comes out](folder-battle.md#technique-catalog)); they are still being tuned. Classic keeps the original's costs. In short: [The two battle systems](../how/battle.md).
+:::
+
 ## 1. Goal
 
 Establish an MP cost system for combat techniques that accounts for their power, side effects, range and area of impact.

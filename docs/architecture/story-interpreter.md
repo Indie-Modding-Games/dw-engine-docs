@@ -1,5 +1,9 @@
 # Story interpreter
 
+::: tip In short
+How the story is remembered, in two minutes: [Saves and the story's state](../how/saves.md#the-storys-state). This page is how the scripts run, in detail.
+:::
+
 Status: **done, in `main`.** The design was approved by the coordinator (2026-10-21); the decisions are in
 [Decisions](#decisions-2026-10-21) and the questions, with their chosen option, at the end ([Q1–Q14](#questions-and-decisions)).
 Increments S0–S7 were integrated in order. The game runs the disc's story with this interpreter

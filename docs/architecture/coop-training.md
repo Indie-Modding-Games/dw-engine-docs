@@ -1,5 +1,9 @@
 # Training in a shared world (design document)
 
+::: tip In short
+Co-op in two minutes: [Co-op](../how/co-op.md). This page is built and current; §1 to §3 are where it started from.
+:::
+
 Status: **built** (2026-11-20, ticket #365; audited and completed 2026-11-27, see the [#365 audit](audits/365-audit.md)). It builds on [online co-op](multiplayer.md) (§5.7 shared world, §6
 decisions 4 and 5), [ADR 0024](../adr/0024-co-op-with-authoritative-host.md) and the gym screens of the
 [partner](../modules/game/partner.md) module.
