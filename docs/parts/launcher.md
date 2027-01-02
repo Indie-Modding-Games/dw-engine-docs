@@ -8,7 +8,8 @@ The program the player opens: it reads their disc, installs the game, keeps it u
 
 | Question | The page that answers it |
 |---|---|
-| How the launcher works | [launcher.md](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/docs/launcher.md), in its repository |
+| How the launcher works, in short, and the game on a phone | [The launcher](../how/launcher.md) |
+| Every screen and detail of the launcher | [launcher.md](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/docs/launcher.md), in its repository |
 | How the files reach the player, in short | [Packs](../how/packs.md#from-our-side-to-yours) |
 | How a version is published | [Publishing a release](../modules/apps/launcher.md#publishing-a-release) |
 | How versions are numbered | [The versions](../modules/apps/launcher.md#the-versions) |

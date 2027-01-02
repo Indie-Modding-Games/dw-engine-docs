@@ -8,7 +8,8 @@ El programa que abre el jugador: lee su disco, instala el juego, lo mantiene al 
 
 | Pregunta | La página que la responde |
 |---|---|
-| Cómo funciona el launcher | [launcher.md](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/docs/es/launcher.md), en su repositorio |
+| Cómo funciona el launcher, en corto, y el juego en el teléfono | [El launcher](../how/launcher.md) |
+| Cada pantalla y detalle del launcher | [launcher.md](https://github.com/Indie-Modding-Games/dw-launcher/blob/main/docs/es/launcher.md), en su repositorio |
 | Cómo llegan los archivos al jugador, en corto | [Los paquetes](../how/packs.md#de-nuestro-lado-al-tuyo) |
 | Cómo se publica una versión | [Publicar una versión](../modules/apps/launcher.md#publicar-una-versión) |
 | Cómo se numeran las versiones | [Las versiones](../modules/apps/launcher.md#las-versiones) |

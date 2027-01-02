@@ -1,5 +1,9 @@
 # evolution
 
+::: tip In short
+How a partner evolves and why, in two minutes: [Raising the partner](../../how/partner.md). This page has every rule.
+:::
+
 The partner's evolution (`dwe::game::evolution`, `game` layer): when it changes form, to which one, and what it takes
 along when it changes (stats, techniques, counter). What the original did is in the
 [evolution sheet](../../reference/evolution.md); how the rules are read is in

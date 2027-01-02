@@ -15,7 +15,7 @@ Todo lo que se dibuja encima del juego: los menús, el HUD, los diálogos, el mi
 | Hacer una skin | [Skins](../modding/skins.md) |
 | Hacer una interfaz completa | [Interfaces de la comunidad](../modding/ui-addons.md) y su [API](../modding/ui-api.md) |
 | Qué hace cada tecla y botón | [Controles](../architecture/controls.md) |
-| Textos e idiomas | [Localización](../architecture/localization.md) y [Traducir](../guides/translate.md) |
+| Textos e idiomas | [Los idiomas](../how/languages.md) en corto, [Localización](../architecture/localization.md) y [Traducir](../guides/translate.md) |
 
 Cuando dos páginas no coinciden, manda la de esta tabla y se corrige la otra.
 

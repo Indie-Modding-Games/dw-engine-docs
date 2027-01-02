@@ -1,5 +1,9 @@
 # card_duel
 
+::: tip En corto
+El juego de cartas en dos minutos: [El juego de cartas](../../how/card-game.md). Esta página tiene todas las reglas del duelo; lo que tiene el original y aquí falta está en [Pendiente](#pendiente).
+:::
+
 Las reglas del duelo de cartas (`dwe::game::card_duel`, capa `game`): las cartas, mazos y listas de la computadora del paquete de cartas, la máquina de turnos, la batalla, la evolución, los puntos y el lenguaje de efectos de las cartas de apoyo. No dibuja nada y depende de `core`, `assets` y `ruleset`. Los datos vienen del disco del juego de cartas del propio jugador, que dwx extrae a un paquete base; sin ese paquete todos los duelos quedan bloqueados y el motor no incluye datos de cartas.
 
 ## Datos del paquete

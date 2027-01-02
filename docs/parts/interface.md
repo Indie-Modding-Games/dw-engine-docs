@@ -15,7 +15,7 @@ Everything drawn over the game: menus, the HUD, dialogs, the minimap, the langua
 | Making a skin | [Skins](../modding/skins.md) |
 | Making a whole interface | [Community interfaces](../modding/ui-addons.md) and its [API](../modding/ui-api.md) |
 | What each key and button does | [Controls](../architecture/controls.md) |
-| Texts and languages | [Localization](../architecture/localization.md) and [Translating](../guides/translate.md) |
+| Texts and languages | [The languages](../how/languages.md) in short, [Localization](../architecture/localization.md) and [Translating](../guides/translate.md) |
 
 When two pages disagree, the one in this table wins and the other one is fixed.
 

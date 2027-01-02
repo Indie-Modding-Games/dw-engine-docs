@@ -1,5 +1,9 @@
 # partner
 
+::: tip In short
+What raising the partner is like and why, in two minutes: [Raising the partner](../../how/partner.md). This page has every rule.
+:::
+
 Partner care (`dwe::game::partner`, `game` layer): hunger, sleep, toilet, sickness and injuries, happiness and
 discipline, tiredness, lifetime, age, death and rebirth, and training. What the original did is in the
 [care sheet](../../reference/care.md); this module implements it with the `original` ruleset and says below,

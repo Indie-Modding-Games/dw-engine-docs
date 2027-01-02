@@ -58,12 +58,17 @@ export const sections = [
       {
         title: { en: "How it works and why", es: "Cómo funciona y por qué" },
         pages: [
+          ["how/partner", { part: "game" }],
           ["how/battle", { part: "game" }],
           ["how/co-op", { part: "game" }],
           ["how/maps", { part: "game" }],
           ["how/saves", { part: "game" }],
+          ["how/weather", { part: "game" }],
+          ["how/card-game", { part: "game" }],
           ["how/interfaces", { part: "interface" }],
+          ["how/languages", { part: "interface" }],
           ["how/packs", { part: "content" }],
+          ["how/launcher", { part: "launcher" }],
         ],
       },
       {

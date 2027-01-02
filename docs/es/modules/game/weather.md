@@ -1,5 +1,9 @@
 # weather
 
+::: tip En corto
+El clima en dos minutos: [El clima y las estaciones](../../how/weather.md). Esta página tiene cada región y cada número.
+:::
+
 El clima del campo (`dwe::game::weather`, capa `game`): despejado (soleado de día), nublado, lluvia ligera y fuerte,
 nieve ligera y fuerte, niebla, tormenta y viento, los frentes que viajan entre zonas, las probabilidades por momento
 del día y las estaciones. **Mejora del motor**: el original no tiene clima ni estaciones. Son dos
@@ -251,7 +255,8 @@ El `WorldWeather` de la sesión (`packages/session`) responde qué clima ven las
 dibuja el campo (`weatherAtHour` con la semilla de la partida, la zona del mapa y la hora de juego, con las estaciones
 cuando el campo las tiene), así que las reglas y el cielo siempre coinciden. `kindOn(session, map)` y
 `kindHere(session)` responden `None` con la opción apagada o en un mapa sin clima; `--weather <kind>` fuerza también el
-clima de las reglas. Un invitado del cooperativo tira con su propia semilla.
+clima de las reglas. En cooperativo el cielo
+del invitado es el del anfitrión, pero sus reglas siguen tirando con su propia semilla, así que ahí pueden no coincidir.
 
 El ajuste son datos del ruleset, sección `weather_effects` (schema `ruleset_weather_effects.schema.json`, clave de pack
 `ruleset_weather_effects`, archivo base `rules/original/weather_effects.yaml`). Un ruleset sin la sección no tiene

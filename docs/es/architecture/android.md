@@ -1,5 +1,9 @@
 # Launcher de Android
 
+::: tip En corto
+El launcher y el juego en el teléfono, en dos minutos: [El launcher](../how/launcher.md#en-el-teléfono). Esta página es el detalle.
+:::
+
 El launcher ([dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher), Tauri 2) también se compila como app de Android. En el teléfono hace lo mismo que en PC:
 lee la imagen de disco del propio jugador con `dwx`, con las mismas pantallas, opciones y progreso, y deja el contenido
 extraído listo para el juego. Nada del juego original va dentro de la app. La decisión está en la
